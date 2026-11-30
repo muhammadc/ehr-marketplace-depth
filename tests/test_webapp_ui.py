@@ -102,7 +102,20 @@ async def verify_ui() -> None:
             assert await page.locator(".friction-legend").is_visible(), "Commercial Friction rubric bar not visible"
             await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
 
-            # 5. Verify Dark Mode toggle on Scorecard & Heatmap
+            # 5. Verify View 5: API & Route Explorer (Gap Diff + 20-EHR Workflow Matrix + Live FHIR Route Browser)
+            await page.click("#tab-api-explorer")
+            await page.wait_for_selector("#gap-diff-tbody tr")
+            diff_rows = await page.locator("#gap-diff-tbody tr").count()
+            assert diff_rows == 12, f"Expected 12 workflow rows in Gap Diff, got {diff_rows}"
+            wf_rows = await page.locator("#wf-matrix-table tbody tr").count()
+            assert wf_rows == 12, f"Expected 12 workflow rows in 20-EHR matrix, got {wf_rows}"
+            await page.locator(".wf-cell[data-wf='charge_posting'][data-vid='epic']").click()
+            assert await page.locator("#wf-cell-inspector").is_visible(), "Workflow cell inspector did not open"
+            route_rows = await page.locator("#route-browser-tbody tr").count()
+            assert route_rows >= 20, f"Expected >=20 live Epic FHIR routes, got {route_rows}"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_07_api_explorer.png"), full_page=False)
+
+            # 6. Verify Dark Mode toggle on Scorecard (dark basalt banner vs sunlit limestone banner)
             await page.click("#theme-toggle-btn")
             theme = await page.evaluate("() => document.documentElement.getAttribute('data-theme')")
             assert theme == "dark", f"Expected dark theme after toggle, got {theme}"
@@ -110,7 +123,7 @@ async def verify_ui() -> None:
             await page.wait_for_timeout(200)
             await page.screenshot(path=str(AUDITS_DIR / "ui_05_dark_mode.png"), full_page=False)
 
-            # 6. Verify [about] Modal (Author/X, GitHub, CC BY 4.0, Google Antigravity, Spelunking title)
+            # 7. Verify [about] Modal (Author/X, GitHub, CC BY 4.0, Google Antigravity, Spelunking title)
             await page.click("#about-trigger-btn")
             assert await page.locator("#about-modal-backdrop").is_visible(), "About modal did not open"
             about_text = await page.locator(".about-modal").inner_text()
@@ -123,7 +136,7 @@ async def verify_ui() -> None:
             await browser.close()
 
         assert not errors, f"Browser console/page errors detected: {errors}"
-        print("[UI-VERIFY] ALL 4 VIEWS + SPLIT SCORECARD + EXACT HEATMAP/OVERLAP DRILL-DOWNS + DARK MODE + ABOUT PASSED!")
+        print("[UI-VERIFY] ALL 5 VIEWS + LIGHT/DARK CAVE BANNERS + DOMAIN TAGS + API ROUTE EXPLORER PASSED!")
         print(f"[UI-VERIFY] Screenshots saved in {AUDITS_DIR}")
     finally:
         httpd.shutdown()

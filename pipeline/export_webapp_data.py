@@ -201,7 +201,19 @@ def export_dataset() -> None:
             "c": row[15],
         })
 
+    # Load public-search supplemented domains (with explicit provenance)
+    supp_map: dict[str, dict[str, Any]] = {}
+    supp_path = AUDITS_DIR / "supplemented_domains.json"
+    if supp_path.exists():
+        try:
+            for rec in json.loads(supp_path.read_text(encoding="utf-8")).get("records", []):
+                supp_map[rec["canonical_app_id"]] = rec
+        except Exception:
+            pass
+
     canonical_list: list[dict[str, Any]] = []
+    primary_dom_count = 0
+    supp_dom_count = 0
     for row in con.execute("""
         SELECT
             canonical_app_id, canonical_name, primary_domain, primary_category,
@@ -211,10 +223,32 @@ def export_dataset() -> None:
         ORDER BY ehr_count DESC, is_non_api_or_service ASC, canonical_name ASC
     """).fetchall():
         cid = row[0]
+        raw_dom = (row[2] or "").strip() or None
+        if raw_dom:
+            dom = raw_dom
+            ds = "primary"
+            dsn = "Published directly in EHR marketplace listing"
+            primary_dom_count += 1
+        elif cid in supp_map:
+            sr = supp_map[cid]
+            dom = sr["supplemented_domain"]
+            ds = "supplemented"
+            dsn = (
+                f"Supplemented via public search ({sr.get('verification_source', 'Public Index')}: "
+                f"matched '{sr.get('matched_company_name')}', score {sr.get('match_score')})"
+            )
+            supp_dom_count += 1
+        else:
+            dom = None
+            ds = "none"
+            dsn = None
+
         canonical_list.append({
             "id": cid,
             "name": row[1],
-            "dom": row[2],
+            "dom": dom,
+            "ds": ds,
+            "dsn": dsn,
             "cat": row[3],
             "ec": row[4],
             "ehrs": json.loads(row[5]),
@@ -224,6 +258,95 @@ def export_dataset() -> None:
             "live": row[9],
             "obs": obs_by_canon.get(cid, []),
         })
+
+    # 5. API & Route Explorer (Live FHIR R4 CapabilityStatements + 12-Workflow Operational Gap Matrix)
+    wf_cfg = json.loads((CONFIG_DIR / "api_workflows.json").read_text(encoding="utf-8"))
+    fhir_dir = DB_DIR.parent / "raw" / "regulatory" / "fhir"
+    fhir_routes: dict[str, dict[str, Any]] = {}
+    vendor_by_id = {v["vendor_id"]: v for v in vendors_out}
+
+    for v in vendors_out:
+        vid = v["vendor_id"]
+        cs_path = fhir_dir / f"capability_statement_{vid}.json"
+        meta_path = fhir_dir / f"capability_statement_{vid}.json.meta.json"
+        resources_out: list[dict[str, Any]] = []
+        sha_short = None
+        fetched_ts = None
+        source_url = v["api_capabilities"].get("probed_fhir_base_url")
+        if meta_path.exists():
+            try:
+                m = json.loads(meta_path.read_text(encoding="utf-8"))
+                sha_short = (m.get("sha256") or "")[:12]
+                fetched_ts = m.get("fetched_at")
+                source_url = m.get("source_url") or source_url
+            except Exception:
+                pass
+        if cs_path.exists():
+            try:
+                cs = json.loads(cs_path.read_text(encoding="utf-8"))
+                rests = [r for r in (cs.get("rest") or []) if r.get("mode") == "server"] or (cs.get("rest") or [])
+                res_list = rests[0].get("resource", []) if rests else []
+                for r in sorted(res_list, key=lambda x: x.get("type") or ""):
+                    rt = r.get("type")
+                    if not rt:
+                        continue
+                    codes = sorted({i.get("code") for i in (r.get("interaction") or []) if i.get("code")})
+                    ops = sorted({f"${o.get('name').lstrip('$')}" for o in (r.get("operation") or []) if o.get("name")})
+                    params = sorted({sp.get("name") for sp in (r.get("searchParam") or []) if sp.get("name")})
+                    resources_out.append({
+                        "type": rt,
+                        "methods": codes,
+                        "read": bool(set(codes) & {"read", "vread", "search-type"}),
+                        "write": bool(set(codes) & {"create", "update", "patch", "delete"}),
+                        "ops": ops,
+                        "params": params[:16],
+                    })
+            except Exception:
+                pass
+        write_cnt = sum(1 for r in resources_out if r["write"])
+        fhir_routes[vid] = {
+            "source_url": source_url,
+            "fhir_version": v["api_capabilities"].get("fhir_version"),
+            "sha256": sha_short,
+            "fetched_at": fetched_ts,
+            "generic_r4_facade": write_cnt >= 100,
+            "resource_count": len(resources_out),
+            "write_count": write_cnt,
+            "resources": resources_out,
+        }
+
+    wf_matrix: dict[str, dict[str, dict[str, Any]]] = {}
+    vendor_prop = wf_cfg.get("vendor_proprietary", {})
+    for wf in wf_cfg["workflows"]:
+        wid = wf["id"]
+        wf_matrix[wid] = {}
+        target_res = set(wf.get("fhir_resources") or [])
+        target_ops = set(wf.get("fhir_operations") or [])
+        for v in vendors_out:
+            vid = v["vendor_id"]
+            pinfo = (vendor_prop.get(vid) or {}).get(wid) or {"status": "none_gated", "route": "Not documented publicly", "doc_url": v["developer_portal_url"]}
+            fr = fhir_routes[vid]
+            live_read = []
+            live_write = []
+            live_ops = []
+            for r in fr["resources"]:
+                if r["type"] in target_res:
+                    if r["read"]:
+                        live_read.append(r["type"])
+                    if r["write"]:
+                        live_write.append(r["type"])
+                for op in r["ops"]:
+                    if op.lstrip("$") in target_ops:
+                        live_ops.append(f"{r['type']}.{op}")
+            wf_matrix[wid][vid] = {
+                "status": pinfo["status"],
+                "route": pinfo["route"],
+                "doc_url": pinfo.get("doc_url") or v["developer_portal_url"],
+                "fhir_read": live_read,
+                "fhir_write": [] if fr["generic_r4_facade"] else live_write,
+                "fhir_ops": live_ops,
+                "generic_r4_facade": fr["generic_r4_facade"],
+            }
 
     # Include audit verification summary
     canary_audit = {}
@@ -246,12 +369,20 @@ def export_dataset() -> None:
             "total_non_api_noise": sum(v["metrics"].get("non_api_noise", 0) for v in vendors_out),
             "total_canonical_entities": len(canonical_list),
             "multi_ehr_canonical_entities": sum(1 for c in canonical_list if c["ec"] >= 2 and not c["svc"]),
+            "primary_domains_marketplace": primary_dom_count,
+            "primary_domains_supplemented": supp_dom_count,
+            "primary_domains_total": primary_dom_count + supp_dom_count,
         },
         "taxonomy": [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in taxonomy_cfg],
         "vendors": vendors_out,
         "heatmap": {k: dict(v) for k, v in heatmap.items()},
         "overlap_matrix": {k: dict(v) for k, v in overlap_pairs.items()},
         "canonical_apps": canonical_list,
+        "api_explorer": {
+            "workflows": wf_cfg["workflows"],
+            "matrix": wf_matrix,
+            "fhir_routes": fhir_routes,
+        },
         "audits": {
             "canary": canary_audit,
             "triangulation": tri_report,
@@ -260,7 +391,10 @@ def export_dataset() -> None:
 
     out_path = WEB_DATA_DIR / "dataset.json"
     out_path.write_text(json.dumps(dataset, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"[EXPORT] Wrote {out_path} ({out_path.stat().st_size / 1024:.1f} KB, {len(canonical_list)} canonical entities)")
+    print(
+        f"[EXPORT] Wrote {out_path} ({out_path.stat().st_size / 1024:.1f} KB, "
+        f"{len(canonical_list)} canonical entities, domains={primary_dom_count} primary + {supp_dom_count} supplemented)"
+    )
     con.close()
 
 
