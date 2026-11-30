@@ -180,7 +180,8 @@ def export_dataset() -> None:
         SELECT
             canonical_app_id, vendor_id, app_name, depth_tier, depth_tier_evidence,
             is_non_api_or_service, noise_reason, resolution_method, resolution_confidence,
-            liveness_status, listing_url, final_url, source_url, raw_payload_sha256, fetched_at
+            liveness_status, listing_url, final_url, source_url, raw_payload_sha256, fetched_at,
+            taxonomy_category
         FROM marketplace_observations
     """).fetchall():
         obs_by_canon[row[0]].append({
@@ -197,6 +198,7 @@ def export_dataset() -> None:
             "su": row[12],
             "sha": row[13][:12],
             "ts": row[14],
+            "c": row[15],
         })
 
     canonical_list: list[dict[str, Any]] = []

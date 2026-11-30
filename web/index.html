@@ -3,10 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EHR API Marketplace Depth — 20-Vendor Primary-Source Comparison</title>
-  <meta name="description" content="Verifiable, primary-source comparison of EHR API marketplace depth across 20 major US acute, ambulatory, specialty, behavioral health, and post-acute EHR vendors." />
+  <title>EHR API Marketplace Spelunking — 20-Vendor Primary-Source Cave Survey</title>
+  <meta name="description" content="Primary-source cave survey of EHR API marketplace depth across 20 major US acute, ambulatory, specialty, behavioral health, and post-acute EHR vendors." />
   <meta name="author" content="Muhammad C" />
+  <meta name="theme-color" content="#0e1318" />
   <link rel="canonical" href="https://muhammadc.github.io/ehr-marketplace-depth/" />
+
+  <!-- Icons (Desktop, Mobile, iOS, Android) -->
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- Open Graph & X Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EHR API Marketplace Spelunking" />
+  <meta property="og:url" content="https://muhammadc.github.io/ehr-marketplace-depth/" />
+  <meta property="og:title" content="EHR API Marketplace Spelunking — 20-Vendor Primary-Source Cave Survey" />
+  <meta property="og:description" content="Mapping true subterranean API integration depth vs. surface directory noise across 20 US EHRs, 5,086 listings, and 3,381 canonical apps." />
+  <meta property="og:image" content="https://muhammadc.github.io/ehr-marketplace-depth/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@muhammadc" />
+  <meta name="twitter:title" content="EHR API Marketplace Spelunking" />
+  <meta name="twitter:description" content="Mapping true subterranean API integration depth vs. surface directory noise across 20 US EHR vendors." />
+  <meta name="twitter:image" content="https://muhammadc.github.io/ehr-marketplace-depth/og-preview.png" />
+
   <script>
     (function () {
       try {
@@ -19,41 +44,37 @@
       } catch (e) {}
     })();
   </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand-block">
-        <div class="eyebrow">Primary-Source Interoperability Research &middot; 20-Vendor US EHR Cohort</div>
-        <h1>EHR API Marketplace Depth</h1>
-        <p class="subtitle">
-          Separating real API integration depth from marketing directory noise across 20 major US EHR vendors spanning acute hospitals (Epic, Oracle Health, MEDITECH, Altera, TruBridge), ambulatory &amp; specialty (athenahealth, eClinicalWorks, NextGen, Veradigm, Greenway, AdvancedMD, ModMed, Elation, DrChrono, Tebra, CGM), and behavioral / post-acute care (PointClickCare, MatrixCare, Netsmart, WellSky).
-        </p>
-      </div>
-      <div class="header-right">
-        <div class="header-actions">
+    <div class="hero-band">
+      <div class="container hero-inner">
+        <div class="brand-block">
+          <div class="eyebrow">
+            <img src="favicon.svg" alt="" class="brand-emblem" width="20" height="20" />
+            Primary-Source Cave Survey &middot; 20-Vendor US EHR Cohort
+          </div>
+          <h1>EHR API Marketplace Spelunking</h1>
+          <p class="subtitle">
+            Descending past surface marketing tiles to map real subterranean API integration depth across 20 major US EHR vendors spanning acute hospitals, ambulatory &amp; specialty practices, and behavioral / post-acute care.
+          </p>
+        </div>
+        <div class="header-controls">
           <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Switch light / dark theme">
             <span class="theme-icon" id="theme-toggle-icon" aria-hidden="true">&#9790;</span>
             <span id="theme-toggle-label">Dark</span>
           </button>
-          <button type="button" id="header-about-btn" class="theme-toggle-btn" aria-label="About this project">
-            <span class="mono">[about]</span>
-          </button>
-        </div>
-        <div class="audit-meta" id="header-audit-meta">
-          <div class="meta-row"><span class="meta-label">Snapshot UTC</span><span class="mono" id="meta-generated">—</span></div>
-          <div class="meta-row"><span class="meta-label">Regulatory Baseline</span><span>ASTP/ONC CHPL &amp; Lantern + Live FHIR</span></div>
-          <div class="meta-row"><span class="meta-label">Provenance</span><span>100% SHA-256 archived payloads</span></div>
         </div>
       </div>
-    </div>
 
-    <div class="container">
-      <section class="kpi-strip" id="kpi-strip" aria-label="Cohort summary metrics"></section>
+      <div class="container">
+        <section class="kpi-strip" id="kpi-strip" aria-label="Cohort summary metrics"></section>
+      </div>
     </div>
 
     <nav class="tab-bar" aria-label="Primary analytical views">
@@ -75,7 +96,7 @@
   </header>
 
   <main class="container main-content">
-    <div id="loading-banner" class="loading-state">Loading verified EHR marketplace dataset&hellip;</div>
+    <div id="loading-banner" class="loading-state">Descending into verified EHR marketplace dataset&hellip;</div>
 
     <!-- VIEW 1: MARKETPLACE DEPTH SCORECARD -->
     <section class="view-panel active" id="view-scorecard" hidden>
@@ -83,10 +104,11 @@
         <div>
           <h2>Marketplace Depth Scorecard</h2>
           <p class="section-desc">
-            Compare raw directory counts against <strong>Adjusted Live Software Apps</strong> (excluding consulting/services &amp; dead links) and <strong>Verified API Apps (T1–T3)</strong> backed by public technical evidence. Click any vendor row to inspect its crawl manifest, backing APIs, and blind-spot disclosures.
+            Compare true <strong>Verified API Apps (<span class="mono">T1&ndash;T3</span>)</strong> and depth-tier strata against raw directory noise. Click any vendor row to inspect its crawl manifest, blind-spot disclosures, and primary API sources in the right-hand survey panel.
           </p>
         </div>
         <div class="controls-inline">
+          <button type="button" id="scorecard-cols-toggle" class="ghost-btn" aria-expanded="false">+ Expand Columns</button>
           <label class="select-label" for="scorecard-sort">Sort by</label>
           <select id="scorecard-sort" class="select-input">
             <option value="verified_api">Verified API Live Apps (T1–T3)</option>
@@ -100,33 +122,37 @@
 
       <div class="legend-bar" aria-label="Integration depth tier legend">
         <span class="legend-title">Depth Rubric:</span>
-        <span class="legend-item"><span class="swatch tier-T3"></span><strong>T3</strong> Embedded (SMART / CDS Hooks / Blueprint)</span>
-        <span class="legend-item"><span class="swatch tier-T2"></span><strong>T2</strong> Bidirectional / Write-Back API</span>
-        <span class="legend-item"><span class="swatch tier-T1"></span><strong>T1</strong> Read-Only FHIR / Exchange</span>
-        <span class="legend-item"><span class="swatch tier-U"></span><strong>U</strong> Undisclosed API Scope</span>
-        <span class="legend-item"><span class="swatch tier-T0"></span><strong>T0</strong> Non-API / Service Noise</span>
+        <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded Cavern (SMART / CDS Hooks / Blueprint)</span>
+        <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / Write-Back API</span>
+        <span class="legend-item"><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span>
+        <span class="legend-item"><span class="tier-pill U">U</span> Uncharted / Undisclosed API Scope</span>
+        <span class="legend-item"><span class="tier-pill T0">T0</span> Surface Debris (Non-API / Service Noise)</span>
       </div>
 
-      <div class="table-wrap">
-        <table class="data-table scorecard-table" id="scorecard-table">
-          <thead>
-            <tr>
-              <th>EHR Vendor &amp; Marketplace</th>
-              <th class="num">Raw</th>
-              <th class="num">Adj. Live SW</th>
-              <th class="num">Verified API (T1–T3)</th>
-              <th class="num">T0 Noise</th>
-              <th class="num">Dead URLs</th>
-              <th class="num">Multi-EHR / Excl.</th>
-              <th style="min-width: 220px;">Depth Tier Mix</th>
-              <th>Coverage &amp; Gates</th>
-            </tr>
-          </thead>
-          <tbody id="scorecard-tbody"></tbody>
-        </table>
-      </div>
+      <div class="scorecard-layout">
+        <div class="scorecard-table-pane">
+          <div class="table-wrap">
+            <table class="data-table scorecard-table is-compact" id="scorecard-table">
+              <thead>
+                <tr>
+                  <th>EHR Vendor &amp; Marketplace</th>
+                  <th style="min-width: 215px;">Depth Tier Mix</th>
+                  <th class="num">Verified API (<span class="mono">T1–T3</span>)</th>
+                  <th class="num sc-extra-col">Raw</th>
+                  <th class="num sc-extra-col">Adj. Live SW</th>
+                  <th class="num sc-extra-col"><span class="mono">T0</span> Noise</th>
+                  <th class="num sc-extra-col">Dead URLs</th>
+                  <th class="num sc-extra-col">Multi / Excl.</th>
+                  <th>Coverage &amp; Gates</th>
+                </tr>
+              </thead>
+              <tbody id="scorecard-tbody"></tbody>
+            </table>
+          </div>
+        </div>
 
-      <div id="vendor-detail-drawer" class="detail-drawer" hidden></div>
+        <aside id="vendor-detail-drawer" class="vendor-side-panel" aria-label="Selected vendor survey details"></aside>
+      </div>
     </section>
 
     <!-- VIEW 2: UNIFIED CATEGORY HEATMAP -->
@@ -135,7 +161,7 @@
         <div>
           <h2>Unified Category Density Heatmap</h2>
           <p class="section-desc">
-            All vendor-specific categories normalized into a single 14-domain Healthcare IT functional taxonomy. Toggle between <em>Verified API</em> and <em>Adjusted Live Software</em> to see how undisclosed catalogs (ModMed, Netsmart, eCW) compare once technical transparency is enforced. Click any cell to explore those apps.
+            All vendor-specific categories mapped into a single 14-domain Healthcare IT taxonomy. <strong>Click any coordinate cell</strong> to inspect the exact table of matching listings for that vendor, domain, and depth metric right below the grid.
           </p>
         </div>
         <div class="segmented" role="group" aria-label="Heatmap metric selector">
@@ -148,6 +174,9 @@
       <div class="table-wrap">
         <table class="data-table heatmap-table" id="heatmap-table"></table>
       </div>
+
+      <!-- INLINE COORDINATE DRILL-DOWN PANEL FOR HEATMAP -->
+      <div id="heatmap-drilldown" class="drilldown-panel" hidden></div>
     </section>
 
     <!-- VIEW 3: CROSS-EHR OVERLAP & EXCLUSIVITY EXPLORER -->
@@ -156,7 +185,7 @@
         <div>
           <h2>Cross-EHR Overlap &amp; Canonical App Explorer</h2>
           <p class="section-desc">
-            Apps resolved across all 20 marketplaces via post-redirect root domains, adjudicated aliases, and RapidFuzz blocked clustering. Inspect shared ecosystem overlap and drill into every listing's raw provenance.
+            Apps resolved across all 20 marketplaces via post-redirect root domains, adjudicated aliases, and RapidFuzz blocked clustering. <strong>Click any coordinate box</strong> in the overlap matrix to filter the directory below to that exact intersection (or single-EHR diagonal total).
           </p>
         </div>
       </div>
@@ -164,18 +193,20 @@
       <div class="overlap-section">
         <div class="subhead-row">
           <h3>Pairwise Ecosystem Overlap Matrix (Canonical Software Entities)</h3>
-          <span class="hint-text">Diagonal = total unique software entities per EHR &middot; Off-diagonal = canonical apps listed on both EHRs</span>
+          <span class="hint-text">Diagonal = total unique software entities per EHR &middot; Off-diagonal = canonical apps listed on both EHRs &middot; Click any cell to filter below</span>
         </div>
         <div class="table-wrap">
           <table class="data-table overlap-table" id="overlap-table"></table>
         </div>
       </div>
 
-      <div class="explorer-section">
+      <div class="explorer-section" id="explorer-section">
         <div class="subhead-row">
           <h3>Canonical App Directory</h3>
           <span class="mono hint-text" id="explorer-count-label"></span>
         </div>
+
+        <div id="overlap-active-filter" class="active-coord-banner" hidden></div>
 
         <div class="filter-bar">
           <input type="search" id="filter-search" class="text-input" placeholder="Search app, vendor, or domain (e.g., Phreesia, Luma, abridge.com)..." />
@@ -200,7 +231,7 @@
           </select>
           <label class="checkbox-inline">
             <input type="checkbox" id="filter-hide-noise" checked />
-            Hide T0 Non-API Noise
+            Hide <span class="mono">T0</span> Non-API Noise
           </label>
           <button id="filter-reset" class="ghost-btn">Reset</button>
         </div>
@@ -301,7 +332,7 @@
         <button type="button" id="about-close-btn" class="modal-close" aria-label="Close About Modal">&times;</button>
       </div>
 
-      <h2 id="about-modal-title">EHR API Marketplace Depth</h2>
+      <h2 id="about-modal-title">EHR API Marketplace Spelunking</h2>
 
       <div class="about-credits">
         <div class="about-credit-row">
@@ -353,23 +384,30 @@
 Build a verifiable, data-driven comparison tool measuring the true depth of EHR API marketplaces—not raw marketing tile counts—using primary technical &amp; regulatory sources (backing marketplace JSON/GraphQL/Coveo/Aura APIs with SHA-256 hashes, ASTP/ONC CHPL §170.315(g)(10), Lantern endpoints, live FHIR R4 /metadata &amp; SMART config, and §170.404 commercial disclosures), cross-EHR entity resolution, an evidence-backed Integration Depth Rubric (T0–T3 &amp; U), async URL liveness audits, and a pytest verification suite.
 
 Key Iterative Refinements:
-1. Started with a fixed 9-vendor baseline cohort (Epic, athenahealth, Oracle Health, eClinicalWorks, NextGen, Veradigm, ModMed, Netsmart, PointClickCare).
-2. Published publicly to GitHub &amp; deployed live via GitHub Pages.
-3. Expanded with Tier 1 &amp; Tier 2 US EHRs to a 20-vendor cohort adding MEDITECH, Altera Digital Health, Greenway Health, AdvancedMD, Elation Health, MatrixCare, TruBridge, DrChrono, Tebra, CompuGroup Medical US (CGM), and WellSky—honestly marking gated/bot-challenged portals and ONC-exempt post-acute EHRs.
-4. Added light/dark theme toggle, Commercial Friction scoring definition, Creative Commons Attribution 4.0 (CC BY 4.0) license, and [about] modal.</pre>
+1. Built fixed 9-vendor baseline cohort &amp; deployed live via GitHub Pages.
+2. Expanded with Tier 1 &amp; Tier 2 US EHRs to a 20-vendor cohort—honestly marking gated portals and ONC-exempt post-acute EHRs.
+3. Added light/dark theme toggle, Commercial Friction scoring definition, Creative Commons Attribution 4.0 (CC BY 4.0) license, and [about] modal.
+4. Rebranded as "EHR API Marketplace Spelunking" with karst cave expedition visuals &amp; favicons, slashed-zero IBM Plex Mono typography for T0–T3, right-hand sticky Scorecard inspector with collapsible columns, and exact 1:1 coordinate drill-downs on both the Heatmap and Pairwise Overlap Matrix.</pre>
         </div>
       </details>
     </div>
   </div>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Methodology &amp; Provenance:</strong> Every count is derived from archived raw JSON/HTML responses with SHA-256 hashes and verified against ASTP/ONC CHPL, Lantern, and a 25-app multi-EHR canary test suite. Gated or undisclosed catalogs are labeled explicitly rather than inferred.
-        &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+    <div class="container footer-grid">
+      <div class="footer-col-main">
+        <p class="footer-methodology">
+          <strong>Methodology &amp; Provenance:</strong> Every count is derived from archived raw JSON/HTML responses with SHA-256 hashes and verified against ASTP/ONC CHPL, Lantern, and a 25-app multi-EHR canary test suite. Gated or undisclosed catalogs are labeled explicitly rather than inferred.
+          &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+          &middot; <button type="button" id="footer-about-btn" class="footer-link-btn">[about]</button>
+        </p>
+        <div class="mono footer-stats-line" id="footer-stats"></div>
       </div>
-      <div class="footer-right">
-        <span class="mono" id="footer-stats"></span>
+
+      <div class="audit-meta footer-audit-meta" id="footer-audit-meta">
+        <div class="meta-row"><span class="meta-label">Snapshot UTC</span><span class="mono" id="meta-generated">—</span></div>
+        <div class="meta-row"><span class="meta-label">Regulatory Baseline</span><span>ASTP/ONC CHPL &amp; Lantern + Live FHIR</span></div>
+        <div class="meta-row"><span class="meta-label">Provenance</span><span>100% SHA-256 archived payloads</span></div>
       </div>
     </div>
   </footer>

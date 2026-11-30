@@ -1,6 +1,6 @@
-# EHR API Marketplace Depth — 20-Vendor Primary-Source Comparison
+# EHR API Marketplace Spelunking
 
-A verifiable, primary-source pipeline and comparison web application measuring real EHR API ecosystem depth across a 20-vendor US EHR cohort spanning acute hospitals (**Epic, Oracle Health (Cerner), MEDITECH, Altera Digital Health, TruBridge**), ambulatory & specialty (**athenahealth, eClinicalWorks, NextGen Healthcare, Veradigm, Greenway Health, AdvancedMD, ModMed, Elation Health, DrChrono, Tebra, CompuGroup Medical US**), and behavioral health / post-acute care (**PointClickCare, MatrixCare, Netsmart, WellSky**).
+A verifiable, primary-source cave survey and comparison web application measuring real subterranean EHR API ecosystem depth across a 20-vendor US EHR cohort spanning acute hospitals (**Epic, Oracle Health (Cerner), MEDITECH, Altera Digital Health, TruBridge**), ambulatory & specialty (**athenahealth, eClinicalWorks, NextGen Healthcare, Veradigm, Greenway Health, AdvancedMD, ModMed, Elation Health, DrChrono, Tebra, CompuGroup Medical US**), and behavioral health / post-acute care (**PointClickCare, MatrixCare, Netsmart, WellSky**).
 
 **Live site:** [muhammadc.github.io/ehr-marketplace-depth](https://muhammadc.github.io/ehr-marketplace-depth/)
 

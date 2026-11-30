@@ -1,16 +1,24 @@
-/* EHR API Marketplace Depth — Interactive 4-View Comparison Client */
+/* EHR API Marketplace Spelunking — Interactive 4-View Cave Survey Client */
 (() => {
   "use strict";
 
+  const DEAD_STATUSES = new Set(["dead_4xx", "dead_5xx", "dns_or_conn_error"]);
+  const VERIFIED_TIERS = new Set(["T1", "T2", "T3"]);
+
   const state = {
     data: null,
+    allObservations: [],
     activeView: "scorecard",
     scorecardSort: "verified_api",
+    scorecardExpandedCols: false,
     selectedVendorId: null,
     heatmapMetric: "verified_api",
+    heatmapSelection: null, // { vendorId, catId, search, page, pageSize }
+    overlapSelection: null, // { va, vb }
     explorer: {
       search: "",
       vendor: "",
+      pair: null, // [va, vb] for exact pairwise intersection
       category: "",
       scope: "all",
       tier: "",
@@ -28,6 +36,8 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  const isDarkTheme = () => document.documentElement.getAttribute("data-theme") === "dark";
+
   const vendorNameMap = () => {
     const m = {};
     for (const v of state.data.vendors) m[v.vendor_id] = v.display_name;
@@ -40,13 +50,21 @@
     return m;
   };
 
+  const shortVendorLabel = (name) =>
+    name
+      .replace(" (Cerner)", "")
+      .replace(" (CPSI)", "")
+      .replace(" (Kareo)", "")
+      .replace(" Digital Health", "")
+      .replace(" Healthcare", "")
+      .replace(" Health", "")
+      .replace("CompuGroup Medical US", "CGM US");
+
   function coverageBadge(status) {
     if (status === "complete_public") return '<span class="badge badge-complete">Complete Public</span>';
     if (status === "partial_gated") return '<span class="badge badge-partial">Partial / Gated</span>';
     return '<span class="badge badge-gated">Gated Unavailable</span>';
   }
-
-  const isDarkTheme = () => document.documentElement.getAttribute("data-theme") === "dark";
 
   function frictionBadge(level) {
     if (level === "Low") {
@@ -67,18 +85,25 @@
     return `<span class="badge badge-gated">${esc(status)}</span>`;
   }
 
+  function metricLabel(metric) {
+    if (metric === "verified_api") return "Verified API (T1–T3)";
+    if (metric === "adjusted_live") return "Adjusted Live SW";
+    return "Raw Listings";
+  }
+
   // ---------------- HEADER & KPI STRIP ----------------
   function renderHeader() {
     const s = state.data.summary;
-    document.getElementById("meta-generated").textContent = state.data.generated_at;
+    const metaGen = document.getElementById("meta-generated");
+    if (metaGen) metaGen.textContent = state.data.generated_at;
     document.getElementById("footer-stats").textContent =
       `${fmt(s.total_raw_observations)} observations · ${fmt(s.total_canonical_entities)} canonical entities · ${s.vendor_count} EHRs`;
 
     const kpis = [
       { label: "Raw Observations", value: fmt(s.total_raw_observations), sub: `Across all ${s.vendor_count} EHR portals` },
-      { label: "Adj. Live SW Apps", value: fmt(s.total_adjusted_live_apps), sub: "Excl. T0 services & dead URLs" },
-      { label: "Verified API (T1–T3)", value: fmt(s.total_verified_api_live_apps), sub: "Backed by API evidence" },
-      { label: "T0 Directory Noise", value: fmt(s.total_non_api_noise), sub: "Services, consulting, hardware" },
+      { label: "Adj. Live SW Apps", value: fmt(s.total_adjusted_live_apps), subHtml: 'Excl. <span class="mono">T0</span> debris &amp; dead URLs' },
+      { labelHtml: 'Verified API (<span class="mono">T1–T3</span>)', value: fmt(s.total_verified_api_live_apps), sub: "Backed by API evidence" },
+      { labelHtml: '<span class="mono">T0</span> Surface Noise', value: fmt(s.total_non_api_noise), sub: "Services, consulting, hardware" },
       { label: "Canonical Entities", value: fmt(s.total_canonical_entities), sub: "Cross-EHR resolved apps" },
       { label: "Multi-EHR Apps", value: fmt(s.multi_ehr_canonical_entities), sub: "Software spanning ≥ 2 EHRs" },
     ];
@@ -86,26 +111,16 @@
       .map(
         (k) => `
         <div class="kpi-card">
-          <div class="kpi-label">${esc(k.label)}</div>
+          <div class="kpi-label">${k.labelHtml || esc(k.label)}</div>
           <div class="kpi-value">${esc(k.value)}</div>
-          <div class="kpi-sub">${esc(k.sub)}</div>
+          <div class="kpi-sub">${k.subHtml || esc(k.sub)}</div>
         </div>`
       )
       .join("");
   }
 
-  const shortVendorLabel = (name) =>
-    name
-      .replace(" (Cerner)", "")
-      .replace(" (CPSI)", "")
-      .replace(" (Kareo)", "")
-      .replace(" Digital Health", "")
-      .replace(" Healthcare", "")
-      .replace(" Health", "")
-      .replace("CompuGroup Medical US", "CGM US");
-
-  // ---------------- VIEW 1: SCORECARD ----------------
-  function renderScorecard() {
+  // ---------------- VIEW 1: SCORECARD (SPLIT LAYOUT + COLLAPSIBLE COLUMNS) ----------------
+  function getSortedVendors() {
     const vendors = [...state.data.vendors];
     const sortKey = state.scorecardSort;
     vendors.sort((a, b) => {
@@ -119,6 +134,25 @@
       if (sortKey === "fhir_write") return (b.api_capabilities.fhir_write_resource_count || 0) - (a.api_capabilities.fhir_write_resource_count || 0);
       return 0;
     });
+    return vendors;
+  }
+
+  function renderScorecard() {
+    const vendors = getSortedVendors();
+    if (!state.selectedVendorId && vendors.length > 0) {
+      state.selectedVendorId = vendors[0].vendor_id;
+    }
+
+    const table = document.getElementById("scorecard-table");
+    if (table) {
+      table.classList.toggle("is-compact", !state.scorecardExpandedCols);
+    }
+    const colsBtn = document.getElementById("scorecard-cols-toggle");
+    if (colsBtn) {
+      colsBtn.textContent = state.scorecardExpandedCols ? "− Compact Columns" : "+ Expand Columns";
+      colsBtn.setAttribute("aria-expanded", String(state.scorecardExpandedCols));
+      colsBtn.classList.toggle("is-active", state.scorecardExpandedCols);
+    }
 
     const tbody = document.getElementById("scorecard-tbody");
     tbody.innerHTML = vendors
@@ -134,12 +168,6 @@
             <div class="vendor-cell-name">${esc(v.display_name)}</div>
             <div class="vendor-cell-sub">${esc(v.marketplace_name)}</div>
           </td>
-          <td class="num">${isGated ? "—" : fmt(m.raw_count)}</td>
-          <td class="num"><strong>${isGated ? "—" : fmt(m.adjusted_live_apps)}</strong></td>
-          <td class="num"><strong>${isGated ? "—" : fmt(m.verified_api_live_apps)}</strong></td>
-          <td class="num">${isGated ? "—" : fmt(m.non_api_noise)}</td>
-          <td class="num">${isGated ? "—" : fmt(m.liveness.dead)}</td>
-          <td class="num">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
           <td>
             ${
               isGated
@@ -157,6 +185,12 @@
                   </div>`
             }
           </td>
+          <td class="num"><strong>${isGated ? "—" : fmt(m.verified_api_live_apps)}</strong></td>
+          <td class="num sc-extra-col">${isGated ? "—" : fmt(m.raw_count)}</td>
+          <td class="num sc-extra-col"><strong>${isGated ? "—" : fmt(m.adjusted_live_apps)}</strong></td>
+          <td class="num sc-extra-col">${isGated ? "—" : fmt(m.non_api_noise)}</td>
+          <td class="num sc-extra-col">${isGated ? "—" : fmt(m.liveness.dead)}</td>
+          <td class="num sc-extra-col">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
           <td>${coverageBadge(v.coverage.coverage_status)}</td>
         </tr>`;
       })
@@ -164,10 +198,8 @@
 
     tbody.querySelectorAll("tr").forEach((tr) => {
       tr.addEventListener("click", () => {
-        const vid = tr.dataset.vendor;
-        state.selectedVendorId = state.selectedVendorId === vid ? null : vid;
+        state.selectedVendorId = tr.dataset.vendor;
         renderScorecard();
-        renderVendorDrawer();
       });
     });
 
@@ -176,67 +208,115 @@
 
   function renderVendorDrawer() {
     const drawer = document.getElementById("vendor-detail-drawer");
-    if (!state.selectedVendorId) {
-      drawer.hidden = true;
-      return;
-    }
-    const v = state.data.vendors.find((x) => x.vendor_id === state.selectedVendorId);
+    if (!drawer) return;
+    const v = state.data.vendors.find((x) => x.vendor_id === state.selectedVendorId) || state.data.vendors[0];
     if (!v) return;
-    drawer.hidden = false;
+    const m = v.metrics;
+    const isGated = v.coverage.coverage_status === "gated_unavailable";
+
     drawer.innerHTML = `
-      <div class="drawer-header">
-        <div>
-          <h3>${esc(v.display_name)} &mdash; ${esc(v.marketplace_name)}</h3>
-          <div class="vendor-cell-sub">${esc(v.legal_name)} &middot; ${esc(v.primary_segment)}</div>
+      <div class="side-panel-kicker">
+        <span>Vendor Survey Dossier</span>
+        <span class="hint-text">Click any row</span>
+      </div>
+      <h3 class="side-panel-title">${esc(v.display_name)}</h3>
+      <div class="vendor-cell-sub">${esc(v.marketplace_name)} &middot; ${esc(v.primary_segment)}</div>
+
+      <div class="side-panel-actions">
+        <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Open Marketplace &nearr;</a>
+        ${
+          isGated
+            ? ""
+            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.raw_count)} Apps &rarr;</button>`
+        }
+      </div>
+
+      <div class="side-metrics-grid">
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Raw</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.raw_count)}</div>
         </div>
-        <div class="controls-inline">
-          <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn" style="display:inline-flex;align-items:center;">Open Marketplace &nearr;</a>
-          <button class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(v.metrics.raw_count)} Apps &rarr;</button>
-          <button class="ghost-btn" id="drawer-close-btn">Close</button>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Adj. Live</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.adjusted_live_apps)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Verified API</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.verified_api_live_apps)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label"><span class="mono">T0</span> Noise</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.non_api_noise)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Dead URLs</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.liveness.dead)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Multi / Excl</div>
+          <div class="side-metric-val">${isGated ? "—" : `${fmt(m.multi_ehr_apps)}/${fmt(m.exclusive_apps)}`}</div>
         </div>
       </div>
-      <div class="drawer-grid">
-        <div class="drawer-col">
-          <h4>Crawl Manifest &amp; Completeness</h4>
-          <p><strong>Capture Method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
-          <p><strong>Reconciliation:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
-          <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
-          <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
-        </div>
-        <div class="drawer-col">
-          <h4>Blind-Spot &amp; Gate Disclosures</h4>
-          <p>${coverageBadge(v.coverage.coverage_status)}</p>
-          <p>${esc(v.coverage.gate_notes)}</p>
-          <p><strong>External Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (<em>${esc(v.commercial_terms.published_benchmark_source)}</em>)</p>
-        </div>
-        <div class="drawer-col">
-          <h4>Primary Technical Sources</h4>
-          <p><strong>Developer Portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
-          <p><strong>&sect; 170.404 Disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API Terms &amp; Fees</a></p>
-          <p><strong>Live FHIR Probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
-          <p><strong>URL Liveness:</strong> Live ${fmt(v.metrics.liveness.live)} &middot; Dead ${fmt(v.metrics.liveness.dead)} &middot; No Public URL ${fmt(v.metrics.liveness.no_url)}</p>
-        </div>
+
+      <div class="side-section">
+        <h4>Crawl Manifest &amp; Reconciliation</h4>
+        <p><strong>Capture Method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
+        <p><strong>Reconciled:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
+        <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
+        <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
+      </div>
+
+      <div class="side-section">
+        <h4>Blind-Spot &amp; Gate Disclosures</h4>
+        <p>${coverageBadge(v.coverage.coverage_status)}</p>
+        <p>${esc(v.coverage.gate_notes)}</p>
+        <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (<em>${esc(v.commercial_terms.published_benchmark_source)}</em>)</p>
+      </div>
+
+      <div class="side-section">
+        <h4>Primary Technical Sources</h4>
+        <p><strong>Developer Portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
+        <p><strong>&sect; 170.404 Disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API Terms &amp; Fees &nearr;</a></p>
+        <p><strong>Live FHIR Probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
+        <p><strong>URL Liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No Public URL ${fmt(m.liveness.no_url)}</p>
       </div>
     `;
-    document.getElementById("drawer-close-btn").onclick = () => {
-      state.selectedVendorId = null;
-      renderScorecard();
-    };
-    document.getElementById("drawer-explore-btn").onclick = () => {
-      state.explorer.vendor = v.vendor_id;
-      state.explorer.category = "";
-      state.explorer.page = 1;
-      switchView("overlap");
-      syncExplorerInputs();
-      renderExplorer();
-    };
+
+    const exploreBtn = document.getElementById("drawer-explore-btn");
+    if (exploreBtn) {
+      exploreBtn.onclick = () => {
+        state.overlapSelection = null;
+        state.explorer.pair = null;
+        state.explorer.vendor = v.vendor_id;
+        state.explorer.category = "";
+        state.explorer.scope = "all";
+        state.explorer.hideNoise = false;
+        state.explorer.page = 1;
+        switchView("overlap");
+        syncExplorerInputs();
+        renderOverlapMatrix();
+        renderExplorer();
+      };
+    }
   }
 
-  // ---------------- VIEW 2: UNIFIED CATEGORY HEATMAP ----------------
+  // ---------------- VIEW 2: UNIFIED CATEGORY HEATMAP + INLINE DRILL-DOWN ----------------
+  function getHeatmapCellObservations(vendorId, catId, metric) {
+    return state.allObservations.filter((item) => {
+      const o = item.obs;
+      if (o.v !== vendorId || o.c !== catId) return false;
+      if (metric === "raw") return true;
+      if (o.svc || DEAD_STATUSES.has(o.liv)) return false;
+      if (metric === "adjusted_live") return true;
+      return VERIFIED_TIERS.has(o.t);
+    });
+  }
+
   function renderHeatmap() {
     const vendors = state.data.vendors;
     const metric = state.heatmapMetric;
     const hm = state.data.heatmap;
+    const sel = state.heatmapSelection;
 
     let maxVal = 1;
     for (const cat of state.data.taxonomy) {
@@ -264,21 +344,22 @@
             const bg =
               val === 0
                 ? dark
-                  ? "#12171d"
-                  : "#faf9f6"
+                  ? "#11161c"
+                  : "#f8f5ee"
                 : dark
-                ? `rgba(43, 181, 181, ${(0.14 + intensity * 0.72).toFixed(2)})`
+                ? `rgba(46, 196, 182, ${(0.15 + intensity * 0.72).toFixed(2)})`
                 : `rgba(15, 107, 107, ${(0.1 + intensity * 0.78).toFixed(2)})`;
             const fg = dark
               ? val === 0
-                ? "#5c6876"
+                ? "#5b6775"
                 : intensity > 0.62
-                ? "#0b1116"
-                : "#eceae4"
+                ? "#091014"
+                : "#eeeae1"
               : intensity > 0.55
               ? "#ffffff"
-              : "#14191f";
-            return `<td class="hm-cell" data-vendor="${esc(v.vendor_id)}" data-cat="${esc(cat.id)}" style="background:${bg};color:${fg}" title="${esc(v.display_name)} · ${esc(cat.label)}: ${val}">${val}</td>`;
+              : "#191714";
+            const isSel = sel && sel.vendorId === v.vendor_id && sel.catId === cat.id;
+            return `<td class="hm-cell${isSel ? " hm-selected" : ""}" data-vendor="${esc(v.vendor_id)}" data-cat="${esc(cat.id)}" style="background:${bg};color:${fg}" title="${esc(v.display_name)} · ${esc(cat.label)}: ${val} (${metricLabel(metric)}) — Click to inspect listings">${val}</td>`;
           })
           .join("");
         const rowSum = vendors.reduce((acc, v) => acc + (((hm[cat.id] || {})[v.vendor_id] || {})[metric] || 0), 0);
@@ -308,13 +389,167 @@
 
     tbl.querySelectorAll(".hm-cell[data-vendor]").forEach((cell) => {
       cell.addEventListener("click", () => {
-        state.explorer.vendor = cell.dataset.vendor;
-        state.explorer.category = cell.dataset.cat;
-        state.explorer.hideNoise = cell.dataset.cat !== "services_consulting_other";
-        state.explorer.page = 1;
-        switchView("overlap");
-        syncExplorerInputs();
-        renderExplorer();
+        state.heatmapSelection = {
+          vendorId: cell.dataset.vendor,
+          catId: cell.dataset.cat,
+          search: "",
+          page: 1,
+          pageSize: 25,
+        };
+        renderHeatmap();
+        const panel = document.getElementById("heatmap-drilldown");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    renderHeatmapDrilldown();
+  }
+
+  function renderHeatmapDrilldown() {
+    const panel = document.getElementById("heatmap-drilldown");
+    if (!panel) return;
+    const sel = state.heatmapSelection;
+    if (!sel) {
+      panel.hidden = true;
+      return;
+    }
+
+    const vmap = vendorNameMap();
+    const cmap = categoryNameMap();
+    const metric = state.heatmapMetric;
+    const allMatching = getHeatmapCellObservations(sel.vendorId, sel.catId, metric);
+    const q = (sel.search || "").trim().toLowerCase();
+    const filtered = q
+      ? allMatching.filter((item) => {
+          const hay = `${item.obs.n} ${item.app.name} ${item.app.dom || ""} ${item.obs.ev || ""}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : allMatching;
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / sel.pageSize));
+    if (sel.page > totalPages) sel.page = totalPages;
+    const start = (sel.page - 1) * sel.pageSize;
+    const slice = filtered.slice(start, start + sel.pageSize);
+
+    panel.hidden = false;
+    panel.innerHTML = `
+      <div class="drilldown-header">
+        <div>
+          <div class="drilldown-title-row">
+            <h3>${esc(vmap[sel.vendorId] || sel.vendorId)} &middot; ${esc(cmap[sel.catId] || sel.catId)}</h3>
+            <span class="badge badge-complete mono">${fmt(allMatching.length)} exact listings</span>
+            <span class="badge badge-neutral">${esc(metricLabel(metric))}</span>
+          </div>
+          <div class="hint-text" style="margin-top:4px;">
+            Showing exact marketplace observations counted in this coordinate cell. Click any row to open its full SHA-256 provenance modal.
+          </div>
+        </div>
+        <div class="controls-inline">
+          <input type="search" id="hm-dd-search" class="text-input" style="min-width:200px;height:32px;" placeholder="Filter these ${fmt(allMatching.length)} listings..." value="${esc(sel.search)}" />
+          <button type="button" id="hm-dd-close" class="ghost-btn" style="height:32px;">Close &times;</button>
+        </div>
+      </div>
+
+      ${
+        total === 0
+          ? `<div class="hint-text" style="padding:18px 0;text-align:center;">No listings match this coordinate under <strong>${esc(metricLabel(metric))}</strong>${q ? ` and search "${esc(q)}"` : ""}. Try switching to <em>Adjusted Live SW</em> or <em>Raw Listings</em> above.</div>`
+          : `
+      <div class="table-wrap">
+        <table class="data-table drilldown-table">
+          <thead>
+            <tr>
+              <th>Marketplace Listing</th>
+              <th>Primary Domain</th>
+              <th>Depth</th>
+              <th>Depth Evidence</th>
+              <th>Link Status</th>
+              <th>Links</th>
+            </tr>
+          </thead>
+          <tbody id="hm-dd-tbody">
+            ${slice
+              .map(
+                (item) => `
+              <tr data-cid="${esc(item.app.id)}">
+                <td>
+                  <strong>${esc(item.obs.n)}</strong>
+                  ${item.app.ec >= 2 ? `<span class="ehr-chip" style="margin-left:6px;">${item.app.ec} EHRs</span>` : ""}
+                </td>
+                <td class="mono">${
+                  item.app.dom
+                    ? `<a href="https://${esc(item.app.dom)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(item.app.dom)}</a>`
+                    : '<span class="hint-text">—</span>'
+                }</td>
+                <td><span class="tier-pill ${esc(item.obs.t)}">${esc(item.obs.t)}</span></td>
+                <td style="max-width:340px;font-size:12px;color:var(--ink-secondary);">${esc(item.obs.ev)}</td>
+                <td>${livenessBadge(item.obs.liv)}</td>
+                <td style="white-space:nowrap;font-size:12px;">
+                  ${item.obs.lu ? `<a href="${esc(item.obs.lu)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Listing &nearr;</a>` : ""}
+                </td>
+              </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-bar">
+        <div class="mono">Showing ${start + 1}&ndash;${Math.min(total, start + sel.pageSize)} of ${fmt(total)} matching listings</div>
+        <div class="controls-inline">
+          <button type="button" class="ghost-btn" id="hm-dd-prev" ${sel.page <= 1 ? "disabled" : ""}>&larr; Prev</button>
+          <span class="mono">Page ${sel.page} / ${totalPages}</span>
+          <button type="button" class="ghost-btn" id="hm-dd-next" ${sel.page >= totalPages ? "disabled" : ""}>Next &rarr;</button>
+        </div>
+      </div>`
+      }
+    `;
+
+    const searchInput = document.getElementById("hm-dd-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        state.heatmapSelection.search = e.target.value;
+        state.heatmapSelection.page = 1;
+        renderHeatmapDrilldown();
+        const fresh = document.getElementById("hm-dd-search");
+        if (fresh) {
+          fresh.focus();
+          fresh.setSelectionRange(fresh.value.length, fresh.value.length);
+        }
+      });
+    }
+
+    const closeBtn = document.getElementById("hm-dd-close");
+    if (closeBtn) {
+      closeBtn.onclick = () => {
+        state.heatmapSelection = null;
+        renderHeatmap();
+      };
+    }
+
+    const prevBtn = document.getElementById("hm-dd-prev");
+    if (prevBtn) {
+      prevBtn.onclick = () => {
+        if (state.heatmapSelection.page > 1) {
+          state.heatmapSelection.page -= 1;
+          renderHeatmapDrilldown();
+        }
+      };
+    }
+
+    const nextBtn = document.getElementById("hm-dd-next");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        if (state.heatmapSelection.page < totalPages) {
+          state.heatmapSelection.page += 1;
+          renderHeatmapDrilldown();
+        }
+      };
+    }
+
+    panel.querySelectorAll("#hm-dd-tbody tr").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const app = state.data.canonical_apps.find((a) => a.id === tr.dataset.cid);
+        if (app) openAppModal(app);
       });
     });
   }
@@ -324,6 +559,8 @@
     const vendors = state.data.vendors;
     const mat = state.data.overlap_matrix;
     const dark = isDarkTheme();
+    const osel = state.overlapSelection;
+
     let maxOff = 1;
     for (const a of vendors) {
       for (const b of vendors) {
@@ -345,26 +582,30 @@
               return `<td class="hint-text" title="Unobservable due to marketplace gate">—</td>`;
             }
             const val = ((mat[a.vendor_id] || {})[b.vendor_id]) || 0;
+            const isSel =
+              osel &&
+              ((osel.va === a.vendor_id && osel.vb === b.vendor_id) ||
+                (osel.va === b.vendor_id && osel.vb === a.vendor_id));
             if (a.vendor_id === b.vendor_id) {
-              return `<td class="overlap-diag mono">${fmt(val)}</td>`;
+              return `<td class="overlap-diag mono${isSel ? " overlap-selected" : ""}" data-va="${esc(a.vendor_id)}" data-vb="${esc(b.vendor_id)}" title="${esc(a.display_name)}: ${val} unique canonical software entities — Click to filter below">${fmt(val)}</td>`;
             }
             const alpha = val === 0 ? 0 : (0.1 + (val / maxOff) * 0.65).toFixed(2);
             const bg =
               val === 0
                 ? "transparent"
                 : dark
-                ? `rgba(43, 181, 181, ${alpha})`
+                ? `rgba(46, 196, 182, ${alpha})`
                 : `rgba(15, 107, 107, ${alpha})`;
             const fg = dark
               ? val === 0
-                ? "#5c6876"
+                ? "#5b6775"
                 : val / maxOff > 0.62
-                ? "#0b1116"
-                : "#eceae4"
+                ? "#091014"
+                : "#eeeae1"
               : val / maxOff > 0.6
               ? "#fff"
-              : "#14191f";
-            return `<td class="overlap-pair" data-va="${esc(a.vendor_id)}" style="background:${bg};color:${fg}" title="${esc(a.display_name)} ∩ ${esc(b.display_name)}: ${val} shared apps">${val}</td>`;
+              : "#191714";
+            return `<td class="overlap-pair${isSel ? " overlap-selected" : ""}" data-va="${esc(a.vendor_id)}" data-vb="${esc(b.vendor_id)}" style="background:${bg};color:${fg}" title="${esc(a.display_name)} ∩ ${esc(b.display_name)}: ${val} shared apps — Click to filter directory">${val}</td>`;
           })
           .join("");
         return `<tr><td>${esc(a.display_name)}</td>${cells}</tr>`;
@@ -373,13 +614,30 @@
 
     const tbl = document.getElementById("overlap-table");
     tbl.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
-    tbl.querySelectorAll(".overlap-pair").forEach((td) => {
+
+    tbl.querySelectorAll("td[data-va][data-vb]").forEach((td) => {
       td.addEventListener("click", () => {
-        state.explorer.vendor = td.dataset.va;
-        state.explorer.scope = "multi";
+        const va = td.dataset.va;
+        const vb = td.dataset.vb;
+        state.overlapSelection = { va, vb };
+        state.explorer.search = "";
+        state.explorer.category = "";
+        state.explorer.tier = "";
+        state.explorer.scope = "all";
+        state.explorer.hideNoise = true;
         state.explorer.page = 1;
+        if (va === vb) {
+          state.explorer.pair = null;
+          state.explorer.vendor = va;
+        } else {
+          state.explorer.pair = [va, vb];
+          state.explorer.vendor = "";
+        }
         syncExplorerInputs();
+        renderOverlapMatrix();
         renderExplorer();
+        const sec = document.getElementById("explorer-section");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
   }
@@ -418,7 +676,11 @@
 
     const filtered = state.data.canonical_apps.filter((app) => {
       if (f.hideNoise && app.svc) return false;
-      if (f.vendor && !app.ehrs.includes(f.vendor)) return false;
+      if (f.pair) {
+        if (!app.ehrs.includes(f.pair[0]) || !app.ehrs.includes(f.pair[1])) return false;
+      } else if (f.vendor && !app.ehrs.includes(f.vendor)) {
+        return false;
+      }
       if (f.category && app.cat !== f.category) return false;
       if (f.scope === "multi" && app.ec < 2) return false;
       if (f.scope === "exclusive" && app.ec !== 1) return false;
@@ -431,6 +693,48 @@
     });
 
     const total = filtered.length;
+    const banner = document.getElementById("overlap-active-filter");
+    if (banner) {
+      if (f.pair) {
+        banner.hidden = false;
+        banner.innerHTML = `
+          <div>
+            <strong>Filtered to Overlap Coordinate:</strong>
+            ${esc(vmap[f.pair[0]] || f.pair[0])} &cap; ${esc(vmap[f.pair[1]] || f.pair[1])}
+            &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> canonical software apps listed on both EHRs
+          </div>
+          <button type="button" class="ghost-btn" id="clear-pair-btn" style="height:30px;">Clear Coordinate &times;</button>
+        `;
+        document.getElementById("clear-pair-btn").onclick = () => {
+          state.overlapSelection = null;
+          state.explorer.pair = null;
+          state.explorer.page = 1;
+          renderOverlapMatrix();
+          renderExplorer();
+        };
+      } else if (state.overlapSelection && state.overlapSelection.va === state.overlapSelection.vb) {
+        const va = state.overlapSelection.va;
+        banner.hidden = false;
+        banner.innerHTML = `
+          <div>
+            <strong>Filtered to Diagonal Coordinate:</strong>
+            ${esc(vmap[va] || va)} &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> unique canonical software entities
+          </div>
+          <button type="button" class="ghost-btn" id="clear-pair-btn" style="height:30px;">Clear Coordinate &times;</button>
+        `;
+        document.getElementById("clear-pair-btn").onclick = () => {
+          state.overlapSelection = null;
+          state.explorer.vendor = "";
+          state.explorer.page = 1;
+          syncExplorerInputs();
+          renderOverlapMatrix();
+          renderExplorer();
+        };
+      } else {
+        banner.hidden = true;
+      }
+    }
+
     const totalPages = Math.max(1, Math.ceil(total / f.pageSize));
     if (f.page > totalPages) f.page = totalPages;
     const start = (f.page - 1) * f.pageSize;
@@ -605,7 +909,6 @@
       })
       .join("");
 
-    // Render Phase 3 Canary & Verification Summary Cards
     const canaries = (state.data.audits.canary && state.data.audits.canary.results) || [];
     const multiCanaries = canaries.filter((c) => c.matched_ehrs.length >= 2);
     const mergedCleanly = multiCanaries.filter((c) => c.single_canonical_resolved).length;
@@ -671,7 +974,7 @@
           <li><span><span class="tier-pill T2">T2</span> Bidirectional / Write API</span><span>Write/update APIs, Epic prodClientId, athena/Veradigm/Altera/DrChrono/PCC APIs</span></li>
           <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway read-only FHIR tracks, PCC Network Partners, USCDI/HIE</span></li>
           <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/MatrixCare/MEDITECH)</span></li>
-          <li><span><span class="tier-pill T0">T0</span> Non-API / Service Noise</span><span>Consulting, Epic Supply Shop, PCC Business Partners, hardware, legacy-only</span></li>
+          <li><span><span class="tier-pill T0">T0</span> Non-API / Surface Noise</span><span>Consulting, Epic Supply Shop, PCC Business Partners, hardware, legacy-only</span></li>
           <li><span><strong>Completeness Reconciliation</strong></span><span>100% match on all non-gated portals (<code>retrieved == reported</code>)</span></li>
           <li><span><strong>Provenance &amp; Immutability</strong></span><span>100% rows carry primary source URL, SHA-256 hash &amp; UTC timestamp</span></li>
         </ul>
@@ -739,11 +1042,11 @@
     }
 
     const aboutTrigger = document.getElementById("about-trigger-btn");
-    const headerAbout = document.getElementById("header-about-btn");
+    const footerAbout = document.getElementById("footer-about-btn");
     const aboutClose = document.getElementById("about-close-btn");
     const aboutBackdrop = document.getElementById("about-modal-backdrop");
     if (aboutTrigger) aboutTrigger.addEventListener("click", () => openAboutModal(false));
-    if (headerAbout) headerAbout.addEventListener("click", () => openAboutModal(false));
+    if (footerAbout) footerAbout.addEventListener("click", () => openAboutModal(false));
     if (aboutClose) aboutClose.addEventListener("click", closeAboutModal);
     if (aboutBackdrop) {
       aboutBackdrop.addEventListener("click", (e) => {
@@ -776,21 +1079,36 @@
       renderScorecard();
     });
 
+    const colsToggle = document.getElementById("scorecard-cols-toggle");
+    if (colsToggle) {
+      colsToggle.addEventListener("click", () => {
+        state.scorecardExpandedCols = !state.scorecardExpandedCols;
+        renderScorecard();
+      });
+    }
+
     document.querySelectorAll("[data-hm-metric]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.heatmapMetric = btn.dataset.hmMetric;
         document.querySelectorAll("[data-hm-metric]").forEach((b) => b.classList.toggle("active", b === btn));
+        if (state.heatmapSelection) state.heatmapSelection.page = 1;
         renderHeatmap();
       });
     });
 
     const onFilterChange = () => {
+      const prevVendor = state.explorer.vendor;
       state.explorer.search = document.getElementById("filter-search").value;
       state.explorer.vendor = document.getElementById("filter-vendor").value;
       state.explorer.category = document.getElementById("filter-category").value;
       state.explorer.scope = document.getElementById("filter-scope").value;
       state.explorer.tier = document.getElementById("filter-tier").value;
       state.explorer.hideNoise = document.getElementById("filter-hide-noise").checked;
+      if (state.explorer.vendor !== prevVendor) {
+        state.explorer.pair = null;
+        state.overlapSelection = null;
+        renderOverlapMatrix();
+      }
       state.explorer.page = 1;
       renderExplorer();
     };
@@ -801,8 +1119,10 @@
     });
 
     document.getElementById("filter-reset").addEventListener("click", () => {
-      state.explorer = { search: "", vendor: "", category: "", scope: "all", tier: "", hideNoise: true, page: 1, pageSize: 50 };
+      state.overlapSelection = null;
+      state.explorer = { search: "", vendor: "", pair: null, category: "", scope: "all", tier: "", hideNoise: true, page: 1, pageSize: 50 };
       syncExplorerInputs();
+      renderOverlapMatrix();
       renderExplorer();
     });
 
@@ -824,6 +1144,13 @@
     try {
       const data = window.__EMBEDDED_DATASET__ || (await (await fetch("data/dataset.json")).json());
       state.data = data;
+      // Flatten observations once for instant 1:1 exact Heatmap coordinate drill-downs
+      state.allObservations = [];
+      for (const app of data.canonical_apps) {
+        for (const obs of app.obs) {
+          state.allObservations.push({ app, obs });
+        }
+      }
       document.getElementById("loading-banner").hidden = true;
       renderHeader();
       populateExplorerSelects();

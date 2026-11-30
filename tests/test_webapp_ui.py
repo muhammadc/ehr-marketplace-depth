@@ -1,4 +1,4 @@
-"""Playwright UI verification & screenshot capture for the Phase 4 comparison web app."""
+"""Playwright UI verification & screenshot capture for EHR API Marketplace Spelunking."""
 from __future__ import annotations
 
 import asyncio
@@ -43,29 +43,52 @@ async def verify_ui() -> None:
             await page.goto(url, wait_until="networkidle", timeout=20000)
             await page.wait_for_selector("#scorecard-tbody tr")
 
-            # 1. Verify View 1: Scorecard has all 20 vendors & drawer opens on click
+            # 1. Verify View 1: Scorecard split layout, right-side vendor panel immediately visible, collapsible columns
             sc_rows = await page.locator("#scorecard-tbody tr").count()
             assert sc_rows == 20, f"Expected 20 vendor rows in scorecard, got {sc_rows}"
-            await page.locator("#scorecard-tbody tr").first.click()
-            assert await page.locator("#vendor-detail-drawer").is_visible(), "Vendor provenance drawer did not open"
+            assert await page.locator("#vendor-detail-drawer").is_visible(), "Right-hand vendor survey panel should be visible immediately"
+            # Click second row (Epic) and confirm side panel updates
+            await page.locator("#scorecard-tbody tr").nth(1).click()
+            panel_title = await page.locator(".side-panel-title").inner_text()
+            assert panel_title.strip(), "Vendor side panel title empty"
+            # Verify audit-meta is in footer (not header)
+            assert await page.locator("footer #footer-audit-meta").count() == 1, "Audit metadata should be in footer"
+            assert await page.locator("header .audit-meta").count() == 0, "Audit metadata should not be in header"
+            assert await page.locator("header #header-about-btn").count() == 0, "[about] should be at bottom, not header"
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard.png"), full_page=False)
+            # Test column expand toggle
+            await page.click("#scorecard-cols-toggle")
+            is_compact = await page.evaluate("() => document.getElementById('scorecard-table').classList.contains('is-compact')")
+            assert not is_compact, "Expand Columns button should remove is-compact"
+            await page.click("#scorecard-cols-toggle")
 
-            # 2. Verify View 2: Unified Category Heatmap (14 categories x 20 vendors)
+            # 2. Verify View 2: Unified Category Heatmap + exact 1:1 inline coordinate drill-down
             await page.click("#tab-heatmap")
             await page.wait_for_selector("#heatmap-table tbody tr")
             hm_rows = await page.locator("#heatmap-table tbody tr").count()
             assert hm_rows == 14, f"Expected 14 category rows in heatmap, got {hm_rows}"
+            athena_pe = page.locator(".hm-cell[data-vendor='athenahealth'][data-cat='patient_engagement_intake']")
+            cell_num = int((await athena_pe.inner_text()).strip())
+            assert cell_num > 0, f"Expected >0 for athenahealth x patient_engagement_intake, got {cell_num}"
+            await athena_pe.click()
+            await page.wait_for_selector("#heatmap-drilldown:not([hidden])")
+            dd_text = await page.locator("#heatmap-drilldown").inner_text()
+            assert f"{cell_num:,} exact listings" in dd_text or f"{cell_num} exact listings" in dd_text, (
+                f"Heatmap drill-down count mismatch for cell {cell_num}: {dd_text[:200]}"
+            )
             await page.screenshot(path=str(AUDITS_DIR / "ui_02_heatmap.png"), full_page=False)
 
-            # 3. Verify View 3: Overlap & Explorer + Search + Modal drill-down
+            # 3. Verify View 3: Pairwise Overlap Matrix exact coordinate click + modal
             await page.click("#tab-overlap")
             await page.wait_for_selector("#overlap-table tbody tr")
             ov_rows = await page.locator("#overlap-table tbody tr").count()
             assert ov_rows == 20, f"Expected 20x20 overlap matrix rows, got {ov_rows}"
-            await page.fill("#filter-search", "Luma")
-            await page.wait_for_timeout(300)
-            exp_rows = await page.locator("#explorer-tbody tr").count()
-            assert exp_rows >= 1, "Expected Luma Health in canonical app explorer"
+            pair_cell = page.locator("td.overlap-pair[data-va='epic'][data-vb='athenahealth']")
+            pair_num = int((await pair_cell.inner_text()).strip())
+            await pair_cell.click()
+            await page.wait_for_selector("#overlap-active-filter:not([hidden])")
+            banner_text = await page.locator("#overlap-active-filter").inner_text()
+            assert f"{pair_num}" in banner_text, f"Overlap coordinate filter mismatch: expected {pair_num} in '{banner_text}'"
             await page.locator("#explorer-tbody tr").first.click()
             assert await page.locator("#app-modal-backdrop").is_visible(), "Provenance modal did not open"
             await page.screenshot(path=str(AUDITS_DIR / "ui_03_overlap_modal.png"), full_page=False)
@@ -79,19 +102,19 @@ async def verify_ui() -> None:
             assert await page.locator(".friction-legend").is_visible(), "Commercial Friction rubric bar not visible"
             await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
 
-            # 5. Verify Dark Mode toggle + Dark Mode Heatmap contrast
+            # 5. Verify Dark Mode toggle on Scorecard & Heatmap
             await page.click("#theme-toggle-btn")
             theme = await page.evaluate("() => document.documentElement.getAttribute('data-theme')")
             assert theme == "dark", f"Expected dark theme after toggle, got {theme}"
-            await page.click("#tab-heatmap")
+            await page.click("#tab-scorecard")
             await page.wait_for_timeout(200)
             await page.screenshot(path=str(AUDITS_DIR / "ui_05_dark_mode.png"), full_page=False)
 
-            # 6. Verify [about] Modal (Author/X, GitHub, CC BY 4.0, Google Antigravity)
+            # 6. Verify [about] Modal (Author/X, GitHub, CC BY 4.0, Google Antigravity, Spelunking title)
             await page.click("#about-trigger-btn")
             assert await page.locator("#about-modal-backdrop").is_visible(), "About modal did not open"
             about_text = await page.locator(".about-modal").inner_text()
-            for token in ("Muhammad C", "x.com/muhammadc", "CC BY 4.0", "Google Antigravity"):
+            for token in ("Spelunking", "Muhammad C", "x.com/muhammadc", "CC BY 4.0", "Google Antigravity"):
                 assert token in about_text, f"Missing expected token in About modal: {token}"
             await page.screenshot(path=str(AUDITS_DIR / "ui_06_about_modal.png"), full_page=False)
             await page.click("#about-close-btn")
@@ -100,7 +123,7 @@ async def verify_ui() -> None:
             await browser.close()
 
         assert not errors, f"Browser console/page errors detected: {errors}"
-        print("[UI-VERIFY] ALL 4 VIEWS + DARK MODE + FRICTION RUBRIC + ABOUT MODAL PASSED WITH ZERO ERRORS!")
+        print("[UI-VERIFY] ALL 4 VIEWS + SPLIT SCORECARD + EXACT HEATMAP/OVERLAP DRILL-DOWNS + DARK MODE + ABOUT PASSED!")
         print(f"[UI-VERIFY] Screenshots saved in {AUDITS_DIR}")
     finally:
         httpd.shutdown()
