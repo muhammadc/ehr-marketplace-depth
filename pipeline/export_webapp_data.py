@@ -1,0 +1,266 @@
+"""Export verified DuckDB warehouse tables into a compact, frontend-ready JSON dataset for Phase 4."""
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from typing import Any
+
+import duckdb
+
+from pipeline.common import AUDITS_DIR, CONFIG_DIR, DB_DIR, WEB_DATA_DIR, utc_now_iso
+
+
+def export_dataset() -> None:
+    db_path = DB_DIR / "ehr_marketplaces.duckdb"
+    con = duckdb.connect(str(db_path), read_only=True)
+    taxonomy_cfg = json.loads((CONFIG_DIR / "taxonomy.json").read_text(encoding="utf-8"))["categories"]
+
+    # 1. Vendors scorecard combining ehr_vendors, coverage_audits, api_capabilities, commercial_terms & observation aggregates
+    vendor_rows = con.execute("""
+        SELECT
+            v.vendor_id, v.display_name, v.legal_name, v.primary_segment,
+            v.marketplace_name, v.portal_url, v.developer_portal_url,
+            v.section_170_404_url, v.proprietary_api_docs_url, v.proprietary_api_summary,
+            c.capture_method, c.portal_reported_total, c.unique_retrieved_count,
+            c.pagination_limits, c.coverage_status, c.gate_notes, c.audited_at,
+            a.chpl_active_g10_count, a.chpl_products_json,
+            a.lantern_total_endpoints, a.lantern_http_200_endpoints,
+            a.lantern_fhir_r4_endpoints, a.lantern_smart_200_endpoints,
+            a.lantern_median_response_sec, a.probed_fhir_base_url, a.fhir_version,
+            a.fhir_total_resources, a.fhir_read_resource_count, a.fhir_write_resource_count,
+            a.fhir_write_resources_json, a.smart_supports_ehr_launch,
+            a.smart_supports_standalone_launch, a.smart_supports_v2,
+            a.smart_scopes_count, a.smart_write_scopes_count, a.smart_capabilities_json,
+            t.sandbox_access, t.developer_membership_fee, t.marketplace_listing_fee,
+            t.provider_api_fee_note, t.commercial_friction_level,
+            t.published_benchmark_source, t.published_benchmark_note
+        FROM ehr_vendors v
+        JOIN coverage_audits c ON v.vendor_id = c.vendor_id
+        JOIN api_capabilities a ON v.vendor_id = a.vendor_id
+        JOIN commercial_terms t ON v.vendor_id = t.vendor_id
+    """).fetchall()
+
+    # Observation aggregates per vendor
+    obs_agg = {}
+    for row in con.execute("""
+        SELECT
+            vendor_id,
+            COUNT(*) AS raw_count,
+            SUM(CASE WHEN NOT is_non_api_or_service THEN 1 ELSE 0 END) AS software_apps,
+            SUM(CASE WHEN is_non_api_or_service THEN 1 ELSE 0 END) AS non_api_noise,
+            SUM(CASE WHEN is_vendor_native THEN 1 ELSE 0 END) AS vendor_native,
+            SUM(CASE WHEN NOT is_non_api_or_service AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS adjusted_live_apps,
+            SUM(CASE WHEN NOT is_non_api_or_service AND depth_tier IN ('T1','T2','T3') AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS verified_api_live_apps,
+            SUM(CASE WHEN depth_tier = 'T3' THEN 1 ELSE 0 END) AS t3_count,
+            SUM(CASE WHEN depth_tier = 'T2' THEN 1 ELSE 0 END) AS t2_count,
+            SUM(CASE WHEN depth_tier = 'T1' THEN 1 ELSE 0 END) AS t1_count,
+            SUM(CASE WHEN depth_tier = 'T0' THEN 1 ELSE 0 END) AS t0_count,
+            SUM(CASE WHEN depth_tier = 'U' THEN 1 ELSE 0 END) AS u_count,
+            SUM(CASE WHEN liveness_status IN ('live','redirect_live','live_waf_403') THEN 1 ELSE 0 END) AS live_url_count,
+            SUM(CASE WHEN liveness_status IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS dead_url_count,
+            SUM(CASE WHEN liveness_status = 'no_url' THEN 1 ELSE 0 END) AS no_url_count,
+            MIN(fetched_at) AS first_fetched_at,
+            MAX(fetched_at) AS last_fetched_at
+        FROM marketplace_observations
+        GROUP BY vendor_id
+    """).fetchall():
+        obs_agg[row[0]] = {
+            "raw_count": row[1],
+            "software_apps": row[2],
+            "non_api_noise": row[3],
+            "vendor_native": row[4],
+            "adjusted_live_apps": row[5],
+            "verified_api_live_apps": row[6],
+            "tiers": {"T3": row[7], "T2": row[8], "T1": row[9], "T0": row[10], "U": row[11]},
+            "liveness": {"live": row[12], "dead": row[13], "no_url": row[14]},
+            "fetched_at": row[16],
+        }
+
+    # Exclusive vs multi-EHR counts per vendor
+    excl_agg = {}
+    for row in con.execute("""
+        SELECT
+            o.vendor_id,
+            COUNT(DISTINCT CASE WHEN c.ehr_count = 1 AND NOT o.is_non_api_or_service THEN o.canonical_app_id END) AS exclusive_apps,
+            COUNT(DISTINCT CASE WHEN c.ehr_count >= 2 AND NOT o.is_non_api_or_service THEN o.canonical_app_id END) AS multi_ehr_apps
+        FROM marketplace_observations o
+        JOIN canonical_apps c ON o.canonical_app_id = c.canonical_app_id
+        GROUP BY o.vendor_id
+    """).fetchall():
+        excl_agg[row[0]] = {"exclusive_apps": row[1], "multi_ehr_apps": row[2]}
+
+    vendors_out: list[dict[str, Any]] = []
+    for r in vendor_rows:
+        vid = r[0]
+        oa = obs_agg.get(vid, {})
+        ea = excl_agg.get(vid, {"exclusive_apps": 0, "multi_ehr_apps": 0})
+        vendors_out.append({
+            "vendor_id": vid,
+            "display_name": r[1],
+            "legal_name": r[2],
+            "primary_segment": r[3],
+            "marketplace_name": r[4],
+            "portal_url": r[5],
+            "developer_portal_url": r[6],
+            "section_170_404_url": r[7],
+            "proprietary_api_docs_url": r[8],
+            "proprietary_api_summary": r[9],
+            "coverage": {
+                "capture_method": r[10],
+                "portal_reported_total": r[11],
+                "unique_retrieved_count": r[12],
+                "pagination_limits": r[13],
+                "coverage_status": r[14],
+                "gate_notes": r[15],
+                "audited_at": r[16],
+            },
+            "api_capabilities": {
+                "chpl_active_g10_count": r[17],
+                "chpl_products": json.loads(r[18] or "[]"),
+                "lantern_total_endpoints": r[19],
+                "lantern_http_200_endpoints": r[20],
+                "lantern_fhir_r4_endpoints": r[21],
+                "lantern_smart_200_endpoints": r[22],
+                "lantern_median_response_sec": r[23],
+                "probed_fhir_base_url": r[24],
+                "fhir_version": r[25],
+                "fhir_total_resources": r[26],
+                "fhir_read_resource_count": r[27],
+                "fhir_write_resource_count": r[28],
+                "fhir_write_resources": json.loads(r[29] or "[]"),
+                "smart_supports_ehr_launch": r[30],
+                "smart_supports_standalone_launch": r[31],
+                "smart_supports_v2": r[32],
+                "smart_scopes_count": r[33],
+                "smart_write_scopes_count": r[34],
+                "smart_capabilities": json.loads(r[35] or "[]"),
+            },
+            "commercial_terms": {
+                "sandbox_access": r[36],
+                "developer_membership_fee": r[37],
+                "marketplace_listing_fee": r[38],
+                "provider_api_fee_note": r[39],
+                "commercial_friction_level": r[40],
+                "published_benchmark_source": r[41],
+                "published_benchmark_note": r[42],
+            },
+            "metrics": {**oa, **ea},
+        })
+
+    # Sort vendors by verified_api_live_apps descending, then adjusted_live_apps descending
+    vendors_out.sort(key=lambda x: (x["metrics"].get("verified_api_live_apps", 0), x["metrics"].get("adjusted_live_apps", 0)), reverse=True)
+
+    # 2. Unified Category Heatmap (live software apps per category x vendor, plus verified API only)
+    heatmap: dict[str, dict[str, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: {"adjusted_live": 0, "verified_api": 0, "raw": 0}))
+    for vid, cat, raw_c, adj_c, ver_c in con.execute("""
+        SELECT
+            vendor_id,
+            taxonomy_category,
+            COUNT(*) AS raw_c,
+            SUM(CASE WHEN NOT is_non_api_or_service AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS adj_c,
+            SUM(CASE WHEN NOT is_non_api_or_service AND depth_tier IN ('T1','T2','T3') AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS ver_c
+        FROM marketplace_observations
+        GROUP BY vendor_id, taxonomy_category
+    """).fetchall():
+        heatmap[cat][vid] = {"raw": raw_c, "adjusted_live": adj_c, "verified_api": ver_c}
+
+    # 3. Pairwise EHR Overlap Matrix (canonical software apps shared between EHR A and EHR B)
+    overlap_pairs: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for ehr_json, is_svc in con.execute("SELECT ehr_list_json, is_non_api_or_service FROM canonical_apps").fetchall():
+        if is_svc:
+            continue
+        ehrs = json.loads(ehr_json)
+        for a in ehrs:
+            for b in ehrs:
+                overlap_pairs[a][b] += 1
+
+    # 4. Canonical Apps directory with per-EHR observation provenance for drill-down
+    obs_by_canon: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in con.execute("""
+        SELECT
+            canonical_app_id, vendor_id, app_name, depth_tier, depth_tier_evidence,
+            is_non_api_or_service, noise_reason, resolution_method, resolution_confidence,
+            liveness_status, listing_url, final_url, source_url, raw_payload_sha256, fetched_at
+        FROM marketplace_observations
+    """).fetchall():
+        obs_by_canon[row[0]].append({
+            "v": row[1],
+            "n": row[2],
+            "t": row[3],
+            "ev": row[4][:180],
+            "svc": row[5],
+            "rm": row[7],
+            "rc": row[8],
+            "liv": row[9],
+            "lu": row[10],
+            "fu": row[11],
+            "su": row[12],
+            "sha": row[13][:12],
+            "ts": row[14],
+        })
+
+    canonical_list: list[dict[str, Any]] = []
+    for row in con.execute("""
+        SELECT
+            canonical_app_id, canonical_name, primary_domain, primary_category,
+            ehr_count, ehr_list_json, observation_count, max_depth_tier,
+            is_non_api_or_service, has_live_url
+        FROM canonical_apps
+        ORDER BY ehr_count DESC, is_non_api_or_service ASC, canonical_name ASC
+    """).fetchall():
+        cid = row[0]
+        canonical_list.append({
+            "id": cid,
+            "name": row[1],
+            "dom": row[2],
+            "cat": row[3],
+            "ec": row[4],
+            "ehrs": json.loads(row[5]),
+            "oc": row[6],
+            "tier": row[7],
+            "svc": row[8],
+            "live": row[9],
+            "obs": obs_by_canon.get(cid, []),
+        })
+
+    # Include audit verification summary
+    canary_audit = {}
+    canary_path = AUDITS_DIR / "canary_audit_report.json"
+    if canary_path.exists():
+        canary_audit = json.loads(canary_path.read_text(encoding="utf-8"))
+
+    tri_report = {}
+    tri_path = AUDITS_DIR / "triangulation_report.json"
+    if tri_path.exists():
+        tri_report = json.loads(tri_path.read_text(encoding="utf-8"))
+
+    dataset = {
+        "generated_at": utc_now_iso(),
+        "summary": {
+            "vendor_count": len(vendors_out),
+            "total_raw_observations": sum(v["metrics"].get("raw_count", 0) for v in vendors_out),
+            "total_adjusted_live_apps": sum(v["metrics"].get("adjusted_live_apps", 0) for v in vendors_out),
+            "total_verified_api_live_apps": sum(v["metrics"].get("verified_api_live_apps", 0) for v in vendors_out),
+            "total_non_api_noise": sum(v["metrics"].get("non_api_noise", 0) for v in vendors_out),
+            "total_canonical_entities": len(canonical_list),
+            "multi_ehr_canonical_entities": sum(1 for c in canonical_list if c["ec"] >= 2 and not c["svc"]),
+        },
+        "taxonomy": [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in taxonomy_cfg],
+        "vendors": vendors_out,
+        "heatmap": {k: dict(v) for k, v in heatmap.items()},
+        "overlap_matrix": {k: dict(v) for k, v in overlap_pairs.items()},
+        "canonical_apps": canonical_list,
+        "audits": {
+            "canary": canary_audit,
+            "triangulation": tri_report,
+        },
+    }
+
+    out_path = WEB_DATA_DIR / "dataset.json"
+    out_path.write_text(json.dumps(dataset, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"[EXPORT] Wrote {out_path} ({out_path.stat().st_size / 1024:.1f} KB, {len(canonical_list)} canonical entities)")
+    con.close()
+
+
+if __name__ == "__main__":
+    export_dataset()

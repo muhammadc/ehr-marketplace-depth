@@ -1,0 +1,255 @@
+{
+  "description": "Pre-defined multi-EHR canary apps independently known to integrate with major US EHRs. Used in Phase 3 verification to test recall, cross-EHR entity resolution, and integration-depth classification.",
+  "canaries": [
+    {
+      "canonical_key": "phreesia",
+      "name": "Phreesia",
+      "domains": ["phreesia.com"],
+      "aliases": ["phreesia"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "nextgen", "veradigm", "eclinicalworks"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "luma health",
+      "name": "Luma Health",
+      "domains": ["lumahealth.io"],
+      "aliases": ["luma health", "luma"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 3,
+      "known_public_ehrs": ["epic", "athenahealth", "oracle_health", "nextgen", "veradigm"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "artera",
+      "name": "Artera (formerly WELL Health)",
+      "domains": ["artera.io", "wellapp.com"],
+      "aliases": ["artera", "well health"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "nextgen", "oracle_health"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "abridge",
+      "name": "Abridge",
+      "domains": ["abridge.com"],
+      "aliases": ["abridge"],
+      "expected_category": "clinical_ai_documentation",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "suki",
+      "name": "Suki AI",
+      "domains": ["suki.ai"],
+      "aliases": ["suki", "suki ai", "suki assistant"],
+      "expected_category": "clinical_ai_documentation",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "oracle_health"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "nabla",
+      "name": "Nabla",
+      "domains": ["nabla.com"],
+      "aliases": ["nabla", "nabla copilot"],
+      "expected_category": "clinical_ai_documentation",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "nextgen"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "deepscribe",
+      "name": "DeepScribe",
+      "domains": ["deepscribe.ai"],
+      "aliases": ["deepscribe"],
+      "expected_category": "clinical_ai_documentation",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "veradigm", "modmed"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "nuance dax",
+      "name": "Microsoft Dragon / Nuance DAX",
+      "domains": ["nuance.com", "microsoft.com"],
+      "aliases": ["nuance", "dax copilot", "dragon medical", "dragon copilot"],
+      "expected_category": "clinical_ai_documentation",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "eclinicalworks", "veradigm"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "waystar",
+      "name": "Waystar",
+      "domains": ["waystar.com"],
+      "aliases": ["waystar"],
+      "expected_category": "revenue_cycle_billing",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "nextgen", "eclinicalworks", "pointclickcare"],
+      "expected_min_tier": "T1"
+    },
+    {
+      "canonical_key": "revspring",
+      "name": "RevSpring",
+      "domains": ["revspringinc.com"],
+      "aliases": ["revspring"],
+      "expected_category": "revenue_cycle_billing",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "oracle_health"],
+      "expected_min_tier": "T1"
+    },
+    {
+      "canonical_key": "yosi health",
+      "name": "Yosi Health",
+      "domains": ["yosi.health", "yosihealth.com"],
+      "aliases": ["yosi health", "yosi"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "oracle_health", "nextgen", "veradigm"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "relatient",
+      "name": "Relatient",
+      "domains": ["relatient.com", "relatient.net"],
+      "aliases": ["relatient", "dash by relatient"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "nextgen", "veradigm"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "zocdoc",
+      "name": "Zocdoc",
+      "domains": ["zocdoc.com"],
+      "aliases": ["zocdoc"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "veradigm"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "kyruus",
+      "name": "Kyruus Health",
+      "domains": ["kyruushealth.com", "kyruus.com"],
+      "aliases": ["kyruus", "kyruus health"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "veradigm"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "kno2",
+      "name": "Kno2",
+      "domains": ["kno2.com"],
+      "aliases": ["kno2"],
+      "expected_category": "care_coordination_hie",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "pointclickcare", "netsmart"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "ellkay",
+      "name": "ELLKAY",
+      "domains": ["ellkay.com"],
+      "aliases": ["ellkay"],
+      "expected_category": "compliance_security_infra",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "pointclickcare", "veradigm"],
+      "expected_min_tier": "T1"
+    },
+    {
+      "canonical_key": "redox",
+      "name": "Redox",
+      "domains": ["redoxengine.com"],
+      "aliases": ["redox"],
+      "expected_category": "compliance_security_infra",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "pointclickcare"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "arcadia",
+      "name": "Arcadia",
+      "domains": ["arcadia.io"],
+      "aliases": ["arcadia"],
+      "expected_category": "analytics_population_health",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "nextgen", "veradigm"],
+      "expected_min_tier": "T1"
+    },
+    {
+      "canonical_key": "innovaccer",
+      "name": "Innovaccer",
+      "domains": ["innovaccer.com", "innovaccer.ai"],
+      "aliases": ["innovaccer"],
+      "expected_category": "analytics_population_health",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "brevium",
+      "name": "Brevium",
+      "domains": ["brevium.com"],
+      "aliases": ["brevium"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "nextgen", "modmed", "veradigm"],
+      "expected_min_tier": "T1"
+    },
+    {
+      "canonical_key": "assort health",
+      "name": "Assort Health",
+      "domains": ["assorthealth.com"],
+      "aliases": ["assort health"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "nextgen", "veradigm", "modmed"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "prosper ai",
+      "name": "Prosper AI",
+      "domains": ["getprosper.ai", "prosperai.com"],
+      "aliases": ["prosper ai"],
+      "expected_category": "patient_engagement_intake",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "veradigm", "modmed"],
+      "expected_min_tier": "T2"
+    },
+    {
+      "canonical_key": "findhelp",
+      "name": "findhelp",
+      "domains": ["findhelp.com", "findhelp.org"],
+      "aliases": ["findhelp", "aunt bertha"],
+      "expected_category": "care_coordination_hie",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "athenahealth", "netsmart"],
+      "expected_min_tier": "T1"
+    },
+    {
+      "canonical_key": "rectangle health",
+      "name": "Rectangle Health",
+      "domains": ["rectanglehealth.com"],
+      "aliases": ["rectangle health"],
+      "expected_category": "revenue_cycle_billing",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["athenahealth", "netsmart", "eclinicalworks"],
+      "expected_min_tier": "T1"
+    },
+    {
+      "canonical_key": "actx",
+      "name": "ActX",
+      "domains": ["actx.com"],
+      "aliases": ["actx"],
+      "expected_category": "clinical_decision_support",
+      "min_expected_ehrs": 2,
+      "known_public_ehrs": ["epic", "oracle_health", "nextgen", "veradigm"],
+      "expected_min_tier": "T2"
+    }
+  ]
+}

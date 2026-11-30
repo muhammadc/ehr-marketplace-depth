@@ -1,0 +1,169 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": "clinical_ai_documentation",
+      "label": "Clinical Documentation & Ambient AI",
+      "description": "Ambient scribing, medical dictation, voice recognition, clinical note generation, and chart summarization.",
+      "keywords": [
+        "ambient", "scribe", "scribing", "dictation", "voice recognition", "speech recognition",
+        "clinical documentation", "charting", "copilot", "ai documentation", "transcription",
+        "nuance", "dax", "abridge", "suki", "nabla", "deepscribe", "freed", "dragon",
+        "note generation", "cdi", "documentation assistant", "voice-to-text"
+      ]
+    },
+    {
+      "id": "patient_engagement_intake",
+      "label": "Patient Engagement, Intake & Scheduling",
+      "description": "Digital check-in, self-scheduling, two-way SMS/messaging, portals, reminders, waitlist, and patient education.",
+      "keywords": [
+        "patient engagement", "intake", "check-in", "check in", "scheduling", "appointment",
+        "reminder", "waitlist", "patient portal", "patient communication", "two-way text",
+        "sms", "patient education", "digital front door", "phreesia", "luma", "klara",
+        "artera", "yosi", "relatient", "zocdoc", "kyruus", "patient access", "bedside",
+        "resident & family", "family engagement", "reputation", "survey", "outreach",
+        "contact center", "call center", "patient experience", "self-service"
+      ]
+    },
+    {
+      "id": "revenue_cycle_billing",
+      "label": "Revenue Cycle, Billing & Payments",
+      "description": "Claims clearinghouse, coding, prior authorization, eligibility, denials management, and patient payments.",
+      "keywords": [
+        "revenue cycle", "rcm", "billing", "claims", "clearinghouse", "coding", "charge capture",
+        "prior auth", "prior authorization", "eligibility", "denial", "payment", "collections",
+        "point of service", "copay", "financial", "reimbursement", "era", "edi", "remittance",
+        "waystar", "change healthcare", "availity", "instamed", "rectangle health", "revspring",
+        "trizetto", "claim", "invoice", "merchant", "credit card", "ar management"
+      ]
+    },
+    {
+      "id": "care_coordination_hie",
+      "label": "Care Coordination, Referrals & HIE",
+      "description": "Health information exchange, referral management, transitions of care, ADT notifications, and eFax/Direct.",
+      "keywords": [
+        "care coordination", "referral", "hie", "health information exchange", "interoperability",
+        "transition of care", "transitions of care", "adt", "discharge", "care management",
+        "case management", "social determinants", "sdoh", "findhelp", "fax", "efax",
+        "direct messaging", "kno2", "updo", "updox", "bamboo", "pointclickcare", "post-acute",
+        "home health", "hospice", "closing the loop", "care navigation", "network"
+      ]
+    },
+    {
+      "id": "clinical_decision_support",
+      "label": "Clinical Decision Support & Genomics",
+      "description": "CDS Hooks, clinical guidelines, risk scoring, genomics/precision medicine, sepsis/fall detection, and reference content.",
+      "keywords": [
+        "clinical decision support", "cds", "precision medicine", "genomic", "pharmacogenomic",
+        "risk score", "risk insights", "early warning", "sepsis", "clinical reference",
+        "evidence-based", "guidelines", "order set", "care plan", "elsevier", "uptodate",
+        "wolters kluwer", "actx", "myome", "triage", "diagnosis support", "symptom checker",
+        "medical calculator", "clinical pathway", "alerting"
+      ]
+    },
+    {
+      "id": "pharmacy_medication",
+      "label": "Pharmacy, ePrescribing & Medication",
+      "description": "ePrescribing, PDMP, medication adherence, specialty pharmacy, eMAR, formulary, and infusion management.",
+      "keywords": [
+        "pharmacy", "eprescribing", "e-prescribing", "prescription", "medication", "emar",
+        "formulary", "pdmp", "controlled substance", "drug", "covermymeds", "surescripts",
+        "drfirst", "fdb", "first databank", "medispan", "infusion", "vaccine", "immunization",
+        "dispensing", "pyxis", "omnicell", "med management", "rx"
+      ]
+    },
+    {
+      "id": "telehealth_rpm_devices",
+      "label": "Telehealth, RPM & Medical Devices",
+      "description": "Virtual visits, remote patient monitoring, wearables, vitals integration, and connected clinical devices.",
+      "keywords": [
+        "telehealth", "telemedicine", "virtual care", "video visit", "remote patient monitoring",
+        "rpm", "rtm", "wearable", "medical device", "vitals", "biometric", "sensor", "ecg",
+        "ekg", "cgm", "glucose", "blood pressure", "device integration", "fitness tracker",
+        "apple health", "validic", "philips", "midmark", "welch allyn", "camera", "fall detection",
+        "in-room", "virtual nursing", "telerounding", "waveform"
+      ]
+    },
+    {
+      "id": "analytics_population_health",
+      "label": "Analytics, Population Health & VBC",
+      "description": "Quality reporting, MIPS/HEDIS, risk adjustment (HCC), ACO/value-based care, registries, and BI.",
+      "keywords": [
+        "analytics", "population health", "value-based", "value based", "vbc", "aco",
+        "risk adjustment", "hcc", "hedis", "mips", "quality measure", "quality reporting",
+        "registry", "registries", "business intelligence", "dashboard", "benchmarking",
+        "data warehouse", "reporting", "arcadia", "innovaccer", "cozeva", "health catalyst",
+        "predictive", "stratification", "care gap", "gaps in care"
+      ]
+    },
+    {
+      "id": "labs_diagnostics_imaging",
+      "label": "Labs, Diagnostics & Imaging",
+      "description": "Reference labs, pathology, radiology/PACS, diagnostic orders/results, and medical imaging exchange.",
+      "keywords": [
+        "lab", "laboratory", "pathology", "radiology", "imaging", "pacs", "dicom",
+        "diagnostic", "ultrasound", "mri", "ct scan", "biopsy", "specimen", "quest",
+        "labcorp", "bioreference", "cardiology", "sleep study", "pulmonary", "neurodiagnostic",
+        "ophthalmology imaging", "oct", "endoscopy", "wound", "dermatopathology"
+      ]
+    },
+    {
+      "id": "specialty_clinical_workflows",
+      "label": "Specialty & Care-Setting Clinical Apps",
+      "description": "Specialty clinical modules (behavioral health, oncology, surgery, dental, rehab, LTC/SNF, anesthesia, OB).",
+      "keywords": [
+        "behavioral health", "mental health", "oncology", "surgical", "surgery", "anesthesia",
+        "physical therapy", "rehab", "rehabilitation", "orthopedic", "dermatology", "ophthalmology",
+        "gastroenterology", "cardiology", "pediatric", "maternal", "ob/gyn", "dental",
+        "skilled nursing", "snf", "senior living", "long-term care", "post-acute", "palliative",
+        "wound care", "dialysis", "autism", "addiction", "substance", "dietary", "nutrition",
+        "chart visualization", "rounding", "bedside dining", "specialty"
+      ]
+    },
+    {
+      "id": "workforce_operations",
+      "label": "Workforce, Comms & Practice Operations",
+      "description": "Clinical communications, nurse call, staffing/scheduling, credentialing, inventory/supply chain, and document/back-office ops.",
+      "keywords": [
+        "workforce", "staffing", "shift", "payroll", "hr ", "human resources", "credentialing",
+        "clinical communication", "secure messaging", "pager", "voip", "alert manager",
+        "nurse call", "inventory", "supply chain", "asset tracking", "rtls", "back office",
+        "document management", "scanning", "esignature", "e-signature", "consent", "forms",
+        "workflow automation", "rpa", "operations", "accounting", "erp", "procurement", "crm"
+      ]
+    },
+    {
+      "id": "compliance_security_infra",
+      "label": "Compliance, Security & Integration Infra",
+      "description": "HIPAA/privacy monitoring, IAM/SSO, cybersecurity, API middleware, iPaaS, data connectors, and cloud hosting.",
+      "keywords": [
+        "security", "cybersecurity", "compliance", "privacy", "audit", "hipaa", "sso",
+        "single sign-on", "identity", "authentication", "imprivata", "middleware", "ipaas",
+        "integration engine", "connector", "redox", "ellkay", "health gorilla", "mirth",
+        "1uphealth", "particle", "zus", "api platform", "data integration", "cloud", "aws",
+        "hosting", "backup", "disaster recovery", "emr migration", "archiving", "archive"
+      ]
+    },
+    {
+      "id": "clinical_research_trials",
+      "label": "Clinical Research & Trials",
+      "description": "Clinical trial recruitment, EDC, trial management (CTMS), real-world evidence, and de-identified research.",
+      "keywords": [
+        "clinical trial", "clinical research", "ctms", "edc", "trial recruitment",
+        "patient recruitment", "real-world evidence", "rwe", "de-identified", "research study",
+        "triomics", "bek health", "flatiron", "tempus", "lifesciences", "life sciences"
+      ]
+    },
+    {
+      "id": "services_consulting_other",
+      "label": "Services, Consulting & Hardware (Non-API)",
+      "description": "Advisory, implementation consulting, staffing firms, BPO/managed IT, printers/scanners/kiosks, and general partners.",
+      "keywords": [
+        "consulting", "advisory", "implementation", "managed services", "managed it",
+        "staff augmentation", "training", "outsourcing", "bpo", "hardware", "printer",
+        "scanner", "kiosk", "tablet", "pc ", "network infrastructure", "cornerstone",
+        "emeritus", "exemplar", "business partner", "professional services", "reseller"
+      ]
+    }
+  ]
+}

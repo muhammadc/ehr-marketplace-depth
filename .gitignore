@@ -1,0 +1,18 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Raw immutable scrape payloads (60+ MB; regenerate via `python -m pipeline.run_all`)
+data/raw/
+
+# Generated standalone bundle & UI QA screenshots
+web/standalone.html
+data/audits/ui_*.png
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

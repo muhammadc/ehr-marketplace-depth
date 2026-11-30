@@ -1,0 +1,16 @@
+[project]
+name = "ehr-marketplace-depth"
+version = "1.0.0"
+description = "Verifiable, primary-source comparison of US EHR API marketplace depth across a fixed 9-vendor cohort."
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "duckdb>=1.1",
+    "httpx>=0.27",
+    "lxml>=5.2",
+    "playwright>=1.48",
+    "pydantic>=2.9",
+    "pytest>=8.3",
+    "rapidfuzz>=3.9",
+    "tldextract>=5.1",
+]

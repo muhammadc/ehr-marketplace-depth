@@ -1,0 +1,282 @@
+{
+  "generated_at": "2026-11-30T16:27:18Z",
+  "vendors": [
+    {
+      "vendor_id": "epic",
+      "captured_marketplace_listings": 1433,
+      "coverage_status": "partial_gated",
+      "chpl_active_g10_modules": 14,
+      "lantern_total_endpoints": 779,
+      "lantern_http_200_pct": 99.49,
+      "live_fhir_resources_total": 59,
+      "live_fhir_write_resources": 13,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "athenahealth",
+      "captured_marketplace_listings": 591,
+      "coverage_status": "complete_public",
+      "chpl_active_g10_modules": 6,
+      "lantern_total_endpoints": 23537,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 43,
+      "live_fhir_write_resources": 11,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "oracle_health",
+      "captured_marketplace_listings": 58,
+      "coverage_status": "complete_public",
+      "chpl_active_g10_modules": 4,
+      "lantern_total_endpoints": 1321,
+      "lantern_http_200_pct": 99.92,
+      "live_fhir_resources_total": 39,
+      "live_fhir_write_resources": 0,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "eclinicalworks",
+      "captured_marketplace_listings": 57,
+      "coverage_status": "partial_gated",
+      "chpl_active_g10_modules": 3,
+      "lantern_total_endpoints": 18354,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 38,
+      "live_fhir_write_resources": 1,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "nextgen",
+      "captured_marketplace_listings": 100,
+      "coverage_status": "complete_public",
+      "chpl_active_g10_modules": 2,
+      "lantern_total_endpoints": 2,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 26,
+      "live_fhir_write_resources": 0,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "veradigm",
+      "captured_marketplace_listings": 292,
+      "coverage_status": "complete_public",
+      "chpl_active_g10_modules": 2,
+      "lantern_total_endpoints": 11211,
+      "lantern_http_200_pct": 97.73,
+      "live_fhir_resources_total": 31,
+      "live_fhir_write_resources": 12,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "modmed",
+      "captured_marketplace_listings": 204,
+      "coverage_status": "partial_gated",
+      "chpl_active_g10_modules": 2,
+      "lantern_total_endpoints": 200,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 31,
+      "live_fhir_write_resources": 0,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "netsmart",
+      "captured_marketplace_listings": 227,
+      "coverage_status": "complete_public",
+      "chpl_active_g10_modules": 5,
+      "lantern_total_endpoints": 14,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 9,
+      "live_fhir_write_resources": 0,
+      "smart_ehr_launch": false
+    },
+    {
+      "vendor_id": "pointclickcare",
+      "captured_marketplace_listings": 1380,
+      "coverage_status": "complete_public",
+      "chpl_active_g10_modules": 2,
+      "lantern_total_endpoints": 4015,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 26,
+      "live_fhir_write_resources": 1,
+      "smart_ehr_launch": true
+    }
+  ],
+  "onc_historical_benchmark_sources": {
+    "epic": {
+      "total_historical_rows": 3382,
+      "sample_row": {
+        "source": "epic",
+        "appName": "Claim submission Clearinghouse",
+        "appName_clean": "claim submission clearinghouse",
+        "devName": "Office Ally",
+        "devName_clean": "office ally",
+        "description": "service center your claim copilot is an all payer healthcare clearinghouse portal software that enables you to check eligibility in real time and submit claims to any payer all from a simple web based platform with service center you can improve your revenue cycle to ensure a steady cashflow sign up today to see how service center streamlines your claims process claim submission clearing house using standard x exchanges",
+        "categories": "Claims Clearinghouse",
+        "users": "backend",
+        "website": "https://cms.officeally.com/clearinghouse",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "smart": {
+      "total_historical_rows": 630,
+      "sample_row": {
+        "source": "smart",
+        "appName": "YouScript",
+        "appName_clean": "you script",
+        "devName": "YouScript, Inc.",
+        "devName_clean": "you script",
+        "description": "do you remember when we planned road trips using paper maps now our phones can detect traffic issues in real time providing alternatives when problems occur today we prescribe drugs using the equivalent of paper maps when we could use a smarter more efficient real time tool  already proven in multiple independently completed clinical trials to dramatically reduce healthcare costs and improve care and can provide the same impact in your employee population  is the leader in precision medication management and clinical decision support analytics evaluating potential drug and gene based interactions backed by a powerful combination of innovative analytics software and expert staff  has a longstanding commitment to the prevention of dangerous and life threatening adverse drug events ades based on over curated references our patented medication management system is the only commercially available tool to assess the cumulative effect of a patient s genetics and entire drug regimen right within the clinical workflow our tools are used by value based healthcare organizations providers and payers interested in bending the healthcare cost curve with the power of precision medicine",
+        "categories": "population health,risk calculation",
+        "users": "clinicians",
+        "website": "https://youscript.com/",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "athena": {
+      "total_historical_rows": 2135,
+      "sample_row": {
+        "source": "athena",
+        "appName": "CompleteVue\u2122",
+        "appName_clean": "complete vue",
+        "devName": "Claritev fka MultiPlan",
+        "devName_clean": "claritev fka multi plan",
+        "description": "completevue a modern pricing analytics solution empowers providers to improve pricing strategies revenue opportunities and contract rate management through actionable data driven insights industry leading data science strategy and insights services available to drive transformative action",
+        "categories": "Practice Administration,Billing",
+        "users": "NA",
+        "website": "NA",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "allscripts": {
+      "total_historical_rows": 689,
+      "sample_row": {
+        "source": "allscripts",
+        "appName": "VoCall",
+        "appName_clean": "vo call",
+        "devName": "VoCall",
+        "devName_clean": "vo call",
+        "description": "featured april app of the month watch the webinar recording natural voice technology to dramatically improve patient scheduling today s healthcare systems are overloaded and overwhelmed patients expect real time communication and access to information more than ever before this trend has been amplified in large part due to covid as patients demand greater personalization and faster response times as a result the call volume into the healthcare system over the last year has increased significantly while scheduling certainly isn t glamorous it is the lifeblood of every practice and improving the way scheduling is handled creates significant opportunities for medical practices of all sizes despite advances in technology phone calls are still the primary way of scheduling in fact of all patients prefer to schedule appointments by phone and it takes a scheduler on average to minutes to change cancel or confirm an appointment on the surface this may not sound like a lot of time but multiply that over hundreds of calls a day and it adds up this can erode the patient experience take valuable time away from the staff and lead to burnout is an innovative new scheduling voice assistant designed specifically for medical practices using natural language processing technology allows patients to easily manage their own appointments by phone saving time and improving the overall experience for patients physicians and practice employees is capable of handling the vast majority of these types of calls to a typical medical practice and makes it easier for patients to change confirm or cancel their appointments over the phone the benefits are many our scheduling voice assistant amie greets patients when they call and easily guides them through the process of confirming changing or cancelling their appointment she s always on and always friendly hours a day days a week is the only scheduling voice assistant that integrates seamlessly with the veradigm pm system to automate the complete patient scheduling workflow has been fully certified with an exclusive veradigm integration rigorously tested and fully approved by the veradigm development team sales brochurepdf",
+        "categories": "care coordination and optimization",
+        "users": "NA",
+        "website": "/Apps/Details/VoCall",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "cerner": {
+      "total_historical_rows": 333,
+      "sample_row": {
+        "source": "cerner",
+        "appName": "Zoom",
+        "appName_clean": "healthcare",
+        "devName": "Healthcare",
+        "devName_clean": "zoom",
+        "description": "for telehealth reliably delivers consistent clinical user experiences seamlessly integrates into your technology and existing workflows and helps enable you to meet hipaa compliance programs for telehealth reliably delivers consistent clinical user experiences seamlessly integrates into your technology and existing workflows and helps enable you to meet hipaa compliance programs with high quality video even in low bandwidth environments organizations can support healthcare teams and patients around the globe without worrying about patient experience or adoption what s more share announcements upload images invite multiple participants and utilize chat features to engage more with your patient base there s a reason why of the ten largest us health systems choose use cases integration with cerner enables health care organizations to launch from within the cerner electronic health record now cerner users can experience a virtual visit with their clinician by quickly launching or through a meeting link received via email from clinicians will launch the video visit from within the electronic health record creating a streamlined workflow ease of use and added efficiencies additionally the side by side workflow allows the clinician to document in cerner while performing the video visit without interruption additionally patients can perform a device client test before a scheduled video visit appointment launch on their personal computer or mobile device without downloading any applications and receive a customized message while waiting for the provider to join the video visit available in these countries united states united kingdom version of the app enables to be used for video visits email sent to patients with video visit launch details provider notified in powerchart when patient joined provider joins video visit directly from powerchart now patients can connect to a virtual visit through a link sent directly to their email what more physicians can launch their virtual visits directly from powerchart patients and physicians will feel comfortable knowing there are no barriers to participating in a virtual visit navigation is intuitive and straightforward and the mobile web client means there no need to download a new application you ll love our enhanced features including device testing capabilities custom waiting room functionality two way chat between staff and patients and a thorough list of available integrations",
+        "categories": "",
+        "users": "NA",
+        "website": "NA",
+        "date_accessed": "1/5/2023",
+        "year": "2022"
+      }
+    },
+    "carin": {
+      "total_historical_rows": 132,
+      "sample_row": {
+        "source": "carin",
+        "appName": "Slingshot Bills",
+        "appName_clean": "slingshot bills",
+        "devName": "Slingshot Bills",
+        "devName_clean": "slingshot bills",
+        "description": "automatically monitor and reduce your medical bills with slingshot slingshot automatically monitors your medical bills for errors slingshot alerts you when you are being overcharged and provides a patient advocate to help you reduce your bill",
+        "categories": "Organize/Share Health Data;Find Health Plan",
+        "users": "NA",
+        "website": "https://slingshotbills.com/",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "greenway": {
+      "total_historical_rows": 273,
+      "sample_row": {
+        "source": "greenway",
+        "appName": "Zocdoc Marketplace",
+        "appName_clean": "a site used",
+        "devName": "a site used by millions of patients to find providers",
+        "devName_clean": "millions of patients to find providers",
+        "description": "start a conversation zocdoc is the leading way to attract schedule and register patients that are a fit for your practice millions of patients visit our website and app every month to search for a local provider zocdoc also connects with your greenway calendar so every booking you get on zocdoc can be automatically reflected on greenway and vice versa connects seamlessly with greenway every zocdoc booking can be automatically reflected on greenway and vice versa attract the patients you re looking for filter patients by listing only insurances and visit reasons you accept free intake solution receive and verify the pre appointment information you need from all of your patients pay for bookings not promises unlike other marketing services zocdoc has no upfront or fixed monthly fees customer testimonials zocdoc has better roi than other marketing channels i was spending x more to acquire new patients with search ads and direct marketing dr troy kemahli i m getting x more patients per week through zocdoc than what i had expected dr clement sun we take care of you so you can take care of your patients start a conversation",
+        "categories": "patient acquisition and engagement,check-in solutions",
+        "users": "NA",
+        "website": "NA",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "nextgen": {
+      "total_historical_rows": 132,
+      "sample_row": {
+        "source": "nextgen",
+        "appName": "WeInfuse",
+        "appName_clean": "we infuse",
+        "devName": "WeInfuse, LLC ",
+        "devName_clean": "we infuse llc",
+        "description": "purpose built for the infusion center   can increase efficiency and profitability by streamlining the complicated infusion workflow purpose built for the infusion center   can increase efficiency and profitability by streamlining the complicated infusion workflow  helps you manage  patient   order intake pre treatment eligibility verification  authorization  and referral workflow patient responsibility   margin estimation scheduling   appointment management inventory management clinical documentation billing   claims reporting   analytics  and more ",
+        "categories": "NA",
+        "users": "NA",
+        "website": "https://weinfuse.com",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "1uphealth": {
+      "total_historical_rows": 78,
+      "sample_row": {
+        "source": "1uphealth",
+        "appName": "Yerbba",
+        "appName_clean": "yerbba",
+        "devName": "Yerbba",
+        "devName_clean": "yerbba",
+        "description": "know the details of your breast cancer eg severity recurrence prognosis as well as your treatment options eg medications types of surgical procedures nobody breast cancer is the same  explains what is unique about your cancer eg stage tumor mutations and how that affects your treatment options  gives you detailed information about each treatment options explaining why a particular option is recommended for you or not its duration frequency side effects etc so that you can make the best decision for yourself  also lets you know which tests eg genetic analyses tumor mutations x ray imaging and lifestyle actions eg diet dental cleaning palliative you should take to make the best out of your situation and improve your chances of a positive outcome for your treatment  will help you understand the answer to these complicated questions in the most medically accurate way and with the latest evidence based medical knowledge",
+        "categories": "cancer",
+        "users": "patient",
+        "website": "https://www.yerbba.com",
+        "date_accessed": "1/5/2023",
+        "year": "2022"
+      }
+    },
+    "bluebutton": {
+      "total_historical_rows": 154,
+      "sample_row": {
+        "source": "bluebutton",
+        "appName": "WhatMeds",
+        "appName_clean": "what meds",
+        "devName": "WhatMeds",
+        "devName_clean": "what meds",
+        "description": "every time you or a family member visit the doctor or come to a clinic or hospital  they ask   what medications are you taking   whatmeds   a mobile application currently available on the google play store  gives you the assurance that you will not forget any important medication details  and makes it quick and easy to access your medication list and share it securely with your healthcare providers or family members whatmeds is approved to access your medicare blue button health information and if you have medicare part d coverage or are a medicare advantage plan member  will let you download your list of prescribed medications when you log into your medicare account to easily share your list of current medications  whatmeds creates a qr code that can be shown to a clinician on your phone or printed on a whatmeds card for safekeeping in your wallet the whatmeds qr code makes it easy to share your medication list and keeps you in control of what medications to share  with whom  and for how long whatmeds also keeps you informed about the use of your medications  possible side effects  potentially dangerous drug interactions and other safety warnings  and let you have with you at all times your detailed prescriptions with prescription dates  prescriber and pharmacy contact information for easy refills",
+        "categories": "Organize & Share",
+        "users": "NA",
+        "website": "https://www.whatmeds.com/",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    },
+    "emds": {
+      "total_historical_rows": 132,
+      "sample_row": {
+        "source": "emds",
+        "appName": "wellbox",
+        "appName_clean": "wellbox",
+        "devName": "wellbox",
+        "devName_clean": "wellbox",
+        "description": " chronic care management services for providers by   partners with healthcare providers  as a seamless extension of their practice  to deliver out of the box care management services for patients with long term health concernsthe  team of registered nurses leverages proprietary technology  tied directly to the practice ehr  to provide high quality care coordination while encouraging people to take a more proactive role in managing their wellness provides comprehensive chronic care management  ccm  solutions that are easy to adopt  easy to implement  and easy to manage within any system or workflow the  team of experienced nurses works directly in your ehr  ensuring security  transparency  and superior coordination of care  ",
+        "categories": "NA",
+        "users": "NA",
+        "website": "NA",
+        "date_accessed": "8/1/2025",
+        "year": "2025"
+      }
+    }
+  }
+}

@@ -1,0 +1,1459 @@
+{
+  "generated_at": "2026-11-30T16:25:09Z",
+  "total_raw_listings": 4342,
+  "vendors": [
+    {
+      "vendor_id": "epic",
+      "portal_url": "https://showroom.epic.com/",
+      "backing_endpoints": [
+        "https://showroom.epic.com/VendorServices/api/Showroom/GetShowroomHomepage"
+      ],
+      "capture_method": "backing_json_api",
+      "portal_reported_total": 1433,
+      "unique_retrieved_count": 1433,
+      "stage_teaser_counts": {
+        "Supply Shop > Emeritus": 44,
+        "Supply Shop > Exemplars": 62,
+        "With the Patient at the Heart > Aura > Aura": 23,
+        "With the Patient at the Heart > Community Registries": 6,
+        "With the Patient at the Heart > Payer Platform > Payer Platform": 39,
+        "With the Patient at the Heart > Payer Platform > Blue Ribbon Payers": 3,
+        "With the Patient at the Heart > Supplies on Time": 1,
+        "With the Patient at the Heart > Telehealth Anywhere": 1,
+        "Products & Services > Products > Connection Hub": 1131,
+        "Products & Services > Products > Toolbox": 116,
+        "Products & Services > Products > Works with Epic MyChart": 3,
+        "Products & Services > Rev Cyclers Program": 2,
+        "Cornerstone Partners > Cornerstone Partners": 2
+      },
+      "pagination_limits": "None (full stageTree returned in single 1.2 MB JSON payload)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of public Epic Showroom stages captured (Connection Hub, Toolbox, MyChart, Aura, Payer Platform, Community Registries, Supply Shop services). Marked partial_gated because (1) Epic Workshop & internal customer-only UserWeb details require customer login, and (2) Connection Hub listing is an optional $500/yr marketing directory so unlisted live apps exist.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/epic/showroom_homepage.json",
+          "source_url": "https://showroom.epic.com/VendorServices/api/Showroom/GetShowroomHomepage",
+          "fetched_at": "2026-11-30T16:14:36Z",
+          "sha256": "b69a639915347138a553a2ccaff54fed55c1c5a0cf6dad3aeea8302bbcdcc350",
+          "bytes": 1220429,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "athenahealth",
+      "portal_url": "https://athenaconnect.athenahealth.com/marketplace/home",
+      "backing_endpoints": [
+        "https://athenaconnect.athenahealth.com/api-public/marketplace/v2/products"
+      ],
+      "capture_method": "backing_json_api",
+      "portal_reported_total": 591,
+      "unique_retrieved_count": 591,
+      "pagination_limits": "Paginated cleanly in batches of 100 via skip/limit until 591",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public athenahealth Marketplace products captured from backing REST API v2; detail endpoint enriched external URLs & integration metadata.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/athenahealth/products_page_1.json",
+          "source_url": "https://athenaconnect.athenahealth.com/api-public/marketplace/v2/products?limit=100&page=1",
+          "fetched_at": "2026-11-30T16:18:29Z",
+          "sha256": "9ecb279ce33979a56b59478badfbeea1896f87bda9f7cac7f12b076eb51e3864",
+          "bytes": 477138,
+          "page": 1,
+          "limit": 100,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/athenahealth/products_page_2.json",
+          "source_url": "https://athenaconnect.athenahealth.com/api-public/marketplace/v2/products?limit=100&page=2",
+          "fetched_at": "2026-11-30T16:18:30Z",
+          "sha256": "5604a9b14556ce034ce3257fbe5b2d294bf71c5a67da92fd645c0cede4b55ddb",
+          "bytes": 397498,
+          "page": 2,
+          "limit": 100,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/athenahealth/products_page_3.json",
+          "source_url": "https://athenaconnect.athenahealth.com/api-public/marketplace/v2/products?limit=100&page=3",
+          "fetched_at": "2026-11-30T16:18:31Z",
+          "sha256": "02dbdfc47be10f0cb22c9b66959e1e1d2e82baf009e520bcd88ccb3907c2d115",
+          "bytes": 361549,
+          "page": 3,
+          "limit": 100,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/athenahealth/products_page_4.json",
+          "source_url": "https://athenaconnect.athenahealth.com/api-public/marketplace/v2/products?limit=100&page=4",
+          "fetched_at": "2026-11-30T16:18:33Z",
+          "sha256": "2c023eed6806cdc8829e3dc72be550a4a6240cdc673b1ce9ba689c85df931119",
+          "bytes": 336022,
+          "page": 4,
+          "limit": 100,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/athenahealth/products_page_5.json",
+          "source_url": "https://athenaconnect.athenahealth.com/api-public/marketplace/v2/products?limit=100&page=5",
+          "fetched_at": "2026-11-30T16:18:35Z",
+          "sha256": "1a4339b5bb6cc2fd82a936fdaacc5bbdcf04909e14e6afdb4d4fbe9c35917765",
+          "bytes": 323458,
+          "page": 5,
+          "limit": 100,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/athenahealth/products_page_6.json",
+          "source_url": "https://athenaconnect.athenahealth.com/api-public/marketplace/v2/products?limit=100&page=6",
+          "fetched_at": "2026-11-30T16:18:36Z",
+          "sha256": "d1ae8386ac8640202d54e54ad16cffb81c684277472008d6b445c7175ed01e85",
+          "bytes": 279721,
+          "page": 6,
+          "limit": 100,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "oracle_health",
+      "portal_url": "https://marketplace.oracle.com/listings?productsGroup=HEALTHCARE&product=Oracle+Healthcare+Marketplace",
+      "backing_endpoints": [
+        "https://public.marketplace.us-ashburn-1.oci.oraclecloud.com/20180828/listings"
+      ],
+      "capture_method": "backing_json_api",
+      "portal_reported_total": 58,
+      "unique_retrieved_count": 58,
+      "facet_summary": {
+        "solution_type": [
+          {
+            "key": "Application",
+            "docCount": 58
+          }
+        ],
+        "pricing": [
+          {
+            "key": "Buy from Seller",
+            "docCount": 37
+          },
+          {
+            "key": "Free from Seller",
+            "docCount": 21
+          }
+        ]
+      },
+      "pagination_limits": "None (paginated via OCI nextPage cursor until exhausted)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Oracle Healthcare Marketplace listings captured via OCI public API + detail endpoint. Note: Oracle OPN Healthcare Track validation gates eligibility, so unvalidated Millennium integrations are unlisted.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/oracle_health/listings_page_1.json",
+          "source_url": "https://public.marketplace.us-ashburn-1.oci.oraclecloud.com/20180828/listings?productsGroup=HEALTHCARE&product=Oracle+Healthcare+Marketplace&limit=100&page=1",
+          "fetched_at": "2026-11-30T16:23:33Z",
+          "sha256": "c690da110501626d1c8c876aa17666d26f1eec3700f016a7d126c62e544ef8b9",
+          "bytes": 94997,
+          "page_num": 1,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "eclinicalworks",
+      "portal_url": "https://www.eclinicalworks.com/about-us/partners/",
+      "backing_endpoints": [
+        "https://www.eclinicalworks.com/about-us/partners/",
+        "https://www.eclinicalworks.com/about-us/partners/back-office/",
+        "https://www.eclinicalworks.com/about-us/partners/clearinghouses/",
+        "https://www.eclinicalworks.com/about-us/partners/compliancy-security-risk/",
+        "https://www.eclinicalworks.com/about-us/partners/contact-center-solutions/",
+        "https://www.eclinicalworks.com/about-us/partners/hardware-services/",
+        "https://www.eclinicalworks.com/about-us/partners/medical-devices/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-care-management-services/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-clinical-decision-support-cds/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-health-fitness-trackers/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-medications-prescriptions/",
+        "https://www.eclinicalworks.com/about-us/partners/patient-education/",
+        "https://www.eclinicalworks.com/about-us/partners/payment-solutions/",
+        "https://www.eclinicalworks.com/about-us/partners/precision-medicine/",
+        "https://www.eclinicalworks.com/about-us/partners/specialty-software-integration/",
+        "https://www.eclinicalworks.com/about-us/partners/voice-recognition/",
+        "https://www.eclinicalworks.com/about-us/partners/workforce-and-hr-management/"
+      ],
+      "capture_method": "html_directory_crawl",
+      "portal_reported_total": 57,
+      "unique_retrieved_count": 57,
+      "subpages_crawled": 16,
+      "pagination_limits": "None (all 16 partner category subpages crawled)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "eClinicalWorks does NOT operate an open public third-party API app marketplace. All 16 curated partner category pages were captured, while FHIR R4 apps registered on fhir.eclinicalworks.com and connect4.healow.com have no public directory.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/partners_index.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "467fc81ab68bb48b71a2c4b8f370d34fa6b7bb5c82235e39b0afcee44c47b8f9",
+          "bytes": 72769,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_back-office.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/back-office/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "1686ff2d65efdd81feca97aa2a0e61f0ba922cc826d2ed30888d0d8c87f5c9a9",
+          "bytes": 96082,
+          "category_slug": "back-office",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_clearinghouses.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/clearinghouses/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "ab18e0aaa5208392a2d65a747e1ae5cef7856bc01ce06f9fd0ce3a7fb8e02893",
+          "bytes": 81769,
+          "category_slug": "clearinghouses",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_compliancy-security-risk.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/compliancy-security-risk/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "653a76d2ce9e13f34fb7976d2a6f5f0f3f88082349f57aaec716db97451dbb02",
+          "bytes": 87205,
+          "category_slug": "compliancy-security-risk",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_contact-center-solutions.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/contact-center-solutions/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "e815eb4a419299286308643858399b3581bd3ea8353374fd92854368158174a5",
+          "bytes": 75048,
+          "category_slug": "contact-center-solutions",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_hardware-services.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/hardware-services/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "5fe3eb8ab52706af915349bc0ebe9bf8b905fa853858262320b6100ad609b2aa",
+          "bytes": 116419,
+          "category_slug": "hardware-services",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_medical-devices.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/medical-devices/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "89303719dcb7a3ed0f6014ffa4889b75f9622106c491f5eba3194001429e0136",
+          "bytes": 83846,
+          "category_slug": "medical-devices",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-care-management-services.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-care-management-services/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "1c11407a94a8495717f720797f45ad1b2f66fe0543c2cf92f00092d97b90db18",
+          "bytes": 75570,
+          "category_slug": "partners-care-management-services",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-clinical-decision-support-cds.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-clinical-decision-support-cds/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "fdf19fa7bc630d24405fd4d39db23a8388562c5703677f729089724c5a702340",
+          "bytes": 78559,
+          "category_slug": "partners-clinical-decision-support-cds",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-health-fitness-trackers.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-health-fitness-trackers/",
+          "fetched_at": "2026-11-30T16:14:53Z",
+          "sha256": "092a77e66b0cb0bfaa3799e24e737cb82f4f46bd499b54a4d285256cce5cb6af",
+          "bytes": 97077,
+          "category_slug": "partners-health-fitness-trackers",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-medications-prescriptions.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-medications-prescriptions/",
+          "fetched_at": "2026-11-30T16:14:54Z",
+          "sha256": "f884725800d0210b9219c1968df12de43d0d249338e281b552b20cedb5ec22b4",
+          "bytes": 81793,
+          "category_slug": "partners-medications-prescriptions",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_patient-education.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/patient-education/",
+          "fetched_at": "2026-11-30T16:14:54Z",
+          "sha256": "6098261c2706e19e280d63818626ba2ce5ad14edfc1cd0387f17ab5f727b2afd",
+          "bytes": 82250,
+          "category_slug": "patient-education",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_payment-solutions.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/payment-solutions/",
+          "fetched_at": "2026-11-30T16:14:54Z",
+          "sha256": "6794908ff5f598aa71dc84de7dbb19e9df651e806ed896a2270aa48f26ae982b",
+          "bytes": 90919,
+          "category_slug": "payment-solutions",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_precision-medicine.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/precision-medicine/",
+          "fetched_at": "2026-11-30T16:14:54Z",
+          "sha256": "cc5b088b7b66aee91d4bcab01cf1718320c169010a232e6dbec9677121d0aad6",
+          "bytes": 73998,
+          "category_slug": "precision-medicine",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_specialty-software-integration.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/specialty-software-integration/",
+          "fetched_at": "2026-11-30T16:14:54Z",
+          "sha256": "44553b8c986c156ef104f1d055ff50976b6174491df1677b5e62fbdf0af94711",
+          "bytes": 87408,
+          "category_slug": "specialty-software-integration",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_voice-recognition.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/voice-recognition/",
+          "fetched_at": "2026-11-30T16:14:54Z",
+          "sha256": "b1258d8bdad52f1ba10bcbf2957fb613a048a6cee5d53d868662af27b51f15d9",
+          "bytes": 75622,
+          "category_slug": "voice-recognition",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_workforce-and-hr-management.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/workforce-and-hr-management/",
+          "fetched_at": "2026-11-30T16:14:54Z",
+          "sha256": "35a1664da845e554fe9a5c75200e788442e249f1fee9ed9162be0b5b243251ec",
+          "bytes": 74642,
+          "category_slug": "workforce-and-hr-management",
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "nextgen",
+      "portal_url": "https://www.nextgen.com/solutions/marketplace",
+      "backing_endpoints": [
+        "https://www.nextgen.com/solutions/marketplace"
+      ],
+      "capture_method": "html_catalog_and_detail_crawl",
+      "portal_reported_total": 100,
+      "unique_retrieved_count": 100,
+      "pagination_limits": "None (all API Marketplace cards rendered in DOM and individually enriched)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public NextGen API Marketplace listings captured and enriched via individual detail pages. Note: NextGen also maintains a separate general Solutions Partners page (/company/partners) for non-API/strategic partners.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/nextgen/marketplace_index.html",
+          "source_url": "https://www.nextgen.com/solutions/marketplace",
+          "fetched_at": "2026-11-30T16:14:55Z",
+          "sha256": "95fbf873ed7695c5d7de281640c8071314525836f43b8769c76a33e367517ea7",
+          "bytes": 287729,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "veradigm",
+      "portal_url": "https://expo.veradigm.com/",
+      "backing_endpoints": [
+        "https://expo.veradigm.com/"
+      ],
+      "capture_method": "embedded_js_data_extraction",
+      "portal_reported_total": 292,
+      "unique_retrieved_count": 292,
+      "breakdown": {
+        "certified_apps_array": 155,
+        "fhir_apps_array": 137,
+        "developer_directory_array": 85
+      },
+      "pagination_limits": "None (full Certified Apps + FHIR Apps arrays embedded in index payload)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Veradigm App Expo Certified Applications and FHIR Applications captured from embedded JS data structures.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/veradigm/expo_index.html",
+          "source_url": "https://expo.veradigm.com/",
+          "fetched_at": "2026-11-30T16:15:21Z",
+          "sha256": "89065840b7a7a767147d8ea356ab83459844a394f8c012ff04e0473fcbdd9615",
+          "bytes": 551977,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/veradigm/extracted_expo_arrays.json",
+          "source_url": "https://expo.veradigm.com/",
+          "fetched_at": "2026-11-30T16:15:21Z",
+          "sha256": "393e49ee90adc9c50862e9897d3fa8cbde663b5811b61058d9b0ad31da5afc8d",
+          "bytes": 503599,
+          "parent_html_sha256": "89065840b7a7a767147d8ea356ab83459844a394f8c012ff04e0473fcbdd9615"
+        }
+      ]
+    },
+    {
+      "vendor_id": "modmed",
+      "portal_url": "https://modmed.my.site.com/synapsysmarketplace/s/",
+      "backing_endpoints": [
+        "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?aura.ApexAction.execute=1"
+      ],
+      "capture_method": "playwright_salesforce_aura_interception",
+      "portal_reported_total": 204,
+      "unique_retrieved_count": 204,
+      "category_picklist_groups": [
+        "Patient_Engagement_and_Acquisition__c",
+        "Front_Office__c",
+        "Clinical_Support__c",
+        "Billing__c",
+        "Device_Integration_Management__c",
+        "General_Practice_Support__c",
+        "Marketing_Management__c",
+        "Medical_Records_Documentation__c",
+        "Telehealth_Remote_Care__c"
+      ],
+      "pagination_limits": "None (Salesforce Aura ApexAction returns full catalog array in one response)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of public ModMed synapSYS Marketplace app listings captured from backing Salesforce Aura API. Marked partial_gated because deep technical API specs, integration endpoints, and full vendor descriptions require ModMed Practice/Vendor login.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_0.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=4&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:15:32Z",
+          "sha256": "b892fb6c2d02ad728532c649c6e880afd0588cadff4f9f92a2f74f7d8ff34dea",
+          "bytes": 3339,
+          "index": 0
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_1.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=8&aura.ApexAction.execute=2",
+          "fetched_at": "2026-11-30T16:15:32Z",
+          "sha256": "14c9e12cd4946d68f318c8c3462f9b17a8ca6c7f1df8c7311fb253bb8ad6ee00",
+          "bytes": 3802,
+          "index": 1
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_2.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=6&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:15:32Z",
+          "sha256": "945880a6354cbe2a180b4d72a50897aa15b5bed1742bb2b9738a72e2809929ed",
+          "bytes": 5495,
+          "index": 2
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_3.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=3&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:15:32Z",
+          "sha256": "acb8e057fb205156d81ebdb57b32042475fba91a8f1640af912942f0c1521483",
+          "bytes": 3559,
+          "index": 3
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_4.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=5&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:15:32Z",
+          "sha256": "3fe8b9f1e6bb1858bf9b90d322e801a16962a8649a4b18c4cca256fc8788b66b",
+          "bytes": 15155,
+          "index": 4
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_5.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=7&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:15:32Z",
+          "sha256": "eea4ec1c6007d8e0203867eb6b0df06c4f7d13076b8bc8be0d0005bbd3665b6a",
+          "bytes": 109884,
+          "index": 5
+        }
+      ]
+    },
+    {
+      "vendor_id": "netsmart",
+      "portal_url": "https://www.ntst.com/marketplace",
+      "backing_endpoints": [
+        "https://www.ntst.com/marketplace"
+      ],
+      "capture_method": "embedded_html_catalog_extraction",
+      "portal_reported_total": 227,
+      "unique_retrieved_count": 227,
+      "raw_dom_card_nodes": 450,
+      "filter_categories_mapped": 47,
+      "dedicated_detail_pages": 12,
+      "pagination_limits": "None (all partner cards embedded in marketplace HTML; DOM renders desktop+mobile duplicates 2x)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Netsmart Marketplace unique partner cards captured with UUID-to-category filter resolution (450 raw DOM nodes = 227 unique partners rendered twice for desktop/mobile breakpoints). Most listings omit explicit API scopes and are classified accordingly.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/netsmart/marketplace_index.html",
+          "source_url": "https://www.ntst.com/marketplace",
+          "fetched_at": "2026-11-30T16:19:01Z",
+          "sha256": "ebbb1875679de45822c8f8df150d7c0a8f808ec504ed2f7daba5ea8baba965fd",
+          "bytes": 1022701,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "pointclickcare",
+      "portal_url": "https://marketplace.pointclickcare.com/s/solutions",
+      "backing_endpoints": [
+        "https://marketplace.pointclickcare.com/s/solutions",
+        "https://marketplace.pointclickcare.com/s/network-partners",
+        "https://marketplace.pointclickcare.com/s/business-partners"
+      ],
+      "capture_method": "playwright_salesforce_aura_pagination",
+      "portal_reported_total": 1380,
+      "unique_retrieved_count": 1380,
+      "tab_breakdown": {
+        "integrated_solutions": {
+          "url": "https://marketplace.pointclickcare.com/s/solutions",
+          "more_clicks": 46,
+          "unique_retrieved": 552,
+          "category_facet_sum": 575
+        },
+        "network_partners": {
+          "url": "https://marketplace.pointclickcare.com/s/network-partners",
+          "more_clicks": 52,
+          "unique_retrieved": 780,
+          "category_facet_sum": 794
+        },
+        "business_partners": {
+          "url": "https://marketplace.pointclickcare.com/s/business-partners",
+          "more_clicks": 4,
+          "unique_retrieved": 48,
+          "category_facet_sum": 52
+        }
+      },
+      "pagination_limits": "Paginated via Salesforce Aura 'More' button until exhausted across all 3 marketplace tabs",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public PointClickCare Marketplace listings captured across Integrated Solutions, Network Partners, and Business Partners. Business Partners are flagged as T0 non-API/services.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_2.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=6&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "3820924073d3a2c113c21796372f3500d45f26d70cdfde46f13e797394fd4bae",
+          "bytes": 10932,
+          "tab": "integrated_solutions",
+          "batch_idx": 2
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_4.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=11&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "02bc3348aea23cd6708c80b74ce84f10e377cdee0b0bcdc5ca0674e0158c99e8",
+          "bytes": 10695,
+          "tab": "integrated_solutions",
+          "batch_idx": 4
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_6.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=13&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "9fc11611de7fcd47b285e4d5f14f52d4bc5aba0b43c72e6f92761c72173f7827",
+          "bytes": 10601,
+          "tab": "integrated_solutions",
+          "batch_idx": 6
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_8.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=15&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "af4299a1116d325a840f3d301b9f1bb58e81028faf8e4f861232925248441055",
+          "bytes": 10794,
+          "tab": "integrated_solutions",
+          "batch_idx": 8
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_10.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=17&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "968eab74ad45d34e6360bce85ad47f849509057a26417c97ed4ed10ba98ed1ad",
+          "bytes": 10817,
+          "tab": "integrated_solutions",
+          "batch_idx": 10
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_12.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=19&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "992568edf14a1468ebb3287ae8327f1393913aa054d018e25b3b0fc4f7501915",
+          "bytes": 11077,
+          "tab": "integrated_solutions",
+          "batch_idx": 12
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_14.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=21&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "d68e97b81794c365a2176b712ee11992e32598c49b6d943b6ec6d4985dbd8115",
+          "bytes": 10415,
+          "tab": "integrated_solutions",
+          "batch_idx": 14
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_16.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=23&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "02edb49b4f59fddb4d0f14a6ecfa4e9e73599db236a08bfe2a5b0aa1f65b1bde",
+          "bytes": 11417,
+          "tab": "integrated_solutions",
+          "batch_idx": 16
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_18.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=25&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "2f40e067e16fae4034a3b24dc4c030563468975f1a3396916164860b842a478c",
+          "bytes": 10770,
+          "tab": "integrated_solutions",
+          "batch_idx": 18
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_20.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=27&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "037e329529d2dc04e37e32c2867c2f188ae9fca637a1bb4d24871f3ac2035e9b",
+          "bytes": 10977,
+          "tab": "integrated_solutions",
+          "batch_idx": 20
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_22.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=29&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "315a5c2abf150fb2edaec342c43f67728424ce0c949d9a27f0f755b37ccccfd7",
+          "bytes": 10807,
+          "tab": "integrated_solutions",
+          "batch_idx": 22
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_24.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=31&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "20ff19efa573a543b57542a7f742be97502a9a2772266420e0937d7d19aeac09",
+          "bytes": 11074,
+          "tab": "integrated_solutions",
+          "batch_idx": 24
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_25.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=33&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "65d1cd9a03eb7616797d12f6e985ad40b18640ad7f445e90bdb0337927d71ddc",
+          "bytes": 11018,
+          "tab": "integrated_solutions",
+          "batch_idx": 25
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_28.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=35&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "2cd9915491c62b9aaea27f80520c5663d8d025ff00ea0d47bc26e1923ade7855",
+          "bytes": 10968,
+          "tab": "integrated_solutions",
+          "batch_idx": 28
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_30.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=38&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "4e065cdb064691f372b91359a2f9a56d82a1ce9efb7c6c846d7cc090bf42267d",
+          "bytes": 11180,
+          "tab": "integrated_solutions",
+          "batch_idx": 30
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_32.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=40&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "a9640fc7817b08eb73e40cfae51dd1b9ab0e9b7f9832492bdd45390aad792ac6",
+          "bytes": 10968,
+          "tab": "integrated_solutions",
+          "batch_idx": 32
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_33.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=42&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "549ae3743df83d475903f207997d0350158baadb3ce3ac7d3395515da288314d",
+          "bytes": 10776,
+          "tab": "integrated_solutions",
+          "batch_idx": 33
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_36.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=44&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "ec1d761a91bfe79782472dd365d2449578b19f1a0a1decb1c76fb7996b26ae66",
+          "bytes": 11117,
+          "tab": "integrated_solutions",
+          "batch_idx": 36
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_38.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=46&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "e0df528aaa049c861c49d1186bf79ce68b86565e35668e60124e3ba26aba86ec",
+          "bytes": 10829,
+          "tab": "integrated_solutions",
+          "batch_idx": 38
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_40.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=48&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "854493d246390a95b3c71f58b0f6046079724f40e995c08353735fb76ef666d1",
+          "bytes": 10691,
+          "tab": "integrated_solutions",
+          "batch_idx": 40
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_42.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=50&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "79f9f80b93e9ac33e0d5a771dce6e129a00daad185d1daae0ad975e7431d3699",
+          "bytes": 10987,
+          "tab": "integrated_solutions",
+          "batch_idx": 42
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_44.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=53&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "ec7ac831e6abfed6779a0de1cdd171e0b31794c910a66ac6b3e1d45b2cd2f08a",
+          "bytes": 10867,
+          "tab": "integrated_solutions",
+          "batch_idx": 44
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_46.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=55&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "7e87140bb77d1fb576f6a3ff131e5e8515b31413be00e5fbc4bac9b15737f77a",
+          "bytes": 10873,
+          "tab": "integrated_solutions",
+          "batch_idx": 46
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_48.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=57&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "4e963b2adc782fb242b153c7aae2a06bea198bb439c7c6d28969e3363584bd74",
+          "bytes": 10679,
+          "tab": "integrated_solutions",
+          "batch_idx": 48
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_50.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=59&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "ed2e6c3b13d8e0a6751f8b8b5fa758a664006bff371507f7c986d70d07357775",
+          "bytes": 11044,
+          "tab": "integrated_solutions",
+          "batch_idx": 50
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_51.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=61&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "bcfe59f340067560f3379b2a390a622646d711940ed4011e1eee1f7bcf6519b0",
+          "bytes": 10767,
+          "tab": "integrated_solutions",
+          "batch_idx": 51
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_53.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=63&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "0483c4959f5117bd7f0d3f07535e483773f8880fc14c787e88c1c2c768775a17",
+          "bytes": 11145,
+          "tab": "integrated_solutions",
+          "batch_idx": 53
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_56.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=65&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "7553aba00548659977fc082de1a4edbcee1cad62e5699cc5a9bbe7e08f8c1acd",
+          "bytes": 10817,
+          "tab": "integrated_solutions",
+          "batch_idx": 56
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_58.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=67&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "804f25b45c71a15973246f46cda057a2fbfcfb4c3c3bca5d6e4fbd73df627457",
+          "bytes": 11019,
+          "tab": "integrated_solutions",
+          "batch_idx": 58
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_60.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=69&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "abb0da92c944f674376be668fce05f37c526d655853a558fce4c2fa4577da0e2",
+          "bytes": 10858,
+          "tab": "integrated_solutions",
+          "batch_idx": 60
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_62.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=71&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "6fbcfc170555c56779e2f4aaa357d1c965109f212fa29826ae7c78ca999f7c76",
+          "bytes": 11165,
+          "tab": "integrated_solutions",
+          "batch_idx": 62
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_64.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=73&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "3b76fe1f3e775114202c76966fccf45ee125e54b4593763fce04a038ffba0845",
+          "bytes": 10882,
+          "tab": "integrated_solutions",
+          "batch_idx": 64
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_66.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=75&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "757c0706b104efc935cf9abf8da4999c3fd2a80464931a9f8fd32b29de8506c4",
+          "bytes": 10803,
+          "tab": "integrated_solutions",
+          "batch_idx": 66
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_68.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=77&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "e4552ccb4380dce6c8562d897fb85fa686039fb5107bfd3a4d40f0560ff48066",
+          "bytes": 10811,
+          "tab": "integrated_solutions",
+          "batch_idx": 68
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_69.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=79&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "5284dcb845e40a7880aa23daa884e98640d851c0c7283ac3fb8d1684530f3edb",
+          "bytes": 10645,
+          "tab": "integrated_solutions",
+          "batch_idx": 69
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_71.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=81&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "8a3384252ad764180e288a66fe69a850313c3aed4b2315d6549b9faa59a57943",
+          "bytes": 10500,
+          "tab": "integrated_solutions",
+          "batch_idx": 71
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_74.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=83&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "2d87a92c0941cc2deb9565f69793ab431c729f581620a477ec37f1c43714d18d",
+          "bytes": 10632,
+          "tab": "integrated_solutions",
+          "batch_idx": 74
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_76.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=85&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "1a388fb6f1afe729ef5cdf35482e16911a4afca24371e00f4a32866ef6091a52",
+          "bytes": 10786,
+          "tab": "integrated_solutions",
+          "batch_idx": 76
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_78.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=87&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "03096d78560947da5c7d1d14f9318a219564335778854e0744c0a9144fd62b74",
+          "bytes": 10703,
+          "tab": "integrated_solutions",
+          "batch_idx": 78
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_80.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=89&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "5360dc863b83443719666d00cb7f53e66f20500ba6a16a01f9bcf3adb68bac1d",
+          "bytes": 10488,
+          "tab": "integrated_solutions",
+          "batch_idx": 80
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_82.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=91&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "8be568c82bc6b91bf24090ea1ccdce23365e60ce514a35858568a3d8f6ecd879",
+          "bytes": 10739,
+          "tab": "integrated_solutions",
+          "batch_idx": 82
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_84.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=93&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "c91146ad0c4706b549c3f9b9994af2349d669f9583216b7c1677f99d209c870e",
+          "bytes": 10872,
+          "tab": "integrated_solutions",
+          "batch_idx": 84
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_86.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=95&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "03cfad8d9a4802f33907fba3f9ca9dcf5f5a8951a3f60955b2c859ad29faf1f6",
+          "bytes": 10457,
+          "tab": "integrated_solutions",
+          "batch_idx": 86
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_87.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=97&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "c07aa55d9b10ca14b4a7296eb2b7607d99b8d352e9400ba6616affdc8126ad2c",
+          "bytes": 10403,
+          "tab": "integrated_solutions",
+          "batch_idx": 87
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_90.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=99&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "ee2ff61a38df6caf23a6baef31cb68694856c7b6036d09abdd720aa0fd48b899",
+          "bytes": 10493,
+          "tab": "integrated_solutions",
+          "batch_idx": 90
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/integrated_solutions/aura_batch_91.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=101&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:15Z",
+          "sha256": "e3ece432bf09577571897d156878dbb0e55b12a85ad9f51aef047b380c0ba57e",
+          "bytes": 10613,
+          "tab": "integrated_solutions",
+          "batch_idx": 91
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_2.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=6&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "b8b32a44661c75e50abd8e2cb9e10a5da14898c0cca991c7bd5fe7bc6460b420",
+          "bytes": 9588,
+          "tab": "network_partners",
+          "batch_idx": 2
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_4.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=11&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "1cb3a1c70bff6422ffc2d7b859e3cfc4a6f498e6fd6300300d66a7d3a099526a",
+          "bytes": 9065,
+          "tab": "network_partners",
+          "batch_idx": 4
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_6.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=13&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "0b16fa3c4adc0a6a95f07c7b29aba384ab8ed0c97264d707e6fadb10bddd460c",
+          "bytes": 9441,
+          "tab": "network_partners",
+          "batch_idx": 6
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_7.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=15&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "14d960cef90cda29982d66bb55c1c3cf047b39c558814fed8376d185feaa7bf7",
+          "bytes": 8958,
+          "tab": "network_partners",
+          "batch_idx": 7
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_10.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=17&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "7a3d7e3112df1d06e1ed53b3e9ee2bf58d25272c9a0b3f925613534a38e1d882",
+          "bytes": 9496,
+          "tab": "network_partners",
+          "batch_idx": 10
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_12.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=19&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "c4d2520d4e119309a08adfd600e6c04bd28932e4445b7a9f5c2bd1381d1372de",
+          "bytes": 11384,
+          "tab": "network_partners",
+          "batch_idx": 12
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_14.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=21&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "6ab4c75616cf7abc1b7fb673d4b7562dce3a06b1388459c89875dfddb8b6344f",
+          "bytes": 12405,
+          "tab": "network_partners",
+          "batch_idx": 14
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_15.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=23&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "e9573369e87e63633c89673b988574521f1177bce0bbdafcaf424ca05ba92fa6",
+          "bytes": 10699,
+          "tab": "network_partners",
+          "batch_idx": 15
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_18.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=25&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "86baa316f40e451ba3fa50a473700234b73d7fb012ecb53e19fe7810863ac484",
+          "bytes": 11131,
+          "tab": "network_partners",
+          "batch_idx": 18
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_20.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=27&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "ed61a7c939dfa07421898625b5e0d76bafe7d1da9f7a9de605fa1c107f500f9d",
+          "bytes": 10684,
+          "tab": "network_partners",
+          "batch_idx": 20
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_21.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=29&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "693107b0d31a646d142b39d4f69b9656dfa93cb2002b346ab0d4621ba7bfff7d",
+          "bytes": 10771,
+          "tab": "network_partners",
+          "batch_idx": 21
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_23.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=31&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "335c9d4e06d48905834779a947f602d1b6690a36b467f6144d6081574fb6aec1",
+          "bytes": 10845,
+          "tab": "network_partners",
+          "batch_idx": 23
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_25.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=33&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "b1c2f3eecbdc060cc379356f4fe43031d77c5695bc865753e3a8cf16677adf7f",
+          "bytes": 11558,
+          "tab": "network_partners",
+          "batch_idx": 25
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_28.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=35&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "91abb4d86ab66a890d543207842c9fbb22ff160a8d6f1426587c7be654fdd84f",
+          "bytes": 10456,
+          "tab": "network_partners",
+          "batch_idx": 28
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_30.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=37&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "7ead3d02456cc8eadae37c16f24646078201f23039a47fdbd3c1d4ef7a0332d5",
+          "bytes": 10639,
+          "tab": "network_partners",
+          "batch_idx": 30
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_31.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=39&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "b63bb220cd3cc6b2e4cb146dfcc9dbb8a47986916f7de74aa8831df7548aac4b",
+          "bytes": 11048,
+          "tab": "network_partners",
+          "batch_idx": 31
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_33.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=41&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "cdf8d63d03e94a38872afbbb17ee7e89f285c244ca14eb4b14ee9e1fa502394f",
+          "bytes": 11013,
+          "tab": "network_partners",
+          "batch_idx": 33
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_36.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=43&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "c51dc1a2ed4f436e8ff25fc06069049faef142825b148a05c013a4ee50e5aa33",
+          "bytes": 10256,
+          "tab": "network_partners",
+          "batch_idx": 36
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_37.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=45&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "1df3c6ce135699621d9f45cd6597768805a11259c2f210bd90ff0c26980fb5d1",
+          "bytes": 10104,
+          "tab": "network_partners",
+          "batch_idx": 37
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_40.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=47&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "5ded631e05a90ab14992de50fc46c3c3a259e071f3f2ffeb462c702f2ff2309b",
+          "bytes": 10660,
+          "tab": "network_partners",
+          "batch_idx": 40
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_41.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=49&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "efeab17d7b57cb96329f8b388402f0c0adb0229339b3191781c26108c541d569",
+          "bytes": 10371,
+          "tab": "network_partners",
+          "batch_idx": 41
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_43.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=51&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "c043bdea41b8d05161cbf0ef549b8f82c570ee4ffb932e94c71d6164750c6e07",
+          "bytes": 10025,
+          "tab": "network_partners",
+          "batch_idx": 43
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_46.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=53&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "30bc34ff5b141b1dad372242d37340f334704726590be070b7522777ea1404a0",
+          "bytes": 10649,
+          "tab": "network_partners",
+          "batch_idx": 46
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_48.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=55&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "4768260ca0d72419ebbfe7ef72a082c664a0124dff5c5665c960a33287352fec",
+          "bytes": 11533,
+          "tab": "network_partners",
+          "batch_idx": 48
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_49.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=57&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "4b38d0804f91d1b26d62cf313079a6a4d142a854a920eadaa4a38a5cebd5bfae",
+          "bytes": 9852,
+          "tab": "network_partners",
+          "batch_idx": 49
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_51.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=59&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "3b2657055cbf98b4ebbe2702cbcc2060a5d45edb51393c4349244d02b6780eb6",
+          "bytes": 10320,
+          "tab": "network_partners",
+          "batch_idx": 51
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_53.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=61&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "3aa07afe58544cd7b8c65b3d3dbe844380fb3a036730a6b15a19aaacf0b44632",
+          "bytes": 9355,
+          "tab": "network_partners",
+          "batch_idx": 53
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_55.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=63&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "bf8990e862ea85d9b343e25c178158a90806cacfe4cb133da162a7c48bbb6860",
+          "bytes": 11035,
+          "tab": "network_partners",
+          "batch_idx": 55
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_57.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=65&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "3550a02b742ca1cc84a67ac623ff59468b383c5ad2d2b7ceb000ad0999aebcf1",
+          "bytes": 10486,
+          "tab": "network_partners",
+          "batch_idx": 57
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_59.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=67&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "97b24099265d5288bddd30fb7c7bd59557fa6693d51dfa0c439649cf1522d9ce",
+          "bytes": 11254,
+          "tab": "network_partners",
+          "batch_idx": 59
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_62.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=69&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "72d84321587f4bf70aa358d929fb52a573ae7c6b75454dd8e862a1cb7fd1a5d4",
+          "bytes": 10334,
+          "tab": "network_partners",
+          "batch_idx": 62
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_64.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=71&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "69aab9d28be8d5cc55db7070481d9c7d52144652db72f7fc67d95a1650b9d219",
+          "bytes": 10731,
+          "tab": "network_partners",
+          "batch_idx": 64
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_66.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=73&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "dc42d15c1a55a66da06db1ccdf598c6a555794ec7a29d7db6bc9a6699d11d937",
+          "bytes": 11026,
+          "tab": "network_partners",
+          "batch_idx": 66
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_67.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=75&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "5b0da508293c81711d72411bfb6ac8dc8754ca288d7e83f3e1044b4eb46e85cc",
+          "bytes": 11009,
+          "tab": "network_partners",
+          "batch_idx": 67
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_69.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=77&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "286aab62bd2dd32f279824ceb848fcead9f0aeb129a3d86493b73c960107bcee",
+          "bytes": 9465,
+          "tab": "network_partners",
+          "batch_idx": 69
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_72.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=79&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "6cbc0ee8a614f0d8e7874256f6956e9199429c7259ec9c04c97ae175d5382cd8",
+          "bytes": 10399,
+          "tab": "network_partners",
+          "batch_idx": 72
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_73.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=81&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "e13f2e2d399f40b06fd3800e05106694e8e8be4efe3a2326bd222e39932f3071",
+          "bytes": 10269,
+          "tab": "network_partners",
+          "batch_idx": 73
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_76.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=83&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "13acaab52d202b16d868b18d69857b5431bbad6b78d9e9baf678ec99ec892b59",
+          "bytes": 10089,
+          "tab": "network_partners",
+          "batch_idx": 76
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_77.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=85&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "53d1476240d03f2437412909a5b18488c64267a59efb99efc9cbd0e00333861e",
+          "bytes": 10476,
+          "tab": "network_partners",
+          "batch_idx": 77
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_79.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=87&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "e7c1fbf14f5e64fc1f185d037f5ac21200480b7dbedaa647da33c094ef794f36",
+          "bytes": 9845,
+          "tab": "network_partners",
+          "batch_idx": 79
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_81.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=89&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "707d0d4093d4e1d727deba72f24bf6e802037949e53fbfd5e58202e7b572c73f",
+          "bytes": 10319,
+          "tab": "network_partners",
+          "batch_idx": 81
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_83.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=91&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "b30e91e310659f5a49da5a14dd7db738036ea156f94f7cdbc5c3810922428cd1",
+          "bytes": 10471,
+          "tab": "network_partners",
+          "batch_idx": 83
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_85.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=93&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "6f5ee4815bb0b3e8c83e0ce6d654e6aac81cc0e0b479c51d024522e9ac6199e7",
+          "bytes": 10388,
+          "tab": "network_partners",
+          "batch_idx": 85
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_88.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=95&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "527d08d1679fe7f386a0054b1c6a11916558e94a9c6fc30b7d2d50ee848a94e0",
+          "bytes": 10123,
+          "tab": "network_partners",
+          "batch_idx": 88
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_89.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=97&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "a5382e8f9801310a76f24d3b38e0c32a49f7657c44e50bf53397b96bdfa024d4",
+          "bytes": 10660,
+          "tab": "network_partners",
+          "batch_idx": 89
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_92.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=99&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "77b7b8bbdf5507646f85c9ae13b6c6819424501dc88800497e054279490b80ed",
+          "bytes": 10931,
+          "tab": "network_partners",
+          "batch_idx": 92
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_94.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=101&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "739837183c84a1d4c6734fff454d0934f0a360ad40b3a35eac178d69e725a109",
+          "bytes": 10179,
+          "tab": "network_partners",
+          "batch_idx": 94
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_96.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=104&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "5eb4e0ae85808f7395e167a2a9e59b1648d19e3c2227c10f105b7026d0e21b3b",
+          "bytes": 11157,
+          "tab": "network_partners",
+          "batch_idx": 96
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_98.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=106&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "12d20213c9aee6d584dbc615d06cacf4b84d8606111c6cc66e5f573bdfe8aa53",
+          "bytes": 8931,
+          "tab": "network_partners",
+          "batch_idx": 98
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_99.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=108&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "8639b6b0c3332dfcae85e7b998fcd4366573d5f2e921d046ce02dc02e7548a06",
+          "bytes": 9227,
+          "tab": "network_partners",
+          "batch_idx": 99
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_101.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=110&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "1b61add2c615b10e9320b48e6a4479d17aab5d8dab49c0391c0ef333555d4cc5",
+          "bytes": 12625,
+          "tab": "network_partners",
+          "batch_idx": 101
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/network_partners/aura_batch_104.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=112&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:24:58Z",
+          "sha256": "6985d370d39309f0964d6ff34ac9262dbae29dd1328413e531c4a818958963c2",
+          "bytes": 11795,
+          "tab": "network_partners",
+          "batch_idx": 104
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/business_partners/aura_batch_2.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=6&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:25:08Z",
+          "sha256": "cde1f5ca226d0333ccc1f9e263ec3be69191c0a8a0b012edb9c0cc8da28c523f",
+          "bytes": 11032,
+          "tab": "business_partners",
+          "batch_idx": 2
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/business_partners/aura_batch_4.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=11&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:25:08Z",
+          "sha256": "c6a53875075dfe69c56e640d3bee3baca03630db2f9503af365d14369aad38c7",
+          "bytes": 10697,
+          "tab": "business_partners",
+          "batch_idx": 4
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/business_partners/aura_batch_5.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=13&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:25:08Z",
+          "sha256": "311258cddd036386bf00d1d7792b5a3ceb63d21143de5fe96ba51fdf40d35bb2",
+          "bytes": 11024,
+          "tab": "business_partners",
+          "batch_idx": 5
+        },
+        {
+          "file": "data/raw/marketplaces/pointclickcare/business_partners/aura_batch_8.json",
+          "source_url": "https://marketplace.pointclickcare.com/s/sfsites/aura?r=15&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T16:25:08Z",
+          "sha256": "0ec5768ee81de085ae6e31bcd1420e9739ebded9662b68350ec83e763d781309",
+          "bytes": 11104,
+          "tab": "business_partners",
+          "batch_idx": 8
+        }
+      ]
+    }
+  ]
+}

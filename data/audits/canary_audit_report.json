@@ -1,0 +1,404 @@
+{
+  "audited_at": "2026-11-30T16:27:17Z",
+  "results": [
+    {
+      "canary": "Phreesia",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "modmed",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_phreesia-com_264"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Luma Health",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "modmed",
+        "oracle_health",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_lumahealth-io_719"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Artera (formerly WELL Health)",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "modmed",
+        "nextgen",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_artera-io_418"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Abridge",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic"
+      ],
+      "distinct_canonical_ids": [
+        "app_abridge-ai_250"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Suki AI",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "oracle_health"
+      ],
+      "distinct_canonical_ids": [
+        "app_suki-ai_1043"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Nabla",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic"
+      ],
+      "distinct_canonical_ids": [
+        "app_nabla_1046"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "DeepScribe",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "modmed",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_deepscribe-ai_1040"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Microsoft Dragon / Nuance DAX",
+      "matched_ehrs": [
+        "epic"
+      ],
+      "distinct_canonical_ids": [
+        "app_microsoft_1106",
+        "app_nuance-communications_1360",
+        "app_nuancepowershare-com_422"
+      ],
+      "single_canonical_resolved": false,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Waystar",
+      "matched_ehrs": [
+        "eclinicalworks",
+        "epic",
+        "pointclickcare"
+      ],
+      "distinct_canonical_ids": [
+        "app_waystar-com_734"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T1",
+      "tier_ok": true
+    },
+    {
+      "canary": "RevSpring",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "modmed",
+        "netsmart",
+        "oracle_health",
+        "pointclickcare",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_revspringinc-com_757"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T1",
+      "tier_ok": true
+    },
+    {
+      "canary": "Yosi Health",
+      "matched_ehrs": [
+        "athenahealth",
+        "modmed",
+        "oracle_health"
+      ],
+      "distinct_canonical_ids": [
+        "app_yosi-health_1450"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Relatient",
+      "matched_ehrs": [
+        "athenahealth",
+        "modmed",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_relatient-com_1491"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Zocdoc",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "modmed",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_zocdoc-com_428"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Kyruus Health",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_revspringinc-com_757"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Kno2",
+      "matched_ehrs": [
+        "pointclickcare"
+      ],
+      "distinct_canonical_ids": [
+        "app_kno2_2988"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "ELLKAY",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "netsmart",
+        "oracle_health",
+        "pointclickcare",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_ellkay-com_592"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T1",
+      "tier_ok": true
+    },
+    {
+      "canary": "Redox",
+      "matched_ehrs": [
+        "modmed",
+        "netsmart",
+        "pointclickcare",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_iqvia-com_1144",
+        "app_redoxengine-com_2731"
+      ],
+      "single_canonical_resolved": false,
+      "max_depth_tier": "T1",
+      "expected_min_tier": "T2",
+      "tier_ok": false
+    },
+    {
+      "canary": "Arcadia",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "nextgen",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_arcadia-io_337"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T1",
+      "tier_ok": true
+    },
+    {
+      "canary": "Innovaccer",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "nextgen",
+        "oracle_health",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_innovaccer-com_271"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Brevium",
+      "matched_ehrs": [
+        "athenahealth",
+        "modmed",
+        "nextgen"
+      ],
+      "distinct_canonical_ids": [
+        "app_brevium_1547"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T1",
+      "tier_ok": true
+    },
+    {
+      "canary": "Assort Health",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "modmed",
+        "nextgen",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_assorthealth-com_230"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "Prosper AI",
+      "matched_ehrs": [
+        "athenahealth",
+        "modmed",
+        "nextgen",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_prosperai-com_1700"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    },
+    {
+      "canary": "findhelp",
+      "matched_ehrs": [
+        "athenahealth",
+        "epic",
+        "netsmart",
+        "nextgen",
+        "oracle_health"
+      ],
+      "distinct_canonical_ids": [
+        "app_findhelp-com_785",
+        "app_health-care-solutions_790"
+      ],
+      "single_canonical_resolved": false,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T1",
+      "tier_ok": true
+    },
+    {
+      "canary": "Rectangle Health",
+      "matched_ehrs": [
+        "athenahealth",
+        "netsmart",
+        "nextgen",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_rectanglehealth-com_1676"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T2",
+      "expected_min_tier": "T1",
+      "tier_ok": true
+    },
+    {
+      "canary": "ActX",
+      "matched_ehrs": [
+        "athenahealth",
+        "eclinicalworks",
+        "epic",
+        "oracle_health",
+        "veradigm"
+      ],
+      "distinct_canonical_ids": [
+        "app_actx-com_974"
+      ],
+      "single_canonical_resolved": true,
+      "max_depth_tier": "T3",
+      "expected_min_tier": "T2",
+      "tier_ok": true
+    }
+  ]
+}

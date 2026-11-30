@@ -1,0 +1,212 @@
+{
+  "cohort_version": "2026-11-30",
+  "vendors": [
+    {
+      "vendor_id": "epic",
+      "display_name": "Epic",
+      "legal_name": "Epic Systems Corporation",
+      "primary_segment": "Enterprise Health Systems & Academic Medical Centers",
+      "marketplace_name": "Epic Showroom",
+      "portal_url": "https://showroom.epic.com/",
+      "developer_portal_url": "https://open.epic.com/",
+      "section_170_404_url": "https://open.epic.com/EpicSupport",
+      "lantern_developer_names": ["Epic Systems Corporation"],
+      "chpl_developer_names": ["Epic Systems Corporation"],
+      "proprietary_api_docs_url": "https://fhir.epic.com/",
+      "proprietary_api_summary": "Extensive FHIR R4 (read + selective write), SMART on FHIR (EHR & standalone launch), CDS Hooks, plus proprietary Interconnect/REST/SOAP private APIs via Vendor Services.",
+      "sandbox_access": "Self-serve (open.epic)",
+      "developer_membership_fee": "$0 (open.epic) / $1,900/yr (Vendor Services for private APIs, Kit, Clarity)",
+      "marketplace_listing_fee": "$500/app/yr optional Connection Hub listing (requires >=1 live customer); Toolbox Blueprint optional",
+      "provider_api_fee_note": "No per-call fee for certified patient access APIs; non-certified/private Interconnect APIs subject to customer & vendor licensing.",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "Epic Showroom API & ASTP/ONC Ecosystem Dataset (2025)",
+        "reported_note": "Showroom spans Connection Hub (1,000+ live apps), Toolbox (100+ Blueprint apps), plus non-API Supply Shop services & Health Grid networks."
+      }
+    },
+    {
+      "vendor_id": "athenahealth",
+      "display_name": "athenahealth",
+      "legal_name": "athenahealth, Inc.",
+      "primary_segment": "Ambulatory Practices & Outpatient Health Systems",
+      "marketplace_name": "athenahealth Marketplace",
+      "portal_url": "https://athenaconnect.athenahealth.com/marketplace/home",
+      "developer_portal_url": "https://docs.athenahealth.com/api",
+      "section_170_404_url": "https://www.athenahealth.com/sites/default/files/media_docs/ONC-Cert-Update-Clinicals-Additional-Costs-v24_editionless.pdf",
+      "lantern_developer_names": ["athenahealth, Inc."],
+      "chpl_developer_names": ["athenahealth, Inc."],
+      "proprietary_api_docs_url": "https://docs.athenahealth.com/api/api-ref",
+      "proprietary_api_summary": "800+ proprietary athenaOne REST endpoints (broad clinical, scheduling, billing, and RCM read/write) + FHIR R4 + SMART on FHIR + webhooks/subscriptions.",
+      "sandbox_access": "Self-serve preview sandbox (athenaOne Developer Portal)",
+      "developer_membership_fee": "$0 certified FHIR R4; commercial Marketplace Partner Program agreement for proprietary REST APIs",
+      "marketplace_listing_fee": "Commercial Marketplace agreement (API tier / revenue-share or per-call/per-practice terms)",
+      "provider_api_fee_note": "$0 additional cost for ONC-certified FHIR R4 APIs on athenaClinicals (per §170.404 disclosure).",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "athenahealth Press Releases (2025) & ASTP/ONC Ecosystem Dataset",
+        "reported_note": "athenahealth publicly cites 500+ Marketplace partner solutions across 60+ specialties."
+      }
+    },
+    {
+      "vendor_id": "oracle_health",
+      "display_name": "Oracle Health (Cerner)",
+      "legal_name": "Oracle Health",
+      "primary_segment": "Enterprise Health Systems, Hospitals & Federal (VA/DoD)",
+      "marketplace_name": "Oracle Healthcare Marketplace",
+      "portal_url": "https://marketplace.oracle.com/listings?productsGroup=HEALTHCARE&product=Oracle+Healthcare+Marketplace",
+      "developer_portal_url": "https://www.oracle.com/health/developer/",
+      "section_170_404_url": "https://www.oracle.com/health/developer/api/",
+      "lantern_developer_names": ["Oracle Health"],
+      "chpl_developer_names": ["Oracle Health", "Cerner Corporation"],
+      "proprietary_api_docs_url": "https://docs.oracle.com/en/industries/health/millennium-platform-apis/",
+      "proprietary_api_summary": "Millennium Platform FHIR R4 APIs (broad clinical read + substantial write/create/update), SMART on FHIR v1/v2 (EHR & standalone), and CDS Hooks.",
+      "sandbox_access": "Self-serve public sandbox (Oracle Health Code Console)",
+      "developer_membership_fee": "$0 consumer/sandbox; OPN $500/yr + Healthcare Track $3,000/yr + Millennium Environment $5,000/yr (optional value-added)",
+      "marketplace_listing_fee": "Requires OPN Healthcare Track validation to list on Oracle Healthcare Marketplace",
+      "provider_api_fee_note": "Standalone Millennium certified API setup $10,000 one-time (+$5,000 extra non-prod) + S/M/L/XL annual tier; included in Ambulatory Suites.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Oracle Healthcare Marketplace OCI Catalog (2026) & Legacy Cerner CODE (~150+ pre-migration)",
+        "reported_note": "Post-acquisition migration to Oracle Marketplace tightened OPN validation, reducing public listings to ~58 validated apps."
+      }
+    },
+    {
+      "vendor_id": "eclinicalworks",
+      "display_name": "eClinicalWorks",
+      "legal_name": "eClinicalWorks, LLC",
+      "primary_segment": "Independent & Mid-Size Ambulatory Practices, FQHCs",
+      "marketplace_name": "eClinicalWorks Partner Directory (No Open App Store)",
+      "portal_url": "https://www.eclinicalworks.com/about-us/partners/",
+      "developer_portal_url": "https://fhir.eclinicalworks.com/",
+      "section_170_404_url": "https://www.eclinicalworks.com/resources/certified-ehr-technology/",
+      "lantern_developer_names": ["eClinicalWorks, LLC"],
+      "chpl_developer_names": ["eClinicalWorks, LLC"],
+      "proprietary_api_docs_url": "https://fhir.eclinicalworks.com/",
+      "proprietary_api_summary": "Split FHIR R4 portals: fhir.eclinicalworks.com (provider/backend/bulk) and connect4.healow.com (patient-facing). Write scopes & scheduling APIs require signed eCW partner contract.",
+      "sandbox_access": "Self-serve patient FHIR; provider/system sandboxes issued per developer",
+      "developer_membership_fee": "$0 for ONC-certified FHIR R4 APIs; commercial partner contract required for write scopes/proprietary APIs",
+      "marketplace_listing_fee": "No public self-serve app marketplace; curated Partners directory & emerging AI Workbench/Agent Store",
+      "provider_api_fee_note": "Certified FHIR APIs currently $0 to customers and developers via On-Demand Activation (30-day advance notice for any future fees).",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "eClinicalWorks Partners Directory (2026)",
+        "reported_note": "No open third-party app store; public directory spans 16 partner categories dominated by clearinghouses, devices, and curated integrations."
+      }
+    },
+    {
+      "vendor_id": "nextgen",
+      "display_name": "NextGen Healthcare",
+      "legal_name": "NextGen Healthcare",
+      "primary_segment": "Mid-Size & Specialty Ambulatory Practices, FQHCs",
+      "marketplace_name": "NextGen API Marketplace",
+      "portal_url": "https://www.nextgen.com/solutions/marketplace",
+      "developer_portal_url": "https://www.nextgen.com/developer-program",
+      "section_170_404_url": "https://www.nextgen.com/api",
+      "lantern_developer_names": ["NextGen Healthcare"],
+      "chpl_developer_names": ["NextGen Healthcare"],
+      "proprietary_api_docs_url": "https://www.nextgen.com/api",
+      "proprietary_api_summary": "NextGen Enterprise proprietary REST APIs (read/write clinical, scheduling, PM/billing), FHIR R4 (NextGen Enterprise & NextGen Office), SMART on FHIR, plus Mirth Connect.",
+      "sandbox_access": "Free API sandbox via NextGen Developer Program registration",
+      "developer_membership_fee": "$0 Open Access & Patient Access APIs; API Distributor Program fees scoped by data/API needs",
+      "marketplace_listing_fee": "Included/scoped under API Distributor Program commercial agreement",
+      "provider_api_fee_note": "No fee for internal Open Access or Patient Access certified FHIR APIs; commercial distribution scoped per agreement.",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "NextGen API Marketplace & ASTP/ONC Ecosystem Dataset",
+        "reported_note": "Public API Marketplace features ~100 API-integrated third-party vendors plus a separate Strategic/Solutions Partners directory."
+      }
+    },
+    {
+      "vendor_id": "veradigm",
+      "display_name": "Veradigm",
+      "legal_name": "Veradigm, LLC",
+      "primary_segment": "Ambulatory Practices (Veradigm EHR & Practice Fusion)",
+      "marketplace_name": "Veradigm App Expo",
+      "portal_url": "https://expo.veradigm.com/",
+      "developer_portal_url": "https://developer.veradigm.com/",
+      "section_170_404_url": "https://veradigm.com/legal/onc-reg-compliance/",
+      "lantern_developer_names": ["Veradigm, LLC", "Practice Fusion"],
+      "chpl_developer_names": ["Veradigm, LLC", "Practice Fusion"],
+      "proprietary_api_docs_url": "https://developer.veradigm.com/content/fhir/ProcessOverview_index.html",
+      "proprietary_api_summary": "Certified FHIR R4 API is explicitly read-only (no write-backs). Bidirectional clinical/PM write-back requires proprietary Unity API or Practice Fusion Proprietary API.",
+      "sandbox_access": "Self-serve developer portal registration (sandbox included)",
+      "developer_membership_fee": "$0 certified read-only FHIR; tiered Veradigm Connect subscription for Unity/proprietary APIs",
+      "marketplace_listing_fee": "App Expo listing required with Veradigm Connect membership; annual API call fee per completed client activation",
+      "provider_api_fee_note": "Certified FHIR R4 read-only access per §170.404; proprietary Unity/PF integrations billed per activated client.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Veradigm App Expo (2026) & ASTP/ONC Ecosystem Dataset (Allscripts/Veradigm)",
+        "reported_note": "App Expo publishes ~300 certified Unity/proprietary and FHIR applications across Veradigm EHR, Practice Fusion, and legacy Allscripts."
+      }
+    },
+    {
+      "vendor_id": "modmed",
+      "display_name": "ModMed",
+      "legal_name": "Modernizing Medicine Inc.",
+      "primary_segment": "Specialty Ambulatory (Dermatology, Ophthalmology, Ortho, GI, ENT, Plastics)",
+      "marketplace_name": "ModMed synapSYS Marketplace",
+      "portal_url": "https://modmed.my.site.com/synapsysmarketplace/s/",
+      "developer_portal_url": "https://www.modmed.com/what-we-do/integrations/synapsys/",
+      "section_170_404_url": "https://www.modmed.com/onc-certification/",
+      "lantern_developer_names": ["Modernizing Medicine Inc."],
+      "chpl_developer_names": ["Modernizing Medicine Inc."],
+      "proprietary_api_docs_url": "https://www.modmed.com/what-we-do/integrations/synapsys/",
+      "proprietary_api_summary": "Dual-track FHIR R4: public ONC-certified FHIR R4 (read/search/bulk only) vs. partner-gated proprietary FHIR API supporting EMA & PM create/update write operations.",
+      "sandbox_access": "Vendor-provisioned (requires partner application & approval)",
+      "developer_membership_fee": "Partner-gated commercial terms for proprietary EMA/PM write APIs",
+      "marketplace_listing_fee": "Curated synapSYS Marketplace partner onboarding & commercial agreement",
+      "provider_api_fee_note": "ONC-certified FHIR R4 disclosed under §170.404; proprietary synapSYS API connections carry partner/practice fees.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "ModMed synapSYS Marketplace (2026)",
+        "reported_note": "synapSYS Marketplace lists ~180–200 curated third-party apps and services across specialty workflows."
+      }
+    },
+    {
+      "vendor_id": "netsmart",
+      "display_name": "Netsmart",
+      "legal_name": "Netsmart Technologies",
+      "primary_segment": "Behavioral Health, Human Services & Post-Acute Care (myAvatar, myEvolv, HomeCare)",
+      "marketplace_name": "Netsmart Marketplace",
+      "portal_url": "https://www.ntst.com/marketplace",
+      "developer_portal_url": "https://www.ntst.com/lp/certifications",
+      "section_170_404_url": "https://www.ntst.com/lp/certifications",
+      "lantern_developer_names": ["Netsmart Technologies"],
+      "chpl_developer_names": ["Netsmart Technologies"],
+      "proprietary_api_docs_url": "https://www.ntst.com/lp/certifications",
+      "proprietary_api_summary": "CareFabric FHIR R4 certified APIs across myAvatar, myEvolv, and GEHRIMED plus CareFabric interoperability/QHIN and partner-gated proprietary APIs.",
+      "sandbox_access": "Partner-gated via Netsmart FHIR API Portal & Marketplace application",
+      "developer_membership_fee": "Partner application required for CareFabric / Marketplace integrations",
+      "marketplace_listing_fee": "Commercial Marketplace partner agreement (not publicly disclosed)",
+      "provider_api_fee_note": "Certified API pricing published per provider deployment on ntst.com/lp/certifications (§170.404).",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Netsmart Marketplace Launch & Directory (2024–2026)",
+        "reported_note": "Launched in 2024 as a network of technology and service partners across behavioral health, human services, and post-acute care."
+      }
+    },
+    {
+      "vendor_id": "pointclickcare",
+      "display_name": "PointClickCare",
+      "legal_name": "PointClickCare Technologies Inc.",
+      "primary_segment": "Post-Acute Care, Skilled Nursing (SNF) & Senior Living",
+      "marketplace_name": "PointClickCare Marketplace",
+      "portal_url": "https://marketplace.pointclickcare.com/s/solutions",
+      "developer_portal_url": "https://fhir.pointclickcare.com/",
+      "section_170_404_url": "https://fhir.pointclickcare.com/",
+      "lantern_developer_names": ["PointClickCare Technologies Inc."],
+      "chpl_developer_names": ["PointClickCare Technologies Inc."],
+      "proprietary_api_docs_url": "https://developer.pointclickcare.com/",
+      "proprietary_api_summary": "Public USCDI Connector FHIR R4 API (read-only + CCD) vs. rich Partner REST API (GET/POST/PUT clinical, ADT, observations, orders, webhooks) gated to Marketplace Partners.",
+      "sandbox_access": "Self-serve USCDI FHIR sandbox; Partner API sandbox requires Marketplace approval",
+      "developer_membership_fee": "USCDI Connector FHIR free to register; Partner API requires commercial Marketplace Partner agreement",
+      "marketplace_listing_fee": "Commercial Marketplace Partner tier (Integrated Solutions vs. Network Partners vs. Business Partners)",
+      "provider_api_fee_note": "Published USCDI Connector FHIR fee ($65/facility) plus commercial activation/subscription for Partner API integrations.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "PointClickCare Marketplace (2026)",
+        "reported_note": "Divided into Integrated Solutions (API-connected apps), Network Partners (HIE/pharmacy/labs), and Business Partners (consulting/services)."
+      }
+    }
+  ]
+}
