@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T21:52:35Z",
+  "generated_at": "2026-11-30T22:02:30Z",
   "vendors": [
     {
       "vendor_id": "epic",
@@ -112,7 +112,7 @@
     {
       "vendor_id": "modmed",
       "captured_marketplace_listings": 204,
-      "coverage_status": "partial_gated",
+      "coverage_status": "complete_public",
       "onc_g10_exempt_post_acute": false,
       "chpl_active_g10_modules": 2,
       "lantern_total_endpoints": 200,

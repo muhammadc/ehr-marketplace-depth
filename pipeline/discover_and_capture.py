@@ -1015,23 +1015,36 @@ async def capture_veradigm() -> tuple[list[dict[str, Any]], dict[str, Any]]:
 async def capture_modmed() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     portal_url = "https://modmed.my.site.com/synapsysmarketplace/s/"
     captured_payloads: list[tuple[str, bytes, dict[str, Any]]] = []
+    aura_session: dict[str, Any] = {}
 
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        context = await browser.new_context(viewport={"width": 1440, "height": 900})
+        page = await context.new_page()
 
         async def on_resp(resp):
-            if "sfsites/aura" in resp.url and "ApexAction" in resp.url and resp.status == 200:
-                try:
-                    raw = await resp.body()
-                    parsed = json.loads(raw.decode("utf-8"))
-                    captured_payloads.append((resp.url, raw, parsed))
-                except Exception:
-                    pass
+            if "sfsites/aura" in resp.url and resp.status == 200:
+                pd = resp.request.post_data or ""
+                if pd and not aura_session.get("aura_context"):
+                    from urllib.parse import parse_qs
+                    qs = parse_qs(pd)
+                    if qs.get("aura.context"):
+                        aura_session["aura_context"] = qs["aura.context"][0]
+                        aura_session["aura_token"] = qs.get("aura.token", ["null"])[0]
+                        aura_session["aura_page_uri"] = qs.get("aura.pageURI", ["/synapsysmarketplace/s/"])[0]
+                if "ApexAction" in resp.url:
+                    try:
+                        raw = await resp.body()
+                        parsed = json.loads(raw.decode("utf-8"))
+                        captured_payloads.append((resp.url, raw, parsed))
+                    except Exception:
+                        pass
 
         page.on("response", on_resp)
         await page.goto(portal_url, wait_until="domcontentloaded", timeout=35000)
         await page.wait_for_timeout(8000)
+        cookies = await context.cookies()
+        aura_session["cookies"] = {c["name"]: c["value"] for c in cookies}
         await browser.close()
 
     artifacts: list[dict[str, Any]] = []
@@ -1090,7 +1103,7 @@ async def capture_modmed() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                                 "live_on_marketplace": bool(item.get("liveOnMarketplace")),
                                 "rating_average": item.get("ratingAverage"),
                                 "review_count": item.get("partnerReviewCount"),
-                                "detail_fields_login_gated": True,
+                                "detail_enriched": False,
                             },
                             "raw_payload_sha256": meta["sha256"],
                             "source_url": u,
@@ -1101,24 +1114,130 @@ async def capture_modmed() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                         if item.get("featured"):
                             by_id[pid]["integration_evidence"]["featured"] = True
 
+    # Batch-fetch public detail records (Full_Description__c + Additional_resources__c) via Salesforce Aura RecordGvp.getRecord
+    detail_url = "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1"
+    non_vendor_hosts = {
+        "youtube.com", "youtu.be", "vimeo.com", "linkedin.com", "facebook.com",
+        "twitter.com", "x.com", "instagram.com", "modmed.com", "salesforce.com",
+        "calendly.com", "hubspot.com", "forms.gle", "docs.google.com", "drive.google.com",
+        "bit.ly", "loom.com", "wistia.com", "vidyard.com",
+    }
+    enriched_desc_cnt = 0
+    enriched_url_cnt = 0
+
+    if aura_session.get("aura_context") and by_id:
+        pids = list(by_id.keys())
+        async with httpx.AsyncClient(
+            headers={"User-Agent": BROWSER_UA, "Referer": portal_url},
+            cookies=aura_session.get("cookies") or {},
+            timeout=30,
+        ) as client:
+            for b_idx in range(0, len(pids), 12):
+                batch_pids = pids[b_idx : b_idx + 12]
+                actions = [
+                    {
+                        "id": f"{200 + j};a",
+                        "descriptor": "serviceComponent://ui.force.components.controllers.recordGlobalValueProvider.RecordGvpController/ACTION$getRecord",
+                        "callingDescriptor": "UNKNOWN",
+                        "params": {
+                            "recordDescriptor": f"{pid}.undefined.FULL.null.null.null.VIEW.true.null.null.null"
+                        },
+                    }
+                    for j, pid in enumerate(batch_pids)
+                ]
+                form_data = {
+                    "message": json.dumps({"actions": actions}),
+                    "aura.context": aura_session["aura_context"],
+                    "aura.pageURI": aura_session["aura_page_uri"],
+                    "aura.token": aura_session["aura_token"],
+                }
+                try:
+                    rd = await client.post(detail_url, data=form_data)
+                    if rd.status_code != 200:
+                        continue
+                    dmeta = save_raw_artifact(
+                        "marketplaces/modmed",
+                        f"details_batch_{b_idx // 12:02d}.json",
+                        rd.content,
+                        detail_url,
+                        {"batch_start": b_idx, "batch_size": len(batch_pids)},
+                    )
+                    artifacts.append(dmeta)
+                    dp = rd.json()
+                    gvps = (dp.get("context") or {}).get("globalValueProviders") or []
+                    rec_map: dict[str, Any] = {}
+                    for g in gvps:
+                        if g.get("type") == "$Record":
+                            rec_map = (g.get("values") or {}).get("records") or {}
+                            break
+                    for rec_key, rec_wrap in rec_map.items():
+                        rec_obj = (rec_wrap.get("partdir_mp__Partner_App__c") or {}).get("record") or {}
+                        rec_id = rec_obj.get("id") or rec_key.split(".")[0]
+                        if rec_id not in by_id:
+                            continue
+                        flds = rec_obj.get("fields") or {}
+                        full_html = (flds.get("partdir_mp__Full_Description__c") or {}).get("value") or ""
+                        add_html = (flds.get("Additional_resources__c") or {}).get("value") or ""
+                        full_txt = clean_text(BeautifulSoup(full_html, "lxml").get_text(" ", strip=True)) if full_html else ""
+                        if full_txt:
+                            by_id[rec_id]["summary"] = full_txt[:400]
+                            by_id[rec_id]["description"] = full_txt[:3500]
+                            by_id[rec_id]["integration_evidence"]["detail_enriched"] = True
+                            enriched_desc_cnt += 1
+
+                        # Extract primary vendor URL from Additional_resources__c or Full_Description__c
+                        cand_links: list[str] = []
+                        for hblock in (add_html, full_html):
+                            if not hblock:
+                                continue
+                            s_h = BeautifulSoup(hblock, "lxml")
+                            for a_tag in s_h.find_all("a", href=True):
+                                u_norm = normalize_url(a_tag["href"])
+                                if u_norm:
+                                    cand_links.append(u_norm)
+                            # Also catch plain-text URLs inside Additional_resources__c
+                            for m_u in re.findall(r"(?:https?://|www\.)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}(?:/[^\s<>\"']*)?", hblock):
+                                u_norm = normalize_url(m_u.rstrip(".,;)"))
+                                if u_norm:
+                                    cand_links.append(u_norm)
+
+                        from pipeline.common import extract_root_domain
+                        best_u = None
+                        for cu in cand_links:
+                            dom = extract_root_domain(cu)
+                            if not dom or dom in non_vendor_hosts:
+                                continue
+                            # Prefer homepage/root URL over deep PDF/case-study URL if multiple exist
+                            if best_u is None or len(cu) < len(best_u):
+                                best_u = cu
+                        if best_u and not by_id[rec_id].get("external_url"):
+                            by_id[rec_id]["external_url"] = best_u
+                            enriched_url_cnt += 1
+                except Exception as e:
+                    print(f"[ModMed] Detail batch {b_idx} warning: {e}")
+
     listings = list(by_id.values())
     manifest = {
         "vendor_id": "modmed",
         "portal_url": portal_url,
-        "backing_endpoints": ["https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?aura.ApexAction.execute=1"],
-        "capture_method": "playwright_salesforce_aura_interception",
+        "backing_endpoints": [
+            "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?aura.ApexAction.execute=1",
+            detail_url,
+        ],
+        "capture_method": "playwright_salesforce_aura_plus_detail_batch",
         "portal_reported_total": len(listings),
         "unique_retrieved_count": len(listings),
         "category_picklist_groups": list(category_map.keys()),
-        "pagination_limits": "None (Salesforce Aura ApexAction returns full catalog array in one response)",
-        "coverage_status": "partial_gated",
+        "pagination_limits": f"100% of public synapSYS catalog ({len(listings)}) + detail descriptions ({enriched_desc_cnt}) & vendor URLs ({enriched_url_cnt}) captured via Salesforce Aura",
+        "coverage_status": "complete_public",
         "gate_notes": (
-            "100% of public ModMed synapSYS Marketplace app listings captured from backing Salesforce Aura API. "
-            "Marked partial_gated because deep technical API specs, integration endpoints, and full vendor descriptions require ModMed Practice/Vendor login."
+            f"100% of public ModMed synapSYS Marketplace listings ({len(listings)}), About descriptions ({enriched_desc_cnt}), "
+            f"and Additional Information vendor links ({enriched_url_cnt}) captured via Salesforce Aura API. "
+            "Technical EMA/gGastro proprietary API docs and scopes remain behind ModMed partner registration."
         ),
         "artifacts": artifacts,
     }
-    print(f"[CAPTURE] modmed          | {len(listings):4d} unique listings (Salesforce Aura JSON)")
+    print(f"[CAPTURE] modmed          | {len(listings):4d} unique listings (desc={enriched_desc_cnt}, urls={enriched_url_cnt})")
     return listings, manifest
 
 

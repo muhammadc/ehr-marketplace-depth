@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T21:49:31Z",
+  "generated_at": "2026-11-30T22:00:36Z",
   "total_raw_listings": 5086,
   "vendors": [
     {
@@ -213,80 +213,6 @@
           "sha256": "393e49ee90adc9c50862e9897d3fa8cbde663b5811b61058d9b0ad31da5afc8d",
           "bytes": 503599,
           "parent_html_sha256": "89065840b7a7a767147d8ea356ab83459844a394f8c012ff04e0473fcbdd9615"
-        }
-      ]
-    },
-    {
-      "vendor_id": "modmed",
-      "portal_url": "https://modmed.my.site.com/synapsysmarketplace/s/",
-      "backing_endpoints": [
-        "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?aura.ApexAction.execute=1"
-      ],
-      "capture_method": "playwright_salesforce_aura_interception",
-      "portal_reported_total": 204,
-      "unique_retrieved_count": 204,
-      "category_picklist_groups": [
-        "Patient_Engagement_and_Acquisition__c",
-        "Front_Office__c",
-        "Clinical_Support__c",
-        "Billing__c",
-        "Device_Integration_Management__c",
-        "General_Practice_Support__c",
-        "Marketing_Management__c",
-        "Medical_Records_Documentation__c",
-        "Telehealth_Remote_Care__c"
-      ],
-      "pagination_limits": "None (Salesforce Aura ApexAction returns full catalog array in one response)",
-      "coverage_status": "partial_gated",
-      "gate_notes": "100% of public ModMed synapSYS Marketplace app listings captured from backing Salesforce Aura API. Marked partial_gated because deep technical API specs, integration endpoints, and full vendor descriptions require ModMed Practice/Vendor login.",
-      "artifacts": [
-        {
-          "file": "data/raw/marketplaces/modmed/aura_apex_0.json",
-          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=4&aura.ApexAction.execute=1",
-          "fetched_at": "2026-11-30T16:15:32Z",
-          "sha256": "b892fb6c2d02ad728532c649c6e880afd0588cadff4f9f92a2f74f7d8ff34dea",
-          "bytes": 3339,
-          "index": 0
-        },
-        {
-          "file": "data/raw/marketplaces/modmed/aura_apex_1.json",
-          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=8&aura.ApexAction.execute=2",
-          "fetched_at": "2026-11-30T16:15:32Z",
-          "sha256": "14c9e12cd4946d68f318c8c3462f9b17a8ca6c7f1df8c7311fb253bb8ad6ee00",
-          "bytes": 3802,
-          "index": 1
-        },
-        {
-          "file": "data/raw/marketplaces/modmed/aura_apex_2.json",
-          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=6&aura.ApexAction.execute=1",
-          "fetched_at": "2026-11-30T16:15:32Z",
-          "sha256": "945880a6354cbe2a180b4d72a50897aa15b5bed1742bb2b9738a72e2809929ed",
-          "bytes": 5495,
-          "index": 2
-        },
-        {
-          "file": "data/raw/marketplaces/modmed/aura_apex_3.json",
-          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=3&aura.ApexAction.execute=1",
-          "fetched_at": "2026-11-30T16:15:32Z",
-          "sha256": "acb8e057fb205156d81ebdb57b32042475fba91a8f1640af912942f0c1521483",
-          "bytes": 3559,
-          "index": 3
-        },
-        {
-          "file": "data/raw/marketplaces/modmed/aura_apex_4.json",
-          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=5&aura.ApexAction.execute=1",
-          "fetched_at": "2026-11-30T16:15:32Z",
-          "sha256": "3fe8b9f1e6bb1858bf9b90d322e801a16962a8649a4b18c4cca256fc8788b66b",
-          "bytes": 15155,
-          "index": 4
-        },
-        {
-          "file": "data/raw/marketplaces/modmed/aura_apex_5.json",
-          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=7&aura.ApexAction.execute=1",
-          "fetched_at": "2026-11-30T16:15:32Z",
-          "sha256": "eea4ec1c6007d8e0203867eb6b0df06c4f7d13076b8bc8be0d0005bbd3665b6a",
-          "bytes": 109884,
-          "index": 5
         }
       ]
     },
@@ -1965,6 +1891,234 @@
           "bytes": 1825,
           "page": 13,
           "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "modmed",
+      "portal_url": "https://modmed.my.site.com/synapsysmarketplace/s/",
+      "backing_endpoints": [
+        "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?aura.ApexAction.execute=1",
+        "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1"
+      ],
+      "capture_method": "playwright_salesforce_aura_plus_detail_batch",
+      "portal_reported_total": 204,
+      "unique_retrieved_count": 204,
+      "category_picklist_groups": [
+        "Patient_Engagement_and_Acquisition__c",
+        "Front_Office__c",
+        "Clinical_Support__c",
+        "Billing__c",
+        "Device_Integration_Management__c",
+        "General_Practice_Support__c",
+        "Marketing_Management__c",
+        "Medical_Records_Documentation__c",
+        "Telehealth_Remote_Care__c"
+      ],
+      "pagination_limits": "100% of public synapSYS catalog (204) + detail descriptions (142) & vendor URLs (47) captured via Salesforce Aura",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public ModMed synapSYS Marketplace listings (204), About descriptions (142), and Additional Information vendor links (47) captured via Salesforce Aura API. Technical EMA/gGastro proprietary API docs and scopes remain behind ModMed partner registration.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_0.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=6&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T22:00:20Z",
+          "sha256": "2b45651128f9c207b2ab5eeff080853e3a7e4388872fcfb31adbfd3af977d539",
+          "bytes": 5496,
+          "index": 0
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_1.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=8&aura.ApexAction.execute=2",
+          "fetched_at": "2026-11-30T22:00:20Z",
+          "sha256": "daefaf209eb77c34d623333adf1be2a37285e506a6fe981e6a98b1070b1037fd",
+          "bytes": 3800,
+          "index": 1
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_2.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=4&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T22:00:20Z",
+          "sha256": "c047496bac6d5b9004d92432580eecc9d23e3367281f5b4bc03203c569223d20",
+          "bytes": 3340,
+          "index": 2
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_3.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=3&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T22:00:20Z",
+          "sha256": "eae54ef808fddae8b71dd41ba43818f50d5a0c121e41c4e0ec2e6eeb8d9960fb",
+          "bytes": 3559,
+          "index": 3
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_4.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=5&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T22:00:20Z",
+          "sha256": "419c8c37529cae1a6ee41d24dcd091cc598ddc0b038280593e9ff50d7535ec60",
+          "bytes": 15155,
+          "index": 4
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/aura_apex_5.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=7&aura.ApexAction.execute=1",
+          "fetched_at": "2026-11-30T22:00:20Z",
+          "sha256": "bd93ebb098e52da9eb6ff984ffaf9e3cafb0b9d871d786292527413da057b70d",
+          "bytes": 109884,
+          "index": 5
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_00.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:21Z",
+          "sha256": "5ce8fa425d5f1e7060c9c09a3885d97ef12fcd70a824c6de14bb3cea229fcad1",
+          "bytes": 59499,
+          "batch_start": 0,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_01.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:21Z",
+          "sha256": "470439f70a6171204ab2ec47474cbaa5bad43f5422ca1efc823dd8d9a1cd424c",
+          "bytes": 46157,
+          "batch_start": 12,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_02.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:22Z",
+          "sha256": "76d31eaa45ac92e758520e9a62990dd452d8e5c0b7bbf3d8ace64b7d6102d2b7",
+          "bytes": 47474,
+          "batch_start": 24,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_03.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:23Z",
+          "sha256": "db5a13da8036b3cba04e59f7d578662e7e0e3476dd484137c24c5b5b9e3313c0",
+          "bytes": 81706,
+          "batch_start": 36,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_04.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:24Z",
+          "sha256": "a9c744ab93016779891b61ccbdbd1508f3b3dfebff2a9e8bfd15555e51e88976",
+          "bytes": 45364,
+          "batch_start": 48,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_05.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:24Z",
+          "sha256": "16d949eafb5d650cac9145ee28fd6550c5de9ae4c93c1f8505c73e82acf50851",
+          "bytes": 52593,
+          "batch_start": 60,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_06.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:25Z",
+          "sha256": "37171583db892b4489ba23dc2e4b91d2f8d6a2d9627859fe13e5f774ed8174be",
+          "bytes": 53901,
+          "batch_start": 72,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_07.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:26Z",
+          "sha256": "6988fac1c813ccdb1818ce3a872cbcbc4d21a18cf4b148f912d00e1b7a331439",
+          "bytes": 48325,
+          "batch_start": 84,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_08.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:27Z",
+          "sha256": "d3c0a57927a32f5bef4aa6fe5bf67fc89af34611af22ef320bf08a8d8d9b1978",
+          "bytes": 97157,
+          "batch_start": 96,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_09.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:28Z",
+          "sha256": "d54847f8c6f89a37ea2a677d79bcc677555b27d0fd704e40a08b66bbcd3e77f6",
+          "bytes": 46569,
+          "batch_start": 108,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_10.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:28Z",
+          "sha256": "70cc53bfe5e1b92bf4d5654abd9741d4624465a36609cbcc3af87bc1d4579c50",
+          "bytes": 45037,
+          "batch_start": 120,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_11.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:30Z",
+          "sha256": "565829609e459f4cfd588f3189f3ec0c8f5d1bcaf6c9ed91712860855ceb93cb",
+          "bytes": 20256,
+          "batch_start": 132,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_12.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:31Z",
+          "sha256": "f2b012190d456e842c546d7379e7ae79120008ea6889dd989b76ee550a41b011",
+          "bytes": 18374,
+          "batch_start": 144,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_13.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:32Z",
+          "sha256": "08cc7fcece11bfd4d44933964e6d3106108647d4b3030c5027a69b6f98f93c26",
+          "bytes": 16558,
+          "batch_start": 156,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_14.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:33Z",
+          "sha256": "bf14ebdd9224b83c6db544a43b9d0ae7c1e6f8973d61d5fb36626e10dd08a31c",
+          "bytes": 19576,
+          "batch_start": 168,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_15.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:35Z",
+          "sha256": "0d386f40934ffa63626b5fc0d468dc568818e87042087a25d0907c25981c7ade",
+          "bytes": 10505,
+          "batch_start": 180,
+          "batch_size": 12
+        },
+        {
+          "file": "data/raw/marketplaces/modmed/details_batch_16.json",
+          "source_url": "https://modmed.my.site.com/synapsysmarketplace/s/sfsites/aura?r=13&ui-force-components-controllers-recordGlobalValueProvider.RecordGvp.getRecord=1",
+          "fetched_at": "2026-11-30T22:00:36Z",
+          "sha256": "2ba11f341506af9e5393d7555722e2a94d005b0639612d95435c75ee19e66f05",
+          "bytes": 10112,
+          "batch_start": 192,
+          "batch_size": 12
         }
       ]
     }
