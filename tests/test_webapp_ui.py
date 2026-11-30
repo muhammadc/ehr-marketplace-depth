@@ -102,18 +102,31 @@ async def verify_ui() -> None:
             assert await page.locator(".friction-legend").is_visible(), "Commercial Friction rubric bar not visible"
             await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
 
-            # 5. Verify View 5: API & Route Explorer (Gap Diff + 20-EHR Workflow Matrix + Live FHIR Route Browser)
+            # 5. Verify View 5: API & Route Explorer (Transparency Strip + Gap Diff + Workflow Matrix + Unified Route Browser)
             await page.click("#tab-api-explorer")
             await page.wait_for_selector("#gap-diff-tbody tr")
+            transp_cards = await page.locator("#spec-transparency-strip .transp-card").count()
+            assert transp_cards == 4, f"Expected 4 spec transparency cards, got {transp_cards}"
             diff_rows = await page.locator("#gap-diff-tbody tr").count()
             assert diff_rows == 12, f"Expected 12 workflow rows in Gap Diff, got {diff_rows}"
             wf_rows = await page.locator("#wf-matrix-table tbody tr").count()
             assert wf_rows == 12, f"Expected 12 workflow rows in 20-EHR matrix, got {wf_rows}"
             await page.locator(".wf-cell[data-wf='charge_posting'][data-vid='epic']").click()
             assert await page.locator("#wf-cell-inspector").is_visible(), "Workflow cell inspector did not open"
-            route_rows = await page.locator("#route-browser-tbody tr").count()
-            assert route_rows >= 20, f"Expected >=20 live Epic FHIR routes, got {route_rows}"
+            # Default Proprietary Route Browser shows harvested routes globally; filter by 'charge'
+            prop_rows = await page.locator("#route-browser-tbody tr").count()
+            assert prop_rows >= 50, f"Expected >=50 proprietary routes displayed globally, got {prop_rows}"
+            await page.fill("#route-search", "charge")
+            await page.wait_for_timeout(150)
+            charge_rows = await page.locator("#route-browser-tbody tr").count()
+            assert charge_rows >= 10, f"Expected >=10 proprietary charge routes across open-spec EHRs, got {charge_rows}"
             await page.screenshot(path=str(AUDITS_DIR / "ui_07_api_explorer.png"), full_page=False)
+            # Switch to Live FHIR R4 mode
+            await page.fill("#route-search", "")
+            await page.click("#route-mode-fhir")
+            await page.wait_for_timeout(150)
+            fhir_rows = await page.locator("#route-browser-tbody tr").count()
+            assert fhir_rows >= 20, f"Expected >=20 live Epic FHIR routes, got {fhir_rows}"
 
             # 6. Verify Dark Mode toggle on Scorecard (dark basalt banner vs sunlit limestone banner)
             await page.click("#theme-toggle-btn")

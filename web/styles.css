@@ -1579,6 +1579,72 @@ h3 {
 .verb-write { background: var(--accent-soft); color: var(--accent); }
 .verb-op    { background: var(--amber-soft); color: var(--amber); }
 
+/* 3-Tier API Spec Provenance Pills & Transparency Strip */
+.prov-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.prov-live_probed          { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+.prov-official_public_spec { background: #e3effa; color: #16558f; border: 1px solid #a7cbe8; }
+.prov-nda_triangulated     { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(180, 93, 11, 0.35); }
+html[data-theme="dark"] .prov-official_public_spec {
+  background: rgba(86, 168, 245, 0.16);
+  color: #8cc4fa;
+  border-color: rgba(86, 168, 245, 0.35);
+}
+
+.transparency-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.transp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  box-shadow: var(--shadow-sm);
+}
+
+.transp-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.transp-count {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 2px 0 4px;
+}
+
+.transp-vendors {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+.emp-evidence {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.emp-evidence strong { color: var(--ink-secondary); }
+
 /* Responsive */
 @media (max-width: 1120px) {
   .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1587,10 +1653,12 @@ h3 {
   .audit-grid { grid-template-columns: 1fr; }
   .friction-grid { grid-template-columns: 1fr; }
   .gap-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .transparency-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fhir-diff-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .transparency-strip { grid-template-columns: 1fr; }
   .hero-band h1 { font-size: 27px; }
   .about-modal { padding: 16px; }
   .audit-meta { width: 100%; min-width: 0; }

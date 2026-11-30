@@ -307,30 +307,40 @@
       <div class="audit-grid" id="audit-verification-block"></div>
     </section>
 
-    <!-- VIEW 5: API & ROUTE EXPLORER (WORKFLOW GAP MATRIX + VENDOR DIFF + LIVE FHIR ROUTES) -->
+    <!-- VIEW 5: API & ROUTE EXPLORER (WORKFLOW GAP MATRIX + VENDOR DIFF + UNIFIED FHIR & PROPRIETARY ROUTE BROWSER) -->
     <section class="view-panel" id="view-api-explorer" hidden>
       <div class="section-header">
         <div>
-          <h2>API &amp; Route Explorer &mdash; Vendor Capability Gaps</h2>
+          <h2>API &amp; Route Explorer &mdash; FHIR, Proprietary Specs &amp; Vendor Gaps</h2>
           <p class="section-desc">
-            Inspect route-level clinical, scheduling, and billing API support across all 20 EHRs—combining live parsed FHIR R4 <code>/metadata</code> CapabilityStatements with documented proprietary REST, Unity, Interconnect, and HL7v2 routes to expose exact write-back gaps.
+            Combines <strong>live probed FHIR R4 <code>/metadata</code> &amp; SOAP WSDLs</strong>, <strong>964 harvested primary-source proprietary/provider API specs</strong> (Epic, athenahealth, Oracle Health, Veradigm, Elation, DrChrono, Tebra, PointClickCare), and <strong>empirical marketplace app triangulation</strong> for NDA-gated EHRs.
           </p>
         </div>
       </div>
+
+      <!-- 5.0 Proprietary Spec Transparency Summary -->
+      <div class="legend-bar provenance-legend" aria-label="API specification provenance tiers">
+        <span class="legend-title">Spec Provenance:</span>
+        <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Verified directly from live FHIR <code>/metadata</code> or SOAP WSDL (SHA-256)</span>
+        <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed from vendor&rsquo;s public REST/OpenAPI/Unity/Interconnect docs (SHA-256)</span>
+        <span class="legend-item"><span class="prov-pill prov-nda_triangulated">NDA / Triangulated</span> Docs behind partner NDA; triangulated via live marketplace app density</span>
+      </div>
+
+      <div class="transparency-strip" id="spec-transparency-strip"></div>
 
       <!-- 5A. Side-by-Side Vendor A vs. Vendor B Gap Diff -->
       <div class="explorer-card">
         <div class="subhead-row">
           <div>
             <h3>Side-by-Side Vendor Gap Diff</h3>
-            <span class="hint-text">Compare any two EHRs across 12 clinical/billing workflows &amp; live FHIR R4 routes to pinpoint exact integration gaps</span>
+            <span class="hint-text">Compare any two EHRs across 12 clinical/billing workflows, proprietary routes, live FHIR R4 resources, and empirical marketplace evidence</span>
           </div>
           <div class="gap-presets">
             <span class="hint-text">Presets:</span>
             <button type="button" class="preset-btn" data-pair="epic,nextgen">Epic vs NextGen</button>
             <button type="button" class="preset-btn" data-pair="athenahealth,meditech">athenahealth vs MEDITECH</button>
             <button type="button" class="preset-btn" data-pair="epic,oracle_health">Epic vs Oracle</button>
-            <button type="button" class="preset-btn" data-pair="pointclickcare,matrixcare">PCC vs MatrixCare</button>
+            <button type="button" class="preset-btn" data-pair="drchrono,modmed">DrChrono vs ModMed</button>
           </div>
         </div>
 
@@ -354,7 +364,7 @@
           <table class="data-table gap-diff-table" id="gap-diff-table">
             <thead>
               <tr>
-                <th style="min-width:210px;">Data Category / Workflow</th>
+                <th style="min-width:205px;">Data Category / Workflow</th>
                 <th id="diff-head-a">Vendor A</th>
                 <th id="diff-head-b">Vendor B</th>
                 <th style="min-width:130px;">Gap Signal</th>
@@ -372,7 +382,7 @@
         <div class="subhead-row">
           <div>
             <h3>20-EHR Operational Workflow &amp; Route Matrix</h3>
-            <span class="hint-text">Click any cell to inspect the exact FHIR resource, proprietary route, and primary documentation link</span>
+            <span class="hint-text">Click any cell to inspect exact harvested proprietary routes, live FHIR resources, spec provenance, and empirical marketplace app counts</span>
           </div>
         </div>
 
@@ -380,7 +390,7 @@
           <span class="legend-title">Route Status:</span>
           <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Live FHIR R4 read + write</span>
           <span class="legend-item"><span class="wf-pill wf-prop_write">Prop. Write</span> FHIR read + proprietary REST/Unity write</span>
-          <span class="legend-item"><span class="wf-pill wf-prop_only">Prop. Only</span> Proprietary REST/Partner API (no FHIR)</span>
+          <span class="legend-item"><span class="wf-pill wf-prop_only">Prop. Only</span> Proprietary REST/SOAP/Partner API (no FHIR)</span>
           <span class="legend-item"><span class="wf-pill wf-fhir_read">FHIR Read</span> Read-only FHIR (no public write)</span>
           <span class="legend-item"><span class="wf-pill wf-none_gated">Gap / Gated</span> HL7v2-only, gated, or unsupported</span>
         </div>
@@ -391,35 +401,35 @@
         <div id="wf-cell-inspector" class="wf-inspector" hidden></div>
       </div>
 
-      <!-- 5C. Per-EHR Live FHIR R4 Route Browser -->
+      <!-- 5C. Unified Proprietary + Live FHIR R4 Route Browser -->
       <div class="explorer-card" style="margin-top:24px;">
         <div class="subhead-row">
           <div>
-            <h3>Live FHIR R4 Route Browser (Harvested from <code>/metadata</code>)</h3>
-            <span class="hint-text">Inspect every resource, HTTP interaction (<code>GET</code>/<code>POST</code>/<code>PUT</code>/<code>PATCH</code>), <code>$operation</code>, and search parameter advertised by each EHR</span>
+            <h3>Unified Route Browser &mdash; Proprietary Specs &amp; Live FHIR R4</h3>
+            <span class="hint-text">Search across 964 harvested proprietary/provider routes (REST, Unity, Interconnect, SOAP WSDL, OpenAPI) or inspect live FHIR R4 <code>/metadata</code> endpoints</span>
           </div>
+          <div class="segmented" role="group" aria-label="Route catalog source">
+            <button type="button" class="seg-btn active" data-route-mode="proprietary" id="route-mode-prop">Proprietary &amp; Provider Specs</button>
+            <button type="button" class="seg-btn" data-route-mode="fhir" id="route-mode-fhir">Live FHIR R4 (/metadata)</button>
+          </div>
+        </div>
+
+        <div class="gap-diff-bar">
           <div class="controls-inline">
             <label class="select-label" for="route-vendor-select">EHR Vendor</label>
             <select id="route-vendor-select" class="select-input"></select>
-            <input type="search" id="route-search" class="text-input" style="min-width:190px;" placeholder="Filter resource (e.g., Charge, Appointment)..." />
-            <label class="checkbox-inline">
-              <input type="checkbox" id="route-write-only" />
-              Write-capable only
-            </label>
+            <input type="search" id="route-search" class="text-input" style="min-width:240px;" placeholder="Search routes (e.g., charge, bill, appointment, SaveNote, lab)..." />
           </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="route-write-only" />
+            Write-capable only
+          </label>
         </div>
 
         <div id="route-browser-meta" class="route-meta-bar"></div>
         <div class="table-wrap">
           <table class="data-table route-browser-table">
-            <thead>
-              <tr>
-                <th>FHIR R4 Resource &amp; Route</th>
-                <th>HTTP Verbs / Interactions</th>
-                <th>FHIR Operations</th>
-                <th>Supported Search Parameters</th>
-              </tr>
-            </thead>
+            <thead id="route-browser-thead"></thead>
             <tbody id="route-browser-tbody"></tbody>
           </table>
         </div>

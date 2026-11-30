@@ -259,12 +259,13 @@ def export_dataset() -> None:
             "obs": obs_by_canon.get(cid, []),
         })
 
-    # 5. API & Route Explorer (Live FHIR R4 CapabilityStatements + 12-Workflow Operational Gap Matrix)
+    # 5. API & Route Explorer (Live FHIR R4 CapabilityStatements + Proprietary Public Specs + Empirical Triangulation)
     wf_cfg = json.loads((CONFIG_DIR / "api_workflows.json").read_text(encoding="utf-8"))
     fhir_dir = DB_DIR.parent / "raw" / "regulatory" / "fhir"
-    fhir_routes: dict[str, dict[str, Any]] = {}
-    vendor_by_id = {v["vendor_id"]: v for v in vendors_out}
+    prop_path = DB_DIR.parent / "raw" / "proprietary_specs" / "proprietary_specs_summary.json"
+    prop_specs_raw = json.loads(prop_path.read_text(encoding="utf-8")).get("vendors", {}) if prop_path.exists() else {}
 
+    fhir_routes: dict[str, dict[str, Any]] = {}
     for v in vendors_out:
         vid = v["vendor_id"]
         cs_path = fhir_dir / f"capability_statement_{vid}.json"
@@ -315,6 +316,22 @@ def export_dataset() -> None:
             "resources": resources_out,
         }
 
+    # Map operational workflows to standardized marketplace taxonomy categories for empirical triangulation
+    wf_to_tax = {
+        "charge_posting": ("revenue_cycle_billing", "Revenue Cycle, Billing & Payments"),
+        "claims_eligibility": ("revenue_cycle_billing", "Revenue Cycle, Billing & Payments"),
+        "scheduling_write": ("patient_engagement_intake", "Patient Engagement, Intake & Scheduling"),
+        "clinical_notes_write": ("clinical_ai_documentation", "Clinical Documentation & Ambient AI"),
+        "patient_demographics_write": ("patient_engagement_intake", "Patient Engagement, Intake & Scheduling"),
+        "orders_labs_write": ("labs_diagnostics_imaging", "Labs, Diagnostics & Imaging"),
+        "medications_erx": ("pharmacy_medication", "Pharmacy, ePrescribing & Medication"),
+        "clinical_chart_write": ("clinical_ai_documentation", "Clinical Documentation & Ambient AI"),
+        "messaging_inbox": ("patient_engagement_intake", "Patient Engagement, Intake & Scheduling"),
+        "webhooks_events": ("care_coordination_hie", "Care Coordination, Referrals & HIE"),
+        "bulk_export": ("analytics_population_health", "Analytics, Population Health & VBC"),
+        "embedded_ui_cds": ("clinical_decision_support", "Clinical Decision Support & Genomics"),
+    }
+
     wf_matrix: dict[str, dict[str, dict[str, Any]]] = {}
     vendor_prop = wf_cfg.get("vendor_proprietary", {})
     for wf in wf_cfg["workflows"]:
@@ -322,10 +339,16 @@ def export_dataset() -> None:
         wf_matrix[wid] = {}
         target_res = set(wf.get("fhir_resources") or [])
         target_ops = set(wf.get("fhir_operations") or [])
+        tax_id, tax_label = wf_to_tax.get(wid, (None, None))
         for v in vendors_out:
             vid = v["vendor_id"]
-            pinfo = (vendor_prop.get(vid) or {}).get(wid) or {"status": "none_gated", "route": "Not documented publicly", "doc_url": v["developer_portal_url"]}
+            pinfo = (vendor_prop.get(vid) or {}).get(wid) or {
+                "status": "none_gated",
+                "route": "Not documented publicly",
+                "doc_url": v["developer_portal_url"],
+            }
             fr = fhir_routes[vid]
+            pspec = prop_specs_raw.get(vid) or {}
             live_read = []
             live_write = []
             live_ops = []
@@ -338,6 +361,32 @@ def export_dataset() -> None:
                 for op in r["ops"]:
                     if op.lstrip("$") in target_ops:
                         live_ops.append(f"{r['type']}.{op}")
+
+            # Match captured primary-source proprietary routes for this workflow
+            matched_prop = [
+                f"{rt['route']} ({'/'.join(rt.get('methods') or [])})"
+                for rt in (pspec.get("routes") or [])
+                if wid in (rt.get("workflows") or [])
+            ]
+
+            # Empirical marketplace app count in corresponding domain
+            mkt_app_cnt = ((heatmap.get(tax_id) or {}).get(vid) or {}).get("adjusted_live", 0) if tax_id else 0
+
+            # 3-tier Spec Provenance classification
+            transp = pspec.get("spec_transparency") or "nda_partner_gated"
+            if live_write and not fr["generic_r4_facade"]:
+                spec_prov = "live_probed"
+            elif matched_prop:
+                spec_prov = "live_probed" if vid == "tebra" else "official_public_spec"
+            elif live_read and pinfo["status"] == "fhir_read":
+                spec_prov = "live_probed"
+            elif live_ops and wid == "bulk_export":
+                spec_prov = "live_probed"
+            elif wid == "embedded_ui_cds" and v["api_capabilities"].get("smart_supports_ehr_launch"):
+                spec_prov = "live_probed"
+            else:
+                spec_prov = "nda_triangulated"
+
             wf_matrix[wid][vid] = {
                 "status": pinfo["status"],
                 "route": pinfo["route"],
@@ -346,7 +395,43 @@ def export_dataset() -> None:
                 "fhir_write": [] if fr["generic_r4_facade"] else live_write,
                 "fhir_ops": live_ops,
                 "generic_r4_facade": fr["generic_r4_facade"],
+                "spec_provenance": spec_prov,
+                "spec_transparency": transp,
+                "matched_prop_routes": matched_prop[:12],
+                "matched_prop_count": len(matched_prop),
+                "mkt_app_evidence_count": mkt_app_cnt,
+                "mkt_app_evidence_category": tax_label,
             }
+
+    # Build compact proprietary_specs summary for View 05 unified route browser
+    proprietary_specs_out: dict[str, dict[str, Any]] = {}
+    total_prop_routes = 0
+    for v in vendors_out:
+        vid = v["vendor_id"]
+        ps = prop_specs_raw.get(vid) or {}
+        routes_clean = [
+            {
+                "route": r.get("route"),
+                "name": r.get("name"),
+                "protocol": r.get("protocol"),
+                "methods": r.get("methods") or [],
+                "category": r.get("category") or "",
+                "workflows": r.get("workflows") or [],
+                "doc_url": r.get("doc_url") or ps.get("primary_spec_url") or v["developer_portal_url"],
+                "provenance": r.get("provenance") or "official_public_spec",
+            }
+            for r in (ps.get("routes") or [])
+        ]
+        total_prop_routes += len(routes_clean)
+        proprietary_specs_out[vid] = {
+            "spec_transparency": ps.get("spec_transparency") or "nda_partner_gated",
+            "transparency_note": ps.get("transparency_note") or "",
+            "primary_spec_url": ps.get("primary_spec_url") or v["developer_portal_url"],
+            "sha256": ps.get("sha256"),
+            "fetched_at": ps.get("fetched_at"),
+            "route_count": len(routes_clean),
+            "routes": routes_clean,
+        }
 
     # Include audit verification summary
     canary_audit = {}
@@ -372,6 +457,7 @@ def export_dataset() -> None:
             "primary_domains_marketplace": primary_dom_count,
             "primary_domains_supplemented": supp_dom_count,
             "primary_domains_total": primary_dom_count + supp_dom_count,
+            "total_proprietary_spec_routes": total_prop_routes,
         },
         "taxonomy": [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in taxonomy_cfg],
         "vendors": vendors_out,
@@ -382,6 +468,7 @@ def export_dataset() -> None:
             "workflows": wf_cfg["workflows"],
             "matrix": wf_matrix,
             "fhir_routes": fhir_routes,
+            "proprietary_specs": proprietary_specs_out,
         },
         "audits": {
             "canary": canary_audit,

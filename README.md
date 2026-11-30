@@ -27,6 +27,7 @@ ehr-marketplace-depth/
 ├── pipeline/
 │   ├── common.py                 # Immutable SHA-256 artifact archiving & normalizers
 │   ├── capture_regulatory.py     # Phase 1.3: CHPL g(10), Lantern, live FHIR /metadata & SMART
+│   ├── capture_proprietary_specs.py # Primary-source proprietary API spec harvester (964 REST/Unity/WSDL/Interconnect routes)
 │   ├── discover_and_capture.py   # Phase 1.1–1.2: 20-vendor API-first capture & blind-spot manifest
 │   ├── capture_extended.py       # Tier 1 & Tier 2 EHR marketplace capturers (11 additional vendors)
 │   ├── liveness_audit.py         # Phase 2.4: Async HTTP liveness & redirect audit

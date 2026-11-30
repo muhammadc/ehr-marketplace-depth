@@ -31,7 +31,8 @@
       vendorB: "nextgen",
       onlyGaps: false,
       selectedWfCell: null, // { wfId, vendorId }
-      routeVendor: "epic",
+      routeMode: "proprietary", // "proprietary" | "fhir"
+      routeVendor: "__all__",
       routeSearch: "",
       routeWriteOnly: false,
     },
@@ -1199,6 +1200,14 @@
     const routeVendor = document.getElementById("route-vendor-select");
     const routeSearch = document.getElementById("route-search");
     const routeWriteOnly = document.getElementById("route-write-only");
+    document.querySelectorAll("[data-route-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.apiExplorer.routeMode = btn.dataset.routeMode;
+        document.querySelectorAll("[data-route-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        populateRouteVendorSelect();
+        renderRouteBrowser();
+      });
+    });
     if (routeVendor) {
       routeVendor.addEventListener("change", () => {
         state.apiExplorer.routeVendor = routeVendor.value;
@@ -1228,14 +1237,63 @@
     none_gated: { label: "Gap / Gated", short: "Gap", rank: 0 },
   };
 
+  const PROV_META = {
+    live_probed: "Live Probed",
+    official_public_spec: "Official Public Spec",
+    nda_triangulated: "NDA / Triangulated",
+  };
+
   function wfPill(status, compact = false) {
     const m = WF_META[status] || WF_META.none_gated;
     return `<span class="wf-pill wf-${esc(status)}">${esc(compact ? m.short : m.label)}</span>`;
   }
 
+  function provPill(prov) {
+    const lbl = PROV_META[prov] || "NDA / Triangulated";
+    return `<span class="prov-pill prov-${esc(prov || "nda_triangulated")}">${esc(lbl)}</span>`;
+  }
+
+  function populateRouteVendorSelect() {
+    const sel = document.getElementById("route-vendor-select");
+    if (!sel) return;
+    const exp = state.data.api_explorer || {};
+    const pspecs = exp.proprietary_specs || {};
+    const isProp = state.apiExplorer.routeMode === "proprietary";
+    sel.innerHTML = "";
+
+    if (isProp) {
+      const optAll = document.createElement("option");
+      optAll.value = "__all__";
+      optAll.textContent = `All Open-Spec EHRs (${fmt(state.data.summary.total_proprietary_spec_routes)} harvested routes)`;
+      sel.appendChild(optAll);
+    }
+
+    for (const v of state.data.vendors) {
+      const opt = document.createElement("option");
+      opt.value = v.vendor_id;
+      if (isProp) {
+        const rc = (pspecs[v.vendor_id] && pspecs[v.vendor_id].route_count) || 0;
+        const tag = rc > 0 ? `${rc} routes` : "NDA / Gated";
+        opt.textContent = `${v.display_name} (${tag})`;
+      } else {
+        const fr = (exp.fhir_routes && exp.fhir_routes[v.vendor_id]) || {};
+        opt.textContent = `${v.display_name} (${fr.resource_count || 0} FHIR resources)`;
+      }
+      sel.appendChild(opt);
+    }
+
+    if (!isProp && state.apiExplorer.routeVendor === "__all__") {
+      state.apiExplorer.routeVendor = "epic";
+    }
+    sel.value = state.apiExplorer.routeVendor;
+    if (!sel.value) {
+      state.apiExplorer.routeVendor = sel.options[0] ? sel.options[0].value : "epic";
+      sel.value = state.apiExplorer.routeVendor;
+    }
+  }
+
   function populateApiExplorerSelects() {
-    const ids = ["diff-vendor-a", "diff-vendor-b", "route-vendor-select"];
-    for (const id of ids) {
+    for (const id of ["diff-vendor-a", "diff-vendor-b"]) {
       const sel = document.getElementById(id);
       if (!sel) continue;
       sel.innerHTML = "";
@@ -1248,10 +1306,48 @@
     }
     const diffA = document.getElementById("diff-vendor-a");
     const diffB = document.getElementById("diff-vendor-b");
-    const rv = document.getElementById("route-vendor-select");
     if (diffA) diffA.value = state.apiExplorer.vendorA;
     if (diffB) diffB.value = state.apiExplorer.vendorB;
-    if (rv) rv.value = state.apiExplorer.routeVendor;
+    populateRouteVendorSelect();
+  }
+
+  function renderTransparencyStrip() {
+    const el = document.getElementById("spec-transparency-strip");
+    const exp = state.data.api_explorer;
+    if (!el || !exp || !exp.proprietary_specs) return;
+
+    const groups = {
+      open_public_spec: [],
+      partial_public_spec: [],
+      nda_partner_gated: [],
+      closed_post_acute: [],
+    };
+    for (const v of state.data.vendors) {
+      const ps = exp.proprietary_specs[v.vendor_id] || {};
+      const key = ps.spec_transparency || "nda_partner_gated";
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(
+        ps.route_count > 0 ? `${shortVendorLabel(v.display_name)} (${ps.route_count})` : shortVendorLabel(v.display_name)
+      );
+    }
+
+    const cards = [
+      { title: "Open Public Proprietary Spec", count: `${groups.open_public_spec.length} EHRs`, list: groups.open_public_spec.join(", ") },
+      { title: "Partial Public Spec (WSDL/USCDI)", count: `${groups.partial_public_spec.length} EHRs`, list: groups.partial_public_spec.join(", ") },
+      { title: "NDA / Partner-Gated Specs", count: `${groups.nda_partner_gated.length} EHRs`, list: groups.nda_partner_gated.join(", ") },
+      { title: "Closed Post-Acute (Non-CEHRT)", count: `${groups.closed_post_acute.length} EHRs`, list: groups.closed_post_acute.join(", ") },
+    ];
+
+    el.innerHTML = cards
+      .map(
+        (c) => `
+      <div class="transp-card">
+        <div class="transp-title">${esc(c.title)}</div>
+        <div class="transp-count">${esc(c.count)}</div>
+        <div class="transp-vendors">${esc(c.list || "—")}</div>
+      </div>`
+      )
+      .join("");
   }
 
   function renderGapDiff() {
@@ -1270,6 +1366,27 @@
     let bWriteAdv = 0;
     let bothWrite = 0;
     let bothGap = 0;
+
+    const renderCellDetail = (cell) => {
+      const tags = (cell.matched_prop_routes || [])
+        .slice(0, 3)
+        .map((r) => `<span class="res-tag">${esc(r.split(" (")[0])}</span>`)
+        .join("");
+      const more = cell.matched_prop_count > 3 ? `<span class="res-tag">+${cell.matched_prop_count - 3} specs</span>` : "";
+      const emp =
+        cell.mkt_app_evidence_count > 0
+          ? `<div class="emp-evidence">Marketplace evidence: <strong>${fmt(cell.mkt_app_evidence_count)}</strong> live apps in ${esc(cell.mkt_app_evidence_category)}</div>`
+          : "";
+      return `
+        <div class="controls-inline" style="gap:6px;">
+          ${wfPill(cell.status)}
+          ${provPill(cell.spec_provenance)}
+        </div>
+        <div class="route-note">${esc(cell.route)}</div>
+        ${tags ? `<div class="api-res-list" style="max-width:none;">${tags}${more}</div>` : ""}
+        ${emp}
+      `;
+    };
 
     const rowsHtml = exp.workflows
       .map((wf) => {
@@ -1303,14 +1420,8 @@
             <div class="hm-cat-name">${esc(wf.label)}</div>
             <div class="vendor-cell-sub">${esc(wf.domain)}</div>
           </td>
-          <td>
-            <div>${wfPill(ca.status)}</div>
-            <div class="route-note">${esc(ca.route)}</div>
-          </td>
-          <td>
-            <div>${wfPill(cb.status)}</div>
-            <div class="route-note">${esc(cb.route)}</div>
-          </td>
+          <td>${renderCellDetail(ca)}</td>
+          <td>${renderCellDetail(cb)}</td>
           <td>${signalHtml}</td>
         </tr>`;
       })
@@ -1338,7 +1449,6 @@
     document.getElementById("gap-diff-tbody").innerHTML =
       rowsHtml || '<tr><td colspan="4" class="hint-text" style="text-align:center;padding:18px;">No workflow status differences between these two EHRs.</td></tr>';
 
-    // Live FHIR R4 resource diff tray from /metadata
     const fa = exp.fhir_routes[va] || { resources: [] };
     const fb = exp.fhir_routes[vb] || { resources: [] };
     const setA = new Set(fa.resources.map((r) => r.type));
@@ -1410,7 +1520,7 @@
           .map((v) => {
             const c = (exp.matrix[wf.id] || {})[v.vendor_id] || { status: "none_gated", route: "—" };
             const isSel = sel && sel.wfId === wf.id && sel.vendorId === v.vendor_id;
-            return `<td class="wf-cell${isSel ? " wf-selected" : ""}" data-wf="${esc(wf.id)}" data-vid="${esc(v.vendor_id)}" title="${esc(v.display_name)} · ${esc(wf.label)}: ${esc(c.route)}">${wfPill(c.status, true)}</td>`;
+            return `<td class="wf-cell${isSel ? " wf-selected" : ""}" data-wf="${esc(wf.id)}" data-vid="${esc(v.vendor_id)}" title="${esc(v.display_name)} · ${esc(wf.label)} [${PROV_META[c.spec_provenance] || ""}]: ${esc(c.route)}">${wfPill(c.status, true)}</td>`;
           })
           .join("");
         return `
@@ -1451,12 +1561,17 @@
     const c = (exp.matrix[sel.wfId] || {})[sel.vendorId];
     if (!wf || !c) return;
 
+    const matchedTags = (c.matched_prop_routes || [])
+      .map((r) => `<span class="res-tag">${esc(r)}</span>`)
+      .join("");
+
     box.hidden = false;
     box.innerHTML = `
       <div class="subhead-row" style="margin-bottom:6px;">
         <div class="controls-inline">
           <strong>${esc(vmap[sel.vendorId] || sel.vendorId)} &middot; ${esc(wf.label)}</strong>
           ${wfPill(c.status)}
+          ${provPill(c.spec_provenance)}
         </div>
         <div class="controls-inline">
           <a href="${esc(c.doc_url)}" target="_blank" rel="noopener" class="ghost-btn" style="height:28px;display:inline-flex;align-items:center;">Official API Docs &nearr;</a>
@@ -1464,11 +1579,21 @@
         </div>
       </div>
       <p style="margin:0 0 6px;font-size:13px;"><strong>Route &amp; Mechanism:</strong> ${esc(c.route)}</p>
-      <div class="hint-text">
+      ${
+        matchedTags
+          ? `<div style="margin:6px 0 8px;">
+               <div class="hint-text" style="margin-bottom:4px;"><strong>Harvested Primary-Source Proprietary / Provider Routes (${c.matched_prop_count}):</strong></div>
+               <div class="api-res-list" style="max-width:none;">${matchedTags}</div>
+             </div>`
+          : ""
+      }
+      <div class="hint-text" style="line-height:1.6;">
         <span><strong>Verified Live FHIR Read:</strong> <span class="mono">${c.fhir_read.length ? esc(c.fhir_read.join(", ")) : "None in /metadata"}</span></span>
         &nbsp;&middot;&nbsp;
         <span><strong>Verified Live FHIR Write:</strong> <span class="mono">${c.fhir_write.length ? esc(c.fhir_write.join(", ")) : c.generic_r4_facade ? "Generic R4 facade advertised" : "None in /metadata"}</span></span>
         ${c.fhir_ops.length ? `&nbsp;&middot;&nbsp;<span><strong>Operations:</strong> <span class="mono">${esc(c.fhir_ops.join(", "))}</span></span>` : ""}
+        &nbsp;&middot;&nbsp;
+        <span><strong>Empirical Marketplace Evidence:</strong> <span class="mono">${fmt(c.mkt_app_evidence_count)}</span> live apps in ${esc(c.mkt_app_evidence_category || "this domain")}</span>
       </div>
     `;
     document.getElementById("wf-insp-close").onclick = () => {
@@ -1481,11 +1606,118 @@
     const exp = state.data.api_explorer;
     if (!exp) return;
     const vmap = vendorNameMap();
+    const mode = state.apiExplorer.routeMode;
     const vid = state.apiExplorer.routeVendor;
-    const fr = exp.fhir_routes[vid];
+    const q = (state.apiExplorer.routeSearch || "").trim().toLowerCase();
+    const writeOnly = state.apiExplorer.routeWriteOnly;
     const metaEl = document.getElementById("route-browser-meta");
+    const thead = document.getElementById("route-browser-thead");
     const tbody = document.getElementById("route-browser-tbody");
 
+    const isWriteMethod = (m) => /post|put|patch|delete|write/i.test(m) && !/read\/query/i.test(m);
+
+    if (mode === "proprietary") {
+      const pspecs = exp.proprietary_specs || {};
+      thead.innerHTML = `
+        <tr>
+          ${vid === "__all__" ? "<th>EHR Vendor</th>" : ""}
+          <th>Route / Action / Spec</th>
+          <th>Protocol &amp; Provenance</th>
+          <th>Methods</th>
+          <th>Mapped Workflows</th>
+          <th>Primary Spec</th>
+        </tr>`;
+
+      let items = [];
+      if (vid === "__all__") {
+        for (const v of state.data.vendors) {
+          const ps = pspecs[v.vendor_id];
+          if (!ps || !ps.routes.length) continue;
+          for (const rt of ps.routes) {
+            items.push({ vid: v.vendor_id, vname: v.display_name, ...rt });
+          }
+        }
+      } else {
+        const ps = pspecs[vid];
+        if (!ps || !ps.routes.length) {
+          metaEl.innerHTML = `
+            <div>
+              <strong>${esc(vmap[vid] || vid)}</strong> &middot; ${provPill("nda_triangulated")}
+              &mdash; ${esc((ps && ps.transparency_note) || "Proprietary API docs are partner/NDA gated.")}
+            </div>
+            <div><a href="${esc((ps && ps.primary_spec_url) || "#")}" target="_blank" rel="noopener">Developer Portal &nearr;</a></div>
+          `;
+          tbody.innerHTML = `<tr><td colspan="5" class="hint-text" style="text-align:center;padding:22px;">No publicly unauthenticated proprietary API specification is published by <strong>${esc(vmap[vid] || vid)}</strong>. Switch to <em>Live FHIR R4 (/metadata)</em> above or check empirical marketplace app counts in the Workflow Matrix.</td></tr>`;
+          return;
+        }
+        items = ps.routes.map((rt) => ({ vid, vname: vmap[vid] || vid, ...rt }));
+      }
+
+      const filtered = items.filter((r) => {
+        if (writeOnly && !(r.methods || []).some(isWriteMethod)) return false;
+        if (q) {
+          const hay = `${r.vname} ${r.route} ${r.name} ${r.protocol} ${r.category} ${(r.workflows || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (vid === "__all__") {
+        metaEl.innerHTML = `
+          <div>
+            <strong>Global Search Across 8 Public-Spec EHRs</strong> &middot;
+            Showing <span class="mono">${fmt(Math.min(filtered.length, 200))}</span> of <span class="mono">${fmt(filtered.length)}</span> matching routes
+            (out of <span class="mono">${fmt(items.length)}</span> harvested SHA-256 archived specs)
+          </div>
+          <div class="hint-text">Try searching <code>charge</code>, <code>bill</code>, <code>appointment</code>, <code>SaveNote</code>, or <code>webhook</code></div>
+        `;
+      } else {
+        const ps = pspecs[vid];
+        metaEl.innerHTML = `
+          <div>
+            <strong>${esc(vmap[vid] || vid)}</strong> &middot;
+            <span class="mono">${fmt(ps.route_count)} harvested routes</span> &middot;
+            Showing <span class="mono">${fmt(Math.min(filtered.length, 200))}</span> of <span class="mono">${fmt(filtered.length)}</span>
+          </div>
+          <div class="mono">
+            SHA-256: <code>${esc(ps.sha256 || "—")}</code> &middot;
+            <a href="${esc(ps.primary_spec_url)}" target="_blank" rel="noopener">Official Spec &nearr;</a>
+          </div>
+          <div class="hint-text" style="width:100%;">${esc(ps.transparency_note)}</div>
+        `;
+      }
+
+      const slice = filtered.slice(0, 200);
+      tbody.innerHTML =
+        slice
+          .map(
+            (r) => `
+          <tr>
+            ${vid === "__all__" ? `<td><strong>${esc(shortVendorLabel(r.vname))}</strong></td>` : ""}
+            <td class="mono" style="max-width:300px;word-break:break-word;"><strong>${esc(r.route)}</strong>${r.name && r.name !== r.route ? `<div class="vendor-cell-sub">${esc(r.name)}</div>` : ""}</td>
+            <td>
+              <div style="font-size:12px;">${esc(r.protocol)}</div>
+              <div style="margin-top:3px;">${provPill(r.provenance)}</div>
+            </td>
+            <td>${(r.methods || []).map((m) => `<span class="verb-pill ${isWriteMethod(m) ? "verb-write" : "verb-read"}">${esc(m)}</span>`).join("")}</td>
+            <td>${(r.workflows || []).filter((w) => w !== "other").slice(0, 3).map((w) => `<span class="res-tag">${esc(w.replace(/_/g, " "))}</span>`).join("") || '<span class="hint-text">general</span>'}</td>
+            <td style="white-space:nowrap;font-size:12px;"><a href="${esc(r.doc_url)}" target="_blank" rel="noopener">Docs &nearr;</a></td>
+          </tr>`
+          )
+          .join("") || `<tr><td colspan="${vid === "__all__" ? 6 : 5}" class="hint-text" style="text-align:center;padding:18px;">No proprietary routes match your filter.</td></tr>`;
+      return;
+    }
+
+    // Live FHIR R4 (/metadata) mode
+    thead.innerHTML = `
+      <tr>
+        <th>FHIR R4 Resource &amp; Route</th>
+        <th>HTTP Verbs / Interactions</th>
+        <th>FHIR Operations</th>
+        <th>Supported Search Parameters</th>
+      </tr>`;
+
+    const fr = exp.fhir_routes[vid];
     if (!fr || !fr.resources.length) {
       metaEl.innerHTML = `
         <div><strong>${esc(vmap[vid] || vid)}</strong> &mdash; No publicly reachable FHIR R4 <code>/metadata</code> CapabilityStatement available (exempt post-acute EHR or unreachable service base URL).</div>
@@ -1494,16 +1726,15 @@
       return;
     }
 
-    const q = (state.apiExplorer.routeSearch || "").trim().toLowerCase();
     const filtered = fr.resources.filter((r) => {
-      if (state.apiExplorer.routeWriteOnly && !r.write) return false;
+      if (writeOnly && !r.write) return false;
       if (q && !r.type.toLowerCase().includes(q) && !r.ops.join(" ").toLowerCase().includes(q)) return false;
       return true;
     });
 
     metaEl.innerHTML = `
       <div>
-        <strong>${esc(vmap[vid] || vid)}</strong> &middot;
+        <strong>${esc(vmap[vid] || vid)}</strong> &middot; ${provPill("live_probed")} &middot;
         <span class="mono">${fr.resource_count} FHIR R4 resources (${fr.write_count} write-capable)</span> &middot;
         Showing <span class="mono">${filtered.length}</span> routes
       </div>
@@ -1539,7 +1770,7 @@
           <td class="mono" style="font-size:11px;color:var(--ink-secondary);max-width:340px;">${r.params.length ? esc(r.params.join(", ")) : "—"}</td>
         </tr>`
         )
-        .join("") || '<tr><td colspan="4" class="hint-text" style="text-align:center;padding:18px;">No routes match your filter.</td></tr>';
+        .join("") || '<tr><td colspan="4" class="hint-text" style="text-align:center;padding:18px;">No FHIR routes match your filter.</td></tr>';
   }
 
   async function init() {
@@ -1562,6 +1793,7 @@
       renderOverlapMatrix();
       renderExplorer();
       renderApiMatrix();
+      renderTransparencyStrip();
       renderGapDiff();
       renderWorkflowMatrix();
       renderRouteBrowser();
