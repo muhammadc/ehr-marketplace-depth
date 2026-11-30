@@ -1,5 +1,5 @@
 {
-  "cohort_version": "2026-11-30",
+  "cohort_version": "2026-11-30-v2-20-vendors",
   "vendors": [
     {
       "vendor_id": "epic",
@@ -71,6 +71,52 @@
       }
     },
     {
+      "vendor_id": "meditech",
+      "display_name": "MEDITECH",
+      "legal_name": "Medical Information Technology, Inc. (MEDITECH)",
+      "primary_segment": "Community & Mid-Size Acute Hospitals (Expanse, 6.x, MAGIC)",
+      "marketplace_name": "MEDITECH Alliance",
+      "portal_url": "https://ehr.meditech.com/meditech-alliance-members",
+      "developer_portal_url": "https://ehr.meditech.com/ehr-solutions/greenfield-workspace",
+      "section_170_404_url": "https://home.meditech.com/en/d/regulatoryresources/pages/certification.htm",
+      "lantern_developer_names": ["Medical Information Technology, Inc. (MEDITECH)"],
+      "chpl_developer_names": ["Medical Information Technology, Inc. (MEDITECH)"],
+      "proprietary_api_docs_url": "https://home.meditech.com/en/d/restapiresources/pages/apidoc.htm",
+      "proprietary_api_summary": "Greenfield Workspace exposes US Core FHIR R4 (primarily view-only patient access) + Expanse FHIR Scheduling APIs; most hospital write workflows rely on licensed HL7v2 interfaces per hospital.",
+      "sandbox_access": "Application-gated Greenfield Workspace (requires EULA + callback URI approval)",
+      "developer_membership_fee": "$0 Greenfield Workspace registration; MEDITECH Alliance & hospital HL7v2 interfaces commercially licensed",
+      "marketplace_listing_fee": "Curated MEDITECH Alliance partner program (no self-serve public app store)",
+      "provider_api_fee_note": "Certified FHIR APIs disclosed under §170.404; hospital customers license HL7v2 interface feeds per site.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "MEDITECH Alliance Members Directory (2026)",
+        "reported_note": "#3 US hospital EHR by bed share; curates ~40–60 approved Alliance partner solutions rather than an open app store."
+      }
+    },
+    {
+      "vendor_id": "altera",
+      "display_name": "Altera Digital Health",
+      "legal_name": "Altera Digital Health Inc.",
+      "primary_segment": "Acute Hospitals & Large Ambulatory (Sunrise, TouchWorks, Paragon)",
+      "marketplace_name": "Altera App Expo",
+      "portal_url": "https://marketplace.alterahealth.com/Search",
+      "developer_portal_url": "https://developer.adp.ahcentral.com/Fhir/Introduction",
+      "section_170_404_url": "https://www.alterahealth.com/legal/onc-reg-compliance/",
+      "lantern_developer_names": ["Altera Digital Health Inc."],
+      "chpl_developer_names": ["Altera Digital Health Inc."],
+      "proprietary_api_docs_url": "https://developer.adp.ahcentral.com/Home/LearnMore",
+      "proprietary_api_summary": "FHIR R4 APIs across Sunrise, TouchWorks, Paragon, and dbMotion (mostly read-only) plus proprietary Unity/TouchWorks/Sunrise SDK APIs under Altera Developer Program subscriptions.",
+      "sandbox_access": "Free trial with click-through agreement (Altera Developer Portal)",
+      "developer_membership_fee": "$0 Open trial / certified FHIR; paid monthly/annual subscription tiers for proprietary SDK & App Expo",
+      "marketplace_listing_fee": "Requires Altera Developer Program certification & subscription to publish on Altera App Expo",
+      "provider_api_fee_note": "Certified FHIR API terms disclosed at alterahealth.com/legal/onc-reg-compliance/; proprietary integrations licensed per client.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Altera App Expo Coveo Catalog (2026)",
+        "reported_note": "Spun out from Allscripts (Sunrise, TouchWorks, Paragon); Altera App Expo lists ~147 certified applications across shared legacy Allscripts/Altera platforms."
+      }
+    },
+    {
       "vendor_id": "eclinicalworks",
       "display_name": "eClinicalWorks",
       "legal_name": "eClinicalWorks, LLC",
@@ -136,7 +182,30 @@
       "commercial_friction_level": "High",
       "published_benchmark": {
         "source": "Veradigm App Expo (2026) & ASTP/ONC Ecosystem Dataset (Allscripts/Veradigm)",
-        "reported_note": "App Expo publishes ~300 certified Unity/proprietary and FHIR applications across Veradigm EHR, Practice Fusion, and legacy Allscripts."
+        "reported_note": "App Expo publishes ~292 certified Unity/proprietary and FHIR applications across Veradigm EHR and Practice Fusion."
+      }
+    },
+    {
+      "vendor_id": "greenway",
+      "display_name": "Greenway Health",
+      "legal_name": "Greenway Health, LLC",
+      "primary_segment": "Mid-Size Ambulatory Practices (Intergy, Prime Suite)",
+      "marketplace_name": "Greenway App Gallery & Marketplace",
+      "portal_url": "https://devplatform.greenwayhealth.com/app-gallery",
+      "developer_portal_url": "https://developers.greenwayhealth.com/developer-platform",
+      "section_170_404_url": "https://www.greenwayhealth.com/about/awards-and-certifications",
+      "lantern_developer_names": ["Greenway Health, LLC"],
+      "chpl_developer_names": ["Greenway Health, LLC"],
+      "proprietary_api_docs_url": "https://developers.greenwayhealth.com/developer-platform/docs/getting-started",
+      "proprietary_api_summary": "Public FHIR R4 API (US Core 6.1, SMART App Launch 2.0, Bulk Export) is explicitly read-only with no dedicated public sandbox; write-back requires proprietary Intergy/GAPI commercial partnership.",
+      "sandbox_access": "No dedicated public FHIR sandbox (on roadmap per Greenway Developer FAQ)",
+      "developer_membership_fee": "$0 SMART on FHIR registration; commercial GAPI / Marketplace Partner agreement for write APIs",
+      "marketplace_listing_fee": "Free SMART App Gallery submission after admin review; commercial Marketplace partner tier",
+      "provider_api_fee_note": "Certified FHIR R4 read APIs disclosed under §170.404; backend service apps require explicit practice-level authorization.",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "Greenway App Gallery Public API (2026) & ASTP/ONC Ecosystem Dataset (73 in 2025)",
+        "reported_note": "Greenway App Gallery exposes 222 published SMART on FHIR/GAPI apps with full launch-type and scope metadata."
       }
     },
     {
@@ -159,7 +228,145 @@
       "commercial_friction_level": "High",
       "published_benchmark": {
         "source": "ModMed synapSYS Marketplace (2026)",
-        "reported_note": "synapSYS Marketplace lists ~180–200 curated third-party apps and services across specialty workflows."
+        "reported_note": "synapSYS Marketplace lists ~204 curated third-party apps and services across specialty workflows."
+      }
+    },
+    {
+      "vendor_id": "advancedmd",
+      "display_name": "AdvancedMD",
+      "legal_name": "AdvancedMD",
+      "primary_segment": "Independent & Multi-Specialty Ambulatory Practices, Behavioral",
+      "marketplace_name": "AdvancedMD Partner Marketplace",
+      "portal_url": "https://www.advancedmd.com/integrations/marketplace/",
+      "developer_portal_url": "https://www.advancedmd.com/group-practice/developer-solutions/",
+      "section_170_404_url": "https://www.advancedmd.com/emr-ehr-software/meaningful-use/ehr-certification/",
+      "lantern_developer_names": ["AdvancedMD"],
+      "chpl_developer_names": ["AdvancedMD"],
+      "proprietary_api_docs_url": "https://www.advancedmd.com/group-practice/developer-solutions/",
+      "proprietary_api_summary": "ONC-certified FHIR R4 read/patient APIs vs. partner-gated proprietary XML/REST APIs for scheduling, clinical notes, and billing restricted to approved Marketplace Partners.",
+      "sandbox_access": "Partner-gated (requires Marketplace Partner application)",
+      "developer_membership_fee": "Commercial Marketplace Partner agreement required for proprietary REST/XML APIs",
+      "marketplace_listing_fee": "Curated Partner Marketplace agreement (terms not publicly disclosed)",
+      "provider_api_fee_note": "Certified FHIR R4 disclosed under §170.404; proprietary API connectors billed per practice/partner tier.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "AdvancedMD Partner Marketplace Archive (2026)",
+        "reported_note": "Curated partner marketplace spanning RCM, patient engagement, clinical AI, and specialty workflows."
+      }
+    },
+    {
+      "vendor_id": "elation",
+      "display_name": "Elation Health",
+      "legal_name": "Elation Health, Inc.",
+      "primary_segment": "Independent Primary Care, Direct Primary Care & Value-Based Care",
+      "marketplace_name": "Elation Health Partner Hub",
+      "portal_url": "https://partners.elationhealth.com/",
+      "developer_portal_url": "https://elationfhir.readme.io/reference/getting-started-with-standardized-api",
+      "section_170_404_url": "https://www.elationhealth.com/drummond-certification",
+      "lantern_developer_names": ["Elation Health, Inc."],
+      "chpl_developer_names": ["Elation Health, Inc."],
+      "proprietary_api_docs_url": "https://docs.elationhealth.com/",
+      "proprietary_api_summary": "Modern API-first ambulatory EHR: 120+ OpenAPI-documented OAuth 2.0 REST v2 endpoints (broad clinical, notes, orders, scheduling, billing read/write + webhooks) alongside certified FHIR R4.",
+      "sandbox_access": "Developer sandbox via Elation API registration (sandbox.elationemr.com)",
+      "developer_membership_fee": "$0 certified FHIR R4; commercial partner API tiers for high-volume REST v2 write integrations",
+      "marketplace_listing_fee": "Partner Hub (PartnerFleet) listing via Elation Partner Program",
+      "provider_api_fee_note": "Certified FHIR R4 disclosed under Drummond Certification (§170.404); REST v2 API included/tiered by plan.",
+      "commercial_friction_level": "Low",
+      "published_benchmark": {
+        "source": "Elation Health Partner Hub (partners.elationhealth.com)",
+        "reported_note": "Partner Hub is hosted behind Cloudflare anti-bot verification; catalog count is unobservable without interactive browser verification."
+      }
+    },
+    {
+      "vendor_id": "drchrono",
+      "display_name": "DrChrono",
+      "legal_name": "drchrono Inc.",
+      "primary_segment": "Small & Independent Ambulatory Practices (EverHealth)",
+      "marketplace_name": "DrChrono Partner Marketplace",
+      "portal_url": "https://partners.drchrono.com/",
+      "developer_portal_url": "https://drchrono.com/api-docs/v4/documentation",
+      "section_170_404_url": "https://www.drchrono.com/meaningful-use-ehr/",
+      "lantern_developer_names": ["drchrono Inc."],
+      "chpl_developer_names": ["drchrono Inc."],
+      "proprietary_api_docs_url": "https://drchrono.com/api-docs/v4/documentation",
+      "proprietary_api_summary": "Mature OAuth 2.0 REST v4 API with granular read/write scopes (patients, clinical, calendar, billing, labs, messages, tasks, webhooks) + certified FHIR R4.",
+      "sandbox_access": "Self-serve API credentials inside DrChrono account (Account > API)",
+      "developer_membership_fee": "$0 developer registration for OAuth v4 & certified FHIR; commercial Partner Marketplace terms for promoted listings",
+      "marketplace_listing_fee": "Partner Marketplace listing via EverHealth/DrChrono partner review",
+      "provider_api_fee_note": "Certified FHIR R4 disclosed under §170.404; REST API access available on eligible practice plans.",
+      "commercial_friction_level": "Low",
+      "published_benchmark": {
+        "source": "DrChrono Marketplace GraphQL API (2026)",
+        "reported_note": "One of the earliest SMB ambulatory API marketplaces, separating software Apps from Services via GraphQL."
+      }
+    },
+    {
+      "vendor_id": "tebra",
+      "display_name": "Tebra (Kareo)",
+      "legal_name": "Tebra Technologies, Inc.",
+      "primary_segment": "Independent & Small Private Practices (Kareo + PatientPop)",
+      "marketplace_name": "Tebra Partner Marketplace",
+      "portal_url": "https://www.tebra.com/partner-marketplace",
+      "developer_portal_url": "https://www.tebra.com/tebra-resources/macra-mips/",
+      "section_170_404_url": "https://www.tebra.com/tebra-resources/macra-mips/",
+      "lantern_developer_names": ["Tebra Technologies, Inc."],
+      "chpl_developer_names": ["Tebra Technologies, Inc."],
+      "proprietary_api_docs_url": "https://www.tebra.com/tebra-resources/macra-mips/",
+      "proprietary_api_summary": "Certified FHIR R4 read APIs + legacy Kareo SOAP billing API; proprietary REST API access is partner-gated and historically limited for independent developers.",
+      "sandbox_access": "Partner-gated (no open self-serve REST write sandbox)",
+      "developer_membership_fee": "Commercial partner agreement required for non-FHIR integrations",
+      "marketplace_listing_fee": "Curated Impartner PRM Partner Marketplace",
+      "provider_api_fee_note": "Certified FHIR R4 disclosed at tebra.com/tebra-resources/macra-mips/ (§170.404).",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Tebra Partner Marketplace PRM API (2026)",
+        "reported_note": "Small curated partner catalog (~20–30 listings) mixing RCM billing services with clinical/practice software."
+      }
+    },
+    {
+      "vendor_id": "cgm",
+      "display_name": "CompuGroup Medical (CGM)",
+      "legal_name": "CompuGroup Medical US",
+      "primary_segment": "Independent Ambulatory Practices (CGM eMDs, CGM APRIMA)",
+      "marketplace_name": "CGM Third-Party Marketplace",
+      "portal_url": "https://www.cgm.com/usa_en/solutions/third-party-marketplace.html",
+      "developer_portal_url": "https://www.cgm.com/usa_en/products/electronic-health-records/cgm-aprima.html",
+      "section_170_404_url": "https://www.cgm.com/usa_en/products/electronic-health-records/cgm-aprima.html",
+      "lantern_developer_names": ["CompuGroup Medical US"],
+      "chpl_developer_names": ["CompuGroup Medical US"],
+      "proprietary_api_docs_url": "https://www.cgm.com/usa_en/products/electronic-health-records/cgm-aprima.html",
+      "proprietary_api_summary": "ONC-certified FHIR R4 API across CGM APRIMA, APRIMA+, and eMDs; commercial partner integrations handled via bilateral partner agreements rather than self-serve APIs.",
+      "sandbox_access": "Vendor-provisioned upon developer registration",
+      "developer_membership_fee": "Certified FHIR disclosed per §170.404; commercial partner terms for marketplace solutions",
+      "marketplace_listing_fee": "Curated CGM Third-Party Marketplace (preferred partner program)",
+      "provider_api_fee_note": "Certified API disclosures published on CGM product certification pages (§170.404).",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "CGM Third-Party Marketplace (2026) & ASTP/ONC Ecosystem Dataset (eMDs: 21 in 2025)",
+        "reported_note": "Curated US marketplace combining CGM native modules and ~20–40 preferred third-party partners."
+      }
+    },
+    {
+      "vendor_id": "trubridge",
+      "display_name": "TruBridge (CPSI)",
+      "legal_name": "TruBridge, Inc.",
+      "primary_segment": "Rural & Critical Access Hospitals (Evident / Thrive / CHBase)",
+      "marketplace_name": "TruBridge Partners Directory",
+      "portal_url": "https://trubridge.com/partners/",
+      "developer_portal_url": "https://unify-developer.chbase.com/?page=FHIRAPI",
+      "section_170_404_url": "https://www.trubridge.com/certifications/",
+      "lantern_developer_names": ["TruBridge, Inc."],
+      "chpl_developer_names": ["TruBridge, Inc."],
+      "proprietary_api_docs_url": "https://unify-developer.chbase.com/?page=FHIRAPI",
+      "proprietary_api_summary": "Certified FHIR R4 patient/population APIs via Unify/CHBase across 1,500+ rural hospital endpoints; no open public third-party app marketplace (curated strategic partners).",
+      "sandbox_access": "FHIR developer portal at unify-developer.chbase.com",
+      "developer_membership_fee": "Certified FHIR APIs disclosed under §170.404; strategic integrations negotiated bilaterally",
+      "marketplace_listing_fee": "No public self-serve app store; curated Partners page",
+      "provider_api_fee_note": "Certified API terms and RWT reports published at trubridge.com/certifications/ (§170.404).",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "TruBridge Partners Page (2026)",
+        "reported_note": "Leading rural/CAH hospital EHR (acquired by IKS Health); maintains a small curated partner list rather than an open app store."
       }
     },
     {
@@ -182,7 +389,7 @@
       "commercial_friction_level": "High",
       "published_benchmark": {
         "source": "Netsmart Marketplace Launch & Directory (2024–2026)",
-        "reported_note": "Launched in 2024 as a network of technology and service partners across behavioral health, human services, and post-acute care."
+        "reported_note": "Launched in 2024 as a network of ~227 technology and service partners across behavioral health, human services, and post-acute care."
       }
     },
     {
@@ -205,7 +412,53 @@
       "commercial_friction_level": "High",
       "published_benchmark": {
         "source": "PointClickCare Marketplace (2026)",
-        "reported_note": "Divided into Integrated Solutions (API-connected apps), Network Partners (HIE/pharmacy/labs), and Business Partners (consulting/services)."
+        "reported_note": "Divided into Integrated Solutions (~552 API-connected apps), Network Partners (~780 HIE/pharmacy/labs), and Business Partners (~48 consulting/services)."
+      }
+    },
+    {
+      "vendor_id": "matrixcare",
+      "display_name": "MatrixCare",
+      "legal_name": "MatrixCare",
+      "primary_segment": "Post-Acute Care, Skilled Nursing (SNF), Senior Living & Home Health",
+      "marketplace_name": "MatrixCare Partner Marketplace",
+      "portal_url": "https://www.matrixcare.com/integrations/",
+      "developer_portal_url": "https://www.matrixcare.com/partner-integrations/",
+      "section_170_404_url": "https://www.matrixcare.com/partner-integrations/",
+      "lantern_developer_names": ["MatrixCare"],
+      "chpl_developer_names": ["MatrixCare"],
+      "proprietary_api_docs_url": "https://www.matrixcare.com/partner-integrations/",
+      "proprietary_api_summary": "No public developer portal, public API docs, or active ONC CHPL §170.315(g)(10) certification (all 27 legacy CHPL listings retired). Integrations require Certified Integrator Program partner onboarding and per-facility authorization.",
+      "sandbox_access": "No public sandbox (partner-gated Certified Integrator Program)",
+      "developer_membership_fee": "Undisclosed commercial Certified Integrator Program terms (exempt from §170.404)",
+      "marketplace_listing_fee": "Partner Marketplace application & per-facility activation",
+      "provider_api_fee_note": "Not subject to ONC §170.404 public fee disclosure; per-facility integration fees negotiated commercially.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "MatrixCare Partner Marketplace (2026)",
+        "reported_note": "#2 LTPAC EHR behind PointClickCare (acquired by Frazier Healthcare Partners from ResMed in Sep 2026); curated partner directory."
+      }
+    },
+    {
+      "vendor_id": "wellsky",
+      "display_name": "WellSky",
+      "legal_name": "WellSky Corporation",
+      "primary_segment": "Home Health, Hospice, Post-Acute & Care Coordination (CarePort)",
+      "marketplace_name": "WellSky Partner Network",
+      "portal_url": "https://wellsky.com/about-us/partners/",
+      "developer_portal_url": "https://wellsky.com/about-us/partners/",
+      "section_170_404_url": "https://wellsky.com/about-us/partners/",
+      "lantern_developer_names": ["WellSky"],
+      "chpl_developer_names": ["WellSky", "WellSky Corporation"],
+      "proprietary_api_docs_url": "https://wellsky.com/about-us/partners/",
+      "proprietary_api_summary": "No public self-serve developer portal or active ONC §170.315(g)(10) listing (post-acute segment exempt). Offers partner-gated APIs across WellSky Home Health, Hospice, Personal Care, and CarePort.",
+      "sandbox_access": "No public sandbox (partner-gated commercial onboarding)",
+      "developer_membership_fee": "Undisclosed commercial partner agreement (exempt from §170.404)",
+      "marketplace_listing_fee": "Curated WellSky Partner Network (no open third-party app store)",
+      "provider_api_fee_note": "Not subject to ONC §170.404 disclosure; integration fees negotiated per agency/enterprise.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "WellSky Partner Network (2026)",
+        "reported_note": "Leading home health/hospice & CarePort post-acute platform; publishes curated strategic partner list without an open API app store."
       }
     }
   ]

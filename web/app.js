@@ -69,7 +69,7 @@
       `${fmt(s.total_raw_observations)} observations · ${fmt(s.total_canonical_entities)} canonical entities · ${s.vendor_count} EHRs`;
 
     const kpis = [
-      { label: "Raw Observations", value: fmt(s.total_raw_observations), sub: "Across all 9 EHR portals" },
+      { label: "Raw Observations", value: fmt(s.total_raw_observations), sub: `Across all ${s.vendor_count} EHR portals` },
       { label: "Adj. Live SW Apps", value: fmt(s.total_adjusted_live_apps), sub: "Excl. T0 services & dead URLs" },
       { label: "Verified API (T1–T3)", value: fmt(s.total_verified_api_live_apps), sub: "Backed by API evidence" },
       { label: "T0 Directory Noise", value: fmt(s.total_non_api_noise), sub: "Services, consulting, hardware" },
@@ -88,11 +88,24 @@
       .join("");
   }
 
+  const shortVendorLabel = (name) =>
+    name
+      .replace(" (Cerner)", "")
+      .replace(" (CPSI)", "")
+      .replace(" (Kareo)", "")
+      .replace(" Digital Health", "")
+      .replace(" Healthcare", "")
+      .replace(" Health", "")
+      .replace("CompuGroup Medical US", "CGM US");
+
   // ---------------- VIEW 1: SCORECARD ----------------
   function renderScorecard() {
     const vendors = [...state.data.vendors];
     const sortKey = state.scorecardSort;
     vendors.sort((a, b) => {
+      const aGated = a.coverage.coverage_status === "gated_unavailable";
+      const bGated = b.coverage.coverage_status === "gated_unavailable";
+      if (sortKey !== "fhir_write" && aGated !== bGated) return aGated ? 1 : -1;
       if (sortKey === "verified_api") return (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0);
       if (sortKey === "adjusted_live") return (b.metrics.adjusted_live_apps || 0) - (a.metrics.adjusted_live_apps || 0);
       if (sortKey === "raw_count") return (b.metrics.raw_count || 0) - (a.metrics.raw_count || 0);
@@ -105,6 +118,7 @@
     tbody.innerHTML = vendors
       .map((v) => {
         const m = v.metrics;
+        const isGated = v.coverage.coverage_status === "gated_unavailable";
         const raw = Math.max(1, m.raw_count || 1);
         const pct = (n) => ((100 * (n || 0)) / raw).toFixed(1);
         const isSel = state.selectedVendorId === v.vendor_id;
@@ -114,24 +128,28 @@
             <div class="vendor-cell-name">${esc(v.display_name)}</div>
             <div class="vendor-cell-sub">${esc(v.marketplace_name)}</div>
           </td>
-          <td class="num">${fmt(m.raw_count)}</td>
-          <td class="num"><strong>${fmt(m.adjusted_live_apps)}</strong></td>
-          <td class="num"><strong>${fmt(m.verified_api_live_apps)}</strong></td>
-          <td class="num">${fmt(m.non_api_noise)}</td>
-          <td class="num">${fmt(m.liveness.dead)}</td>
-          <td class="num">${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}</td>
+          <td class="num">${isGated ? "—" : fmt(m.raw_count)}</td>
+          <td class="num"><strong>${isGated ? "—" : fmt(m.adjusted_live_apps)}</strong></td>
+          <td class="num"><strong>${isGated ? "—" : fmt(m.verified_api_live_apps)}</strong></td>
+          <td class="num">${isGated ? "—" : fmt(m.non_api_noise)}</td>
+          <td class="num">${isGated ? "—" : fmt(m.liveness.dead)}</td>
+          <td class="num">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
           <td>
-            <div class="stacked-bar" title="T3:${m.tiers.T3} | T2:${m.tiers.T2} | T1:${m.tiers.T1} | U:${m.tiers.U} | T0:${m.tiers.T0}">
-              <div class="seg-T3" style="width:${pct(m.tiers.T3)}%"></div>
-              <div class="seg-T2" style="width:${pct(m.tiers.T2)}%"></div>
-              <div class="seg-T1" style="width:${pct(m.tiers.T1)}%"></div>
-              <div class="seg-U"  style="width:${pct(m.tiers.U)}%"></div>
-              <div class="seg-T0" style="width:${pct(m.tiers.T0)}%"></div>
-            </div>
-            <div class="bar-caption">
-              <span>T3:${m.tiers.T3} T2:${m.tiers.T2} T1:${m.tiers.T1}</span>
-              <span>U:${m.tiers.U} T0:${m.tiers.T0}</span>
-            </div>
+            ${
+              isGated
+                ? `<div class="hint-text" title="${esc(v.coverage.gate_notes)}">Unobservable (anti-bot / login gate)</div>`
+                : `<div class="stacked-bar" title="T3:${m.tiers.T3} | T2:${m.tiers.T2} | T1:${m.tiers.T1} | U:${m.tiers.U} | T0:${m.tiers.T0}">
+                    <div class="seg-T3" style="width:${pct(m.tiers.T3)}%"></div>
+                    <div class="seg-T2" style="width:${pct(m.tiers.T2)}%"></div>
+                    <div class="seg-T1" style="width:${pct(m.tiers.T1)}%"></div>
+                    <div class="seg-U"  style="width:${pct(m.tiers.U)}%"></div>
+                    <div class="seg-T0" style="width:${pct(m.tiers.T0)}%"></div>
+                  </div>
+                  <div class="bar-caption">
+                    <span>T3:${m.tiers.T3} T2:${m.tiers.T2} T1:${m.tiers.T1}</span>
+                    <span>U:${m.tiers.U} T0:${m.tiers.T0}</span>
+                  </div>`
+            }
           </td>
           <td>${coverageBadge(v.coverage.coverage_status)}</td>
         </tr>`;
@@ -224,13 +242,16 @@
     }
 
     const headerCells = vendors
-      .map((v) => `<th class="hm-vcol">${esc(v.display_name.replace(" (Cerner)", ""))}</th>`)
+      .map((v) => `<th class="hm-vcol" title="${esc(v.display_name)}">${esc(shortVendorLabel(v.display_name))}</th>`)
       .join("");
 
     const rowsHtml = state.data.taxonomy
       .map((cat) => {
         const rowCells = vendors
           .map((v) => {
+            if (v.coverage.coverage_status === "gated_unavailable") {
+              return `<td class="hm-cell hm-gated" title="${esc(v.display_name)}: ${esc(v.coverage.gate_notes)}">Gated</td>`;
+            }
             const val = ((hm[cat.id] || {})[v.vendor_id] || {})[metric] || 0;
             const intensity = val === 0 ? 0 : Math.min(1, Math.log1p(val) / Math.log1p(maxVal));
             const bg =
@@ -266,7 +287,7 @@
       <tbody>${rowsHtml}</tbody>
     `;
 
-    tbl.querySelectorAll(".hm-cell").forEach((cell) => {
+    tbl.querySelectorAll(".hm-cell[data-vendor]").forEach((cell) => {
       cell.addEventListener("click", () => {
         state.explorer.vendor = cell.dataset.vendor;
         state.explorer.category = cell.dataset.cat;
@@ -293,11 +314,16 @@
       }
     }
 
-    const head = `<tr><th>EHR</th>${vendors.map((v) => `<th>${esc(v.display_name.replace(" (Cerner)", "").replace(" Healthcare", ""))}</th>`).join("")}</tr>`;
+    const head = `<tr><th>EHR</th>${vendors.map((v) => `<th title="${esc(v.display_name)}">${esc(shortVendorLabel(v.display_name))}</th>`).join("")}</tr>`;
     const body = vendors
       .map((a) => {
+        const aGated = a.coverage.coverage_status === "gated_unavailable";
         const cells = vendors
           .map((b) => {
+            const bGated = b.coverage.coverage_status === "gated_unavailable";
+            if (aGated || bGated) {
+              return `<td class="hint-text" title="Unobservable due to marketplace gate">—</td>`;
+            }
             const val = ((mat[a.vendor_id] || {})[b.vendor_id]) || 0;
             if (a.vendor_id === b.vendor_id) {
               return `<td class="overlap-diag mono">${fmt(val)}</td>`;
@@ -383,7 +409,7 @@
     const tbody = document.getElementById("explorer-tbody");
     tbody.innerHTML = slice
       .map((app) => {
-        const chips = app.ehrs.map((e) => `<span class="ehr-chip">${esc((vmap[e] || e).replace(" (Cerner)", ""))}</span>`).join("");
+        const chips = app.ehrs.map((e) => `<span class="ehr-chip">${esc(shortVendorLabel(vmap[e] || e))}</span>`).join("");
         const domHtml = app.dom
           ? `<a href="https://${esc(app.dom)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(app.dom)}</a>`
           : '<span class="hint-text">—</span>';
@@ -474,10 +500,12 @@
   // ---------------- VIEW 4: API SURFACE & COMMERCIAL FRICTION ----------------
   function renderApiMatrix() {
     const tbody = document.getElementById("api-matrix-tbody");
+    const postAcuteExempt = new Set(["matrixcare", "wellsky"]);
     tbody.innerHTML = state.data.vendors
       .map((v) => {
         const a = v.api_capabilities;
         const t = v.commercial_terms;
+        const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
         const uptime =
           a.lantern_total_endpoints > 0
             ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
@@ -498,16 +526,25 @@
             <div class="vendor-cell-sub"><a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">Developer Portal &nearr;</a></div>
           </td>
           <td class="num">
-            <strong>${fmt(a.chpl_active_g10_count)}</strong>
-            <div class="vendor-cell-sub">${esc((a.chpl_products || []).slice(0, 2).join(", "))}</div>
+            ${
+              isExempt
+                ? '<span class="badge badge-neutral">Exempt (0)</span><div class="vendor-cell-sub">Post-acute non-CEHRT</div>'
+                : `<strong>${fmt(a.chpl_active_g10_count)}</strong><div class="vendor-cell-sub">${esc((a.chpl_products || []).slice(0, 2).join(", "))}</div>`
+            }
           </td>
           <td class="num">
             <strong>${fmt(a.lantern_total_endpoints)}</strong>
             <div class="vendor-cell-sub">${uptime} HTTP 200${a.lantern_median_response_sec ? ` &middot; ${a.lantern_median_response_sec}s` : ""}</div>
           </td>
           <td class="num">
-            <strong>${fmt(a.fhir_total_resources)}</strong>
-            <div class="vendor-cell-sub">Read: ${fmt(a.fhir_read_resource_count)} &middot; Write: <strong>${fmt(a.fhir_write_resource_count)}</strong></div>
+            <strong>${a.fhir_total_resources ? fmt(a.fhir_total_resources) : "—"}</strong>
+            <div class="vendor-cell-sub">${
+              a.fhir_total_resources
+                ? `Read: ${fmt(a.fhir_read_resource_count)} &middot; Write: <strong>${fmt(a.fhir_write_resource_count)}</strong>`
+                : isExempt
+                ? "Proprietary REST/HL7v2"
+                : "Not publicly reachable"
+            }</div>
             ${writeTags ? `<div class="api-res-list">${writeTags}${moreWrite}</div>` : ""}
           </td>
           <td>

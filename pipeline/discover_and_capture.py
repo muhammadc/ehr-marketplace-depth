@@ -1312,6 +1312,8 @@ async def capture_pointclickcare() -> tuple[list[dict[str, Any]], dict[str, Any]
 
 
 async def run_capture(selected: list[str] | None = None) -> None:
+    from pipeline.capture_extended import EXTENDED_RUNNERS
+
     runners = {
         "epic": capture_epic,
         "athenahealth": capture_athenahealth,
@@ -1322,6 +1324,7 @@ async def run_capture(selected: list[str] | None = None) -> None:
         "modmed": capture_modmed,
         "netsmart": capture_netsmart,
         "pointclickcare": capture_pointclickcare,
+        **EXTENDED_RUNNERS,
     }
     targets = selected if selected else list(runners.keys())
 

@@ -43,14 +43,14 @@ async def verify_ui() -> None:
             await page.goto(url, wait_until="networkidle", timeout=20000)
             await page.wait_for_selector("#scorecard-tbody tr")
 
-            # 1. Verify View 1: Scorecard has all 9 vendors & drawer opens on click
+            # 1. Verify View 1: Scorecard has all 20 vendors & drawer opens on click
             sc_rows = await page.locator("#scorecard-tbody tr").count()
-            assert sc_rows == 9, f"Expected 9 vendor rows in scorecard, got {sc_rows}"
+            assert sc_rows == 20, f"Expected 20 vendor rows in scorecard, got {sc_rows}"
             await page.locator("#scorecard-tbody tr").first.click()
             assert await page.locator("#vendor-detail-drawer").is_visible(), "Vendor provenance drawer did not open"
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard.png"), full_page=False)
 
-            # 2. Verify View 2: Unified Category Heatmap (14 categories x 9 vendors)
+            # 2. Verify View 2: Unified Category Heatmap (14 categories x 20 vendors)
             await page.click("#tab-heatmap")
             await page.wait_for_selector("#heatmap-table tbody tr")
             hm_rows = await page.locator("#heatmap-table tbody tr").count()
@@ -61,7 +61,7 @@ async def verify_ui() -> None:
             await page.click("#tab-overlap")
             await page.wait_for_selector("#overlap-table tbody tr")
             ov_rows = await page.locator("#overlap-table tbody tr").count()
-            assert ov_rows == 9, f"Expected 9x9 overlap matrix rows, got {ov_rows}"
+            assert ov_rows == 20, f"Expected 20x20 overlap matrix rows, got {ov_rows}"
             await page.fill("#filter-search", "Luma")
             await page.wait_for_timeout(300)
             exp_rows = await page.locator("#explorer-tbody tr").count()
@@ -75,7 +75,7 @@ async def verify_ui() -> None:
             await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
             api_rows = await page.locator("#api-matrix-tbody tr").count()
-            assert api_rows == 9, f"Expected 9 vendor rows in API matrix, got {api_rows}"
+            assert api_rows == 20, f"Expected 20 vendor rows in API matrix, got {api_rows}"
             await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
 
             await browser.close()

@@ -26,12 +26,23 @@ SANDBOX_FHIR_FALLBACKS: dict[str, list[str]] = {
     "epic": ["https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4"],
     "athenahealth": ["https://api.preview.platform.athenahealth.com/fhir/r4"],
     "oracle_health": ["https://fhir-open.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d"],
+    "meditech": [],
+    "altera": [],
     "eclinicalworks": ["https://fhir4.eclinicalworks.com/fhir/r4/JADACD"],
     "nextgen": ["https://fhir.nextgen.com/nge/prod/fhir-api-r4/fhir/r4"],
     "veradigm": ["https://fhir.fhirpoint.open.allscripts.com/fhirroute/open/CustProFHIR"],
+    "greenway": [],
     "modmed": ["https://stage.ema-api.com/ema-dev/firm/entpmsandbox393/ema/fhir/v2"],
+    "advancedmd": [],
+    "elation": ["https://fhir.elationemr.com/fhir"],
+    "drchrono": [],
+    "tebra": ["https://fhir.prd.cloud.tebra.com/fhir/r4"],
+    "cgm": ["https://apigateway.emdscloud.com:7443/infor/CustomerApi/fhir/g10"],
+    "trubridge": [],
     "netsmart": [],
     "pointclickcare": ["https://connect2.pointclickcare.com/fhir/R4/uscdi"],
+    "matrixcare": [],
+    "wellsky": [],
 }
 
 
@@ -108,7 +119,7 @@ def capture_lantern_and_live_fhir(vendors: list[dict[str, Any]]) -> dict[str, An
             http_200 = [r for r in all_rows if str(r.get("http_response", "")).strip() == "200"]
             fhir_r4 = [r for r in all_rows if str(r.get("capability_fhir_version", "")).startswith("4.")]
             smart_200 = [r for r in all_rows if str(r.get("smart_http_response", "")).strip() == "200"]
-            cap_exists = [r for r in all_rows if str(r.get("cap_stat_exists", "")).lower() == "true"]
+            cap_exists = [r for r in all_rows if str(r.get("cap_stat_exists", "")).lower().startswith("true")]
             resp_times = []
             for r in http_200:
                 try:
@@ -124,7 +135,7 @@ def capture_lantern_and_live_fhir(vendors: list[dict[str, Any]]) -> dict[str, An
             for r in all_rows:
                 if (
                     str(r.get("http_response", "")).strip() == "200"
-                    and str(r.get("cap_stat_exists", "")).lower() == "true"
+                    and str(r.get("cap_stat_exists", "")).lower().startswith("true")
                     and str(r.get("capability_fhir_version", "")).startswith("4.")
                     and r.get("url")
                 ):

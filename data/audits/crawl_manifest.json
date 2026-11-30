@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T16:25:09Z",
-  "total_raw_listings": 4342,
+  "generated_at": "2026-11-30T17:10:47Z",
+  "total_raw_listings": 5086,
   "vendors": [
     {
       "vendor_id": "epic",
@@ -1452,6 +1452,392 @@
           "bytes": 11104,
           "tab": "business_partners",
           "batch_idx": 8
+        }
+      ]
+    },
+    {
+      "vendor_id": "meditech",
+      "portal_url": "https://ehr.meditech.com/meditech-alliance-members",
+      "backing_endpoints": [
+        "https://ehr.meditech.com/meditech-alliance-members"
+      ],
+      "capture_method": "html_directory_and_detail_crawl",
+      "portal_reported_total": 66,
+      "unique_retrieved_count": 66,
+      "pagination_limits": "None (all MEDITECH Alliance vendor cards captured & enriched)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of public MEDITECH Alliance Members captured and detail-enriched. Marked partial_gated because MEDITECH does not operate an open self-serve app store (Greenfield Workspace apps are not publicly indexed, and Collaborative Solutions hardware/consulting partners sit in a separate gated/directory list).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/meditech/alliance_members.html",
+          "source_url": "https://ehr.meditech.com/meditech-alliance-members",
+          "fetched_at": "2026-11-30T17:05:53Z",
+          "sha256": "a6bfb0d8ae4daddb061b51b4b9e230b59a0ef069db2b657b02c02070265eb0df",
+          "bytes": 62855,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "altera",
+      "portal_url": "https://marketplace.alterahealth.com/Search",
+      "backing_endpoints": [
+        "https://platformhipaa.cloud.coveo.com/rest/search/v2"
+      ],
+      "capture_method": "playwright_coveo_search_api",
+      "portal_reported_total": 147,
+      "unique_retrieved_count": 147,
+      "pagination_limits": "Paginated Coveo Search v2 in batches of 100 until totalCount reached",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Altera App Expo Certified Applications captured via Coveo Search v2 API. Note: Some certified apps span shared legacy Allscripts platforms (Sunrise, TouchWorks, Veradigm EHR).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/altera/coveo_page_0.json",
+          "source_url": "https://platformhipaa.cloud.coveo.com/rest/search/v2",
+          "fetched_at": "2026-11-30T17:06:09Z",
+          "sha256": "6166766b8d59668559ec7df83f8838524aa2e25186f08bf7629d4676b60e986d",
+          "bytes": 637428,
+          "firstResult": 0,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/altera/coveo_page_1.json",
+          "source_url": "https://platformhipaa.cloud.coveo.com/rest/search/v2",
+          "fetched_at": "2026-11-30T17:06:09Z",
+          "sha256": "82ec6e4065951a577e2421d615cdbe141f41f926c8912b027003a08498a41778",
+          "bytes": 325692,
+          "firstResult": 100,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "greenway",
+      "portal_url": "https://devplatform.greenwayhealth.com/app-gallery",
+      "backing_endpoints": [
+        "https://devplatform.greenwayhealth.com/api/applications_public"
+      ],
+      "capture_method": "backing_json_api",
+      "portal_reported_total": 222,
+      "unique_retrieved_count": 222,
+      "pagination_limits": "None (paginated in batches of 100 via page/per_page until has_next=0)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Greenway Health App Gallery SMART on FHIR/GAPI apps captured with full OAuth client, launch type, and FHIR scope metadata. Greenway documents its FHIR R4 API as read-only.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/greenway/applications_page_1.json",
+          "source_url": "https://devplatform.greenwayhealth.com/api/applications_public?page=1&per_page=100&status=published",
+          "fetched_at": "2026-11-30T17:06:22Z",
+          "sha256": "d68b40ef0ed69828457ceda2eb1adf3804677b313195ba20f7c8ab4e2791188d",
+          "bytes": 189959,
+          "page": 1,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/greenway/applications_page_2.json",
+          "source_url": "https://devplatform.greenwayhealth.com/api/applications_public?page=2&per_page=100&status=published",
+          "fetched_at": "2026-11-30T17:06:32Z",
+          "sha256": "7183c255ff58b73de69410040e3c4f2d4852419bd0053c902a0b713f9dd44e99",
+          "bytes": 182765,
+          "page": 2,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/greenway/applications_page_3.json",
+          "source_url": "https://devplatform.greenwayhealth.com/api/applications_public?page=3&per_page=100&status=published",
+          "fetched_at": "2026-11-30T17:06:43Z",
+          "sha256": "1769e2136f80b7745363893e378aaa3edd58966218190897c9b0b11789330377",
+          "bytes": 198597,
+          "page": 3,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/greenway/applications_page_4.json",
+          "source_url": "https://devplatform.greenwayhealth.com/api/applications_public?page=4&per_page=100&status=published",
+          "fetched_at": "2026-11-30T17:06:54Z",
+          "sha256": "530a23c7b14ab77190478517e6168187a144c339a1b188212db4fbb341e2e540",
+          "bytes": 192339,
+          "page": 4,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/greenway/applications_page_5.json",
+          "source_url": "https://devplatform.greenwayhealth.com/api/applications_public?page=5&per_page=100&status=published",
+          "fetched_at": "2026-11-30T17:06:58Z",
+          "sha256": "5729a627a4dbc574e7eff211f45df6eadc3e5e1475a4f956f64917394df9086d",
+          "bytes": 76802,
+          "page": 5,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "advancedmd",
+      "portal_url": "https://www.advancedmd.com/integrations/marketplace/",
+      "backing_endpoints": [
+        "https://www.advancedmd.com/integrations/marketplace/"
+      ],
+      "capture_method": "playwright_paginated_html",
+      "portal_reported_total": 89,
+      "unique_retrieved_count": 89,
+      "pages_crawled": 8,
+      "pagination_limits": "Crawled all 8 archive pages via Playwright",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public AdvancedMD Partner Marketplace archive pages captured. Technical REST/XML API documentation and scopes are restricted to approved partners.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_1.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/",
+          "fetched_at": "2026-11-30T17:07:02Z",
+          "sha256": "8bbffb7a2e061dbff652c9632f83cd6aa66297d0a51a38d444b5f80a362998f1",
+          "bytes": 484197,
+          "page": 1,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_2.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/page/2/",
+          "fetched_at": "2026-11-30T17:07:08Z",
+          "sha256": "aaf0eff56f7d66118302195bfddd56573c280557093585f3a063bd32e5deb259",
+          "bytes": 473893,
+          "page": 2,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_3.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/page/3/",
+          "fetched_at": "2026-11-30T17:07:13Z",
+          "sha256": "e3fe72c643d866680bee7303d5b003ad84ddf872728a0cef298033e0f431c8b2",
+          "bytes": 482062,
+          "page": 3,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_4.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/page/4/",
+          "fetched_at": "2026-11-30T17:07:18Z",
+          "sha256": "db1c8a7da4c5e3d49539e33c5d304e450359b3e5ef3c3e568e20f84fb68cc0d1",
+          "bytes": 477639,
+          "page": 4,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_5.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/page/5/",
+          "fetched_at": "2026-11-30T17:07:23Z",
+          "sha256": "5b64fa0a65324846ca532c79757488f1d4f152acdf70d30321ac476190bdac8f",
+          "bytes": 478326,
+          "page": 5,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_6.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/page/6/",
+          "fetched_at": "2026-11-30T17:07:28Z",
+          "sha256": "db836fdc83871f092ff1665c2d8259bd45d6fae69cda47f62d1b3250d12b0f56",
+          "bytes": 478578,
+          "page": 6,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_7.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/page/7/",
+          "fetched_at": "2026-11-30T17:07:34Z",
+          "sha256": "a750076a9443a235bbdbd0b3cb575c5e4aae31c1399b45f998685eb9d1888e4a",
+          "bytes": 479366,
+          "page": 7,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/advancedmd/marketplace_page_8.html",
+          "source_url": "https://www.advancedmd.com/integrations/marketplace/page/8/",
+          "fetched_at": "2026-11-30T17:07:39Z",
+          "sha256": "d3b1f811c9ce89ff68d18fd29e5494e2dacea5a38253d563e8739cd1b4c8f615",
+          "bytes": 467393,
+          "page": 8,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "elation",
+      "portal_url": "https://partners.elationhealth.com/",
+      "backing_endpoints": [
+        "https://partners.elationhealth.com/"
+      ],
+      "capture_method": "blocked_cloudflare_challenge",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "Unobservable — Cloudflare anti-bot verification challenge (HTTP 403)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "Elation Health Partner Hub (partners.elationhealth.com) is gated by Cloudflare anti-bot verification (HTTP 403). Catalog count is explicitly recorded as gated_unavailable (never inferred as zero). Full CHPL §170.315(g)(10), live FHIR R4 /metadata (143 resources), SMART v2 config, and §170.404 disclosures were captured directly.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/elation/gate_probe.json",
+          "source_url": "https://partners.elationhealth.com/",
+          "fetched_at": "2026-11-30T17:07:39Z",
+          "sha256": "63a4d912ab48a1fb82e2213ddff58b116944f9c576948d10381f5018989e4736",
+          "bytes": 393,
+          "http_status": 403
+        }
+      ]
+    },
+    {
+      "vendor_id": "matrixcare",
+      "portal_url": "https://www.matrixcare.com/integrations/",
+      "backing_endpoints": [
+        "https://www.matrixcare.com/integrations/"
+      ],
+      "capture_method": "playwright_vue_dom_extraction",
+      "portal_reported_total": 100,
+      "unique_retrieved_count": 100,
+      "pagination_limits": "None (all Vue marketplace partner cards rendered in DOM)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of public MatrixCare Partner Marketplace cards captured. Marked partial_gated because MatrixCare publishes no developer portal, API reference, or active ONC CHPL §170.315(g)(10) endpoints; technical integration depth is undisclosed.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/matrixcare/integrations_page.html",
+          "source_url": "https://www.matrixcare.com/integrations/",
+          "fetched_at": "2026-11-30T17:07:46Z",
+          "sha256": "2109d6d3d5104b30cd013c4208403ab87f54b200eb62e9224180e1cef86dab66",
+          "bytes": 756790,
+          "http_status": 200,
+          "cards_found": 108
+        }
+      ]
+    },
+    {
+      "vendor_id": "trubridge",
+      "portal_url": "https://trubridge.com/partners/",
+      "backing_endpoints": [
+        "https://trubridge.com/partners/"
+      ],
+      "capture_method": "playwright_html_directory",
+      "portal_reported_total": 12,
+      "unique_retrieved_count": 12,
+      "pagination_limits": "None (single curated Partners page)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "TruBridge (formerly CPSI) does not operate an open third-party API app marketplace; captured all curated strategic partners on trubridge.com/partners/ while FHIR apps via CHBase have no public catalog.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/trubridge/partners.html",
+          "source_url": "https://trubridge.com/partners/",
+          "fetched_at": "2026-11-30T17:07:52Z",
+          "sha256": "b30362718657fe4ac2904860e6e19c6deff9ef7115ad315f8d9935bf6c6d7787",
+          "bytes": 237807,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "drchrono",
+      "portal_url": "https://partners.drchrono.com/",
+      "backing_endpoints": [
+        "https://partners.drchrono.com/graphql/"
+      ],
+      "capture_method": "playwright_graphql_interception",
+      "portal_reported_total": 49,
+      "unique_retrieved_count": 49,
+      "pagination_limits": "None (GraphQL returns complete Apps & Services arrays)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public DrChrono Partner Marketplace Apps and Services captured directly from GraphQL API. Services are explicitly separated as T0 non-API listings.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/drchrono/graphql_apps_3.json",
+          "source_url": "https://partners.drchrono.com/graphql/",
+          "fetched_at": "2026-11-30T17:07:58Z",
+          "sha256": "69f12ac6e683d46ccdfeeb7db15e45a807318e969c9fb02a9b5f9cf86bca253d",
+          "bytes": 163894,
+          "tab": "apps",
+          "count": 48
+        },
+        {
+          "file": "data/raw/marketplaces/drchrono/graphql_services_2.json",
+          "source_url": "https://partners.drchrono.com/graphql/",
+          "fetched_at": "2026-11-30T17:08:04Z",
+          "sha256": "3ca94724d1ab2722b628913816d3a820d99be56352668c3e57435ac7cc3ae1fa",
+          "bytes": 4550,
+          "tab": "services",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "vendor_id": "tebra",
+      "portal_url": "https://www.tebra.com/partner-marketplace",
+      "backing_endpoints": [
+        "https://partnerportal.tebra.com/prm/api/locator/v1/query"
+      ],
+      "capture_method": "playwright_prm_json_interception",
+      "portal_reported_total": 20,
+      "unique_retrieved_count": 20,
+      "pagination_limits": "None (full PRM partner array returned in single query response)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Tebra Partner Marketplace listings captured from backing Impartner PRM API. Technical API integration mechanics are generally undisclosed in public partner profiles.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/tebra/prm_locator_0.json",
+          "source_url": "https://partnerportal.tebra.com/prm/api/locator/v1/query?type=account&o=json&q=FIND%20ALL%20RETURNING%20id%2Cname%2Cisfeatured%2Cmailingcountry%2Cmailingstate%2Cmailingpostalcode%2Cmailinglatitude%2Cmailinglongitude%2Cprimary_vertical__cf%2Cmppartnerlisting.headlinedescription%20ORDER%20BY%20isFeatured%20DESC%2C%20name%20ASC%2C%20partnerlevel%20ASC%2C%20product_capabilities__cf%20ASC%20WITH%20FREQUENCIES(marketplace_categories__cf%2C%20product_capabilities__cf%2C%20kpc_specialties_serviced__c__cf%2C%20products_supported__cf%2C%20embedded_product__cf%2C%20mailingstate)%2C%20LOCATION%20AS%20BRANCH%20LIMIT%2018",
+          "fetched_at": "2026-11-30T17:10:47Z",
+          "sha256": "46ab6be9b5c2b4ec339fb158637791e450ffce94d268060b7a2a929fb2741e25",
+          "bytes": 19764,
+          "count": 20,
+          "page_accounts": 18
+        },
+        {
+          "file": "data/raw/marketplaces/tebra/prm_locator_1.json",
+          "source_url": "https://partnerportal.tebra.com/prm/api/locator/v1/query?type=account&o=json&q=FIND%20ALL%20RETURNING%20id%2Cname%2Cisfeatured%2Cmailingcountry%2Cmailingstate%2Cmailingpostalcode%2Cmailinglatitude%2Cmailinglongitude%2Cprimary_vertical__cf%2Cmppartnerlisting.headlinedescription%20ORDER%20BY%20isFeatured%20DESC%2C%20name%20ASC%2C%20partnerlevel%20ASC%2C%20product_capabilities__cf%20ASC%20WITH%20FREQUENCIES(marketplace_categories__cf%2C%20product_capabilities__cf%2C%20kpc_specialties_serviced__c__cf%2C%20products_supported__cf%2C%20embedded_product__cf%2C%20mailingstate)%2C%20LOCATION%20AS%20BRANCH%20LIMIT%2018%20OFFSET%2018",
+          "fetched_at": "2026-11-30T17:10:47Z",
+          "sha256": "97ddbf0914d745fd6be2956d9fc1185431b2f8e743a17d1bd943309d113710e3",
+          "bytes": 9469,
+          "count": 20,
+          "page_accounts": 2
+        }
+      ]
+    },
+    {
+      "vendor_id": "cgm",
+      "portal_url": "https://www.cgm.com/usa_en/solutions/third-party-marketplace.html",
+      "backing_endpoints": [
+        "https://www.cgm.com/usa_en/solutions/third-party-marketplace.html"
+      ],
+      "capture_method": "html_catalog_extraction",
+      "portal_reported_total": 21,
+      "unique_retrieved_count": 21,
+      "pagination_limits": "None (single-page categorized marketplace)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of public CGM Third-Party Marketplace cards captured across all 7 sections. Marked partial_gated because CGM mixes native modules with preferred partners and does not publish technical API specs per app.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/cgm/third_party_marketplace.html",
+          "source_url": "https://www.cgm.com/usa_en/solutions/third-party-marketplace.html",
+          "fetched_at": "2026-11-30T17:08:13Z",
+          "sha256": "0de72e83f30bd636ac50a8e8d94fe819c6014261e1d89067574498c8a48642fd",
+          "bytes": 370600,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "wellsky",
+      "portal_url": "https://wellsky.com/about-us/partners/",
+      "backing_endpoints": [
+        "https://wellsky.com/about-us/partners/"
+      ],
+      "capture_method": "playwright_html_partner_extraction",
+      "portal_reported_total": 18,
+      "unique_retrieved_count": 18,
+      "pagination_limits": "None (single curated Featured Partners page)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "WellSky does not operate a public API app marketplace or hold active ONC §170.315(g)(10) certifications (exempt home-health/hospice/post-acute segment). Captured all publicly featured partners on wellsky.com/about-us/partners/.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/wellsky/partners.html",
+          "source_url": "https://wellsky.com/about-us/partners/",
+          "fetched_at": "2026-11-30T17:08:20Z",
+          "sha256": "33c3435d634ed51b53c75a13b397eec218fe5f24f59f7a1394bf480b5a6767d2",
+          "bytes": 374988,
+          "http_status": 200
         }
       ]
     }

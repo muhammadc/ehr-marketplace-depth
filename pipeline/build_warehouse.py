@@ -178,7 +178,47 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
             return False, None, is_native, "T1", "PointClickCare Integrated Solution (GET/read integration details)"
         return False, None, is_native, "T2", "PointClickCare Integrated Solutions Partner API listing"
 
-    # Vendors whose public catalogs do NOT disclose technical API scopes (ModMed, Netsmart, eClinicalWorks)
+    if vid == "greenway":
+        lt = (ev.get("launch_type") or "").lower()
+        if "ehr" in lt or "embedded" in lt or _T3_PATTERNS.search(text):
+            return False, None, is_native, "T3", f"Greenway App Gallery SMART EHR Launch app (launch_type={ev.get('launch_type')}, facing={ev.get('facing')}, scopes={ev.get('scopes_count')})"
+        if ev.get("has_write_scope"):
+            return False, None, is_native, "T2", f"Greenway App Gallery app with write scopes (scopes={ev.get('scopes_count')}, products={ev.get('products')})"
+        return (
+            False,
+            None,
+            is_native,
+            "T1",
+            f"Greenway App Gallery FHIR read-only app (launch_type={ev.get('launch_type')}, facing={ev.get('facing')}, client_id={ev.get('has_client_id')}, scopes={ev.get('scopes_count')})",
+        )
+
+    if vid == "altera":
+        if _T3_PATTERNS.search(text):
+            m3 = _T3_PATTERNS.search(text)
+            return False, None, is_native, "T3", f"Altera App Expo Certified App with embedded/SMART workflow ({m3.group(0)})"
+        return (
+            False,
+            None,
+            is_native,
+            "T2",
+            f"Altera App Expo Certified Application (Sunrise/TouchWorks/Paragon/Unity API; products={ev.get('coveo_products')})",
+        )
+
+    if vid == "drchrono":
+        if _T3_PATTERNS.search(text):
+            m3 = _T3_PATTERNS.search(text)
+            return False, None, is_native, "T3", f"DrChrono Marketplace App with embedded workflow ({m3.group(0)})"
+        if ev.get("oauth_rest_v4_ecosystem"):
+            return (
+                False,
+                None,
+                is_native,
+                "T2",
+                f"DrChrono Partner Marketplace software app (OAuth REST v4 read/write ecosystem; platforms={ev.get('platforms')})",
+            )
+        return False, None, is_native, "U", "DrChrono listing without disclosed API integration mechanism"
+
+    # Vendors whose public catalogs do NOT disclose technical API scopes (ModMed, Netsmart, eCW, MEDITECH, AdvancedMD, MatrixCare, Tebra, CGM, TruBridge, WellSky)
     if _T3_PATTERNS.search(text):
         m3 = _T3_PATTERNS.search(text)
         return False, None, is_native, "T3", f"Public description states embedded/SMART workflow ({m3.group(0)})"
@@ -725,21 +765,25 @@ def build_warehouse() -> None:
 
     sample: list[dict[str, Any]] = []
     seen_pairs: set[tuple[str, str]] = set()
-    # 20 multi-EHR merged observations for entity-resolution precision audit
+    # First guarantee representation across every vendor with captured observations (~2 per vendor)
+    for vid in sorted(by_vendor.keys()):
+        pool = list(by_vendor[vid])
+        rng.shuffle(pool)
+        # Prefer one multi-EHR and one general record per vendor
+        multi_p = [x for x in pool if canonical_map[x["canonical_app_id"]]["ehr_count"] >= 2]
+        picked = multi_p[:1] + [x for x in pool if x not in multi_p[:1]][:1]
+        for item in picked:
+            key = (item["vendor_id"], item["external_id"])
+            if key not in seen_pairs and len(sample) < 50:
+                seen_pairs.add(key)
+                sample.append(item)
+    # Fill remaining slots up to 50 with multi-EHR merged observations for entity-resolution precision auditing
     rng.shuffle(multi_ehr_obs)
-    for item in multi_ehr_obs[:20]:
+    for item in multi_ehr_obs:
+        if len(sample) >= 50:
+            break
         key = (item["vendor_id"], item["external_id"])
         if key not in seen_pairs:
-            seen_pairs.add(key)
-            sample.append(item)
-    # Remaining 30 stratified across all 9 vendors (~3-4 per vendor)
-    for vid in sorted(by_vendor.keys()):
-        pool = [x for x in by_vendor[vid] if (x["vendor_id"], x["external_id"]) not in seen_pairs]
-        rng.shuffle(pool)
-        for item in pool[:4]:
-            if len(sample) >= 50:
-                break
-            key = (item["vendor_id"], item["external_id"])
             seen_pairs.add(key)
             sample.append(item)
     sample = sample[:50]

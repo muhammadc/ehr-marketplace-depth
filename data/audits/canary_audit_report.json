@@ -1,11 +1,15 @@
 {
-  "audited_at": "2026-11-30T16:27:17Z",
+  "audited_at": "2026-11-30T17:12:49Z",
   "results": [
     {
       "canary": "Phreesia",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
+        "cgm",
         "epic",
+        "greenway",
+        "meditech",
         "modmed",
         "veradigm"
       ],
@@ -20,8 +24,10 @@
     {
       "canary": "Luma Health",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
         "epic",
+        "meditech",
         "modmed",
         "oracle_health",
         "veradigm"
@@ -39,6 +45,7 @@
       "matched_ehrs": [
         "athenahealth",
         "epic",
+        "meditech",
         "modmed",
         "nextgen",
         "veradigm"
@@ -70,6 +77,7 @@
       "matched_ehrs": [
         "athenahealth",
         "epic",
+        "meditech",
         "oracle_health"
       ],
       "distinct_canonical_ids": [
@@ -98,6 +106,7 @@
       "canary": "DeepScribe",
       "matched_ehrs": [
         "athenahealth",
+        "drchrono",
         "epic",
         "modmed",
         "veradigm"
@@ -113,9 +122,13 @@
     {
       "canary": "Microsoft Dragon / Nuance DAX",
       "matched_ehrs": [
-        "epic"
+        "altera",
+        "epic",
+        "greenway",
+        "meditech"
       ],
       "distinct_canonical_ids": [
+        "app_fhcswf_4585",
         "app_microsoft_1106",
         "app_nuance-communications_1360",
         "app_nuancepowershare-com_422"
@@ -130,12 +143,15 @@
       "matched_ehrs": [
         "eclinicalworks",
         "epic",
-        "pointclickcare"
+        "meditech",
+        "pointclickcare",
+        "wellsky"
       ],
       "distinct_canonical_ids": [
+        "app_partners-18-waystar_5081",
         "app_waystar-com_734"
       ],
-      "single_canonical_resolved": true,
+      "single_canonical_resolved": false,
       "max_depth_tier": "T2",
       "expected_min_tier": "T1",
       "tier_ok": true
@@ -143,16 +159,19 @@
     {
       "canary": "RevSpring",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
         "epic",
+        "meditech",
         "modmed",
         "netsmart",
         "oracle_health",
         "pointclickcare",
+        "trubridge",
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_revspringinc-com_757"
+        "app_revspringinc-com_1403"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -177,7 +196,9 @@
     {
       "canary": "Relatient",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
+        "drchrono",
         "modmed",
         "veradigm"
       ],
@@ -193,6 +214,7 @@
       "canary": "Zocdoc",
       "matched_ehrs": [
         "athenahealth",
+        "drchrono",
         "epic",
         "modmed",
         "veradigm"
@@ -208,12 +230,13 @@
     {
       "canary": "Kyruus Health",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
         "epic",
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_revspringinc-com_757"
+        "app_revspringinc-com_1403"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -223,7 +246,10 @@
     {
       "canary": "Kno2",
       "matched_ehrs": [
-        "pointclickcare"
+        "cgm",
+        "matrixcare",
+        "pointclickcare",
+        "wellsky"
       ],
       "distinct_canonical_ids": [
         "app_kno2_2988"
@@ -236,8 +262,10 @@
     {
       "canary": "ELLKAY",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
         "epic",
+        "meditech",
         "netsmart",
         "oracle_health",
         "pointclickcare",
@@ -254,6 +282,7 @@
     {
       "canary": "Redox",
       "matched_ehrs": [
+        "greenway",
         "modmed",
         "netsmart",
         "pointclickcare",
@@ -273,6 +302,7 @@
       "matched_ehrs": [
         "athenahealth",
         "epic",
+        "greenway",
         "nextgen",
         "veradigm"
       ],
@@ -289,6 +319,7 @@
       "matched_ehrs": [
         "athenahealth",
         "epic",
+        "greenway",
         "nextgen",
         "oracle_health",
         "veradigm"
@@ -319,6 +350,7 @@
     {
       "canary": "Assort Health",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
         "epic",
         "modmed",
@@ -356,11 +388,13 @@
         "epic",
         "netsmart",
         "nextgen",
-        "oracle_health"
+        "oracle_health",
+        "wellsky"
       ],
       "distinct_canonical_ids": [
         "app_findhelp-com_785",
-        "app_health-care-solutions_790"
+        "app_health-care-solutions_790",
+        "app_partners-findhelp_5075"
       ],
       "single_canonical_resolved": false,
       "max_depth_tier": "T3",
@@ -370,6 +404,7 @@
     {
       "canary": "Rectangle Health",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
         "netsmart",
         "nextgen",
@@ -386,7 +421,9 @@
     {
       "canary": "ActX",
       "matched_ehrs": [
+        "altera",
         "athenahealth",
+        "cgm",
         "eclinicalworks",
         "epic",
         "oracle_health",
