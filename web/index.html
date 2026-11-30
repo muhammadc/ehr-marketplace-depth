@@ -124,7 +124,7 @@
       </div>
 
       <div class="legend-bar" aria-label="Integration depth tier legend">
-        <span class="legend-title">Depth Rubric:</span>
+        <span class="legend-title">Depth Rubric (<span class="mono">T</span> = Tier):</span>
         <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded Workflow (SMART / CDS Hooks / Blueprint)</span>
         <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / Write-Back API</span>
         <span class="legend-item"><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span>
@@ -316,7 +316,7 @@
         <div>
           <h2>API &amp; Route Explorer &mdash; FHIR, Proprietary Specs &amp; Vendor Gaps</h2>
           <p class="section-desc">
-            Combines <strong>live probed FHIR R4 <code>/metadata</code> &amp; SOAP WSDLs</strong>, <strong>964 harvested primary-source proprietary/provider API specs</strong> (Epic, athenahealth, Oracle Health, Veradigm, Elation, DrChrono, Tebra, PointClickCare), and <strong>empirical marketplace app triangulation</strong> for NDA-gated EHRs.
+            Combines <strong>live probed FHIR R4 <code>/metadata</code> &amp; SOAP WSDLs</strong>, <strong>964 harvested primary-source proprietary/provider API specs</strong> (Epic, athenahealth, Oracle Health, Veradigm, Elation, DrChrono, Tebra, PointClickCare), and <strong>inferred marketplace app density</strong> for partner-gated EHRs.
           </p>
         </div>
       </div>
@@ -324,9 +324,9 @@
       <!-- 5.0 Proprietary Spec Transparency Summary -->
       <div class="legend-bar provenance-legend" aria-label="API specification provenance tiers">
         <span class="legend-title">Spec Provenance:</span>
-        <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Verified directly from live FHIR <code>/metadata</code> or SOAP WSDL (SHA-256)</span>
-        <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed from vendor&rsquo;s public REST/OpenAPI/Unity/Interconnect docs (SHA-256)</span>
-        <span class="legend-item"><span class="prov-pill prov-nda_triangulated">NDA / Triangulated</span> Docs behind partner NDA; triangulated via live marketplace app density</span>
+        <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Verified directly from live FHIR <code>/metadata</code> or SOAP WSDL</span>
+        <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed from vendor&rsquo;s public REST, OpenAPI, Unity, or Interconnect docs</span>
+        <span class="legend-item"><span class="prov-pill prov-nda_triangulated">Partner-Gated / Inferred</span> Docs require partner registration; capabilities inferred from live marketplace app density</span>
       </div>
 
       <div class="transparency-strip" id="spec-transparency-strip"></div>
@@ -478,7 +478,7 @@
           </p>
         </div>
         <div class="about-credit-row">
-          <span class="about-label">Source Code</span>
+          <span class="about-label">Source Code &amp; Dataset</span>
           <p>
             <a href="https://github.com/muhammadc/ehr-marketplace-depth" target="_blank" rel="noopener noreferrer">github.com/muhammadc/ehr-marketplace-depth &#8599;</a>
           </p>
@@ -512,17 +512,19 @@
 
         <div class="prompt-body">
           <div class="prompt-toolbar">
-            <span class="hint-text">Initial prompt + iterative refinements</span>
+            <span class="hint-text">Core research specification + iterative refinements</span>
             <button id="copy-prompt-btn" class="copy-btn" type="button">Copy</button>
           </div>
-          <pre class="prompt-code" id="prompt-code-block">Prompt:
-Build a verifiable, data-driven comparison tool measuring the true depth of EHR API marketplaces—not raw marketing tile counts—using primary technical &amp; regulatory sources (backing marketplace JSON/GraphQL/Coveo/Aura APIs with SHA-256 hashes, ASTP/ONC CHPL §170.315(g)(10), Lantern endpoints, live FHIR R4 /metadata &amp; SMART config, and §170.404 commercial disclosures), cross-EHR entity resolution, an evidence-backed Integration Depth Rubric (T0–T3 &amp; U), async URL liveness audits, and a pytest verification suite.
+          <pre class="prompt-code" id="prompt-code-block">Core Prompt:
+Build a verifiable, primary-source comparison tool measuring the true depth of US EHR API marketplaces—not raw marketing tile counts. Capture complete public marketplace catalogs from backing JSON, GraphQL, Coveo, Salesforce Aura, and paginated HTML endpoints with immutable SHA-256 archives; cross-reference ASTP/ONC CHPL §170.315(g)(10) certifications, Lantern FHIR endpoints, live FHIR R4 /metadata CapabilityStatements, SMART configurations, and §170.404 commercial fee disclosures; resolve cross-EHR app entities into a normalized DuckDB warehouse; score every app on an evidence-backed Integration Depth Rubric (Tiers T0–T3 &amp; U); run async URL liveness audits and a 25-app multi-EHR canary pytest suite; and publish an interactive web explorer to GitHub Pages.
 
-Key Iterative Refinements:
-1. Built fixed 9-vendor baseline cohort &amp; deployed live via GitHub Pages.
-2. Expanded with Tier 1 &amp; Tier 2 US EHRs to a 20-vendor cohort—honestly marking gated portals and ONC-exempt post-acute EHRs.
-3. Added light/dark theme toggle, Commercial Friction scoring definition, Creative Commons Attribution 4.0 (CC BY 4.0) license, and [about] modal.
-4. Rebranded as "EHR API Marketplace Spelunking" with karst cave expedition visuals &amp; favicons, slashed-zero IBM Plex Mono typography for T0–T3, right-hand sticky Scorecard inspector with collapsible columns, and exact 1:1 coordinate drill-downs on both the Heatmap and Pairwise Overlap Matrix.</pre>
+Iterative Refinements Shipped:
+1. Cohort Expansion (9 → 20 US EHRs): Added Tier 1 &amp; Tier 2 ambulatory, acute, behavioral health, and post-acute EHRs while transparently flagging Cloudflare-gated directories (Elation) and ONC-exempt post-acute EHRs (MatrixCare, WellSky).
+2. Theme, Branding &amp; UX ("EHR API Marketplace Spelunking"): Created custom light (sunlit limestone) and dark (basalt cavern) cave banners + favicon/mobile icon suite, switched monospace counters to slashed-zero IBM Plex Mono so T0 is unmistakable, moved [about] and audit metadata to the footer, redesigned View 1 into a sticky split Scorecard/Dossier layout with collapsible columns, and wired exact 1:1 coordinate drill-downs on both the 14-Category Heatmap and 20×20 Pairwise Overlap Matrix.
+3. Commercial Friction &amp; Governance: Added a 4-criteria Commercial Friction scoring rubric (Low / Moderate / High), CC BY 4.0 license, and [about] modal.
+4. Public-Search Domain Enrichment: Built a multi-stage domain resolver (canary/brand registry + multi-query public index + live HTTPS brand &amp; healthcare-context verification) visibly tagging supplemented domains vs. marketplace-native URLs.
+5. Proprietary + Live FHIR API &amp; Route Explorer (View 05): Harvested 964 primary-source proprietary/provider API specs (Epic, athenahealth, Veradigm, DrChrono, Oracle Health Millennium Provider R4, Tebra live SOAP WSDL, Elation v2, PointClickCare USCDI OpenAPI), paired with side-by-side Vendor Gap Diff, 20-EHR × 12-Workflow Matrix, 3-tier Spec Provenance (Live Probed, Official Public Spec, Partner-Gated / Inferred), and global route search.
+6. Anti-Inflation &amp; Overcounting Audit: Reclassified non-app network pass-throughs (778 PointClickCare OpenText/ELLKAY/MediMatrix labs &amp; local LTC pharmacies, 71 Epic Payer/Aura/Registry nodes, 87 Netsmart state HIEs/registries/physical labs), 26 dev/sandbox/test junk listings, and first-party self-listings to T0; deduplicated Scorecard &amp; Heatmap counts across 569 multi-SKU duplicate tiles; flagged Altera's 76.9% legacy Veradigm carryover; and surfaced a per-vendor Inflation Audit in the Dossier.</pre>
         </div>
       </details>
     </div>
@@ -534,7 +536,6 @@ Key Iterative Refinements:
         <p class="footer-methodology">
           <strong>Methodology &amp; Provenance:</strong> Every count is derived from archived raw JSON/HTML responses with SHA-256 hashes and verified against ASTP/ONC CHPL, Lantern, and a 25-app multi-EHR canary test suite. Gated or undisclosed catalogs are labeled explicitly rather than inferred.
           &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
-          &middot; <button type="button" id="footer-about-btn" class="footer-link-btn">[about]</button>
         </p>
         <div class="mono footer-stats-line" id="footer-stats"></div>
       </div>

@@ -1333,7 +1333,7 @@
   const PROV_META = {
     live_probed: "Live Probed",
     official_public_spec: "Official Public Spec",
-    nda_triangulated: "NDA / Triangulated",
+    nda_triangulated: "Partner-Gated / Inferred",
   };
 
   function wfPill(status, compact = false) {
@@ -1342,7 +1342,7 @@
   }
 
   function provPill(prov) {
-    const lbl = PROV_META[prov] || "NDA / Triangulated";
+    const lbl = PROV_META[prov] || "Partner-Gated / Inferred";
     return `<span class="prov-pill prov-${esc(prov || "nda_triangulated")}">${esc(lbl)}</span>`;
   }
 
@@ -1366,7 +1366,7 @@
       opt.value = v.vendor_id;
       if (isProp) {
         const rc = (pspecs[v.vendor_id] && pspecs[v.vendor_id].route_count) || 0;
-        const tag = rc > 0 ? `${rc} routes` : "NDA / Gated";
+        const tag = rc > 0 ? `${rc} routes` : "Partner-Gated";
         opt.textContent = `${v.display_name} (${tag})`;
       } else {
         const fr = (exp.fhir_routes && exp.fhir_routes[v.vendor_id]) || {};
@@ -1427,7 +1427,7 @@
     const cards = [
       { title: "Open Public Proprietary Spec", count: `${groups.open_public_spec.length} EHRs`, list: groups.open_public_spec.join(", ") },
       { title: "Partial Public Spec (WSDL/USCDI)", count: `${groups.partial_public_spec.length} EHRs`, list: groups.partial_public_spec.join(", ") },
-      { title: "NDA / Partner-Gated Specs", count: `${groups.nda_partner_gated.length} EHRs`, list: groups.nda_partner_gated.join(", ") },
+      { title: "Partner-Gated / Registration Required", count: `${groups.nda_partner_gated.length} EHRs`, list: groups.nda_partner_gated.join(", ") },
       { title: "Closed Post-Acute (Non-CEHRT)", count: `${groups.closed_post_acute.length} EHRs`, list: groups.closed_post_acute.join(", ") },
     ];
 
@@ -1736,11 +1736,11 @@
           metaEl.innerHTML = `
             <div>
               <strong>${esc(vmap[vid] || vid)}</strong> &middot; ${provPill("nda_triangulated")}
-              &mdash; ${esc((ps && ps.transparency_note) || "Proprietary API docs are partner/NDA gated.")}
+              &mdash; ${esc((ps && ps.transparency_note) || "Proprietary API docs require partner registration.")}
             </div>
             <div><a href="${esc((ps && ps.primary_spec_url) || "#")}" target="_blank" rel="noopener">Developer Portal &nearr;</a></div>
           `;
-          tbody.innerHTML = `<tr><td colspan="5" class="hint-text" style="text-align:center;padding:22px;">No publicly unauthenticated proprietary API specification is published by <strong>${esc(vmap[vid] || vid)}</strong>. Switch to <em>Live FHIR R4 (/metadata)</em> above or check empirical marketplace app counts in the Workflow Matrix.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="hint-text" style="text-align:center;padding:22px;">No publicly unauthenticated proprietary API specification is published by <strong>${esc(vmap[vid] || vid)}</strong>. Switch to <em>Live FHIR R4 (/metadata)</em> above or check inferred marketplace app counts in the Workflow Matrix.</td></tr>`;
           return;
         }
         items = ps.routes.map((rt) => ({ vid, vname: vmap[vid] || vid, ...rt }));
@@ -1760,7 +1760,7 @@
           <div>
             <strong>Global Search Across 8 Public-Spec EHRs</strong> &middot;
             Showing <span class="mono">${fmt(Math.min(filtered.length, 200))}</span> of <span class="mono">${fmt(filtered.length)}</span> matching routes
-            (out of <span class="mono">${fmt(items.length)}</span> harvested SHA-256 archived specs)
+            (out of <span class="mono">${fmt(items.length)}</span> harvested specs)
           </div>
           <div class="hint-text">Try searching <code>charge</code>, <code>bill</code>, <code>appointment</code>, <code>SaveNote</code>, or <code>webhook</code></div>
         `;

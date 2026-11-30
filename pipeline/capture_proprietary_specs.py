@@ -490,7 +490,7 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     },
     "modmed": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "Proprietary EMA & gGastro API docs are gated behind ModMed partner application/NDA; public FHIR R4 /metadata is read-only (31 read / 0 write).",
+        "transparency_note": "Proprietary EMA & gGastro API docs are gated behind ModMed partner application & registration; public FHIR R4 /metadata is read-only (31 read / 0 write).",
         "primary_spec_url": "https://www.modmed.com/developers/",
     },
     "advancedmd": {
