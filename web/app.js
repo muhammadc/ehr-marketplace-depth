@@ -1088,7 +1088,7 @@
       <div class="audit-card">
         <h3>Integration Depth Rubric &amp; Audit Invariants</h3>
         <ul class="audit-list">
-          <li><span><span class="tier-pill T3">T3</span> Embedded Workflow</span><span>SMART EHR Launch, CDS Hooks, Epic Toolbox Blueprint</span></li>
+          <li><span><span class="tier-pill T3">T3</span> Embedded Workflow</span><span>SMART EHR Launch, CDS Hooks, Native EHR UI (e.g., Epic Toolbox / Hyperspace)</span></li>
           <li><span><span class="tier-pill T2">T2</span> Bidirectional / Write API</span><span>Write/update APIs, Epic prodClientId, athena/Veradigm/Altera/DrChrono/PCC APIs</span></li>
           <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway read-only FHIR tracks, Epic read-only apps, USCDI/C-CDA exchange</span></li>
           <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/MatrixCare/MEDITECH)</span></li>
