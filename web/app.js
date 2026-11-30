@@ -253,8 +253,13 @@
         ? "Network Partners (OpenText 346, ELLKAY 39, MediMatrix 13, local LTC pharmacies & labs)"
         : v.vendor_id === "epic"
         ? "Payer Platform, Aura diagnostic labs & Community Registries"
+        : v.vendor_id === "eclinicalworks"
+        ? "Single-clinic / local practice self-registered FHIR clients on eCW OpenDev"
         : "State HIEs, Immunization Registries & physical labs/pharmacies";
-      inflRows.push(`<li><span>Network / Lab / Payer / HIE Nodes (<span class="mono">T0</span>)</span><strong class="mono" title="${esc(detail)}">${fmt(tb.network_nodes)}</strong></li>`);
+      const label = v.vendor_id === "eclinicalworks"
+        ? 'Single-Clinic Self-Registered Clients (<span class="mono">T0</span>)'
+        : 'Network / Lab / Payer / HIE Nodes (<span class="mono">T0</span>)';
+      inflRows.push(`<li><span>${label}</span><strong class="mono" title="${esc(detail)}">${fmt(tb.network_nodes)}</strong></li>`);
     }
     if (dup > 0) {
       inflRows.push(`<li><span>Multi-SKU / Dual-Listing Duplicate Tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
@@ -1093,7 +1098,7 @@
           <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway read-only FHIR tracks, Epic read-only apps, USCDI/C-CDA exchange</span></li>
           <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/MatrixCare/MEDITECH)</span></li>
           <li><span><span class="tier-pill T0">T0</span> Non-API / Network Node / Service / Test</span><span>PCC Network Partners (780 OpenText/ELLKAY/local pharmacies/labs), Epic Payers/Aura/Supply, Netsmart HIEs/Registries, dev/sandbox junk, first-party apps</span></li>
-          <li><span><strong>Canonical Deduplication</strong></span><span>Scorecard &amp; Heatmap collapse 569 multi-SKU / dual-listing duplicate tiles into unique apps per EHR</span></li>
+          <li><span><strong>Canonical Deduplication</strong></span><span>Scorecard &amp; Heatmap collapse ${fmt(state.data.summary.total_duplicate_tiles || 0)} multi-SKU / dual-listing duplicate tiles into unique apps per EHR</span></li>
           <li><span><strong>Completeness Reconciliation</strong></span><span>100% match on all non-gated portals (<code>retrieved == reported</code>)</span></li>
           <li><span><strong>Provenance &amp; Immutability</strong></span><span>100% rows carry primary source URL, SHA-256 hash &amp; UTC timestamp</span></li>
         </ul>

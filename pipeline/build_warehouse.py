@@ -60,11 +60,26 @@ _T1_PATTERNS = re.compile(
 
 # Unambiguous non-production dev/staging/sandbox/test/demo/localhost listings published in live galleries
 _DEV_JUNK_PATTERNS = re.compile(
-    r"(?:^vendor\s+test\s+app|^api-dev$|^mdh\s+test$|^ib_test|^test_dyp|"
+    r"(?:^vendor\s+test\s+app|^test\s+application|^test\s+app\b|^api-dev$|^mdh\s+test$|^ib_test|^test_dyp|"
     r"\b(?:sandbox|localhost|nonprod|preprod)\b|"
     r"\((?:staging|stage|local|alpha|dev|test|demo)\)|"
     r"(?:^dev-|-dev$|\s+dev$|\s+stage$|\s+test$|-test$|_test\b|_demo\b|\s+demo(?:\s+v\d+)?$|"
     r"sandbox\s+testing|livewell\s+id\s+demo))",
+    re.I,
+)
+_DEV_URL_RE = re.compile(r"https?://(?:dev|staging|stage|test|sandbox|qa|uat|localhost)\.", re.I)
+
+# Single-clinic / individual provider practice self-registrations in open FHIR directories (e.g. eCW OpenDev)
+_SINGLE_CLINIC_ORG_RE = re.compile(
+    r"\b(medical\s+center|medical\s+group|health\s+center|community\s+health|clinic\b|pediatrics|"
+    r"cardiology|dermatology|orthopedics|urology|oncology|hospital\b|physicians\b|"
+    r"family\s+practice|family\s+medicine|urgent\s+care|primary\s+care|internal\s+medicine|"
+    r"chiropractic|obstetrics|dental\b|eye\s+care|pain\s+management|neurology|"
+    r"gastroenterology|podiatry|m\.d\.|p\.c\.|p\.a\.|pllc)\b",
+    re.I,
+)
+_TECH_VENDOR_RE = re.compile(
+    r"\b(software|tech|technologies|technology|ai\b|analytics|platform|systems|solutions|digital|cloud|labs|health\s+it|informatics|interop|data|networks?)\b",
     re.I,
 )
 
@@ -93,7 +108,7 @@ _FIRST_PARTY_SELF_LISTINGS: dict[str, tuple[str, ...]] = {
     "veradigm": ("veradigm payer insights", "veradigm followmyhealth", "veradigm ambient scribe"),
     "modmed": ("modernizing medicine", "klara"),
     "drchrono": ("drchrono by everhealth", "everhealth frontoffice +", "everhealth scribe", "drchrono immunization registries"),
-    "eclinicalworks": ("sunoh.ai",),
+    "eclinicalworks": ("sunoh.ai", "healow"),
     "matrixcare": ("brightree",),
     "pointclickcare": ("audacious inquiry",),
 }
@@ -111,6 +126,7 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
     vendor_org = clean_text(rec.get("app_vendor_name") or "")
     app_low = app_name.lower()
     org_low = vendor_org.lower()
+    ext_url_str = rec.get("external_url") or ""
     text = f"{app_name} {rec.get('summary', '')} {rec.get('description', '')} {cats_str} {tier_str}"
     is_native = bool(rec.get("is_vendor_native_hint"))
 
@@ -127,13 +143,32 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
         )
 
     # 0b. Non-production dev / staging / sandbox / test / demo / localhost junk
-    if _DEV_JUNK_PATTERNS.search(app_name) or org_low == "vendor test name":
+    if (
+        _DEV_JUNK_PATTERNS.search(app_name)
+        or org_low in ("vendor test name", "test", "testing", "demo")
+        or (vid == "eclinicalworks" and ev.get("directory_type") == "ecw_opendev_active_products" and _DEV_URL_RE.search(ext_url_str))
+    ):
         return (
             True,
             f"Non-production test/dev/staging/sandbox listing ({app_name})",
             is_native,
             "T0",
             f"dev_sandbox_junk=true; app_name={app_name}",
+        )
+
+    # 0c. Single-clinic / local practice self-registered FHIR clients (not third-party software apps)
+    if (
+        vid == "eclinicalworks"
+        and ev.get("directory_type") == "ecw_opendev_active_products"
+        and _SINGLE_CLINIC_ORG_RE.search(vendor_org)
+        and not _TECH_VENDOR_RE.search(vendor_org)
+    ):
+        return (
+            True,
+            f"Single-clinic / local practice self-registered FHIR client ({vendor_org})",
+            is_native,
+            "T0",
+            f"ecw_single_clinic_client=true; company={vendor_org}",
         )
 
     # 1. Explicit non-API / service / consulting / hardware detection
@@ -393,7 +428,33 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
             )
         return False, None, is_native, "U", "DrChrono listing without disclosed API integration mechanism"
 
-    # Vendors whose public catalogs do NOT disclose technical API scopes (ModMed, Netsmart, eCW, MEDITECH, AdvancedMD, MatrixCare, Tebra, CGM, TruBridge, WellSky)
+    if vid == "eclinicalworks" and ev.get("directory_type") == "ecw_opendev_active_products":
+        if ev.get("is_smart_launch") or _T3_PATTERNS.search(text):
+            return (
+                False,
+                None,
+                is_native,
+                "T3",
+                f"eCW OpenDev Active Product SMART Launch / embedded FHIR R4 app (bulk={ev.get('is_bulk_fhir')})",
+            )
+        if _T2_PATTERNS.search(text):
+            m2 = _T2_PATTERNS.search(text)
+            return (
+                False,
+                None,
+                is_native,
+                "T2",
+                f"eCW OpenDev Active Product stating write/bidirectional integration ({m2.group(0)})",
+            )
+        return (
+            False,
+            None,
+            is_native,
+            "T1",
+            f"eCW OpenDev Active Product FHIR R4 read/exchange app (bulk={ev.get('is_bulk_fhir')}; fhir.eclinicalworks.com)",
+        )
+
+    # Vendors whose public catalogs do NOT disclose technical API scopes (ModMed, Netsmart, eCW curated, MEDITECH, AdvancedMD, MatrixCare, Tebra, CGM, TruBridge, WellSky)
     if _T3_PATTERNS.search(text):
         m3 = _T3_PATTERNS.search(text)
         return False, None, is_native, "T3", f"Public description states embedded/SMART workflow ({m3.group(0)})"
@@ -475,6 +536,7 @@ def resolve_entities(
         return (
             "pcc network partner" in nr
             or "non-production test/dev/staging/sandbox" in nr
+            or "single-clinic" in nr
         )
 
     def union(i: int, j: int, method: str, conf: float) -> bool:

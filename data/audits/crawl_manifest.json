@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T17:10:47Z",
+  "generated_at": "2026-11-30T21:49:31Z",
   "total_raw_listings": 5086,
   "vendors": [
     {
@@ -153,190 +153,6 @@
           "sha256": "c690da110501626d1c8c876aa17666d26f1eec3700f016a7d126c62e544ef8b9",
           "bytes": 94997,
           "page_num": 1,
-          "http_status": 200
-        }
-      ]
-    },
-    {
-      "vendor_id": "eclinicalworks",
-      "portal_url": "https://www.eclinicalworks.com/about-us/partners/",
-      "backing_endpoints": [
-        "https://www.eclinicalworks.com/about-us/partners/",
-        "https://www.eclinicalworks.com/about-us/partners/back-office/",
-        "https://www.eclinicalworks.com/about-us/partners/clearinghouses/",
-        "https://www.eclinicalworks.com/about-us/partners/compliancy-security-risk/",
-        "https://www.eclinicalworks.com/about-us/partners/contact-center-solutions/",
-        "https://www.eclinicalworks.com/about-us/partners/hardware-services/",
-        "https://www.eclinicalworks.com/about-us/partners/medical-devices/",
-        "https://www.eclinicalworks.com/about-us/partners/partners-care-management-services/",
-        "https://www.eclinicalworks.com/about-us/partners/partners-clinical-decision-support-cds/",
-        "https://www.eclinicalworks.com/about-us/partners/partners-health-fitness-trackers/",
-        "https://www.eclinicalworks.com/about-us/partners/partners-medications-prescriptions/",
-        "https://www.eclinicalworks.com/about-us/partners/patient-education/",
-        "https://www.eclinicalworks.com/about-us/partners/payment-solutions/",
-        "https://www.eclinicalworks.com/about-us/partners/precision-medicine/",
-        "https://www.eclinicalworks.com/about-us/partners/specialty-software-integration/",
-        "https://www.eclinicalworks.com/about-us/partners/voice-recognition/",
-        "https://www.eclinicalworks.com/about-us/partners/workforce-and-hr-management/"
-      ],
-      "capture_method": "html_directory_crawl",
-      "portal_reported_total": 57,
-      "unique_retrieved_count": 57,
-      "subpages_crawled": 16,
-      "pagination_limits": "None (all 16 partner category subpages crawled)",
-      "coverage_status": "partial_gated",
-      "gate_notes": "eClinicalWorks does NOT operate an open public third-party API app marketplace. All 16 curated partner category pages were captured, while FHIR R4 apps registered on fhir.eclinicalworks.com and connect4.healow.com have no public directory.",
-      "artifacts": [
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/partners_index.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "467fc81ab68bb48b71a2c4b8f370d34fa6b7bb5c82235e39b0afcee44c47b8f9",
-          "bytes": 72769,
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_back-office.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/back-office/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "1686ff2d65efdd81feca97aa2a0e61f0ba922cc826d2ed30888d0d8c87f5c9a9",
-          "bytes": 96082,
-          "category_slug": "back-office",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_clearinghouses.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/clearinghouses/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "ab18e0aaa5208392a2d65a747e1ae5cef7856bc01ce06f9fd0ce3a7fb8e02893",
-          "bytes": 81769,
-          "category_slug": "clearinghouses",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_compliancy-security-risk.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/compliancy-security-risk/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "653a76d2ce9e13f34fb7976d2a6f5f0f3f88082349f57aaec716db97451dbb02",
-          "bytes": 87205,
-          "category_slug": "compliancy-security-risk",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_contact-center-solutions.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/contact-center-solutions/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "e815eb4a419299286308643858399b3581bd3ea8353374fd92854368158174a5",
-          "bytes": 75048,
-          "category_slug": "contact-center-solutions",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_hardware-services.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/hardware-services/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "5fe3eb8ab52706af915349bc0ebe9bf8b905fa853858262320b6100ad609b2aa",
-          "bytes": 116419,
-          "category_slug": "hardware-services",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_medical-devices.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/medical-devices/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "89303719dcb7a3ed0f6014ffa4889b75f9622106c491f5eba3194001429e0136",
-          "bytes": 83846,
-          "category_slug": "medical-devices",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_partners-care-management-services.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-care-management-services/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "1c11407a94a8495717f720797f45ad1b2f66fe0543c2cf92f00092d97b90db18",
-          "bytes": 75570,
-          "category_slug": "partners-care-management-services",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_partners-clinical-decision-support-cds.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-clinical-decision-support-cds/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "fdf19fa7bc630d24405fd4d39db23a8388562c5703677f729089724c5a702340",
-          "bytes": 78559,
-          "category_slug": "partners-clinical-decision-support-cds",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_partners-health-fitness-trackers.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-health-fitness-trackers/",
-          "fetched_at": "2026-11-30T16:14:53Z",
-          "sha256": "092a77e66b0cb0bfaa3799e24e737cb82f4f46bd499b54a4d285256cce5cb6af",
-          "bytes": 97077,
-          "category_slug": "partners-health-fitness-trackers",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_partners-medications-prescriptions.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-medications-prescriptions/",
-          "fetched_at": "2026-11-30T16:14:54Z",
-          "sha256": "f884725800d0210b9219c1968df12de43d0d249338e281b552b20cedb5ec22b4",
-          "bytes": 81793,
-          "category_slug": "partners-medications-prescriptions",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_patient-education.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/patient-education/",
-          "fetched_at": "2026-11-30T16:14:54Z",
-          "sha256": "6098261c2706e19e280d63818626ba2ce5ad14edfc1cd0387f17ab5f727b2afd",
-          "bytes": 82250,
-          "category_slug": "patient-education",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_payment-solutions.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/payment-solutions/",
-          "fetched_at": "2026-11-30T16:14:54Z",
-          "sha256": "6794908ff5f598aa71dc84de7dbb19e9df651e806ed896a2270aa48f26ae982b",
-          "bytes": 90919,
-          "category_slug": "payment-solutions",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_precision-medicine.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/precision-medicine/",
-          "fetched_at": "2026-11-30T16:14:54Z",
-          "sha256": "cc5b088b7b66aee91d4bcab01cf1718320c169010a232e6dbec9677121d0aad6",
-          "bytes": 73998,
-          "category_slug": "precision-medicine",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_specialty-software-integration.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/specialty-software-integration/",
-          "fetched_at": "2026-11-30T16:14:54Z",
-          "sha256": "44553b8c986c156ef104f1d055ff50976b6174491df1677b5e62fbdf0af94711",
-          "bytes": 87408,
-          "category_slug": "specialty-software-integration",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_voice-recognition.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/voice-recognition/",
-          "fetched_at": "2026-11-30T16:14:54Z",
-          "sha256": "b1258d8bdad52f1ba10bcbf2957fb613a048a6cee5d53d868662af27b51f15d9",
-          "bytes": 75622,
-          "category_slug": "voice-recognition",
-          "http_status": 200
-        },
-        {
-          "file": "data/raw/marketplaces/eclinicalworks/category_workforce-and-hr-management.html",
-          "source_url": "https://www.eclinicalworks.com/about-us/partners/workforce-and-hr-management/",
-          "fetched_at": "2026-11-30T16:14:54Z",
-          "sha256": "35a1664da845e554fe9a5c75200e788442e249f1fee9ed9162be0b5b243251ec",
-          "bytes": 74642,
-          "category_slug": "workforce-and-hr-management",
           "http_status": 200
         }
       ]
@@ -1668,9 +1484,9 @@
       "capture_method": "blocked_cloudflare_challenge",
       "portal_reported_total": null,
       "unique_retrieved_count": 0,
-      "pagination_limits": "Unobservable — Cloudflare anti-bot verification challenge (HTTP 403)",
+      "pagination_limits": "Unobservable \u2014 Cloudflare anti-bot verification challenge (HTTP 403)",
       "coverage_status": "gated_unavailable",
-      "gate_notes": "Elation Health Partner Hub (partners.elationhealth.com) is gated by Cloudflare anti-bot verification (HTTP 403). Catalog count is explicitly recorded as gated_unavailable (never inferred as zero). Full CHPL §170.315(g)(10), live FHIR R4 /metadata (143 resources), SMART v2 config, and §170.404 disclosures were captured directly.",
+      "gate_notes": "Elation Health Partner Hub (partners.elationhealth.com) is gated by Cloudflare anti-bot verification (HTTP 403). Catalog count is explicitly recorded as gated_unavailable (never inferred as zero). Full CHPL \u00a7170.315(g)(10), live FHIR R4 /metadata (143 resources), SMART v2 config, and \u00a7170.404 disclosures were captured directly.",
       "artifacts": [
         {
           "file": "data/raw/marketplaces/elation/gate_probe.json",
@@ -1693,7 +1509,7 @@
       "unique_retrieved_count": 100,
       "pagination_limits": "None (all Vue marketplace partner cards rendered in DOM)",
       "coverage_status": "partial_gated",
-      "gate_notes": "100% of public MatrixCare Partner Marketplace cards captured. Marked partial_gated because MatrixCare publishes no developer portal, API reference, or active ONC CHPL §170.315(g)(10) endpoints; technical integration depth is undisclosed.",
+      "gate_notes": "100% of public MatrixCare Partner Marketplace cards captured. Marked partial_gated because MatrixCare publishes no developer portal, API reference, or active ONC CHPL \u00a7170.315(g)(10) endpoints; technical integration depth is undisclosed.",
       "artifacts": [
         {
           "file": "data/raw/marketplaces/matrixcare/integrations_page.html",
@@ -1829,7 +1645,7 @@
       "unique_retrieved_count": 18,
       "pagination_limits": "None (single curated Featured Partners page)",
       "coverage_status": "partial_gated",
-      "gate_notes": "WellSky does not operate a public API app marketplace or hold active ONC §170.315(g)(10) certifications (exempt home-health/hospice/post-acute segment). Captured all publicly featured partners on wellsky.com/about-us/partners/.",
+      "gate_notes": "WellSky does not operate a public API app marketplace or hold active ONC \u00a7170.315(g)(10) certifications (exempt home-health/hospice/post-acute segment). Captured all publicly featured partners on wellsky.com/about-us/partners/.",
       "artifacts": [
         {
           "file": "data/raw/marketplaces/wellsky/partners.html",
@@ -1837,6 +1653,317 @@
           "fetched_at": "2026-11-30T17:08:20Z",
           "sha256": "33c3435d634ed51b53c75a13b397eec218fe5f24f59f7a1394bf480b5a6767d2",
           "bytes": 374988,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "eclinicalworks",
+      "portal_url": "https://fhir.eclinicalworks.com/ecwopendev/active-products",
+      "backing_endpoints": [
+        "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all",
+        "https://fhir.eclinicalworks.com/ecwopendev/global/app/dictionary/all",
+        "https://www.eclinicalworks.com/about-us/partners/",
+        "https://www.eclinicalworks.com/about-us/partners/back-office/",
+        "https://www.eclinicalworks.com/about-us/partners/clearinghouses/",
+        "https://www.eclinicalworks.com/about-us/partners/compliancy-security-risk/",
+        "https://www.eclinicalworks.com/about-us/partners/contact-center-solutions/",
+        "https://www.eclinicalworks.com/about-us/partners/hardware-services/",
+        "https://www.eclinicalworks.com/about-us/partners/medical-devices/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-care-management-services/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-clinical-decision-support-cds/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-health-fitness-trackers/",
+        "https://www.eclinicalworks.com/about-us/partners/partners-medications-prescriptions/",
+        "https://www.eclinicalworks.com/about-us/partners/patient-education/",
+        "https://www.eclinicalworks.com/about-us/partners/payment-solutions/",
+        "https://www.eclinicalworks.com/about-us/partners/precision-medicine/",
+        "https://www.eclinicalworks.com/about-us/partners/specialty-software-integration/",
+        "https://www.eclinicalworks.com/about-us/partners/voice-recognition/",
+        "https://www.eclinicalworks.com/about-us/partners/workforce-and-hr-management/"
+      ],
+      "capture_method": "opendev_json_api_plus_curated_html",
+      "portal_reported_total": 1261,
+      "unique_retrieved_count": 1261,
+      "subpages_crawled": 16,
+      "pagination_limits": "Captured 100% of OpenDev Active Products (1204/1204) + 57 curated partners across 16 subpages",
+      "coverage_status": "complete_public",
+      "gate_notes": "Captured 100% of eClinicalWorks public OpenDev Active Products (1204 FHIR R4 apps on fhir.eclinicalworks.com/ecwopendev/active-products) plus 57 curated partners from eclinicalworks.com/about-us/partners/. OpenDev apps include self-registered clinic clients, dev/test registrations, and multi-tile customer registrations (audited under T0 & Dup Tiles); private connect4.healow.com patient apps and commercial write contracts have no public directory.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/partners_index.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/",
+          "fetched_at": "2026-11-30T21:49:28Z",
+          "sha256": "a2e8cbc0b120c40b61b00d2397ff03829d693194cfe8c88f86e19c23841ae8dd",
+          "bytes": 72694,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_back-office.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/back-office/",
+          "fetched_at": "2026-11-30T21:49:28Z",
+          "sha256": "1686ff2d65efdd81feca97aa2a0e61f0ba922cc826d2ed30888d0d8c87f5c9a9",
+          "bytes": 96082,
+          "category_slug": "back-office",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_clearinghouses.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/clearinghouses/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "1eee5b2852ccf6279a5058527110016d1787d3a36768274ce9af88b5c2fe2825",
+          "bytes": 81769,
+          "category_slug": "clearinghouses",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_compliancy-security-risk.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/compliancy-security-risk/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "653a76d2ce9e13f34fb7976d2a6f5f0f3f88082349f57aaec716db97451dbb02",
+          "bytes": 87205,
+          "category_slug": "compliancy-security-risk",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_contact-center-solutions.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/contact-center-solutions/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "a7846164f01945c7ea5a5adb077f948c144272a7b301d9e4ada263078ccd6ce3",
+          "bytes": 75048,
+          "category_slug": "contact-center-solutions",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_hardware-services.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/hardware-services/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "12253c0344062f0555797457c29260fc9184a928acb32fb2f3a1da2f0920c8cd",
+          "bytes": 114342,
+          "category_slug": "hardware-services",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_medical-devices.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/medical-devices/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "89303719dcb7a3ed0f6014ffa4889b75f9622106c491f5eba3194001429e0136",
+          "bytes": 83846,
+          "category_slug": "medical-devices",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-care-management-services.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-care-management-services/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "1c11407a94a8495717f720797f45ad1b2f66fe0543c2cf92f00092d97b90db18",
+          "bytes": 75570,
+          "category_slug": "partners-care-management-services",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-clinical-decision-support-cds.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-clinical-decision-support-cds/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "79f3b0058730b32f3b2cca2e68aefff04b66791350fa2a7fe81e7b530f4eb168",
+          "bytes": 75795,
+          "category_slug": "partners-clinical-decision-support-cds",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-health-fitness-trackers.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-health-fitness-trackers/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "092a77e66b0cb0bfaa3799e24e737cb82f4f46bd499b54a4d285256cce5cb6af",
+          "bytes": 97077,
+          "category_slug": "partners-health-fitness-trackers",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_partners-medications-prescriptions.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/partners-medications-prescriptions/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "f884725800d0210b9219c1968df12de43d0d249338e281b552b20cedb5ec22b4",
+          "bytes": 81793,
+          "category_slug": "partners-medications-prescriptions",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_patient-education.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/patient-education/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "6098261c2706e19e280d63818626ba2ce5ad14edfc1cd0387f17ab5f727b2afd",
+          "bytes": 82250,
+          "category_slug": "patient-education",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_payment-solutions.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/payment-solutions/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "6794908ff5f598aa71dc84de7dbb19e9df651e806ed896a2270aa48f26ae982b",
+          "bytes": 90919,
+          "category_slug": "payment-solutions",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_precision-medicine.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/precision-medicine/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "a71305b70d8da79878f766a6f7b586c970c50dc39e408d7f77be01cc61571c1a",
+          "bytes": 73923,
+          "category_slug": "precision-medicine",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_specialty-software-integration.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/specialty-software-integration/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "f2ab5fc6d633b318f6e4921138f8423db57ee13d2f4b2419fec02ecbe545de2d",
+          "bytes": 87333,
+          "category_slug": "specialty-software-integration",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_voice-recognition.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/voice-recognition/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "b1258d8bdad52f1ba10bcbf2957fb613a048a6cee5d53d868662af27b51f15d9",
+          "bytes": 75622,
+          "category_slug": "voice-recognition",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/category_workforce-and-hr-management.html",
+          "source_url": "https://www.eclinicalworks.com/about-us/partners/workforce-and-hr-management/",
+          "fetched_at": "2026-11-30T21:49:29Z",
+          "sha256": "8011554bfbcb8a94c26661082d2ca49310e085b05d606fdbf69b171e6f3e943c",
+          "bytes": 74567,
+          "category_slug": "workforce-and-hr-management",
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_dictionary.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/dictionary/all",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "1f2c0e42ced57047f24be5cf459f055c827ae2e1998acc4d1e8532a8e2c74b2c",
+          "bytes": 1656,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_01.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=1&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "c40a4bafd4d5a7a8dfddcd2c766b9b30c8e19f2e6095298cb4a026f9f677c8ed",
+          "bytes": 41475,
+          "page": 1,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_02.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=2&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "8517f37f1b2651ba11c02e29e63a84e628d327cb9280e77aa20d060e79603381",
+          "bytes": 41396,
+          "page": 2,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_03.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=3&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "9722092fd4fbca5358058809cc00e93a2d3332c963a20a7bc1c5e7672b7a85e8",
+          "bytes": 41783,
+          "page": 3,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_04.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=4&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "5537c3bb46442f0695ef5f43828fbb395c34fdeeb2c2c6672991f4e2254732ce",
+          "bytes": 42134,
+          "page": 4,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_05.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=5&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "17411c7a43ed9d1aa910c95e8dba601719178a258589131255fee084c60601a6",
+          "bytes": 41075,
+          "page": 5,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_06.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=6&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "155ed51fa67d7385a847ffe02e97bfc58760fc337b2429f367d7a2eb96b69eb8",
+          "bytes": 41843,
+          "page": 6,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_07.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=7&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "8a07933ae993fb68566332ea88e9bc3bd365c0fd00adb41205cc109495e01ed5",
+          "bytes": 41420,
+          "page": 7,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_08.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=8&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "686d8eac154ec3f58ed73589650fc02603c6cb80aa7ca2c962d55a8d54f6dcd5",
+          "bytes": 41598,
+          "page": 8,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_09.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=9&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "035caf3b21f783a086a74f5a6483d2a459652d4fa3c7662162ddf4fac45659ed",
+          "bytes": 41902,
+          "page": 9,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_10.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=10&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "7de90d9b8d9afdaa37884310f41fba846d206ffe782310de37c7e0a44e36f241",
+          "bytes": 40814,
+          "page": 10,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_11.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=11&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "967ea507aa6f68da270cbb4bffbd6bde39d1e51137aee5282b6c996380db2059",
+          "bytes": 42317,
+          "page": 11,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_12.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=12&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:30Z",
+          "sha256": "d2f13db5997bbf9a375cbb8644434c7cc32bbce78097b02bb9efc655439d11a9",
+          "bytes": 41623,
+          "page": 12,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/eclinicalworks/opendev_page_13.json",
+          "source_url": "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all?page=13&size=100&search=&seed=ehr_audit",
+          "fetched_at": "2026-11-30T21:49:31Z",
+          "sha256": "ee71d7b8e1e94bb84933773320624a5cdad679510930cdef4b5f8e1d41e209cd",
+          "bytes": 1825,
+          "page": 13,
           "http_status": 200
         }
       ]

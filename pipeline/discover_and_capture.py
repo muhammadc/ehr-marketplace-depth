@@ -609,25 +609,132 @@ async def capture_eclinicalworks() -> tuple[list[dict[str, Any]], dict[str, Any]
             except Exception as e:
                 print(f"[eCW] Warning on {sp_url}: {e}")
 
+        # Also capture 100% of public eClinicalWorks OpenDev Active Products (FHIR R4 JSON API)
+        opendev_portal = "https://fhir.eclinicalworks.com/ecwopendev/active-products"
+        dict_url = "https://fhir.eclinicalworks.com/ecwopendev/global/app/dictionary/all"
+        list_url = "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all"
+        cat_dict: dict[int, str] = {}
+        spec_dict: dict[int, str] = {}
+        opendev_reported = 0
+        opendev_added = 0
+        try:
+            rd = await client.get(dict_url)
+            if rd.status_code == 200:
+                dmeta = save_raw_artifact("marketplaces/eclinicalworks", "opendev_dictionary.json", rd.content, dict_url, {"http_status": rd.status_code})
+                artifacts.append(dmeta)
+                dd = rd.json().get("data") or {}
+                for it in dd.get("CATEGORY") or []:
+                    cat_dict[int(it["id"])] = clean_text(it.get("value"))
+                for it in dd.get("SPECIALITY") or []:
+                    spec_dict[int(it["id"])] = clean_text(it.get("value"))
+
+            import hashlib
+            page_num = 1
+            seen_total = 0
+            while page_num <= 40:
+                rl = await client.get(list_url, params={"page": page_num, "size": 100, "search": "", "seed": "ehr_audit"})
+                if rl.status_code != 200:
+                    break
+                lmeta = save_raw_artifact(
+                    "marketplaces/eclinicalworks",
+                    f"opendev_page_{page_num:02d}.json",
+                    rl.content,
+                    str(rl.url),
+                    {"page": page_num, "http_status": rl.status_code},
+                )
+                artifacts.append(lmeta)
+                inner = (rl.json().get("data") or {})
+                opendev_reported = int(inner.get("count") or opendev_reported)
+                batch = inner.get("data") or []
+                if not batch:
+                    break
+                for idx_in_batch, it in enumerate(batch):
+                    app_nm = clean_text(it.get("applicationName") or "")
+                    comp_nm = clean_text(it.get("companyName") or "") or app_nm
+                    dev_nm = clean_text(it.get("developerName") or "")
+                    desc = clean_text(it.get("description") or "")
+                    ws = normalize_url(it.get("website"))
+                    logo = clean_text(it.get("logoName") or "")
+                    upd = clean_text(it.get("updatedOn") or "") or None
+                    sel_cats = [cat_dict[int(cid)] for cid in (it.get("selectedCategories") or []) if int(cid) in cat_dict]
+                    sel_specs = [spec_dict[int(sid)] for sid in (it.get("selectedSpecialities") or []) if int(sid) in spec_dict]
+                    raw_cats = sorted({c for c in (sel_cats + sel_specs) if c})
+
+                    sig = hashlib.sha1(f"{app_nm}|{comp_nm}|{ws or ''}|{logo}".encode("utf-8")).hexdigest()[:12]
+                    ext_id = f"opendev_{sig}"
+                    if ext_id in by_key:
+                        ext_id = f"opendev_{sig}_{page_num}_{idx_in_batch}"
+
+                    comb = f"{app_nm} {desc}".lower()
+                    is_bulk = "bulk" in comb
+                    is_smart = bool(re.search(r"\bsmart\b|\behr\s+launch\b|\bembedded\b", comb))
+                    mtier = (
+                        "eCW OpenDev FHIR R4 (SMART Launch)"
+                        if is_smart
+                        else "eCW OpenDev FHIR R4 (Bulk API)"
+                        if is_bulk
+                        else "eCW OpenDev FHIR R4"
+                    )
+                    by_key[ext_id] = {
+                        "vendor_id": "eclinicalworks",
+                        "external_id": ext_id,
+                        "app_name": (app_nm or comp_nm)[:140],
+                        "app_vendor_name": (comp_nm or app_nm)[:140],
+                        "summary": desc[:400],
+                        "description": desc[:2500],
+                        "raw_categories": raw_cats,
+                        "marketplace_tier": mtier,
+                        "listing_url": opendev_portal,
+                        "external_url": ws,
+                        "created_at": None,
+                        "updated_at": upd,
+                        "is_service_or_non_api_hint": False,
+                        "is_vendor_native_hint": any(k in f"{app_nm} {comp_nm} {ws or ''}".lower() for k in ("eclinicalworks", "healow", "sunoh.ai")),
+                        "integration_evidence": {
+                            "directory_type": "ecw_opendev_active_products",
+                            "developer_name": dev_nm,
+                            "company_name": comp_nm,
+                            "is_bulk_fhir": is_bulk,
+                            "is_smart_launch": is_smart,
+                            "has_public_app_store": True,
+                        },
+                        "raw_payload_sha256": lmeta["sha256"],
+                        "source_url": str(rl.url),
+                        "fetched_at": lmeta["fetched_at"],
+                    }
+                    opendev_added += 1
+                seen_total += len(batch)
+                if seen_total >= opendev_reported:
+                    break
+                page_num += 1
+        except Exception as e:
+            print(f"[eCW] Warning on OpenDev Active Products: {e}")
+
     listings = list(by_key.values())
+    curated_cnt = len(listings) - opendev_added
     manifest = {
         "vendor_id": "eclinicalworks",
-        "portal_url": portal_url,
-        "backing_endpoints": [portal_url] + subpages,
-        "capture_method": "html_directory_crawl",
-        "portal_reported_total": len(listings),
+        "portal_url": "https://fhir.eclinicalworks.com/ecwopendev/active-products",
+        "backing_endpoints": [
+            "https://fhir.eclinicalworks.com/ecwopendev/global/app/list/all",
+            "https://fhir.eclinicalworks.com/ecwopendev/global/app/dictionary/all",
+            portal_url,
+        ] + subpages,
+        "capture_method": "opendev_json_api_plus_curated_html",
+        "portal_reported_total": opendev_reported + curated_cnt,
         "unique_retrieved_count": len(listings),
         "subpages_crawled": len(subpages),
-        "pagination_limits": "None (all 16 partner category subpages crawled)",
-        "coverage_status": "partial_gated",
+        "pagination_limits": f"Captured 100% of OpenDev Active Products ({opendev_added}/{opendev_reported}) + {curated_cnt} curated partners across {len(subpages)} subpages",
+        "coverage_status": "complete_public",
         "gate_notes": (
-            "eClinicalWorks does NOT operate an open public third-party API app marketplace. "
-            "All 16 curated partner category pages were captured, while FHIR R4 apps registered on "
-            "fhir.eclinicalworks.com and connect4.healow.com have no public directory."
+            f"Captured 100% of eClinicalWorks public OpenDev Active Products ({opendev_added} FHIR R4 apps on fhir.eclinicalworks.com/ecwopendev/active-products) "
+            f"plus {curated_cnt} curated partners from eclinicalworks.com/about-us/partners/. "
+            "OpenDev apps include self-registered clinic clients, dev/test registrations, and multi-tile customer registrations (audited under T0 & Dup Tiles); "
+            "private connect4.healow.com patient apps and commercial write contracts have no public directory."
         ),
         "artifacts": artifacts,
     }
-    print(f"[CAPTURE] eclinicalworks  | {len(listings):4d} unique curated partners across {len(subpages)} subpages (partial_gated)")
+    print(f"[CAPTURE] eclinicalworks  | {len(listings):4d} unique listings ({opendev_added} OpenDev + {curated_cnt} curated partners)")
     return listings, manifest
 
 

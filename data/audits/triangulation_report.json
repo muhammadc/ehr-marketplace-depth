@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T21:37:36Z",
+  "generated_at": "2026-11-30T21:52:35Z",
   "vendors": [
     {
       "vendor_id": "epic",
@@ -63,8 +63,8 @@
     },
     {
       "vendor_id": "eclinicalworks",
-      "captured_marketplace_listings": 57,
-      "coverage_status": "partial_gated",
+      "captured_marketplace_listings": 1261,
+      "coverage_status": "complete_public",
       "onc_g10_exempt_post_acute": false,
       "chpl_active_g10_modules": 3,
       "lantern_total_endpoints": 18354,

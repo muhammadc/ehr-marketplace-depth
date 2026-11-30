@@ -144,7 +144,7 @@ def export_dataset() -> None:
             t0_breakdowns[vid]["first_party"] += 1
         elif "non-production test/dev/staging/sandbox" in rl:
             t0_breakdowns[vid]["test_sandbox_junk"] += 1
-        elif any(k in rl for k in ("network partner", "payer network", "aura diagnostic", "registry", "public health infrastructure", "physical lab")):
+        elif any(k in rl for k in ("network partner", "payer network", "aura diagnostic", "registry", "public health infrastructure", "physical lab", "single-clinic")):
             t0_breakdowns[vid]["network_nodes"] += 1
         else:
             t0_breakdowns[vid]["services_supply_hardware"] += 1
