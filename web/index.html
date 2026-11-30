@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EHR API Marketplace Depth — 20-Vendor Primary-Source Comparison</title>
   <meta name="description" content="Verifiable, primary-source comparison of EHR API marketplace depth across 20 major US acute, ambulatory, specialty, behavioral health, and post-acute EHR vendors." />
+  <meta name="author" content="Muhammad C" />
+  <link rel="canonical" href="https://muhammadc.github.io/ehr-marketplace-depth/" />
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var q = params.get("theme");
+        var stored = localStorage.getItem("ehr-depth-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = q === "dark" || q === "light" ? q : stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
@@ -20,10 +34,21 @@
           Separating real API integration depth from marketing directory noise across 20 major US EHR vendors spanning acute hospitals (Epic, Oracle Health, MEDITECH, Altera, TruBridge), ambulatory &amp; specialty (athenahealth, eClinicalWorks, NextGen, Veradigm, Greenway, AdvancedMD, ModMed, Elation, DrChrono, Tebra, CGM), and behavioral / post-acute care (PointClickCare, MatrixCare, Netsmart, WellSky).
         </p>
       </div>
-      <div class="audit-meta" id="header-audit-meta">
-        <div class="meta-row"><span class="meta-label">Snapshot UTC</span><span class="mono" id="meta-generated">—</span></div>
-        <div class="meta-row"><span class="meta-label">Regulatory Baseline</span><span>ASTP/ONC CHPL &amp; Lantern + Live FHIR</span></div>
-        <div class="meta-row"><span class="meta-label">Provenance</span><span>100% SHA-256 archived payloads</span></div>
+      <div class="header-right">
+        <div class="header-actions">
+          <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Switch light / dark theme">
+            <span class="theme-icon" id="theme-toggle-icon" aria-hidden="true">&#9790;</span>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+          <button type="button" id="header-about-btn" class="theme-toggle-btn" aria-label="About this project">
+            <span class="mono">[about]</span>
+          </button>
+        </div>
+        <div class="audit-meta" id="header-audit-meta">
+          <div class="meta-row"><span class="meta-label">Snapshot UTC</span><span class="mono" id="meta-generated">—</span></div>
+          <div class="meta-row"><span class="meta-label">Regulatory Baseline</span><span>ASTP/ONC CHPL &amp; Lantern + Live FHIR</span></div>
+          <div class="meta-row"><span class="meta-label">Provenance</span><span>100% SHA-256 archived payloads</span></div>
+        </div>
       </div>
     </div>
 
@@ -211,6 +236,22 @@
         </div>
       </div>
 
+      <div class="legend-bar friction-legend" aria-label="Commercial friction scoring rubric">
+        <span class="legend-title">How Commercial Friction Is Defined:</span>
+        <span class="legend-item">
+          <span class="badge badge-complete">Low</span>
+          Self-serve sandbox + $0 entry for read/write APIs &amp; low listing barriers
+        </span>
+        <span class="legend-item">
+          <span class="badge badge-partial">Moderate</span>
+          Open certified FHIR ($0), but write/proprietary APIs or marketplace listing require paid tier or rev-share
+        </span>
+        <span class="legend-item">
+          <span class="badge badge-gated">High</span>
+          Partner-gated / no public sandbox, steep annual/setup fees ($5k–$15k+), per-facility/per-call fees, or closed post-acute APIs
+        </span>
+      </div>
+
       <div class="table-wrap">
         <table class="data-table api-matrix-table" id="api-matrix-table">
           <thead>
@@ -247,12 +288,89 @@
     </div>
   </div>
 
+  <!-- FLOATING BOTTOM-RIGHT [about] TRIGGER -->
+  <div class="corner-fabs">
+    <button type="button" id="about-trigger-btn" class="corner-fab" aria-label="About this project">[about]</button>
+  </div>
+
+  <!-- ABOUT MODAL (mimicking Healthcare Interop Explorer) -->
+  <div id="about-modal-backdrop" class="about-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" hidden>
+    <div class="about-modal">
+      <div class="about-modal-top">
+        <span class="about-kicker">About</span>
+        <button type="button" id="about-close-btn" class="modal-close" aria-label="Close About Modal">&times;</button>
+      </div>
+
+      <h2 id="about-modal-title">EHR API Marketplace Depth</h2>
+
+      <div class="about-credits">
+        <div class="about-credit-row">
+          <span class="about-label">Author</span>
+          <p>
+            Made by <strong>Muhammad C</strong> &mdash;
+            <a href="https://x.com/muhammadc" target="_blank" rel="noopener noreferrer">x.com/muhammadc &#8599;</a>
+          </p>
+        </div>
+        <div class="about-credit-row">
+          <span class="about-label">Source Code</span>
+          <p>
+            <a href="https://github.com/muhammadc/ehr-marketplace-depth" target="_blank" rel="noopener noreferrer">github.com/muhammadc/ehr-marketplace-depth &#8599;</a>
+          </p>
+        </div>
+        <div class="about-credit-row">
+          <span class="about-label">License</span>
+          <p>
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 &mdash; Creative Commons Attribution 4.0 &#8599;</a>
+          </p>
+        </div>
+        <div class="about-credit-row">
+          <span class="about-label">Built With</span>
+          <p><strong>Google Antigravity</strong></p>
+        </div>
+        <div class="about-credit-row">
+          <span class="about-label">Companion Project</span>
+          <p>
+            <a href="https://muhammadc.github.io/healthcare-interop-explorer/" target="_blank" rel="noopener noreferrer">Healthcare Interop Explorer (TEFCA / FHIR / DirectTrust) &#8599;</a>
+          </p>
+        </div>
+      </div>
+
+      <details class="prompt-drawer" id="prompt-drawer">
+        <summary class="prompt-summary">
+          <span class="prompt-summary-left">
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15"><path d="M6.8 6 3 10l3.8 4M13.2 6 17 10l-3.8 4M11.2 4.5l-2.4 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Prompt &amp; Edits Used to Make This</span>
+          </span>
+          <span class="prompt-chevron" aria-hidden="true">&#9662;</span>
+        </summary>
+
+        <div class="prompt-body">
+          <div class="prompt-toolbar">
+            <span class="hint-text">Initial prompt + iterative refinements</span>
+            <button id="copy-prompt-btn" class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre class="prompt-code" id="prompt-code-block">Prompt:
+Build a verifiable, data-driven comparison tool measuring the true depth of EHR API marketplaces—not raw marketing tile counts—using primary technical &amp; regulatory sources (backing marketplace JSON/GraphQL/Coveo/Aura APIs with SHA-256 hashes, ASTP/ONC CHPL §170.315(g)(10), Lantern endpoints, live FHIR R4 /metadata &amp; SMART config, and §170.404 commercial disclosures), cross-EHR entity resolution, an evidence-backed Integration Depth Rubric (T0–T3 &amp; U), async URL liveness audits, and a pytest verification suite.
+
+Key Iterative Refinements:
+1. Started with a fixed 9-vendor baseline cohort (Epic, athenahealth, Oracle Health, eClinicalWorks, NextGen, Veradigm, ModMed, Netsmart, PointClickCare).
+2. Published publicly to GitHub &amp; deployed live via GitHub Pages.
+3. Expanded with Tier 1 &amp; Tier 2 US EHRs to a 20-vendor cohort adding MEDITECH, Altera Digital Health, Greenway Health, AdvancedMD, Elation Health, MatrixCare, TruBridge, DrChrono, Tebra, CompuGroup Medical US (CGM), and WellSky—honestly marking gated/bot-challenged portals and ONC-exempt post-acute EHRs.
+4. Added light/dark theme toggle, Commercial Friction scoring definition, Creative Commons Attribution 4.0 (CC BY 4.0) license, and [about] modal.</pre>
+        </div>
+      </details>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
         <strong>Methodology &amp; Provenance:</strong> Every count is derived from archived raw JSON/HTML responses with SHA-256 hashes and verified against ASTP/ONC CHPL, Lantern, and a 25-app multi-EHR canary test suite. Gated or undisclosed catalogs are labeled explicitly rather than inferred.
+        &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
       </div>
-      <div class="mono" id="footer-stats"></div>
+      <div class="footer-right">
+        <span class="mono" id="footer-stats"></span>
+      </div>
     </div>
   </footer>
 

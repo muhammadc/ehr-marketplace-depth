@@ -71,17 +71,36 @@ async def verify_ui() -> None:
             await page.screenshot(path=str(AUDITS_DIR / "ui_03_overlap_modal.png"), full_page=False)
             await page.click("#modal-close")
 
-            # 4. Verify View 4: API Surface & Commercial Friction Matrix
+            # 4. Verify View 4: API Surface & Commercial Friction Matrix + Friction Rubric
             await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
             api_rows = await page.locator("#api-matrix-tbody tr").count()
             assert api_rows == 20, f"Expected 20 vendor rows in API matrix, got {api_rows}"
+            assert await page.locator(".friction-legend").is_visible(), "Commercial Friction rubric bar not visible"
             await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
+
+            # 5. Verify Dark Mode toggle + Dark Mode Heatmap contrast
+            await page.click("#theme-toggle-btn")
+            theme = await page.evaluate("() => document.documentElement.getAttribute('data-theme')")
+            assert theme == "dark", f"Expected dark theme after toggle, got {theme}"
+            await page.click("#tab-heatmap")
+            await page.wait_for_timeout(200)
+            await page.screenshot(path=str(AUDITS_DIR / "ui_05_dark_mode.png"), full_page=False)
+
+            # 6. Verify [about] Modal (Author/X, GitHub, CC BY 4.0, Google Antigravity)
+            await page.click("#about-trigger-btn")
+            assert await page.locator("#about-modal-backdrop").is_visible(), "About modal did not open"
+            about_text = await page.locator(".about-modal").inner_text()
+            for token in ("Muhammad C", "x.com/muhammadc", "CC BY 4.0", "Google Antigravity"):
+                assert token in about_text, f"Missing expected token in About modal: {token}"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_06_about_modal.png"), full_page=False)
+            await page.click("#about-close-btn")
+            assert not await page.locator("#about-modal-backdrop").is_visible(), "About modal did not close"
 
             await browser.close()
 
         assert not errors, f"Browser console/page errors detected: {errors}"
-        print("[UI-VERIFY] ALL 4 VIEWS PASSED WITH ZERO CONSOLE/PAGE ERRORS!")
+        print("[UI-VERIFY] ALL 4 VIEWS + DARK MODE + FRICTION RUBRIC + ABOUT MODAL PASSED WITH ZERO ERRORS!")
         print(f"[UI-VERIFY] Screenshots saved in {AUDITS_DIR}")
     finally:
         httpd.shutdown()

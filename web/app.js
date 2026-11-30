@@ -46,10 +46,16 @@
     return '<span class="badge badge-gated">Gated Unavailable</span>';
   }
 
+  const isDarkTheme = () => document.documentElement.getAttribute("data-theme") === "dark";
+
   function frictionBadge(level) {
-    if (level === "Low") return '<span class="badge badge-complete">Low</span>';
-    if (level === "Moderate") return '<span class="badge badge-partial">Moderate</span>';
-    return '<span class="badge badge-gated">High</span>';
+    if (level === "Low") {
+      return '<span class="badge badge-complete" title="Low friction: self-serve sandbox, $0 entry for read/write APIs, and minimal marketplace listing barriers.">Low</span>';
+    }
+    if (level === "Moderate") {
+      return '<span class="badge badge-partial" title="Moderate friction: $0 certified FHIR entry, but proprietary/write APIs or marketplace listing require paid tiers or commercial revenue-share.">Moderate</span>';
+    }
+    return '<span class="badge badge-gated" title="High friction: partner-gated/no public sandbox, steep annual/setup fees ($5k–$15k+), per-facility/per-call fees, or closed post-acute APIs.">High</span>';
   }
 
   function livenessBadge(status) {
@@ -245,6 +251,7 @@
       .map((v) => `<th class="hm-vcol" title="${esc(v.display_name)}">${esc(shortVendorLabel(v.display_name))}</th>`)
       .join("");
 
+    const dark = isDarkTheme();
     const rowsHtml = state.data.taxonomy
       .map((cat) => {
         const rowCells = vendors
@@ -256,9 +263,21 @@
             const intensity = val === 0 ? 0 : Math.min(1, Math.log1p(val) / Math.log1p(maxVal));
             const bg =
               val === 0
-                ? "#faf9f6"
+                ? dark
+                  ? "#12171d"
+                  : "#faf9f6"
+                : dark
+                ? `rgba(43, 181, 181, ${(0.14 + intensity * 0.72).toFixed(2)})`
                 : `rgba(15, 107, 107, ${(0.1 + intensity * 0.78).toFixed(2)})`;
-            const fg = intensity > 0.55 ? "#ffffff" : "#14191f";
+            const fg = dark
+              ? val === 0
+                ? "#5c6876"
+                : intensity > 0.62
+                ? "#0b1116"
+                : "#eceae4"
+              : intensity > 0.55
+              ? "#ffffff"
+              : "#14191f";
             return `<td class="hm-cell" data-vendor="${esc(v.vendor_id)}" data-cat="${esc(cat.id)}" style="background:${bg};color:${fg}" title="${esc(v.display_name)} · ${esc(cat.label)}: ${val}">${val}</td>`;
           })
           .join("");
@@ -304,6 +323,7 @@
   function renderOverlapMatrix() {
     const vendors = state.data.vendors;
     const mat = state.data.overlap_matrix;
+    const dark = isDarkTheme();
     let maxOff = 1;
     for (const a of vendors) {
       for (const b of vendors) {
@@ -328,9 +348,22 @@
             if (a.vendor_id === b.vendor_id) {
               return `<td class="overlap-diag mono">${fmt(val)}</td>`;
             }
-            const alpha = val === 0 ? 0 : (0.08 + (val / maxOff) * 0.65).toFixed(2);
-            const bg = val === 0 ? "transparent" : `rgba(15, 107, 107, ${alpha})`;
-            const fg = val / maxOff > 0.6 ? "#fff" : "#14191f";
+            const alpha = val === 0 ? 0 : (0.1 + (val / maxOff) * 0.65).toFixed(2);
+            const bg =
+              val === 0
+                ? "transparent"
+                : dark
+                ? `rgba(43, 181, 181, ${alpha})`
+                : `rgba(15, 107, 107, ${alpha})`;
+            const fg = dark
+              ? val === 0
+                ? "#5c6876"
+                : val / maxOff > 0.62
+                ? "#0b1116"
+                : "#eceae4"
+              : val / maxOff > 0.6
+              ? "#fff"
+              : "#14191f";
             return `<td class="overlap-pair" data-va="${esc(a.vendor_id)}" style="background:${bg};color:${fg}" title="${esc(a.display_name)} ∩ ${esc(b.display_name)}: ${val} shared apps">${val}</td>`;
           })
           .join("");
@@ -588,6 +621,41 @@
       .join("");
 
     document.getElementById("audit-verification-block").innerHTML = `
+      <div class="audit-card audit-card--full">
+        <h3>How &ldquo;Commercial Friction&rdquo; Is Defined</h3>
+        <p class="section-desc">
+          Each vendor&rsquo;s <strong>Friction</strong> rating synthesizes four primary-source criteria extracted from its mandatory ASTP/ONC &sect; 170.404 API fee/business-practice disclosures and public developer portal: (1) <strong>sandbox self-service</strong>, (2) <strong>developer membership &amp; setup fees</strong>, (3) <strong>marketplace validation &amp; listing gates</strong>, and (4) <strong>per-call, per-provider, or per-facility production fees</strong> for write-capable APIs.
+        </p>
+        <div class="friction-grid">
+          <div class="friction-tier-box">
+            <div><span class="badge badge-complete">Low Friction</span></div>
+            <p>Open or straightforward developer registration with self-serve API credentials, $0 developer entry for read and write endpoints, and minimal commercial gating to test or launch integrations.</p>
+            <ul>
+              <li>Self-serve sandbox / credentials</li>
+              <li>$0 entry for OAuth / FHIR read &amp; write</li>
+              <li>No mandatory multi-thousand-dollar partner tier</li>
+            </ul>
+          </div>
+          <div class="friction-tier-box">
+            <div><span class="badge badge-partial">Moderate Friction</span></div>
+            <p>Public $0 registration for ONC-certified FHIR R4 and transparent documentation, <em>but</em> production proprietary/write APIs or official Marketplace placement require a paid developer tier or commercial partner contract.</p>
+            <ul>
+              <li>Open $0 certified FHIR R4 / SMART access</li>
+              <li>Paid dev tier or rev-share for private write APIs (e.g., Epic Vendor Services $1,900/yr; athena/NextGen Marketplace contracts)</li>
+              <li>Or missing dedicated public FHIR sandbox (Greenway)</li>
+            </ul>
+          </div>
+          <div class="friction-tier-box">
+            <div><span class="badge badge-gated">High Friction</span></div>
+            <p>One or more major structural barriers that block self-serve development or raise unit economics for third-party apps:</p>
+            <ul>
+              <li><strong>Partner-gated / no public sandbox</strong> (ModMed, AdvancedMD, Tebra, Netsmart, MEDITECH, MatrixCare, WellSky)</li>
+              <li><strong>Steep upfront / annual fees</strong> (e.g., Oracle OPN/Millennium $8,500/yr + $10k setup; Veradigm $15k setup + $7.5k–$15k/yr)</li>
+              <li><strong>Per-facility / per-call production fees</strong> or closed post-acute APIs exempt from ONC &sect; 170.315(g)(10)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
       <div class="audit-card">
         <h3>Phase 3 Canary Entity-Resolution Audit</h3>
         <p class="section-desc" style="margin-bottom:10px;">
@@ -600,15 +668,49 @@
         <h3>Integration Depth Rubric &amp; Audit Invariants</h3>
         <ul class="audit-list">
           <li><span><span class="tier-pill T3">T3</span> Embedded Workflow</span><span>SMART EHR Launch, CDS Hooks, Epic Toolbox Blueprint</span></li>
-          <li><span><span class="tier-pill T2">T2</span> Bidirectional / Write API</span><span>Write/update APIs, Epic prodClientId, athena/Veradigm Unity/NextGen/PCC APIs</span></li>
-          <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm read-only FHIR track, PCC Network Partners, USCDI/HIE</span></li>
-          <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/Netsmart/eCW)</span></li>
+          <li><span><span class="tier-pill T2">T2</span> Bidirectional / Write API</span><span>Write/update APIs, Epic prodClientId, athena/Veradigm/Altera/DrChrono/PCC APIs</span></li>
+          <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway read-only FHIR tracks, PCC Network Partners, USCDI/HIE</span></li>
+          <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/MatrixCare/MEDITECH)</span></li>
           <li><span><span class="tier-pill T0">T0</span> Non-API / Service Noise</span><span>Consulting, Epic Supply Shop, PCC Business Partners, hardware, legacy-only</span></li>
           <li><span><strong>Completeness Reconciliation</strong></span><span>100% match on all non-gated portals (<code>retrieved == reported</code>)</span></li>
           <li><span><strong>Provenance &amp; Immutability</strong></span><span>100% rows carry primary source URL, SHA-256 hash &amp; UTC timestamp</span></li>
         </ul>
       </div>
     `;
+  }
+
+  // ---------------- THEME & ABOUT MODAL ----------------
+  function syncThemeUi() {
+    const dark = isDarkTheme();
+    const icon = document.getElementById("theme-toggle-icon");
+    const label = document.getElementById("theme-toggle-label");
+    if (icon) icon.textContent = dark ? "\u2600" : "\u263E";
+    if (label) label.textContent = dark ? "Light" : "Dark";
+  }
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("ehr-depth-theme", theme);
+    } catch (e) {}
+    syncThemeUi();
+    if (state.data) {
+      renderHeatmap();
+      renderOverlapMatrix();
+    }
+  }
+
+  function openAboutModal(expandPrompt = false) {
+    const backdrop = document.getElementById("about-modal-backdrop");
+    if (!backdrop) return;
+    backdrop.hidden = false;
+    const drawer = document.getElementById("prompt-drawer");
+    if (drawer && expandPrompt) drawer.open = true;
+  }
+
+  function closeAboutModal() {
+    const backdrop = document.getElementById("about-modal-backdrop");
+    if (backdrop) backdrop.hidden = true;
   }
 
   // ---------------- NAVIGATION & EVENTS ----------------
@@ -628,6 +730,43 @@
   }
 
   function wireEvents() {
+    syncThemeUi();
+    const themeBtn = document.getElementById("theme-toggle-btn");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        setTheme(isDarkTheme() ? "light" : "dark");
+      });
+    }
+
+    const aboutTrigger = document.getElementById("about-trigger-btn");
+    const headerAbout = document.getElementById("header-about-btn");
+    const aboutClose = document.getElementById("about-close-btn");
+    const aboutBackdrop = document.getElementById("about-modal-backdrop");
+    if (aboutTrigger) aboutTrigger.addEventListener("click", () => openAboutModal(false));
+    if (headerAbout) headerAbout.addEventListener("click", () => openAboutModal(false));
+    if (aboutClose) aboutClose.addEventListener("click", closeAboutModal);
+    if (aboutBackdrop) {
+      aboutBackdrop.addEventListener("click", (e) => {
+        if (e.target === aboutBackdrop) closeAboutModal();
+      });
+    }
+
+    const copyBtn = document.getElementById("copy-prompt-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const block = document.getElementById("prompt-code-block");
+        if (!block) return;
+        try {
+          await navigator.clipboard.writeText(block.textContent || "");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
+        } catch (e) {
+          copyBtn.textContent = "Copy failed";
+          setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
+        }
+      });
+    }
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
@@ -673,7 +812,10 @@
       if (e.target === backdrop) backdrop.hidden = true;
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") backdrop.hidden = true;
+      if (e.key === "Escape") {
+        backdrop.hidden = true;
+        closeAboutModal();
+      }
     });
   }
 
@@ -694,6 +836,11 @@
       const initialHash = (window.location.hash || "#scorecard").replace("#", "");
       const valid = ["scorecard", "heatmap", "overlap", "api-matrix"];
       switchView(valid.includes(initialHash) ? initialHash : "scorecard");
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("about") === "1") {
+        openAboutModal(params.get("prompt") === "1");
+      }
     } catch (err) {
       document.getElementById("loading-banner").textContent = `Failed to load verified dataset: ${err.message}`;
     }

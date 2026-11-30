@@ -2,6 +2,10 @@
 
 A verifiable, primary-source pipeline and comparison web application measuring real EHR API ecosystem depth across a 20-vendor US EHR cohort spanning acute hospitals (**Epic, Oracle Health (Cerner), MEDITECH, Altera Digital Health, TruBridge**), ambulatory & specialty (**athenahealth, eClinicalWorks, NextGen Healthcare, Veradigm, Greenway Health, AdvancedMD, ModMed, Elation Health, DrChrono, Tebra, CompuGroup Medical US**), and behavioral health / post-acute care (**PointClickCare, MatrixCare, Netsmart, WellSky**).
 
+**Live site:** [muhammadc.github.io/ehr-marketplace-depth](https://muhammadc.github.io/ehr-marketplace-depth/)
+
+Made by **Muhammad C** ([x.com/muhammadc](https://x.com/muhammadc)) with **Google Antigravity**.
+
 ## Design Principles
 
 1. **Primary sources over marketing tiles:** Captures backing marketplace JSON/OCI/Coveo/GraphQL/Impartner/Salesforce Aura APIs (with immutable raw archives + SHA-256 hashes), ASTP/ONC CHPL § 170.315(g)(10) certified modules, ASTP/ONC Lantern production FHIR endpoints, live FHIR R4 `/metadata` CapabilityStatements, and `/.well-known/smart-configuration` payloads.
@@ -34,11 +38,12 @@ ehr-marketplace-depth/
 │   ├── raw/                      # Immutable raw payloads + .meta.json SHA-256 sidecars
 │   ├── db/ehr_marketplaces.duckdb # Normalized 7-table DuckDB warehouse
 │   └── audits/                   # crawl_manifest.json, canary_audit_report.json, triangulation_report.json, stratified_audit_sample_50.csv
-└── web/                          # Phase 4 comparison web application (4 views)
-    ├── index.html
-    ├── styles.css
-    ├── app.js
-    └── data/dataset.json
+├── web/                          # Phase 4 comparison web application (4 views, light/dark mode, [about])
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   └── data/dataset.json
+└── LICENSE                       # Creative Commons Attribution 4.0 International (CC BY 4.0)
 ```
 
 ## Running the Pipeline & Verification Suite
@@ -53,3 +58,12 @@ PYTHONPATH=. .venv/bin/pytest -v tests/test_verification_suite.py
 # Serve the Phase 4 comparison web app locally
 python3 -m http.server 8765 --directory web
 ```
+
+### Shareable URL Parameters
+- `#scorecard`, `#heatmap`, `#overlap`, `#api-matrix` — deep-link directly to any analytical view
+- `?theme=dark` or `?theme=light` — force dark or light theme
+- `?about=1` (add `&prompt=1` to expand the prompt history drawer) — open the `[about]` modal
+
+## License
+
+This project and dataset are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) — see [LICENSE](LICENSE) for details. You are free to share and adapt the material for any purpose with appropriate attribution.
