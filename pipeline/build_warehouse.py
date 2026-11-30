@@ -58,14 +58,83 @@ _T1_PATTERNS = re.compile(
 )
 
 
+# Unambiguous non-production dev/staging/sandbox/test/demo/localhost listings published in live galleries
+_DEV_JUNK_PATTERNS = re.compile(
+    r"(?:^vendor\s+test\s+app|^api-dev$|^mdh\s+test$|^ib_test|^test_dyp|"
+    r"\b(?:sandbox|localhost|nonprod|preprod)\b|"
+    r"\((?:staging|stage|local|alpha|dev|test|demo)\)|"
+    r"(?:^dev-|-dev$|\s+dev$|\s+stage$|\s+test$|-test$|_test\b|_demo\b|\s+demo(?:\s+v\d+)?$|"
+    r"sandbox\s+testing|livewell\s+id\s+demo))",
+    re.I,
+)
+
+# Netsmart raw categories that are public health infrastructure, medical supply, or hardware rather than third-party apps
+_NETSMART_NON_APP_CATS = {
+    "hie",
+    "immunization registration",
+    "supply",
+    "dme",
+    "end user devices and peripherals",
+    "computing infrastructure",
+}
+
+# Netsmart brick-and-mortar diagnostic labs, LTC pharmacies/PBMs, and dispensing pump hardware
+_NETSMART_PHYSICAL_NODE_NAMES = {
+    "alverno laboratories", "horizon laboratory", "primex clinical laboratories",
+    "sterling pathology national laboratories", "reliance labs", "genesislabs",
+    "konza lab", "sherpa lab", "finlay", "procare", "labcorp", "quest diagnostics®",
+    "omnicare®", "pharmerica®", "pharmcare usa", "onepoint patient care®",
+    "pdc rx", "enclara pharmacia", "hospicechoice rx", "wise hospice options",
+    "deltacarerx", "avacare, inc.", "ivek", "scilog", "big sky care connect",
+}
+
+# Explicit first-party / EHR-owned affiliate products appearing in their own marketplace
+_FIRST_PARTY_SELF_LISTINGS: dict[str, tuple[str, ...]] = {
+    "veradigm": ("veradigm payer insights", "veradigm followmyhealth", "veradigm ambient scribe"),
+    "modmed": ("modernizing medicine", "klara"),
+    "drchrono": ("drchrono by everhealth", "everhealth frontoffice +", "everhealth scribe", "drchrono immunization registries"),
+    "eclinicalworks": ("sunoh.ai",),
+    "matrixcare": ("brightree",),
+    "pointclickcare": ("audacious inquiry",),
+}
+
+
 def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, bool, str, str]:
     """Return (is_non_api_or_service, noise_reason, is_vendor_native, depth_tier, depth_evidence)."""
     vid = rec["vendor_id"]
     ev = rec.get("integration_evidence") or {}
-    cats_str = " ".join(rec.get("raw_categories") or [])
+    raw_cats = rec.get("raw_categories") or []
+    cats_lower = {clean_text(c).lower() for c in raw_cats if c}
+    cats_str = " ".join(raw_cats)
     tier_str = rec.get("marketplace_tier") or ""
-    text = f"{rec.get('app_name', '')} {rec.get('summary', '')} {rec.get('description', '')} {cats_str} {tier_str}"
+    app_name = clean_text(rec.get("app_name") or "")
+    vendor_org = clean_text(rec.get("app_vendor_name") or "")
+    app_low = app_name.lower()
+    org_low = vendor_org.lower()
+    text = f"{app_name} {rec.get('summary', '')} {rec.get('description', '')} {cats_str} {tier_str}"
     is_native = bool(rec.get("is_vendor_native_hint"))
+
+    # 0a. First-party / EHR-owned affiliate self-listings
+    fp_matches = _FIRST_PARTY_SELF_LISTINGS.get(vid, ())
+    if is_native or any(fp in app_low or fp in org_low for fp in fp_matches):
+        is_native = True
+        return (
+            True,
+            f"First-party / EHR-owned affiliate product ({app_name})",
+            True,
+            "T0",
+            f"first_party_self_listing=true; vendor={vid}",
+        )
+
+    # 0b. Non-production dev / staging / sandbox / test / demo / localhost junk
+    if _DEV_JUNK_PATTERNS.search(app_name) or org_low == "vendor test name":
+        return (
+            True,
+            f"Non-production test/dev/staging/sandbox listing ({app_name})",
+            is_native,
+            "T0",
+            f"dev_sandbox_junk=true; app_name={app_name}",
+        )
 
     # 1. Explicit non-API / service / consulting / hardware detection
     if rec.get("is_service_or_non_api_hint"):
@@ -76,6 +145,117 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
         if vid == "athenahealth":
             return True, f"Non-product/consulting listing (productType={ev.get('product_type')})", is_native, "T0", f"product_type={ev.get('product_type')}; categories={cats_str[:120]}"
         return True, f"Service/hardware directory category ({cats_str[:100]})", is_native, "T0", f"raw_categories={cats_str[:120]}"
+
+    # 1b. PointClickCare Network Partners (780 brick-and-mortar LTC pharmacies, labs & imaging nodes routed via OpenText/ELLKAY/MediMatrix)
+    if vid == "pointclickcare" and ev.get("pcc_tab") == "network_partners":
+        combined_pcc = f"{app_low} {org_low} {text.lower()}"
+        if "opentext" in combined_pcc:
+            return (
+                True,
+                "PCC Network Partner pass-through (OpenText EMR Integration lab/imaging node)",
+                is_native,
+                "T0",
+                "pcc_tab=network_partners; aggregator=OpenText EMR Integration",
+            )
+        if "ellkay" in combined_pcc:
+            return (
+                True,
+                "PCC Network Partner pass-through (Powered by ELLKAY lab/diagnostic node)",
+                is_native,
+                "T0",
+                "pcc_tab=network_partners; aggregator=ELLKAY",
+            )
+        if "medimatrix" in combined_pcc:
+            return (
+                True,
+                "PCC Network Partner pass-through (MediMatrix lab node)",
+                is_native,
+                "T0",
+                "pcc_tab=network_partners; aggregator=MediMatrix",
+            )
+        return (
+            True,
+            "PCC Network Partner (local LTC pharmacy / lab / imaging node, not a standalone software app)",
+            is_native,
+            "T0",
+            "pcc_tab=network_partners; local_provider_node=true",
+        )
+
+    # 1c. Epic non-software network programs (Payers, Aura diagnostic labs, Community Registries, Supplies on Time)
+    if vid == "epic":
+        stages = ev.get("stages") or []
+        if any(s in stages for s in ("Payer Platform", "Blue Ribbon Payers")):
+            return (
+                True,
+                f"Epic Payer network listing (health plan/insurer, not a third-party app; stages={stages})",
+                is_native,
+                "T0",
+                f"epic_non_app_stage={stages}",
+            )
+        if "Aura" in stages:
+            return (
+                True,
+                "Epic Aura diagnostic/genetic lab network node (not a standalone software app)",
+                is_native,
+                "T0",
+                f"epic_non_app_stage={stages}",
+            )
+        if "Community Registries" in stages:
+            return (
+                True,
+                "Epic clinical/quality registry feed (not a standalone software app)",
+                is_native,
+                "T0",
+                f"epic_non_app_stage={stages}",
+            )
+        if "Supplies on Time" in stages:
+            return (
+                True,
+                "Epic medical supply vendor listing (Supplies on Time)",
+                is_native,
+                "T0",
+                f"epic_non_app_stage={stages}",
+            )
+
+    # 1d. Netsmart public health infrastructure (state HIEs & immunization registries), medical supplies/hardware, & brick-and-mortar labs/pharmacies
+    if vid == "netsmart":
+        if cats_lower & {"hie", "immunization registration"}:
+            return (
+                True,
+                f"Public health infrastructure (state/regional HIE or immunization registry: {cats_str[:80]})",
+                is_native,
+                "T0",
+                f"netsmart_public_health_node={cats_str[:100]}",
+            )
+        if cats_lower & {"supply", "dme", "end user devices and peripherals", "computing infrastructure"}:
+            return (
+                True,
+                f"Medical supply, DME, or hardware vendor ({cats_str[:80]})",
+                is_native,
+                "T0",
+                f"netsmart_supply_hardware={cats_str[:100]}",
+            )
+        if app_low in _NETSMART_PHYSICAL_NODE_NAMES:
+            return (
+                True,
+                f"Physical lab, LTC pharmacy/PBM, or dispensing hardware ({app_name})",
+                is_native,
+                "T0",
+                f"netsmart_physical_provider_node={app_name}",
+            )
+
+    # 1e. MatrixCare medical supply distributors / pharmacy distribution
+    if vid == "matrixcare" and (
+        cats_lower == {"supplies"}
+        or app_low in ("medline", "mckesson", "cardinal health at-home", "optum hospice pharmacy services")
+    ):
+        return (
+            True,
+            f"Medical supply or pharmacy distributor ({app_name})",
+            is_native,
+            "T0",
+            f"matrixcare_supply_distributor={app_name}",
+        )
 
     # Check text for consulting/hardware-only with no API signal
     m_svc = _SERVICE_PATTERNS.search(f"{cats_str} {rec.get('summary', '')}")
@@ -105,8 +285,6 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
                 "T2",
                 f"Epic Connection Hub live integration (prodClientId={ev.get('has_prod_client_id')}, stages={stages})",
             )
-        if any(s in stages for s in ("Aura", "Payer Platform", "Community Registries")):
-            return False, None, is_native, "T1", f"Epic network/exchange stage ({stages})"
         return False, None, is_native, "U", f"Epic stage without disclosed API mechanism ({stages})"
 
     if vid == "athenahealth":
@@ -166,9 +344,6 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
         return False, None, is_native, "T2", "Listed in NextGen API Marketplace (Enterprise/Office proprietary & FHIR APIs)"
 
     if vid == "pointclickcare":
-        tab = ev.get("pcc_tab")
-        if tab == "network_partners":
-            return False, None, is_native, "T1", "PointClickCare Network Partners (HIE/Pharmacy/Lab data exchange)"
         if _T3_PATTERNS.search(text):
             m3 = _T3_PATTERNS.search(text)
             return False, None, is_native, "T3", f"PointClickCare Integrated Solution embedded workflow ({m3.group(0)})"
@@ -295,9 +470,19 @@ def resolve_entities(
             i = parent[i]
         return i
 
+    def _is_isolated_node(rec: dict[str, Any]) -> bool:
+        nr = (rec.get("noise_reason") or "").lower()
+        return (
+            "pcc network partner" in nr
+            or "non-production test/dev/staging/sandbox" in nr
+        )
+
     def union(i: int, j: int, method: str, conf: float) -> bool:
         ri, rj = find(i), find(j)
         if ri == rj:
+            return False
+        # Never merge PCC Network Partner pass-throughs (ELLKAY/OpenText labs) or dev/sandbox junk into software apps
+        if _is_isolated_node(enriched_records[i]) or _is_isolated_node(enriched_records[j]):
             return False
         # Check never_merge guardrails
         ci = enriched_records[i]["_core_key"]
@@ -324,21 +509,28 @@ def resolve_entities(
         core_app = normalize_vendor_core(r.get("app_name"))
         core_ven = normalize_vendor_core(r.get("app_vendor_name"))
 
+        # For PCC Network Partner pass-throughs (e.g. OpenText / ELLKAY / MediMatrix), key by the lab/pharmacy name, not the aggregator
+        is_pcc_net = r.get("vendor_id") == "pointclickcare" and (r.get("integration_evidence") or {}).get("pcc_tab") == "network_partners"
+
         # Check explicit alias table
         aliased = None
-        for cand in (nm_app, nm_ven, core_app, core_ven):
-            if cand in name_aliases:
-                aliased = name_aliases[cand]
-                break
-        if not aliased:
-            # Also check substring match for multi-word aliases like "dax copilot"
-            for k, v in name_aliases.items():
-                if len(k) >= 5 and (k == nm_app or k == nm_ven or f" {k} " in f" {nm_app} "):
-                    aliased = v
+        if not is_pcc_net:
+            for cand in (nm_app, nm_ven, core_app, core_ven):
+                if cand in name_aliases:
+                    aliased = name_aliases[cand]
                     break
+            if not aliased:
+                # Also check substring match for multi-word aliases like "dax copilot"
+                for k, v in name_aliases.items():
+                    if len(k) >= 5 and (k == nm_app or k == nm_ven or f" {k} " in f" {nm_app} "):
+                        aliased = v
+                        break
 
         r["_alias_key"] = aliased
-        r["_core_key"] = aliased or (core_ven if (core_ven and len(core_ven) >= 3) else core_app) or nm_app
+        if is_pcc_net:
+            r["_core_key"] = core_app or nm_app
+        else:
+            r["_core_key"] = aliased or (core_ven if (core_ven and len(core_ven) >= 3) else core_app) or nm_app
         r["_app_core"] = aliased or core_app or nm_app
         r["_res_method"] = "singleton"
         r["_res_conf"] = 0.0

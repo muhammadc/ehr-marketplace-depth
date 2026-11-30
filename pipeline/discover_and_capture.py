@@ -551,17 +551,30 @@ async def capture_eclinicalworks() -> tuple[list[dict[str, Any]], dict[str, Any]
                     img = container.find("img", alt=True) if container else None
                     link_txt = clean_text(a.get_text(" ", strip=True))
 
+                    def _is_bad_ecw_name(s: str) -> bool:
+                        sl = s.lower().strip()
+                        if not sl or len(sl) < 2 or len(sl) > 65:
+                            return True
+                        if "?" in sl or sl.endswith(":") or "/" in sl or ".com" in sl or ".org" in sl or ".net" in sl:
+                            return True
+                        if len(sl.split()) > 6:
+                            return True
+                        if sl in ("ai medical scribe", "learn more", "visit website", "click here", "our process", "key features & benefits"):
+                            return True
+                        return False
+
                     cand_name = ""
-                    if img and clean_text(img.get("alt")) and len(clean_text(img.get("alt"))) < 70 and "logo" not in clean_text(img.get("alt")).lower():
+                    if img and clean_text(img.get("alt")) and not _is_bad_ecw_name(clean_text(img.get("alt"))) and "logo" not in clean_text(img.get("alt")).lower():
                         cand_name = clean_text(img.get("alt"))
                     if not cand_name and heading:
                         ht = clean_text(heading.get_text(" ", strip=True))
-                        if 2 <= len(ht) <= 80 and ht.lower() != cat_label.lower():
+                        if not _is_bad_ecw_name(ht) and ht.lower() != cat_label.lower():
                             cand_name = ht
-                    if not cand_name and link_txt and not link_txt.lower().startswith(("http", "www.", "learn more", "visit", "click")):
+                    if not cand_name and link_txt and not _is_bad_ecw_name(link_txt) and not link_txt.lower().startswith(("http", "www.", "learn more", "visit", "click")):
                         cand_name = link_txt
                     if not cand_name:
-                        cand_name = dom.split(".")[0].replace("-", " ").title()
+                        dom_clean = {"sunoh.ai": "Sunoh.ai", "himsa.com": "HIMSA (Noah ES)", "gsgcompliance.com": "GSG Compliance", "stitchpeo.com": "StitchPEO", "relaymed.com": "Relaymed", "tenovi.com": "Tenovi", "optum.com": "Optum", "ledabour.com": "Ledabour"}
+                        cand_name = dom_clean.get(dom, dom.split(".")[0].replace("-", " ").title())
 
                     ext_id = f"{dom}"
                     is_non_api_cat = any(k in slug for k in ("hardware", "back-office", "workforce", "compliancy"))

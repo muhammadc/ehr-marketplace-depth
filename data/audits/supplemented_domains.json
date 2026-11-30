@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-30T19:00:13Z",
-  "total_missing_checked": 2346,
-  "total_supplemented": 867,
-  "methodology": "Public company domain lookup via Clearbit Public Company Index restricted strictly to exact brand-name and exact domain-stem matches (score >= 98), excluding generic big-tech and EHR-own domains. All supplemented domains are explicitly labeled 'Public search' to distinguish them from domains published directly by EHR marketplaces.",
+  "generated_at": "2026-11-30T20:51:23Z",
+  "total_missing_checked": 2478,
+  "total_supplemented": 943,
+  "methodology": "Public company domain lookup via Clearbit Public Company Index + strict RapidFuzz brand-name and domain-stem precision verification (score >= 88 or >= 82 with domain-stem overlap), excluding generic big-tech and EHR-own domains. All supplemented domains are explicitly labeled as 'public_search_supplement' to distinguish them from domains published directly by EHR marketplaces.",
   "records": [
     {
       "canonical_app_id": "app_abw_1506",
@@ -149,6 +149,18 @@
       "enriched_at": "2026-11-30T18:59:59Z"
     },
     {
+      "canonical_app_id": "app_actx_5062",
+      "canonical_name": "ActX",
+      "query_used": "ActX",
+      "supplemented_domain": "actx.com",
+      "matched_company_name": "ActX",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
+    },
+    {
       "canonical_app_id": "app_activated-insights_2977",
       "canonical_name": "Activated Insights",
       "query_used": "Activated Insights",
@@ -209,6 +221,18 @@
       "enriched_at": "2026-11-30T18:59:59Z"
     },
     {
+      "canonical_app_id": "app_adams-transcription_4846",
+      "canonical_name": "Adams Transcription",
+      "query_used": "Adams Transcription",
+      "supplemented_domain": "adamstranscription.com",
+      "matched_company_name": "Adams Transcription",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:40Z"
+    },
+    {
       "canonical_app_id": "app_advance-innovative_366",
       "canonical_name": "Advance Innovative Solutions",
       "query_used": "Advance Innovative Solutions",
@@ -255,6 +279,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T18:59:59Z"
+    },
+    {
+      "canonical_app_id": "app_aesto-health_4296",
+      "canonical_name": "Aesto Health",
+      "query_used": "Aesto Health",
+      "supplemented_domain": "aestohealth.com",
+      "matched_company_name": "Aesto Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
     },
     {
       "canonical_app_id": "app_aetna_149",
@@ -533,6 +569,18 @@
       "enriched_at": "2026-11-30T18:59:57Z"
     },
     {
+      "canonical_app_id": "app_andor-health_1869",
+      "canonical_name": "Andor Health",
+      "query_used": "Andor Health",
+      "supplemented_domain": "andorhealth.com",
+      "matched_company_name": "Andor Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
+    },
+    {
       "canonical_app_id": "app_anesthesiology_46",
       "canonical_name": "Anesthesiology",
       "query_used": "Anesthesiology",
@@ -591,6 +639,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:00Z"
+    },
+    {
+      "canonical_app_id": "app_arcadia_338",
+      "canonical_name": "Arcadia Solutions",
+      "query_used": "Arcadia Solutions",
+      "supplemented_domain": "thinkarcadia.com",
+      "matched_company_name": "Arcadia Solutions",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
     },
     {
       "canonical_app_id": "app_archer_2143",
@@ -747,6 +807,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:00Z"
+    },
+    {
+      "canonical_app_id": "app_audacious-inquiry-a-pointclickcare_4169",
+      "canonical_name": "Audacious Inquiry LLC a PointClickCare Company",
+      "query_used": "Audacious Inquiry",
+      "supplemented_domain": "ainq.com",
+      "matched_company_name": "Audacious Inquiry",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
     },
     {
       "canonical_app_id": "app_autoremind_2633",
@@ -917,6 +989,42 @@
       "enriched_at": "2026-11-30T19:00:00Z"
     },
     {
+      "canonical_app_id": "app_big-sky-care-connect_3659",
+      "canonical_name": "Big Sky Care Connect (BSCC)",
+      "query_used": "Big Sky Care Connect",
+      "supplemented_domain": "mtbscc.org",
+      "matched_company_name": "Big Sky Care Connect",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:51:19Z"
+    },
+    {
+      "canonical_app_id": "app_billflash_5051",
+      "canonical_name": "BillFlash",
+      "query_used": "BillFlash",
+      "supplemented_domain": "billflash.com",
+      "matched_company_name": "BillFlash",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:40Z"
+    },
+    {
+      "canonical_app_id": "app_billiontoone_938",
+      "canonical_name": "BillionToOne",
+      "query_used": "BillionToOne",
+      "supplemented_domain": "billiontoone.com",
+      "matched_company_name": "BillionToOne",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:39Z"
+    },
+    {
       "canonical_app_id": "app_binary-defense_2958",
       "canonical_name": "Binary Defense",
       "query_used": "Binary Defense",
@@ -1073,6 +1181,18 @@
       "enriched_at": "2026-11-30T18:59:58Z"
     },
     {
+      "canonical_app_id": "app_boston-scientific-cardiac-diagnostics_1619",
+      "canonical_name": "Boston Scientific Cardiac Diagnostics, Inc.",
+      "query_used": "Boston Scientific",
+      "supplemented_domain": "bostonscientific.com",
+      "matched_company_name": "Boston Scientific",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:40Z"
+    },
+    {
       "canonical_app_id": "app_brevium_1547",
       "canonical_name": "Brevium",
       "query_used": "Brevium",
@@ -1083,6 +1203,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Verified Multi-EHR Canary Registry",
       "enriched_at": "2026-11-30T19:00:13Z"
+    },
+    {
+      "canonical_app_id": "app_brevium_2222",
+      "canonical_name": "Brevium",
+      "query_used": "Brevium",
+      "supplemented_domain": "brevium.com",
+      "matched_company_name": "Brevium",
+      "match_score": 100,
+      "match_reason": "canary_verified_registry",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Verified Multi-EHR Canary Registry",
+      "enriched_at": "2026-11-30T20:48:50Z"
     },
     {
       "canonical_app_id": "app_brighter-day_3210",
@@ -1157,6 +1289,18 @@
       "enriched_at": "2026-11-30T18:59:58Z"
     },
     {
+      "canonical_app_id": "app_cimss_4819",
+      "canonical_name": "CIMSS",
+      "query_used": "CIMSS",
+      "supplemented_domain": "cimss.com",
+      "matched_company_name": "CIMSS",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:40Z"
+    },
+    {
       "canonical_app_id": "app_code_1918",
       "canonical_name": "CODE Technology",
       "query_used": "CODE Technology",
@@ -1191,6 +1335,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T18:59:57Z"
+    },
+    {
+      "canonical_app_id": "app_cybx_4332",
+      "canonical_name": "CYBX",
+      "query_used": "CYBX",
+      "supplemented_domain": "cybx.io",
+      "matched_company_name": "CYBX",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
     },
     {
       "canonical_app_id": "app_cadence-health-hartford_42",
@@ -1347,6 +1503,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:00Z"
+    },
+    {
+      "canonical_app_id": "app_caredx_121",
+      "canonical_name": "CareDx",
+      "query_used": "CareDx",
+      "supplemented_domain": "caredx.com",
+      "matched_company_name": "CareDx",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
     },
     {
       "canonical_app_id": "app_careflo_1967",
@@ -1733,6 +1901,18 @@
       "enriched_at": "2026-11-30T19:00:01Z"
     },
     {
+      "canonical_app_id": "app_cisco_2744",
+      "canonical_name": "Cisco",
+      "query_used": "Cisco",
+      "supplemented_domain": "cisco.com",
+      "matched_company_name": "Cisco",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
+    },
+    {
       "canonical_app_id": "app_citrix_2745",
       "canonical_name": "Citrix",
       "query_used": "Citrix",
@@ -2057,6 +2237,18 @@
       "enriched_at": "2026-11-30T19:00:01Z"
     },
     {
+      "canonical_app_id": "app_compliancy_2636",
+      "canonical_name": "Compliancy Group",
+      "query_used": "Compliancy Group",
+      "supplemented_domain": "compliancy-group.com",
+      "matched_company_name": "Compliancy Group",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:41Z"
+    },
+    {
       "canonical_app_id": "app_comprehensive-rehab-consultants_2996",
       "canonical_name": "Comprehensive Rehab Consultants",
       "query_used": "Comprehensive Rehab Consultants",
@@ -2175,6 +2367,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:01Z"
+    },
+    {
+      "canonical_app_id": "app_contexture_3721",
+      "canonical_name": "Contexture",
+      "query_used": "Contexture",
+      "supplemented_domain": "contexture.ai",
+      "matched_company_name": "Contexture",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:51:19Z"
     },
     {
       "canonical_app_id": "app_contra-costa-health_39",
@@ -2331,6 +2535,54 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:01Z"
+    },
+    {
+      "canonical_app_id": "app_das-health_3924",
+      "canonical_name": "DAS Health",
+      "query_used": "DAS Health",
+      "supplemented_domain": "dashealth.com",
+      "matched_company_name": "DAS Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
+    },
+    {
+      "canonical_app_id": "app_das-health_4303",
+      "canonical_name": "DAS Health",
+      "query_used": "DAS Health",
+      "supplemented_domain": "dashealth.com",
+      "matched_company_name": "DAS Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
+    },
+    {
+      "canonical_app_id": "app_das-health_4308",
+      "canonical_name": "DAS Health",
+      "query_used": "DAS Health",
+      "supplemented_domain": "dashealth.com",
+      "matched_company_name": "DAS Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
+    },
+    {
+      "canonical_app_id": "app_dmeconnected_4827",
+      "canonical_name": "DMEconnected",
+      "query_used": "DMEconnected",
+      "supplemented_domain": "dmeconnected.com",
+      "matched_company_name": "DMEconnected",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:41Z"
     },
     {
       "canonical_app_id": "app_dmehub_4520",
@@ -2633,6 +2885,18 @@
       "enriched_at": "2026-11-30T19:00:01Z"
     },
     {
+      "canonical_app_id": "app_docbuddy_5065",
+      "canonical_name": "DocBuddy",
+      "query_used": "DocBuddy",
+      "supplemented_domain": "docbuddy.com",
+      "matched_company_name": "DocBuddy",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
+    },
+    {
       "canonical_app_id": "app_docnow_2963",
       "canonical_name": "DocNow",
       "query_used": "DocNow",
@@ -2861,6 +3125,18 @@
       "enriched_at": "2026-11-30T19:00:02Z"
     },
     {
+      "canonical_app_id": "app_eirsystems_4830",
+      "canonical_name": "EirSystems",
+      "query_used": "EirSystems",
+      "supplemented_domain": "eirsystems.net",
+      "matched_company_name": "EirSystems",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:41Z"
+    },
+    {
       "canonical_app_id": "app_eldercare-pharmacy-hawkinsville-ga_3756",
       "canonical_name": "Eldercare Pharmacy - Hawkinsville GA",
       "query_used": "Eldercare Pharmacy",
@@ -2967,6 +3243,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:02Z"
+    },
+    {
+      "canonical_app_id": "app_encoda_2022",
+      "canonical_name": "Encoda",
+      "query_used": "Encoda",
+      "supplemented_domain": "encoda.com",
+      "matched_company_name": "Encoda",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:45Z"
     },
     {
       "canonical_app_id": "app_enlivenhealth_364",
@@ -3365,6 +3653,18 @@
       "enriched_at": "2026-11-30T19:00:02Z"
     },
     {
+      "canonical_app_id": "app_founda-health_4804",
+      "canonical_name": "Founda Health",
+      "query_used": "Founda Health",
+      "supplemented_domain": "foundahealth.com",
+      "matched_company_name": "Founda Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:41Z"
+    },
+    {
       "canonical_app_id": "app_frameworkltc_2840",
       "canonical_name": "FrameworkLTC\u00ae",
       "query_used": "FrameworkLTC",
@@ -3425,6 +3725,18 @@
       "enriched_at": "2026-11-30T19:00:02Z"
     },
     {
+      "canonical_app_id": "app_fully-managed-by-telus_4329",
+      "canonical_name": "Fully Managed by Telus",
+      "query_used": "Fully Managed",
+      "supplemented_domain": "fullymanaged.com",
+      "matched_company_name": "Fully Managed",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
       "canonical_app_id": "app_gps-pharmacy_3792",
       "canonical_name": "GPS Pharmacy",
       "query_used": "GPS Pharmacy",
@@ -3435,6 +3747,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:02Z"
+    },
+    {
+      "canonical_app_id": "app_gsg-capital_4836",
+      "canonical_name": "GSG Capital",
+      "query_used": "GSG Capital",
+      "supplemented_domain": "gsgcapitalllc.com",
+      "matched_company_name": "GSG Capital",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:41Z"
     },
     {
       "canonical_app_id": "app_galt-pharmacy-long-term-care_3783",
@@ -3797,6 +4121,18 @@
       "enriched_at": "2026-11-30T19:00:03Z"
     },
     {
+      "canonical_app_id": "app_healtharc_1627",
+      "canonical_name": "HealthArc",
+      "query_used": "HealthArc",
+      "supplemented_domain": "healtharc.io",
+      "matched_company_name": "HealthArc",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
       "canonical_app_id": "app_healthhive_3198",
       "canonical_name": "HealthHive",
       "query_used": "HealthHive",
@@ -3807,6 +4143,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:03Z"
+    },
+    {
+      "canonical_app_id": "app_healthinfonet_3811",
+      "canonical_name": "HealthInfoNet",
+      "query_used": "HealthInfoNet",
+      "supplemented_domain": "hinfonet.org",
+      "matched_company_name": "HealthInfoNet",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:51:20Z"
     },
     {
       "canonical_app_id": "app_healthlink-dimensions_786",
@@ -4073,6 +4421,18 @@
       "enriched_at": "2026-11-30T19:00:03Z"
     },
     {
+      "canonical_app_id": "app_ic-system-debt-collection_4841",
+      "canonical_name": "IC System Debt Collection Services",
+      "query_used": "IC System",
+      "supplemented_domain": "icsystem.com",
+      "matched_company_name": "IC System",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:41Z"
+    },
+    {
       "canonical_app_id": "app_ishi-health_2159",
       "canonical_name": "ISHI Health",
       "query_used": "ISHI Health",
@@ -4337,6 +4697,30 @@
       "enriched_at": "2026-11-30T19:00:03Z"
     },
     {
+      "canonical_app_id": "app_integrated-health_4325",
+      "canonical_name": "Integrated Health Systems",
+      "query_used": "Integrated Health Systems",
+      "supplemented_domain": "integrated-health-systems.com",
+      "matched_company_name": "Integrated Health Systems",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_integrated-health_4301",
+      "canonical_name": "Integrated Health Systems",
+      "query_used": "Integrated Health Systems",
+      "supplemented_domain": "integrated-health-systems.com",
+      "matched_company_name": "Integrated Health Systems",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
       "canonical_app_id": "app_integrated-wound-care_3152",
       "canonical_name": "Integrated Wound Care",
       "query_used": "Integrated Wound Care",
@@ -4431,6 +4815,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:03Z"
+    },
+    {
+      "canonical_app_id": "app_intersystems_1432",
+      "canonical_name": "InterSystems",
+      "query_used": "InterSystems",
+      "supplemented_domain": "intersystems.com",
+      "matched_company_name": "InterSystems",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
     },
     {
       "canonical_app_id": "app_interexy_4681",
@@ -4613,6 +5009,18 @@
       "enriched_at": "2026-11-30T19:00:04Z"
     },
     {
+      "canonical_app_id": "app_klara_2631",
+      "canonical_name": "Klara",
+      "query_used": "Klara",
+      "supplemented_domain": "klara.com",
+      "matched_company_name": "Klara",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
       "canonical_app_id": "app_knack_2559",
       "canonical_name": "Knack",
       "query_used": "Knack",
@@ -4635,6 +5043,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Verified Multi-EHR Canary Registry",
       "enriched_at": "2026-11-30T19:00:13Z"
+    },
+    {
+      "canonical_app_id": "app_kno2_5066",
+      "canonical_name": "Kno2",
+      "query_used": "Kno2",
+      "supplemented_domain": "kno2.com",
+      "matched_company_name": "Kno2",
+      "match_score": 100,
+      "match_reason": "canary_verified_registry",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Verified Multi-EHR Canary Registry",
+      "enriched_at": "2026-11-30T20:48:50Z"
     },
     {
       "canonical_app_id": "app_kollectmd_1754",
@@ -4733,6 +5153,18 @@
       "enriched_at": "2026-11-30T19:00:04Z"
     },
     {
+      "canonical_app_id": "app_leadsquared_1709",
+      "canonical_name": "LeadSquared Inc",
+      "query_used": "LeadSquared",
+      "supplemented_domain": "leadsquared.com",
+      "matched_company_name": "LeadSquared",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:39Z"
+    },
+    {
       "canonical_app_id": "app_leadingreach_1624",
       "canonical_name": "LeadingReach",
       "query_used": "LeadingReach",
@@ -4791,6 +5223,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T18:59:58Z"
+    },
+    {
+      "canonical_app_id": "app_lifepoint-informatics_3882",
+      "canonical_name": "Lifepoint Informatics",
+      "query_used": "Lifepoint Informatics",
+      "supplemented_domain": "lifepoint.com",
+      "matched_company_name": "Lifepoint Informatics",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
     },
     {
       "canonical_app_id": "app_linkmd_1827",
@@ -4887,6 +5331,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:04Z"
+    },
+    {
+      "canonical_app_id": "app_mcg-health_1291",
+      "canonical_name": "MCG Health",
+      "query_used": "MCG Health",
+      "supplemented_domain": "mcg.com",
+      "matched_company_name": "MCG Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
     },
     {
       "canonical_app_id": "app_md-clarity_1751",
@@ -5141,6 +5597,18 @@
       "enriched_at": "2026-11-30T19:00:04Z"
     },
     {
+      "canonical_app_id": "app_med-tech_1904",
+      "canonical_name": "Med Tech Solutions",
+      "query_used": "Med Tech Solutions",
+      "supplemented_domain": "medtechsolutions.com",
+      "matched_company_name": "Med Tech Solutions",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
       "canonical_app_id": "app_medcare-ltc-philadelphia-pa_3914",
       "canonical_name": "MedCare LTC - Philadelphia, PA",
       "query_used": "MedCare LTC",
@@ -5151,6 +5619,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:04Z"
+    },
+    {
+      "canonical_app_id": "app_medfeetree_4834",
+      "canonical_name": "MedFeeTree",
+      "query_used": "MedFeeTree",
+      "supplemented_domain": "medfeetree.com",
+      "matched_company_name": "MedFeeTree",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:42Z"
     },
     {
       "canonical_app_id": "app_medflow_1680",
@@ -5297,6 +5777,150 @@
       "enriched_at": "2026-11-30T19:00:04Z"
     },
     {
+      "canonical_app_id": "app_medimatrix_3609",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_4228",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3603",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3605",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3606",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3611",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3608",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3607",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3610",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3604",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3765",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
+      "canonical_app_id": "app_medimatrix_3698",
+      "canonical_name": "MediMatrix",
+      "query_used": "MediMatrix",
+      "supplemented_domain": "medimatrix.com",
+      "matched_company_name": "MediMatrix\u00ae",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:46Z"
+    },
+    {
       "canonical_app_id": "app_connections_468",
       "canonical_name": "Medical Connections",
       "query_used": "Medical Connections",
@@ -5369,6 +5993,18 @@
       "enriched_at": "2026-11-30T19:00:05Z"
     },
     {
+      "canonical_app_id": "app_mental-health_4814",
+      "canonical_name": "Mental Health Technologies (MHT)",
+      "query_used": "Mental Health Technologies",
+      "supplemented_domain": "mhtech.com",
+      "matched_company_name": "Mental Health Technologies",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:42Z"
+    },
+    {
       "canonical_app_id": "app_midmark_1070",
       "canonical_name": "Midmark Corporation",
       "query_used": "Midmark",
@@ -5403,6 +6039,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:05Z"
+    },
+    {
+      "canonical_app_id": "app_modio-health_4808",
+      "canonical_name": "Modio Health",
+      "query_used": "Modio Health",
+      "supplemented_domain": "modiohealth.com",
+      "matched_company_name": "Modio Health",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:42Z"
     },
     {
       "canonical_app_id": "app_molesafe_2707",
@@ -5523,6 +6171,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:05Z"
+    },
+    {
+      "canonical_app_id": "app_nga_4823",
+      "canonical_name": "NGA Healthcare",
+      "query_used": "NGA Healthcare",
+      "supplemented_domain": "ngahealthcare.com",
+      "matched_company_name": "NGA Healthcare",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:42Z"
     },
     {
       "canonical_app_id": "app_nrc-health_732",
@@ -5909,6 +6569,18 @@
       "enriched_at": "2026-11-30T19:00:05Z"
     },
     {
+      "canonical_app_id": "app_officite_4792",
+      "canonical_name": "Officite",
+      "query_used": "Officite",
+      "supplemented_domain": "officite.com",
+      "matched_company_name": "Officite",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:39Z"
+    },
+    {
       "canonical_app_id": "app_ohmd-conversational-patient-messaging_4478",
       "canonical_name": "OhMD - Conversational Patient Messaging",
       "query_used": "OhMD",
@@ -6005,6 +6677,18 @@
       "enriched_at": "2026-11-30T19:00:06Z"
     },
     {
+      "canonical_app_id": "app_onepoint-patient-care_4958",
+      "canonical_name": "OnePoint Patient Care",
+      "query_used": "OnePoint Patient Care",
+      "supplemented_domain": "oppc.com",
+      "matched_company_name": "OnePoint Patient Care",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:43Z"
+    },
+    {
       "canonical_app_id": "app_openclinica_534",
       "canonical_name": "OpenClinica",
       "query_used": "OpenClinica",
@@ -6099,6 +6783,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:08Z"
+    },
+    {
+      "canonical_app_id": "app_outbound-ai_4815",
+      "canonical_name": "Outbound AI",
+      "query_used": "Outbound AI",
+      "supplemented_domain": "outbound.ai",
+      "matched_company_name": "Outbound AI",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:43Z"
     },
     {
       "canonical_app_id": "app_outcomemd_1842",
@@ -6425,6 +7121,18 @@
       "enriched_at": "2026-11-30T19:00:08Z"
     },
     {
+      "canonical_app_id": "app_pharmerica_3206",
+      "canonical_name": "PharMerica",
+      "query_used": "PharMerica",
+      "supplemented_domain": "pharmerica.com",
+      "matched_company_name": "Pharmerica",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:43Z"
+    },
+    {
       "canonical_app_id": "app_pharmacy-data_3391",
       "canonical_name": "Pharmacy Data Solutions",
       "query_used": "Pharmacy Data Solutions",
@@ -6471,6 +7179,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:09Z"
+    },
+    {
+      "canonical_app_id": "app_pharmcareusa_3555",
+      "canonical_name": "PharmcareUSA",
+      "query_used": "PharmcareUSA",
+      "supplemented_domain": "pharmcaresupport.com",
+      "matched_company_name": "PharmcareUSA",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:51:22Z"
     },
     {
       "canonical_app_id": "app_phelix-ai_1948",
@@ -6567,6 +7287,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T18:59:58Z"
+    },
+    {
+      "canonical_app_id": "app_pointclickcare_1278",
+      "canonical_name": "PointClickCare",
+      "query_used": "Lansdale Group",
+      "supplemented_domain": "lansdalegroup.com",
+      "matched_company_name": "Lansdale Group",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:39Z"
     },
     {
       "canonical_app_id": "app_post-acute-analytics_2966",
@@ -7673,6 +8405,18 @@
       "enriched_at": "2026-11-30T19:00:10Z"
     },
     {
+      "canonical_app_id": "app_simitree_4821",
+      "canonical_name": "SimiTree",
+      "query_used": "SimiTree",
+      "supplemented_domain": "simitreehc.com",
+      "matched_company_name": "SimiTree",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:43Z"
+    },
+    {
       "canonical_app_id": "app_simplified-nutrition-online_3110",
       "canonical_name": "Simplified Nutrition Online",
       "query_used": "Simplified Nutrition Online",
@@ -7803,6 +8547,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T18:59:58Z"
+    },
+    {
+      "canonical_app_id": "app_softserve_4824",
+      "canonical_name": "SoftServe",
+      "query_used": "SoftServe",
+      "supplemented_domain": "softserveinc.com",
+      "matched_company_name": "SoftServe",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:49Z"
     },
     {
       "canonical_app_id": "app_sogolytics_3452",
@@ -8093,6 +8849,18 @@
       "enriched_at": "2026-11-30T19:00:10Z"
     },
     {
+      "canonical_app_id": "app_surgimate_1575",
+      "canonical_name": "Surgimate",
+      "query_used": "Surgimate",
+      "supplemented_domain": "surgimate.com",
+      "matched_company_name": "Surgimate",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:49Z"
+    },
+    {
       "canonical_app_id": "app_surveysparrow_2578",
       "canonical_name": "SurveySparrow",
       "query_used": "SurveySparrow",
@@ -8247,6 +9015,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:10Z"
+    },
+    {
+      "canonical_app_id": "app_tld_4855",
+      "canonical_name": "TLD Systems",
+      "query_used": "TLD Systems",
+      "supplemented_domain": "tldsystems.com",
+      "matched_company_name": "TLD Systems",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
     },
     {
       "canonical_app_id": "app_tsolife_3087",
@@ -8489,6 +9269,18 @@
       "enriched_at": "2026-11-30T19:00:11Z"
     },
     {
+      "canonical_app_id": "app_the-coding-network_4865",
+      "canonical_name": "The Coding Network",
+      "query_used": "The Coding Network",
+      "supplemented_domain": "codingnetwork.com",
+      "matched_company_name": "The Coding Network",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
+    },
+    {
       "canonical_app_id": "app_the-drug-store_4174",
       "canonical_name": "The Drug Store",
       "query_used": "The Drug Store",
@@ -8619,6 +9411,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T18:59:59Z"
+    },
+    {
+      "canonical_app_id": "app_thoroughcare_1494",
+      "canonical_name": "ThoroughCare",
+      "query_used": "ThoroughCare",
+      "supplemented_domain": "thoroughcare.net",
+      "matched_company_name": "ThoroughCare",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:49Z"
     },
     {
       "canonical_app_id": "app_thoughtwire_3334",
@@ -8789,6 +9593,30 @@
       "enriched_at": "2026-11-30T19:00:11Z"
     },
     {
+      "canonical_app_id": "app_triomics_528",
+      "canonical_name": "Triomics",
+      "query_used": "Triomics",
+      "supplemented_domain": "triomics.com",
+      "matched_company_name": "Triomics",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
+    },
+    {
+      "canonical_app_id": "app_triumphealth_4810",
+      "canonical_name": "TriumpHealth",
+      "query_used": "TriumpHealth",
+      "supplemented_domain": "triumphealth.com",
+      "matched_company_name": "TriumpHealth",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
+    },
+    {
       "canonical_app_id": "app_trubridge_3058",
       "canonical_name": "TruBridge",
       "query_used": "TruBridge",
@@ -8799,6 +9627,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:11Z"
+    },
+    {
+      "canonical_app_id": "app_trubridge_4187",
+      "canonical_name": "TruBridge",
+      "query_used": "TruBridge",
+      "supplemented_domain": "trubridge.net",
+      "matched_company_name": "TruBridge",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:50Z"
     },
     {
       "canonical_app_id": "app_trucare-pharmacy_4186",
@@ -9041,6 +9881,18 @@
       "enriched_at": "2026-11-30T19:00:11Z"
     },
     {
+      "canonical_app_id": "app_urgentiq_4818",
+      "canonical_name": "UrgentIQ",
+      "query_used": "UrgentIQ",
+      "supplemented_domain": "urgentiq.com",
+      "matched_company_name": "UrgentIQ",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
+    },
+    {
       "canonical_app_id": "app_vip-remote-health_3273",
       "canonical_name": "VIP Remote Health",
       "query_used": "VIP Remote Health",
@@ -9171,6 +10023,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:11Z"
+    },
+    {
+      "canonical_app_id": "app_virtuern_4928",
+      "canonical_name": "VirtueRN",
+      "query_used": "VirtueRN",
+      "supplemented_domain": "virtuern.com",
+      "matched_company_name": "VirtueRn",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
     },
     {
       "canonical_app_id": "app_visualvault_2557",
@@ -9471,6 +10335,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:12Z"
+    },
+    {
+      "canonical_app_id": "app_wise-hospice-options_4949",
+      "canonical_name": "Wise Hospice Options",
+      "query_used": "Wise Hospice Options",
+      "supplemented_domain": "wiseop.com",
+      "matched_company_name": "Wise Hospice Options",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
     },
     {
       "canonical_app_id": "app_wisercare_329",
@@ -9857,6 +10733,18 @@
       "enriched_at": "2026-11-30T19:00:13Z"
     },
     {
+      "canonical_app_id": "app_qbsolutioneers_4784",
+      "canonical_name": "qbSolutioneers",
+      "query_used": "qbSolutioneers",
+      "supplemented_domain": "qbsolutioneers.com",
+      "matched_company_name": "qbSolutioneers",
+      "match_score": 100,
+      "match_reason": "exact_name",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:44Z"
+    },
+    {
       "canonical_app_id": "app_visuwell_1711",
       "canonical_name": "visuwell",
       "query_used": "visuwell",
@@ -9915,6 +10803,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:01Z"
+    },
+    {
+      "canonical_app_id": "app_direct-supply_3471",
+      "canonical_name": "Direct Supply, Inc.",
+      "query_used": "Direct Supply, Inc.",
+      "supplemented_domain": "directsupplyinc.com",
+      "matched_company_name": "Direct Supply",
+      "match_score": 99,
+      "match_reason": "exact_core_brand",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:39Z"
     },
     {
       "canonical_app_id": "app_goldman-consulting_4328",
@@ -10287,6 +11187,18 @@
       "domain_source": "public_search_supplement",
       "verification_source": "Clearbit Public Company Index",
       "enriched_at": "2026-11-30T19:00:04Z"
+    },
+    {
+      "canonical_app_id": "app_nova-ris_4847",
+      "canonical_name": "Nova RIS\u00ae",
+      "query_used": "Nova RIS",
+      "supplemented_domain": "novaris.com",
+      "matched_company_name": "Novaris",
+      "match_score": 98,
+      "match_reason": "exact_domain_stem",
+      "domain_source": "public_search_supplement",
+      "verification_source": "Clearbit Public Company Index",
+      "enriched_at": "2026-11-30T20:48:42Z"
     },
     {
       "canonical_app_id": "app_platform_201",

@@ -1,9 +1,10 @@
 {
-  "audited_at": "2026-11-30T19:38:15Z",
+  "audited_at": "2026-11-30T20:51:26Z",
   "results": [
     {
       "canary": "Phreesia",
       "matched_ehrs": [
+        "advancedmd",
         "altera",
         "athenahealth",
         "cgm",
@@ -105,6 +106,7 @@
     {
       "canary": "DeepScribe",
       "matched_ehrs": [
+        "advancedmd",
         "athenahealth",
         "drchrono",
         "epic",
@@ -122,13 +124,13 @@
     {
       "canary": "Microsoft Dragon / Nuance DAX",
       "matched_ehrs": [
+        "advancedmd",
         "altera",
         "epic",
-        "greenway",
         "meditech"
       ],
       "distinct_canonical_ids": [
-        "app_fhcswf_4585",
+        "app_dragon-one_4864",
         "app_microsoft_1106",
         "app_nuance-communications_1360",
         "app_nuancepowershare-com_422"
@@ -159,6 +161,7 @@
     {
       "canary": "RevSpring",
       "matched_ehrs": [
+        "advancedmd",
         "altera",
         "athenahealth",
         "epic",
@@ -196,6 +199,7 @@
     {
       "canary": "Relatient",
       "matched_ehrs": [
+        "advancedmd",
         "altera",
         "athenahealth",
         "drchrono",
@@ -213,6 +217,7 @@
     {
       "canary": "Zocdoc",
       "matched_ehrs": [
+        "advancedmd",
         "athenahealth",
         "drchrono",
         "epic",
@@ -246,7 +251,6 @@
     {
       "canary": "Kno2",
       "matched_ehrs": [
-        "cgm",
         "matrixcare",
         "pointclickcare",
         "wellsky"
@@ -285,7 +289,6 @@
         "greenway",
         "modmed",
         "netsmart",
-        "pointclickcare",
         "veradigm"
       ],
       "distinct_canonical_ids": [
@@ -335,7 +338,6 @@
     {
       "canary": "Brevium",
       "matched_ehrs": [
-        "athenahealth",
         "modmed",
         "nextgen"
       ],
@@ -423,7 +425,6 @@
       "matched_ehrs": [
         "altera",
         "athenahealth",
-        "cgm",
         "eclinicalworks",
         "epic",
         "oracle_health",

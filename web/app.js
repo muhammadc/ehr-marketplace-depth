@@ -106,7 +106,7 @@
 
   function metricLabel(metric) {
     if (metric === "verified_api") return "Verified Apps (T1–T3)";
-    if (metric === "adjusted_live") return "Adjusted Live SW";
+    if (metric === "adjusted_live") return "Unique Live SW";
     return "Raw Listings";
   }
 
@@ -120,9 +120,9 @@
 
     const kpis = [
       { label: "Raw Observations", value: fmt(s.total_raw_observations), sub: `Across all ${s.vendor_count} EHR portals` },
-      { label: "Adj. Live SW Apps", value: fmt(s.total_adjusted_live_apps), subHtml: 'Excl. <span class="mono">T0</span> non-API &amp; dead URLs' },
-      { labelHtml: 'Verified Apps (<span class="mono">T1–T3</span>)', value: fmt(s.total_verified_api_live_apps), sub: "Apps with verified API depth" },
-      { labelHtml: '<span class="mono">T0</span> Non-API Noise', value: fmt(s.total_non_api_noise), sub: "Services, consulting, hardware" },
+      { label: "Unique Live SW Apps", value: fmt(s.total_adjusted_live_apps), subHtml: `Excl. <span class="mono">T0</span>, ${fmt(s.total_duplicate_tiles || 0)} dup tiles &amp; dead URLs` },
+      { labelHtml: 'Verified Apps (<span class="mono">T1–T3</span>)', value: fmt(s.total_verified_api_live_apps), sub: "Deduplicated apps w/ API depth" },
+      { labelHtml: '<span class="mono">T0</span> Non-API Noise', value: fmt(s.total_non_api_noise), sub: "Network nodes, services, test junk" },
       { label: "Canonical Entities", value: fmt(s.total_canonical_entities), sub: "Cross-EHR resolved apps" },
       { label: "Multi-EHR Apps", value: fmt(s.multi_ehr_canonical_entities), sub: "Software spanning ≥ 2 EHRs" },
     ];
@@ -179,35 +179,44 @@
         const m = v.metrics;
         const isGated = v.coverage.coverage_status === "gated_unavailable";
         const raw = Math.max(1, m.raw_count || 1);
+        const dup = m.duplicate_tiles || 0;
+        const inflPct = m.inflation_pct || 0;
+        const lc = m.inflation && m.inflation.legacy_carryover;
         const pct = (n) => ((100 * (n || 0)) / raw).toFixed(1);
         const isSel = state.selectedVendorId === v.vendor_id;
         return `
         <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
           <td>
             <div class="vendor-cell-name">${esc(v.display_name)}</div>
-            <div class="vendor-cell-sub">${esc(v.marketplace_name)}</div>
+            <div class="vendor-cell-sub">
+              ${esc(v.marketplace_name)}
+              ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy Veradigm</span>` : ""}
+            </div>
           </td>
           <td>
             ${
               isGated
                 ? `<div class="hint-text" title="${esc(v.coverage.gate_notes)}">Unobservable (anti-bot / login gate)</div>`
-                : `<div class="stacked-bar" title="T3:${m.tiers.T3} | T2:${m.tiers.T2} | T1:${m.tiers.T1} | U:${m.tiers.U} | T0:${m.tiers.T0}">
+                : `<div class="stacked-bar" title="Unique Apps — T3:${m.tiers.T3} | T2:${m.tiers.T2} | T1:${m.tiers.T1} | U:${m.tiers.U} | Dup Tiles:${dup} | T0 Noise:${m.tiers.T0} (Raw: ${m.raw_count})">
                     <div class="seg-T3" style="width:${pct(m.tiers.T3)}%"></div>
                     <div class="seg-T2" style="width:${pct(m.tiers.T2)}%"></div>
                     <div class="seg-T1" style="width:${pct(m.tiers.T1)}%"></div>
                     <div class="seg-U"  style="width:${pct(m.tiers.U)}%"></div>
+                    <div class="seg-DUP" style="width:${pct(dup)}%"></div>
                     <div class="seg-T0" style="width:${pct(m.tiers.T0)}%"></div>
                   </div>
                   <div class="bar-caption">
                     <span>T3:${m.tiers.T3} T2:${m.tiers.T2} T1:${m.tiers.T1}</span>
-                    <span>U:${m.tiers.U} T0:${m.tiers.T0}</span>
+                    <span>U:${m.tiers.U}${dup > 0 ? ` DUP:${dup}` : ""} T0:${m.tiers.T0}</span>
                   </div>`
             }
           </td>
           <td class="num"><strong>${isGated ? "—" : fmt(m.verified_api_live_apps)}</strong></td>
           <td class="num sc-extra-col">${isGated ? "—" : fmt(m.raw_count)}</td>
           <td class="num sc-extra-col"><strong>${isGated ? "—" : fmt(m.adjusted_live_apps)}</strong></td>
+          <td class="num sc-extra-col">${isGated ? "—" : fmt(dup)}</td>
           <td class="num sc-extra-col">${isGated ? "—" : fmt(m.non_api_noise)}</td>
+          <td class="num sc-extra-col">${isGated ? "—" : (inflPct > 0 ? `−${inflPct.toFixed(1)}%` : "0.0%")}</td>
           <td class="num sc-extra-col">${isGated ? "—" : fmt(m.liveness.dead)}</td>
           <td class="num sc-extra-col">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
           <td>${coverageBadge(v.coverage.coverage_status)}</td>
@@ -232,6 +241,36 @@
     if (!v) return;
     const m = v.metrics;
     const isGated = v.coverage.coverage_status === "gated_unavailable";
+    const dup = m.duplicate_tiles || 0;
+    const inflPct = m.inflation_pct || 0;
+    const infl = m.inflation || {};
+    const tb = infl.t0_breakdown || {};
+    const lc = infl.legacy_carryover || null;
+
+    const inflRows = [];
+    if (tb.network_nodes > 0) {
+      const detail = v.vendor_id === "pointclickcare"
+        ? "Network Partners (OpenText 346, ELLKAY 39, MediMatrix 13, local LTC pharmacies & labs)"
+        : v.vendor_id === "epic"
+        ? "Payer Platform, Aura diagnostic labs & Community Registries"
+        : "State HIEs, Immunization Registries & physical labs/pharmacies";
+      inflRows.push(`<li><span>Network / Lab / Payer / HIE Nodes (<span class="mono">T0</span>)</span><strong class="mono" title="${esc(detail)}">${fmt(tb.network_nodes)}</strong></li>`);
+    }
+    if (dup > 0) {
+      inflRows.push(`<li><span>Multi-SKU / Dual-Listing Duplicate Tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
+    }
+    if (tb.test_sandbox_junk > 0) {
+      inflRows.push(`<li><span>Dev / Staging / Sandbox / Test Junk (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.test_sandbox_junk)}</strong></li>`);
+    }
+    if (tb.first_party > 0) {
+      inflRows.push(`<li><span>First-Party / Affiliate Self-Listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.first_party)}</strong></li>`);
+    }
+    if (tb.services_supply_hardware > 0) {
+      inflRows.push(`<li><span>Services / Supply / Hardware (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.services_supply_hardware)}</strong></li>`);
+    }
+    if ((m.liveness.dead || 0) > 0) {
+      inflRows.push(`<li><span>Dead / Unreachable External URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
+    }
 
     drawer.innerHTML = `
       <div class="side-panel-kicker">
@@ -246,17 +285,17 @@
         ${
           isGated
             ? ""
-            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.raw_count)} Apps &rarr;</button>`
+            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.adjusted_live_apps)} Unique Apps &rarr;</button>`
         }
       </div>
 
       <div class="side-metrics-grid">
         <div class="side-metric-tile">
-          <div class="side-metric-label">Raw</div>
+          <div class="side-metric-label">Raw Tiles</div>
           <div class="side-metric-val">${isGated ? "—" : fmt(m.raw_count)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">Adj. Live</div>
+          <div class="side-metric-label">Unique Live</div>
           <div class="side-metric-val">${isGated ? "—" : fmt(m.adjusted_live_apps)}</div>
         </div>
         <div class="side-metric-tile">
@@ -264,18 +303,40 @@
           <div class="side-metric-val">${isGated ? "—" : fmt(m.verified_api_live_apps)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label"><span class="mono">T0</span> Noise</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.non_api_noise)}</div>
+          <div class="side-metric-label">Dup Tiles</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(dup)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">Dead URLs</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.liveness.dead)}</div>
+          <div class="side-metric-label"><span class="mono">T0</span> Noise</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.non_api_noise)}</div>
         </div>
         <div class="side-metric-tile">
           <div class="side-metric-label">Multi / Excl</div>
           <div class="side-metric-val">${isGated ? "—" : `${fmt(m.multi_ehr_apps)}/${fmt(m.exclusive_apps)}`}</div>
         </div>
       </div>
+
+      ${
+        isGated
+          ? ""
+          : `<div class="side-section">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                <h4 style="margin:0;">Inflation &amp; Overcounting Audit</h4>
+                <span class="inflation-summary-pill mono">${inflPct > 0 ? `−${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
+              </div>
+              <p><strong>Headline → Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} → ${fmt(m.adjusted_live_apps)}</span></p>
+              ${
+                inflRows.length > 0
+                  ? `<ul class="inflation-list">${inflRows.join("")}</ul>`
+                  : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected in public listings.</p>`
+              }
+              ${
+                lc
+                  ? `<div class="carryover-alert"><strong>Legacy Spinoff Carryover:</strong> ${esc(lc.note)}</div>`
+                  : ""
+              }
+            </div>`
+      }
 
       <div class="side-section">
         <h4>Crawl Manifest &amp; Reconciliation</h4>
@@ -309,7 +370,7 @@
         state.explorer.vendor = v.vendor_id;
         state.explorer.category = "";
         state.explorer.scope = "all";
-        state.explorer.hideNoise = false;
+        state.explorer.hideNoise = true;
         state.explorer.page = 1;
         switchView("overlap");
         syncExplorerInputs();
@@ -320,15 +381,45 @@
   }
 
   // ---------------- VIEW 2: UNIFIED CATEGORY HEATMAP + INLINE DRILL-DOWN ----------------
+  const TIER_RANK = { T3: 4, T2: 3, T1: 2, U: 1, T0: 0 };
+
   function getHeatmapCellObservations(vendorId, catId, metric) {
-    return state.allObservations.filter((item) => {
+    if (metric === "raw") {
+      return state.allObservations
+        .filter((item) => item.obs.v === vendorId && item.obs.c === catId)
+        .map((item) => ({ ...item, dupTiles: 0 }));
+    }
+    // Mirror exact SQL dedup_sw logic: 1 unique canonical app per EHR using highest tier (tie-broken by app_name ASC)
+    const byCanon = new Map();
+    for (const item of state.allObservations) {
       const o = item.obs;
-      if (o.v !== vendorId || o.c !== catId) return false;
-      if (metric === "raw") return true;
-      if (o.svc || DEAD_STATUSES.has(o.liv)) return false;
-      if (metric === "adjusted_live") return true;
-      return VERIFIED_TIERS.has(o.t);
-    });
+      if (o.v !== vendorId || o.svc) continue;
+      let grp = byCanon.get(item.app.id);
+      if (!grp) {
+        grp = { app: item.app, items: [], isLive: false };
+        byCanon.set(item.app.id, grp);
+      }
+      grp.items.push(item);
+      if (!DEAD_STATUSES.has(o.liv)) grp.isLive = true;
+    }
+
+    const out = [];
+    for (const grp of byCanon.values()) {
+      if (!grp.isLive) continue;
+      grp.items.sort((a, b) => {
+        const ra = TIER_RANK[a.obs.t] || 0;
+        const rb = TIER_RANK[b.obs.t] || 0;
+        if (rb !== ra) return rb - ra;
+        const an = a.obs.n || "";
+        const bn = b.obs.n || "";
+        return an < bn ? -1 : an > bn ? 1 : 0;
+      });
+      const best = grp.items[0];
+      if (best.obs.c !== catId) continue;
+      if (metric === "verified_api" && !VERIFIED_TIERS.has(best.obs.t)) continue;
+      out.push({ app: grp.app, obs: best.obs, dupTiles: grp.items.length - 1 });
+    }
+    return out;
   }
 
   function renderHeatmap() {
@@ -457,22 +548,22 @@
         <div>
           <div class="drilldown-title-row">
             <h3>${esc(vmap[sel.vendorId] || sel.vendorId)} &middot; ${esc(cmap[sel.catId] || sel.catId)}</h3>
-            <span class="badge badge-complete mono">${fmt(allMatching.length)} exact listings</span>
+            <span class="badge badge-complete mono">${fmt(allMatching.length)} exact ${metric === "raw" ? "listings" : "unique apps"}</span>
             <span class="badge badge-neutral">${esc(metricLabel(metric))}</span>
           </div>
           <div class="hint-text" style="margin-top:4px;">
-            Showing exact marketplace observations counted in this coordinate cell. Click any row to open its full SHA-256 provenance modal.
+            Showing exact ${metric === "raw" ? "raw marketplace tiles" : "deduplicated canonical apps"} counted in this coordinate cell. Click any row to open its full SHA-256 provenance modal.
           </div>
         </div>
         <div class="controls-inline">
-          <input type="search" id="hm-dd-search" class="text-input" style="min-width:200px;height:32px;" placeholder="Filter these ${fmt(allMatching.length)} listings..." value="${esc(sel.search)}" />
+          <input type="search" id="hm-dd-search" class="text-input" style="min-width:200px;height:32px;" placeholder="Filter these ${fmt(allMatching.length)} entries..." value="${esc(sel.search)}" />
           <button type="button" id="hm-dd-close" class="ghost-btn" style="height:32px;">Close &times;</button>
         </div>
       </div>
 
       ${
         total === 0
-          ? `<div class="hint-text" style="padding:18px 0;text-align:center;">No listings match this coordinate under <strong>${esc(metricLabel(metric))}</strong>${q ? ` and search "${esc(q)}"` : ""}. Try switching to <em>Adjusted Live SW</em> or <em>Raw Listings</em> above.</div>`
+          ? `<div class="hint-text" style="padding:18px 0;text-align:center;">No entries match this coordinate under <strong>${esc(metricLabel(metric))}</strong>${q ? ` and search "${esc(q)}"` : ""}. Try switching to <em>Unique Live SW</em> or <em>Raw Listings</em> above.</div>`
           : `
       <div class="table-wrap">
         <table class="data-table drilldown-table">
@@ -493,6 +584,7 @@
               <tr data-cid="${esc(item.app.id)}">
                 <td>
                   <strong>${esc(item.obs.n)}</strong>
+                  ${item.dupTiles > 0 ? `<span class="dup-pill" title="This vendor/app has ${item.dupTiles + 1} tiles on this EHR (collapsed to 1 unique app)">+${item.dupTiles} dup ${item.dupTiles === 1 ? "tile" : "tiles"}</span>` : ""}
                   ${item.app.ec >= 2 ? `<span class="ehr-chip" style="margin-left:6px;">${item.app.ec} EHRs</span>` : ""}
                 </td>
                 <td class="mono">${renderDomainHtml(item.app)}</td>
@@ -998,9 +1090,10 @@
         <ul class="audit-list">
           <li><span><span class="tier-pill T3">T3</span> Embedded Workflow</span><span>SMART EHR Launch, CDS Hooks, Epic Toolbox Blueprint</span></li>
           <li><span><span class="tier-pill T2">T2</span> Bidirectional / Write API</span><span>Write/update APIs, Epic prodClientId, athena/Veradigm/Altera/DrChrono/PCC APIs</span></li>
-          <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway read-only FHIR tracks, PCC Network Partners, USCDI/HIE</span></li>
+          <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway read-only FHIR tracks, Epic read-only apps, USCDI/C-CDA exchange</span></li>
           <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/MatrixCare/MEDITECH)</span></li>
-          <li><span><span class="tier-pill T0">T0</span> Non-API / Service Noise</span><span>Consulting, Epic Supply Shop, PCC Business Partners, hardware, legacy-only</span></li>
+          <li><span><span class="tier-pill T0">T0</span> Non-API / Network Node / Service / Test</span><span>PCC Network Partners (780 OpenText/ELLKAY/local pharmacies/labs), Epic Payers/Aura/Supply, Netsmart HIEs/Registries, dev/sandbox junk, first-party apps</span></li>
+          <li><span><strong>Canonical Deduplication</strong></span><span>Scorecard &amp; Heatmap collapse 569 multi-SKU / dual-listing duplicate tiles into unique apps per EHR</span></li>
           <li><span><strong>Completeness Reconciliation</strong></span><span>100% match on all non-gated portals (<code>retrieved == reported</code>)</span></li>
           <li><span><strong>Provenance &amp; Immutability</strong></span><span>100% rows carry primary source URL, SHA-256 hash &amp; UTC timestamp</span></li>
         </ul>

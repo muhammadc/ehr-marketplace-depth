@@ -231,7 +231,19 @@ async def capture_altera() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                     if isinstance(cats, str):
                         cats = [cats]
                     ext_u = normalize_url(raw.get("appstorepartnerlink"))
+                    if ext_u and "alterahealth.com" in ext_u.lower():
+                        # Coveo's appstorepartnerlink points to an internal portal page; extract vendor URL from description if present
+                        m_ext = re.search(r"(?:https?://|www\.)[A-Za-z0-9.\-]+\.[A-Za-z]{2,}(?:/[^\s,;)\"']*)?", desc)
+                        cand_u = normalize_url(m_ext.group(0).rstrip(".,;)")) if m_ext else None
+                        if cand_u and not any(d in cand_u.lower() for d in ("alterahealth.com", "allscripts.com")):
+                            ext_u = cand_u
+                        else:
+                            ext_u = None
                     listing_u = normalize_url(it.get("clickUri")) or portal_url
+                    supports_flagship = any(
+                        any(k in str(pr).lower() for k in ("sunrise", "paragon"))
+                        for pr in prods
+                    )
                     by_id[uid] = {
                         "vendor_id": "altera",
                         "external_id": uid,
@@ -249,6 +261,7 @@ async def capture_altera() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                         "is_vendor_native_hint": False,
                         "integration_evidence": {
                             "coveo_products": prods,
+                            "supports_altera_flagship": supports_flagship,
                             "program": "Altera Developer Program Certified Application (Sunrise/TouchWorks/Paragon/Unity)",
                         },
                         "raw_payload_sha256": meta["sha256"],
@@ -424,13 +437,11 @@ async def capture_advancedmd() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 slug = href.rstrip("/").split("/")[-1].lower()
                 if not slug or slug in by_id:
                     continue
-                # Extract title & snippet from card or anchor
-                card = a.find_parent(["article", "li", "div"]) or a
-                h = card.find(["h2", "h3", "h4"])
+                # Each <a> is itself a card inside .blogs__grid; read heading & text from `a` directly!
+                h = a.find(["h2", "h3", "h4", "h5"])
                 name = clean_text(h.get_text(" ", strip=True) if h else "")
-                txt = clean_text(card.get_text(" ", strip=True))
+                txt = clean_text(a.get_text(" ", strip=True))
                 if not name:
-                    # Anchor text often begins with name followed by summary
                     parts = [clean_text(x) for x in a.stripped_strings if clean_text(x)]
                     name = parts[0] if parts else slug.replace("-", " ").title()
                 if name.lower() in ("read now", "learn more", "read now ›"):

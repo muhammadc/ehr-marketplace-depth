@@ -40,40 +40,140 @@ def export_dataset() -> None:
         JOIN commercial_terms t ON v.vendor_id = t.vendor_id
     """).fetchall()
 
-    # Observation aggregates per vendor
-    obs_agg = {}
+    # Observation & canonical-deduplicated aggregates per vendor
+    # Guarantees: unique(T3+T2+T1+U) + duplicate_tiles + non_api_noise == raw_count
+    obs_agg: dict[str, dict[str, Any]] = {}
     for row in con.execute("""
+        WITH dedup_sw AS (
+            SELECT
+                vendor_id,
+                canonical_app_id,
+                CASE MAX(CASE depth_tier WHEN 'T3' THEN 4 WHEN 'T2' THEN 3 WHEN 'T1' THEN 2 WHEN 'U' THEN 1 ELSE 0 END)
+                    WHEN 4 THEN 'T3'
+                    WHEN 3 THEN 'T2'
+                    WHEN 2 THEN 'T1'
+                    ELSE 'U'
+                END AS best_tier,
+                BOOL_OR(liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error')) AS is_live,
+                COUNT(*) AS tile_count
+            FROM marketplace_observations
+            WHERE NOT is_non_api_or_service
+            GROUP BY vendor_id, canonical_app_id
+        ),
+        raw_stats AS (
+            SELECT
+                vendor_id,
+                COUNT(*) AS raw_count,
+                SUM(CASE WHEN NOT is_non_api_or_service THEN 1 ELSE 0 END) AS software_tiles,
+                SUM(CASE WHEN is_non_api_or_service THEN 1 ELSE 0 END) AS non_api_noise,
+                SUM(CASE WHEN is_vendor_native THEN 1 ELSE 0 END) AS vendor_native,
+                SUM(CASE WHEN liveness_status IN ('live','redirect_live','live_waf_403') THEN 1 ELSE 0 END) AS live_url_count,
+                SUM(CASE WHEN liveness_status IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS dead_url_count,
+                SUM(CASE WHEN liveness_status = 'no_url' THEN 1 ELSE 0 END) AS no_url_count,
+                MAX(fetched_at) AS last_fetched_at
+            FROM marketplace_observations
+            GROUP BY vendor_id
+        ),
+        dedup_stats AS (
+            SELECT
+                vendor_id,
+                COUNT(*) AS unique_software_apps,
+                SUM(tile_count - 1) AS duplicate_tiles,
+                SUM(CASE WHEN is_live THEN 1 ELSE 0 END) AS adjusted_live_apps,
+                SUM(CASE WHEN is_live AND best_tier IN ('T1','T2','T3') THEN 1 ELSE 0 END) AS verified_api_live_apps,
+                SUM(CASE WHEN best_tier = 'T3' THEN 1 ELSE 0 END) AS t3_count,
+                SUM(CASE WHEN best_tier = 'T2' THEN 1 ELSE 0 END) AS t2_count,
+                SUM(CASE WHEN best_tier = 'T1' THEN 1 ELSE 0 END) AS t1_count,
+                SUM(CASE WHEN best_tier = 'U' THEN 1 ELSE 0 END) AS u_count
+            FROM dedup_sw
+            GROUP BY vendor_id
+        )
         SELECT
-            vendor_id,
-            COUNT(*) AS raw_count,
-            SUM(CASE WHEN NOT is_non_api_or_service THEN 1 ELSE 0 END) AS software_apps,
-            SUM(CASE WHEN is_non_api_or_service THEN 1 ELSE 0 END) AS non_api_noise,
-            SUM(CASE WHEN is_vendor_native THEN 1 ELSE 0 END) AS vendor_native,
-            SUM(CASE WHEN NOT is_non_api_or_service AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS adjusted_live_apps,
-            SUM(CASE WHEN NOT is_non_api_or_service AND depth_tier IN ('T1','T2','T3') AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS verified_api_live_apps,
-            SUM(CASE WHEN depth_tier = 'T3' THEN 1 ELSE 0 END) AS t3_count,
-            SUM(CASE WHEN depth_tier = 'T2' THEN 1 ELSE 0 END) AS t2_count,
-            SUM(CASE WHEN depth_tier = 'T1' THEN 1 ELSE 0 END) AS t1_count,
-            SUM(CASE WHEN depth_tier = 'T0' THEN 1 ELSE 0 END) AS t0_count,
-            SUM(CASE WHEN depth_tier = 'U' THEN 1 ELSE 0 END) AS u_count,
-            SUM(CASE WHEN liveness_status IN ('live','redirect_live','live_waf_403') THEN 1 ELSE 0 END) AS live_url_count,
-            SUM(CASE WHEN liveness_status IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS dead_url_count,
-            SUM(CASE WHEN liveness_status = 'no_url' THEN 1 ELSE 0 END) AS no_url_count,
-            MIN(fetched_at) AS first_fetched_at,
-            MAX(fetched_at) AS last_fetched_at
-        FROM marketplace_observations
-        GROUP BY vendor_id
+            r.vendor_id,
+            r.raw_count,
+            COALESCE(d.unique_software_apps, 0) AS software_apps,
+            r.non_api_noise,
+            r.vendor_native,
+            COALESCE(d.adjusted_live_apps, 0) AS adjusted_live_apps,
+            COALESCE(d.verified_api_live_apps, 0) AS verified_api_live_apps,
+            COALESCE(d.t3_count, 0) AS t3_count,
+            COALESCE(d.t2_count, 0) AS t2_count,
+            COALESCE(d.t1_count, 0) AS t1_count,
+            r.non_api_noise AS t0_count,
+            COALESCE(d.u_count, 0) AS u_count,
+            r.live_url_count,
+            r.dead_url_count,
+            r.no_url_count,
+            r.last_fetched_at,
+            COALESCE(d.duplicate_tiles, 0) AS duplicate_tiles,
+            r.software_tiles
+        FROM raw_stats r
+        LEFT JOIN dedup_stats d ON r.vendor_id = d.vendor_id
     """).fetchall():
+        raw_c = int(row[1] or 0)
+        adj_c = int(row[5] or 0)
         obs_agg[row[0]] = {
-            "raw_count": row[1],
-            "software_apps": row[2],
-            "non_api_noise": row[3],
-            "vendor_native": row[4],
-            "adjusted_live_apps": row[5],
-            "verified_api_live_apps": row[6],
-            "tiers": {"T3": row[7], "T2": row[8], "T1": row[9], "T0": row[10], "U": row[11]},
-            "liveness": {"live": row[12], "dead": row[13], "no_url": row[14]},
-            "fetched_at": row[16],
+            "raw_count": raw_c,
+            "software_apps": int(row[2] or 0),
+            "software_tiles": int(row[17] or 0),
+            "duplicate_tiles": int(row[16] or 0),
+            "non_api_noise": int(row[3] or 0),
+            "vendor_native": int(row[4] or 0),
+            "adjusted_live_apps": adj_c,
+            "verified_api_live_apps": int(row[6] or 0),
+            "inflation_pct": round(((raw_c - adj_c) / raw_c) * 100.0, 1) if raw_c > 0 else 0.0,
+            "tiers": {"T3": int(row[7] or 0), "T2": int(row[8] or 0), "T1": int(row[9] or 0), "T0": int(row[10] or 0), "U": int(row[11] or 0)},
+            "liveness": {"live": int(row[12] or 0), "dead": int(row[13] or 0), "no_url": int(row[14] or 0)},
+            "fetched_at": row[15],
+        }
+
+    # Sub-categorize T0 non-app inflation per vendor for transparent Overcounting Audit
+    t0_breakdowns: dict[str, dict[str, int]] = defaultdict(lambda: {
+        "network_nodes": 0,
+        "test_sandbox_junk": 0,
+        "first_party": 0,
+        "services_supply_hardware": 0,
+    })
+    for vid, reason in con.execute("""
+        SELECT vendor_id, COALESCE(noise_reason, '')
+        FROM marketplace_observations
+        WHERE is_non_api_or_service
+    """).fetchall():
+        rl = reason.lower()
+        if "first-party" in rl:
+            t0_breakdowns[vid]["first_party"] += 1
+        elif "non-production test/dev/staging/sandbox" in rl:
+            t0_breakdowns[vid]["test_sandbox_junk"] += 1
+        elif any(k in rl for k in ("network partner", "payer network", "aura diagnostic", "registry", "public health infrastructure", "physical lab")):
+            t0_breakdowns[vid]["network_nodes"] += 1
+        else:
+            t0_breakdowns[vid]["services_supply_hardware"] += 1
+
+    # Detect legacy spinoff carryover (Altera listings that only support Veradigm/TouchWorks, not Sunrise/Paragon)
+    legacy_carryover: dict[str, dict[str, Any]] = {}
+    alt_ev_rows = con.execute("SELECT integration_evidence_json FROM raw_listings WHERE vendor_id = 'altera'").fetchall()
+    if alt_ev_rows:
+        non_flagship = 0
+        for (ev_j,) in alt_ev_rows:
+            ev = json.loads(ev_j or "{}")
+            prods = [str(p).lower() for p in (ev.get("coveo_products") or [])]
+            has_flagship = any("sunrise" in p or "paragon" in p for p in prods)
+            has_legacy = any("veradigm" in p or "touchworks" in p for p in prods)
+            if has_legacy and not has_flagship:
+                non_flagship += 1
+        legacy_carryover["altera"] = {
+            "count": non_flagship,
+            "total": len(alt_ev_rows),
+            "pct": round((non_flagship / len(alt_ev_rows)) * 100.0, 1),
+            "note": f"{non_flagship} of {len(alt_ev_rows)} ({round((non_flagship / len(alt_ev_rows)) * 100.0, 1)}%) Altera App Expo listings only list Veradigm/TouchWorks (legacy Allscripts) and do not support Altera Sunrise or Paragon.",
+        }
+
+    # Attach inflation audit breakdown onto obs_agg
+    for vid, oa in obs_agg.items():
+        oa["inflation"] = {
+            "duplicate_tiles": oa["duplicate_tiles"],
+            "t0_breakdown": dict(t0_breakdowns[vid]),
+            "legacy_carryover": legacy_carryover.get(vid),
         }
 
     # Exclusive vs multi-EHR counts per vendor
@@ -92,7 +192,13 @@ def export_dataset() -> None:
     vendors_out: list[dict[str, Any]] = []
     for r in vendor_rows:
         vid = r[0]
-        oa = obs_agg.get(vid, {})
+        oa = obs_agg.get(vid, {
+            "raw_count": 0, "software_apps": 0, "software_tiles": 0, "duplicate_tiles": 0,
+            "non_api_noise": 0, "vendor_native": 0, "adjusted_live_apps": 0, "verified_api_live_apps": 0,
+            "inflation_pct": 0.0, "tiers": {"T3": 0, "T2": 0, "T1": 0, "T0": 0, "U": 0},
+            "liveness": {"live": 0, "dead": 0, "no_url": 0}, "fetched_at": None,
+            "inflation": {"duplicate_tiles": 0, "t0_breakdown": {"network_nodes": 0, "test_sandbox_junk": 0, "first_party": 0, "services_supply_hardware": 0}, "legacy_carryover": None},
+        })
         ea = excl_agg.get(vid, {"exclusive_apps": 0, "multi_ehr_apps": 0})
         vendors_out.append({
             "vendor_id": vid,
@@ -150,19 +256,44 @@ def export_dataset() -> None:
     # Sort vendors by verified_api_live_apps descending, then adjusted_live_apps descending
     vendors_out.sort(key=lambda x: (x["metrics"].get("verified_api_live_apps", 0), x["metrics"].get("adjusted_live_apps", 0)), reverse=True)
 
-    # 2. Unified Category Heatmap (live software apps per category x vendor, plus verified API only)
+    # 2. Unified Category Heatmap:
+    # - verified_api & adjusted_live are deduplicated to unique canonical apps per EHR (1 primary category per canonical app per EHR, matching Scorecard totals 1:1)
+    # - raw preserves full un-deduplicated tile counts per category
     heatmap: dict[str, dict[str, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: {"adjusted_live": 0, "verified_api": 0, "raw": 0}))
-    for vid, cat, raw_c, adj_c, ver_c in con.execute("""
-        SELECT
-            vendor_id,
-            taxonomy_category,
-            COUNT(*) AS raw_c,
-            SUM(CASE WHEN NOT is_non_api_or_service AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS adj_c,
-            SUM(CASE WHEN NOT is_non_api_or_service AND depth_tier IN ('T1','T2','T3') AND liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error') THEN 1 ELSE 0 END) AS ver_c
+    for vid, cat, raw_c in con.execute("""
+        SELECT vendor_id, taxonomy_category, COUNT(*) AS raw_c
         FROM marketplace_observations
         GROUP BY vendor_id, taxonomy_category
     """).fetchall():
-        heatmap[cat][vid] = {"raw": raw_c, "adjusted_live": adj_c, "verified_api": ver_c}
+        heatmap[cat][vid]["raw"] = int(raw_c)
+
+    for vid, cat, adj_c, ver_c in con.execute("""
+        WITH dedup_sw AS (
+            SELECT
+                vendor_id,
+                canonical_app_id,
+                CASE MAX(CASE depth_tier WHEN 'T3' THEN 4 WHEN 'T2' THEN 3 WHEN 'T1' THEN 2 WHEN 'U' THEN 1 ELSE 0 END)
+                    WHEN 4 THEN 'T3'
+                    WHEN 3 THEN 'T2'
+                    WHEN 2 THEN 'T1'
+                    ELSE 'U'
+                END AS best_tier,
+                FIRST(taxonomy_category ORDER BY CASE depth_tier WHEN 'T3' THEN 4 WHEN 'T2' THEN 3 WHEN 'T1' THEN 2 WHEN 'U' THEN 1 ELSE 0 END DESC, app_name ASC) AS best_cat,
+                BOOL_OR(liveness_status NOT IN ('dead_4xx','dead_5xx','dns_or_conn_error')) AS is_live
+            FROM marketplace_observations
+            WHERE NOT is_non_api_or_service
+            GROUP BY vendor_id, canonical_app_id
+        )
+        SELECT
+            vendor_id,
+            best_cat,
+            SUM(CASE WHEN is_live THEN 1 ELSE 0 END) AS adj_c,
+            SUM(CASE WHEN is_live AND best_tier IN ('T1','T2','T3') THEN 1 ELSE 0 END) AS ver_c
+        FROM dedup_sw
+        GROUP BY vendor_id, best_cat
+    """).fetchall():
+        heatmap[cat][vid]["adjusted_live"] = int(adj_c)
+        heatmap[cat][vid]["verified_api"] = int(ver_c)
 
     # 3. Pairwise EHR Overlap Matrix (canonical software apps shared between EHR A and EHR B)
     overlap_pairs: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -452,6 +583,7 @@ def export_dataset() -> None:
             "total_adjusted_live_apps": sum(v["metrics"].get("adjusted_live_apps", 0) for v in vendors_out),
             "total_verified_api_live_apps": sum(v["metrics"].get("verified_api_live_apps", 0) for v in vendors_out),
             "total_non_api_noise": sum(v["metrics"].get("non_api_noise", 0) for v in vendors_out),
+            "total_duplicate_tiles": sum(v["metrics"].get("duplicate_tiles", 0) for v in vendors_out),
             "total_canonical_entities": len(canonical_list),
             "multi_ehr_canonical_entities": sum(1 for c in canonical_list if c["ec"] >= 2 and not c["svc"]),
             "primary_domains_marketplace": primary_dom_count,

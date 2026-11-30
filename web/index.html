@@ -107,7 +107,7 @@
         <div>
           <h2>Marketplace Depth Scorecard</h2>
           <p class="section-desc">
-            Compare <strong>Verified Apps (<span class="mono">T1&ndash;T3</span>)</strong> (live third-party apps backed by public API integration evidence) and depth-tier mix against raw directory noise. Click any vendor row to inspect its crawl manifest, blind-spot disclosures, and primary API sources in the right-hand panel.
+            Compare <strong>Verified Apps (<span class="mono">T1&ndash;T3</span>)</strong> (deduplicated unique third-party apps backed by public API integration evidence) against raw directory inflation (<span class="mono">T0</span> network/lab/payer/service/test nodes and multi-SKU duplicate tiles). Click any vendor row to inspect its Inflation Audit, crawl manifest, and primary API sources in the right-hand panel.
           </p>
         </div>
         <div class="controls-inline">
@@ -115,7 +115,7 @@
           <label class="select-label" for="scorecard-sort">Sort by</label>
           <select id="scorecard-sort" class="select-input">
             <option value="verified_api">Verified Apps (T1–T3)</option>
-            <option value="adjusted_live">Adjusted Live Software Apps</option>
+            <option value="adjusted_live">Unique Live Software Apps</option>
             <option value="raw_count">Raw Catalog Count</option>
             <option value="t3_count">Embedded Workflow Apps (T3)</option>
             <option value="fhir_write">Live FHIR Write Resources</option>
@@ -129,7 +129,8 @@
         <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / Write-Back API</span>
         <span class="legend-item"><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span>
         <span class="legend-item"><span class="tier-pill U">U</span> Undisclosed API Scope</span>
-        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API / Service Noise</span>
+        <span class="legend-item"><span class="tier-pill DUP">DUP</span> Multi-SKU / Duplicate Tiles</span>
+        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API / Network Node / Service / Test</span>
       </div>
 
       <div class="scorecard-layout">
@@ -139,11 +140,13 @@
               <thead>
                 <tr>
                   <th>EHR Vendor &amp; Marketplace</th>
-                  <th style="min-width: 215px;">Depth Tier Mix</th>
+                  <th style="min-width: 225px;">Depth Tier Mix (Unique vs. Inflation)</th>
                   <th class="num">Verified Apps (<span class="mono">T1–T3</span>)</th>
                   <th class="num sc-extra-col">Raw</th>
-                  <th class="num sc-extra-col">Adj. Live SW</th>
+                  <th class="num sc-extra-col">Unique Live</th>
+                  <th class="num sc-extra-col">Dup Tiles</th>
                   <th class="num sc-extra-col"><span class="mono">T0</span> Noise</th>
+                  <th class="num sc-extra-col">Inflation</th>
                   <th class="num sc-extra-col">Dead URLs</th>
                   <th class="num sc-extra-col">Multi / Excl.</th>
                   <th>Coverage &amp; Gates</th>
@@ -164,12 +167,12 @@
         <div>
           <h2>Unified Category Density Heatmap</h2>
           <p class="section-desc">
-            All vendor-specific categories mapped into a single 14-domain Healthcare IT taxonomy. <strong>Click any coordinate cell</strong> to inspect the exact table of matching listings for that vendor, domain, and depth metric right below the grid.
+            Every unique app is normalized into a single primary healthcare functional domain (zero cross-category or multi-SKU double counting). Toggle between deduplicated <strong>Verified Apps</strong>, <strong>Unique Live SW</strong>, and un-deduplicated <strong>Raw Listings</strong>. <strong>Click any coordinate cell</strong> to inspect its exact 1:1 filtered table below.
           </p>
         </div>
         <div class="segmented" role="group" aria-label="Heatmap metric selector">
           <button class="seg-btn active" data-hm-metric="verified_api" id="hm-btn-verified">Verified Apps (<span class="mono">T1–T3</span>)</button>
-          <button class="seg-btn" data-hm-metric="adjusted_live" id="hm-btn-adjusted">Adjusted Live SW</button>
+          <button class="seg-btn" data-hm-metric="adjusted_live" id="hm-btn-adjusted">Unique Live SW</button>
           <button class="seg-btn" data-hm-metric="raw" id="hm-btn-raw">Raw Listings</button>
         </div>
       </div>

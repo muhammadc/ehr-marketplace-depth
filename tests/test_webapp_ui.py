@@ -55,6 +55,15 @@ async def verify_ui() -> None:
             assert await page.locator("footer #footer-audit-meta").count() == 1, "Audit metadata should be in footer"
             assert await page.locator("header .audit-meta").count() == 0, "Audit metadata should not be in header"
             assert await page.locator("header #header-about-btn").count() == 0, "[about] should be at bottom, not header"
+            # Verify Epic ranks #1 after stripping PCC Network Partners & deduplicating tiles, and check PCC Inflation Audit
+            first_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
+            assert first_vendor == "epic", f"Expected epic #1 after deduplication & PCC cleanup, got {first_vendor}"
+            await page.locator("#scorecard-tbody tr[data-vendor='pointclickcare']").click()
+            pcc_drawer = await page.locator("#vendor-detail-drawer").inner_text()
+            assert "inflation & overcounting audit" in pcc_drawer.lower() and "778" in pcc_drawer, (
+                f"Expected PCC Inflation Audit with 778 network nodes in drawer: {pcc_drawer[:300]}"
+            )
+            await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard.png"), full_page=False)
             # Test column expand toggle
             await page.click("#scorecard-cols-toggle")
@@ -62,20 +71,21 @@ async def verify_ui() -> None:
             assert not is_compact, "Expand Columns button should remove is-compact"
             await page.click("#scorecard-cols-toggle")
 
-            # 2. Verify View 2: Unified Category Heatmap + exact 1:1 inline coordinate drill-down
+            # 2. Verify View 2: Unified Category Heatmap + exact 1:1 inline coordinate drill-down (athenahealth + Epic multi-SKU dedup)
             await page.click("#tab-heatmap")
             await page.wait_for_selector("#heatmap-table tbody tr")
             hm_rows = await page.locator("#heatmap-table tbody tr").count()
             assert hm_rows == 14, f"Expected 14 category rows in heatmap, got {hm_rows}"
-            athena_pe = page.locator(".hm-cell[data-vendor='athenahealth'][data-cat='patient_engagement_intake']")
-            cell_num = int((await athena_pe.inner_text()).strip())
-            assert cell_num > 0, f"Expected >0 for athenahealth x patient_engagement_intake, got {cell_num}"
-            await athena_pe.click()
-            await page.wait_for_selector("#heatmap-drilldown:not([hidden])")
-            dd_text = await page.locator("#heatmap-drilldown").inner_text()
-            assert f"{cell_num:,} exact listings" in dd_text or f"{cell_num} exact listings" in dd_text, (
-                f"Heatmap drill-down count mismatch for cell {cell_num}: {dd_text[:200]}"
-            )
+            for vid_chk, cat_chk in (("athenahealth", "patient_engagement_intake"), ("epic", "revenue_cycle_billing")):
+                cell = page.locator(f".hm-cell[data-vendor='{vid_chk}'][data-cat='{cat_chk}']")
+                cell_num = int((await cell.inner_text()).strip())
+                assert cell_num > 0, f"Expected >0 for {vid_chk} x {cat_chk}, got {cell_num}"
+                await cell.click()
+                await page.wait_for_selector("#heatmap-drilldown:not([hidden])")
+                dd_text = await page.locator("#heatmap-drilldown").inner_text()
+                assert f"{cell_num:,} exact unique apps" in dd_text or f"{cell_num} exact unique apps" in dd_text, (
+                    f"Heatmap drill-down count mismatch for {vid_chk}x{cat_chk} cell {cell_num}: {dd_text[:200]}"
+                )
             await page.screenshot(path=str(AUDITS_DIR / "ui_02_heatmap.png"), full_page=False)
 
             # 3. Verify View 3: Pairwise Overlap Matrix exact coordinate click + modal

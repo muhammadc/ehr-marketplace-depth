@@ -152,6 +152,7 @@ def test_canary_apps_recall_and_entity_resolution(con: duckdb.DuckDBPyConnection
         SELECT vendor_id, external_id, canonical_app_id, app_name, app_vendor_name,
                final_root_domain, depth_tier, taxonomy_category
         FROM marketplace_observations
+        WHERE NOT is_non_api_or_service
         """
     ).fetchall()
 
