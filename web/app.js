@@ -120,9 +120,9 @@
 
     const kpis = [
       { label: "Raw Observations", value: fmt(s.total_raw_observations), sub: `Across all ${s.vendor_count} EHR portals` },
-      { label: "Adj. Live SW Apps", value: fmt(s.total_adjusted_live_apps), subHtml: 'Excl. <span class="mono">T0</span> debris &amp; dead URLs' },
+      { label: "Adj. Live SW Apps", value: fmt(s.total_adjusted_live_apps), subHtml: 'Excl. <span class="mono">T0</span> non-API &amp; dead URLs' },
       { labelHtml: 'Verified Apps (<span class="mono">T1–T3</span>)', value: fmt(s.total_verified_api_live_apps), sub: "Apps with verified API depth" },
-      { labelHtml: '<span class="mono">T0</span> Surface Noise', value: fmt(s.total_non_api_noise), sub: "Services, consulting, hardware" },
+      { labelHtml: '<span class="mono">T0</span> Non-API Noise', value: fmt(s.total_non_api_noise), sub: "Services, consulting, hardware" },
       { label: "Canonical Entities", value: fmt(s.total_canonical_entities), sub: "Cross-EHR resolved apps" },
       { label: "Multi-EHR Apps", value: fmt(s.multi_ehr_canonical_entities), sub: "Software spanning ≥ 2 EHRs" },
     ];
@@ -1000,7 +1000,7 @@
           <li><span><span class="tier-pill T2">T2</span> Bidirectional / Write API</span><span>Write/update APIs, Epic prodClientId, athena/Veradigm/Altera/DrChrono/PCC APIs</span></li>
           <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway read-only FHIR tracks, PCC Network Partners, USCDI/HIE</span></li>
           <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/MatrixCare/MEDITECH)</span></li>
-          <li><span><span class="tier-pill T0">T0</span> Non-API / Surface Noise</span><span>Consulting, Epic Supply Shop, PCC Business Partners, hardware, legacy-only</span></li>
+          <li><span><span class="tier-pill T0">T0</span> Non-API / Service Noise</span><span>Consulting, Epic Supply Shop, PCC Business Partners, hardware, legacy-only</span></li>
           <li><span><strong>Completeness Reconciliation</strong></span><span>100% match on all non-gated portals (<code>retrieved == reported</code>)</span></li>
           <li><span><strong>Provenance &amp; Immutability</strong></span><span>100% rows carry primary source URL, SHA-256 hash &amp; UTC timestamp</span></li>
         </ul>
