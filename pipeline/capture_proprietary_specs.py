@@ -467,6 +467,101 @@ def capture_pointclickcare(client: httpx.Client) -> dict[str, Any]:
     }
 
 
+def capture_modmed(client: httpx.Client) -> dict[str, Any]:
+    url = "https://portal.api.modmed.com/reference/authentication-1"
+    r = client.get(url)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/modmed", "portal_api_reference.html", r.content, url, {"status": r.status_code})
+
+    soup = BeautifulSoup(r.text, "lxml")
+    by_route: dict[str, dict[str, Any]] = {}
+    method_re = re.compile(r"^/reference/(get|post|put|patch|delete)_(.+)$", re.I)
+
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        m = method_re.match(href)
+        if not m:
+            continue
+        method = m.group(1).upper()
+        slug = m.group(2)
+        raw_txt = clean_text(a.get_text(" ", strip=True))
+        # Strip trailing ReadMe method pill label ("get", "post", "put", "del")
+        label = re.sub(r"\s+(?:get|post|put|patch|del|delete)$", "", raw_txt, flags=re.I).strip()
+
+        is_ema_v2 = slug.startswith("fhir-v2-") or "ema-fhir" in slug or "ws-oauth2" in slug
+        if slug.startswith("fhir-v2-"):
+            res_part = slug[len("fhir-v2-") :]
+            proto = "ModMed EMA FHIR v2"
+            cat = "ModMed EMA / PM Commercial API"
+            prefix = "/ema/fhir/v2/"
+        elif slug.startswith("auth-realms-"):
+            res_part = slug
+            proto = "OAuth 2.0"
+            cat = "Authentication"
+            prefix = "/"
+        elif slug == "ws-oauth2-grant":
+            res_part = "ws/oauth2/grant"
+            proto = "OAuth 2.0 (Legacy)"
+            cat = "Authentication"
+            prefix = "/"
+        else:
+            res_part = slug
+            proto = "ModMed ONC FHIR R4"
+            cat = "ModMed ONC FHIR R4"
+            prefix = "/fhir/r4/"
+
+        # Normalize "-id" / "-chg-id" suffix into "{id}"
+        res_clean = re.sub(r"-(?:chg-)?id$", "/{id}", res_part)
+        res_clean = res_clean.replace("fhir-services-export-status/", "services/export-status/")
+        route_path = f"{prefix}{res_clean}".replace("//", "/")
+
+        entry = by_route.setdefault(
+            route_path,
+            {
+                "route": route_path,
+                "name": label or res_clean,
+                "protocol": proto,
+                "methods": set(),
+                "category": cat,
+                "description": label,
+                "doc_url": f"https://portal.api.modmed.com{href}",
+                "provenance": "official_public_spec",
+            },
+        )
+        entry["methods"].add(method)
+        if label and (method == "POST" or len(label) > len(entry["description"])):
+            entry["description"] = label
+
+    routes: list[dict[str, Any]] = []
+    method_order = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    for rp in sorted(by_route.keys()):
+        e = by_route[rp]
+        methods = sorted(e["methods"], key=lambda x: method_order.index(x) if x in method_order else 9)
+        routes.append({
+            "route": e["route"],
+            "name": e["name"],
+            "protocol": e["protocol"],
+            "methods": methods,
+            "category": e["category"],
+            "description": e["description"],
+            "workflows": _infer_workflow_tags(f"{e['route']} {e['name']} {e['description']}"),
+            "doc_url": e["doc_url"],
+            "provenance": "official_public_spec",
+        })
+
+    return {
+        "vendor_id": "modmed",
+        "spec_transparency": "open_public_spec",
+        "transparency_note": "Full ModMed EMA / PM Commercial API (fhir/v2) and ONC FHIR R4 reference is openly documented at portal.api.modmed.com (including POST/PUT writes for ChargeItem, Appointment, Patient, Coverage, DocumentReference, Composition, Task, Condition, AllergyIntolerance, MedicationStatement, Procedure).",
+        "primary_spec_url": url,
+        "source_url": url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
 NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     "nextgen": {
         "spec_transparency": "nda_partner_gated",
@@ -487,11 +582,6 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
         "spec_transparency": "nda_partner_gated",
         "transparency_note": "Proprietary Greenway API (GAPI) write endpoints require commercial Marketplace Partner enrollment; public FHIR R4 /metadata is strictly read-only (28 read / 0 write).",
         "primary_spec_url": "https://devplatform.greenwayhealth.com/",
-    },
-    "modmed": {
-        "spec_transparency": "nda_partner_gated",
-        "transparency_note": "Proprietary EMA & gGastro API docs are gated behind ModMed partner application & registration; public FHIR R4 /metadata is read-only (31 read / 0 write).",
-        "primary_spec_url": "https://www.modmed.com/developers/",
     },
     "advancedmd": {
         "spec_transparency": "nda_partner_gated",
@@ -540,6 +630,7 @@ def run_capture() -> None:
         ("epic", capture_epic),
         ("oracle_health", capture_oracle_health),
         ("veradigm", capture_veradigm),
+        ("modmed", capture_modmed),
         ("elation", capture_elation),
         ("drchrono", capture_drchrono),
         ("tebra", capture_tebra),

@@ -217,18 +217,18 @@
       "embedded_ui_cds": {"status": "fhir_rw", "route": "SMART on FHIR v2 EHR Launch verified (11 EHR-launch apps in Gallery)", "doc_url": "https://devplatform.greenwayhealth.com/"}
     },
     "modmed": {
-      "charge_posting": {"status": "none_gated", "route": "Partner-gated EMA/gGastro billing integration (no public REST/FHIR charge posting docs)", "doc_url": "https://www.modmed.com/developers/"},
-      "claims_eligibility": {"status": "fhir_read", "route": "Live FHIR Coverage Read only (0 write resources in /metadata)", "doc_url": "https://www.modmed.com/developers/"},
-      "scheduling_write": {"status": "none_gated", "route": "Partner-gated EMA Scheduling API (undisclosed without partner agreement)", "doc_url": "https://www.modmed.com/developers/"},
-      "clinical_notes_write": {"status": "fhir_read", "route": "Live FHIR DocumentReference Read only; note write partner-gated", "doc_url": "https://www.modmed.com/developers/"},
-      "patient_demographics_write": {"status": "fhir_read", "route": "Live FHIR Patient Read only; intake write partner-gated", "doc_url": "https://www.modmed.com/developers/"},
-      "orders_labs_write": {"status": "fhir_read", "route": "Live FHIR ServiceRequest/DiagnosticReport Read only; lab write partner-gated/HL7v2", "doc_url": "https://www.modmed.com/developers/"},
-      "medications_erx": {"status": "fhir_read", "route": "Live FHIR MedicationRequest Read only", "doc_url": "https://www.modmed.com/developers/"},
-      "clinical_chart_write": {"status": "fhir_read", "route": "Live FHIR Condition/Allergy/Observation Read only (0 write resources in /metadata)", "doc_url": "https://www.modmed.com/developers/"},
-      "messaging_inbox": {"status": "none_gated", "route": "No public REST/FHIR messaging API", "doc_url": "https://www.modmed.com/developers/"},
-      "webhooks_events": {"status": "none_gated", "route": "No public webhooks or FHIR Subscription", "doc_url": "https://www.modmed.com/developers/"},
-      "bulk_export": {"status": "fhir_rw", "route": "Live FHIR Group.$export & Patient.$export verified in /metadata", "doc_url": "https://www.modmed.com/developers/"},
-      "embedded_ui_cds": {"status": "fhir_rw", "route": "SMART on FHIR v2 EHR Launch verified in smart-configuration", "doc_url": "https://www.modmed.com/developers/"}
+      "charge_posting": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST /fhir/v2/ChargeItem (Create Charges Into ModMedPM) + GET /ChargeItem/inbound", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-chargeitem"},
+      "claims_eligibility": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST/PUT /fhir/v2/Coverage & GET /InsurancePlan + ONC FHIR Coverage", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-coverage"},
+      "scheduling_write": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST/PUT /fhir/v2/Appointment & GET /fhir/v2/Slot", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-appointment"},
+      "clinical_notes_write": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST /fhir/v2/DocumentReference (Upload S3 PDF to EMA) & POST /Composition", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-documentreference"},
+      "patient_demographics_write": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST/PUT /fhir/v2/Patient & POST /Practitioner, /Organization", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-patient"},
+      "orders_labs_write": {"status": "fhir_read", "route": "ModMed EMA FHIR v2 GET /ServiceRequest & /DiagnosticReport (read-only; lab order write partner-gated)", "doc_url": "https://portal.api.modmed.com/reference/servicerequest-orders"},
+      "medications_erx": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST/PUT /fhir/v2/MedicationStatement (medication history write; eRx via Surescripts)", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-medicationstatement"},
+      "clinical_chart_write": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST/PUT /Condition, /AllergyIntolerance & POST /Procedure", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-condition"},
+      "messaging_inbox": {"status": "prop_write", "route": "ModMed EMA FHIR v2 POST/PUT /fhir/v2/Task (Tasks/Recalls workflow)", "doc_url": "https://portal.api.modmed.com/reference/post_fhir-v2-task"},
+      "webhooks_events": {"status": "none_gated", "route": "No public webhooks or FHIR Subscription documented in portal.api.modmed.com", "doc_url": "https://portal.api.modmed.com/reference/authentication-1"},
+      "bulk_export": {"status": "fhir_rw", "route": "Live FHIR Group.$export & POST /Patient/$export verified in /metadata & portal.api.modmed.com", "doc_url": "https://portal.api.modmed.com/reference/post_patient-export"},
+      "embedded_ui_cds": {"status": "fhir_rw", "route": "SMART on FHIR v2 EHR Launch verified in smart-configuration", "doc_url": "https://portal.api.modmed.com/reference/authentication-2"}
     },
     "advancedmd": {
       "charge_posting": {"status": "prop_only", "route": "AdvancedMD Partner XML/REST Billing & Charge Entry API (partner-gated; no FHIR ChargeItem)", "doc_url": "https://www.advancedmd.com/integrations/marketplace/"},
