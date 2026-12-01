@@ -245,18 +245,18 @@
       "embedded_ui_cds": {"status": "none_gated", "route": "SMART EHR launch not advertised in probed /metadata; select Marketplace partners use embedded SSO", "doc_url": "https://www.advancedmd.com/integrations/marketplace/"}
     },
     "elation": {
-      "charge_posting": {"status": "prop_write", "route": "Elation REST API v2 POST /bills (superbill/CPT/ICD-10 charge posting) + generic R4 FHIR facade", "doc_url": "https://docs.elationhealth.com/"},
-      "claims_eligibility": {"status": "prop_write", "route": "Elation REST API v2 /insurances & /bills + FHIR Coverage", "doc_url": "https://docs.elationhealth.com/"},
-      "scheduling_write": {"status": "prop_write", "route": "Elation REST API v2 POST/PATCH /appointments & /appointment_types", "doc_url": "https://docs.elationhealth.com/"},
-      "clinical_notes_write": {"status": "prop_write", "route": "Elation REST API v2 POST /visit_notes, /non_visit_notes, /clinical_documents", "doc_url": "https://docs.elationhealth.com/"},
-      "patient_demographics_write": {"status": "prop_write", "route": "Elation REST API v2 POST/PATCH /patients", "doc_url": "https://docs.elationhealth.com/"},
-      "orders_labs_write": {"status": "prop_write", "route": "Elation REST API v2 /lab_orders & /reports", "doc_url": "https://docs.elationhealth.com/"},
-      "medications_erx": {"status": "prop_write", "route": "Elation REST API v2 /medications (read/write medication history; eRx via Surescripts UI)", "doc_url": "https://docs.elationhealth.com/"},
-      "clinical_chart_write": {"status": "prop_write", "route": "Elation REST API v2 POST /problems, /allergies, /vitals, /immunizations", "doc_url": "https://docs.elationhealth.com/"},
-      "messaging_inbox": {"status": "prop_write", "route": "Elation REST API v2 POST /message_threads & /letters", "doc_url": "https://docs.elationhealth.com/"},
-      "webhooks_events": {"status": "prop_only", "route": "Elation REST API v2 Webhooks / Event Subscriptions (patients, appointments, visit_notes, bills)", "doc_url": "https://docs.elationhealth.com/"},
-      "bulk_export": {"status": "fhir_rw", "route": "Certified §g(10) FHIR R4 Bulk Export (generic 143-resource R4 server advertised)", "doc_url": "https://docs.elationhealth.com/"},
-      "embedded_ui_cds": {"status": "fhir_rw", "route": "SMART on FHIR v2 EHR Launch verified in smart-configuration", "doc_url": "https://docs.elationhealth.com/"}
+      "charge_posting": {"status": "prop_write", "route": "Elation REST API v2 POST /bills (superbill/CPT/ICD-10 charge posting) + generic R4 FHIR facade", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "claims_eligibility": {"status": "prop_write", "route": "Elation REST API v2 /insurances & /bills + FHIR Coverage", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "scheduling_write": {"status": "prop_write", "route": "Elation REST API v2 POST/PATCH /appointments & /appointment_types", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "clinical_notes_write": {"status": "prop_write", "route": "Elation REST API v2 POST /visit_notes, /non_visit_notes, /clinical_documents", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "patient_demographics_write": {"status": "prop_write", "route": "Elation REST API v2 POST/PATCH /patients", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "orders_labs_write": {"status": "prop_write", "route": "Elation REST API v2 /lab_orders & /reports", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "medications_erx": {"status": "prop_write", "route": "Elation REST API v2 /medications (read/write medication history; eRx via Surescripts UI)", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "clinical_chart_write": {"status": "prop_write", "route": "Elation REST API v2 POST /problems, /allergies, /vitals, /immunizations", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "messaging_inbox": {"status": "prop_write", "route": "Elation REST API v2 POST /message_threads & /letters", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "webhooks_events": {"status": "prop_only", "route": "Elation REST API v2 Webhooks / Event Subscriptions (patients, appointments, visit_notes, bills)", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "bulk_export": {"status": "fhir_rw", "route": "Certified §g(10) FHIR R4 Bulk Export (generic 143-resource R4 server advertised)", "doc_url": "https://help.elationhealth.com/api-reference"},
+      "embedded_ui_cds": {"status": "fhir_rw", "route": "SMART on FHIR v2 EHR Launch verified in smart-configuration", "doc_url": "https://help.elationhealth.com/api-reference"}
     },
     "drchrono": {
       "charge_posting": {"status": "prop_write", "route": "DrChrono OAuth REST v4 POST /api/line_items & /api/billing_profiles (direct charge/CPT posting)", "doc_url": "https://app.drchrono.com/api-docs/"},
