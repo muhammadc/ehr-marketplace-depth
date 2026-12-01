@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T04:31:25Z",
+  "generated_at": "2026-12-01T13:18:57Z",
   "vendors": [
     {
       "vendor_id": "epic",
@@ -201,8 +201,8 @@
       "chpl_active_g10_modules": 5,
       "lantern_total_endpoints": 14,
       "lantern_http_200_pct": 100.0,
-      "live_fhir_resources_total": 9,
-      "live_fhir_write_resources": 0,
+      "live_fhir_resources_total": 32,
+      "live_fhir_write_resources": 30,
       "smart_ehr_launch": false
     },
     {
@@ -237,9 +237,9 @@
       "chpl_active_g10_modules": 0,
       "lantern_total_endpoints": 0,
       "lantern_http_200_pct": 0.0,
-      "live_fhir_resources_total": 0,
+      "live_fhir_resources_total": 22,
       "live_fhir_write_resources": 0,
-      "smart_ehr_launch": false
+      "smart_ehr_launch": true
     }
   ],
   "onc_historical_benchmark_sources": {

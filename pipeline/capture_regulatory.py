@@ -21,6 +21,11 @@ HDRS_JSON = {
     "Accept": "application/fhir+json, application/json",
 }
 
+# Preferred clinical/general-purpose FHIR R4 base URLs to probe BEFORE narrow Lantern directory endpoints
+PREFERRED_FHIR_BASES: dict[str, list[str]] = {
+    "netsmart": ["https://fhir.netsmartcloud.com/v4"],
+}
+
 # Known public FHIR R4 sandbox fallbacks if a vendor's Lantern production endpoint blocks unauthenticated /metadata
 SANDBOX_FHIR_FALLBACKS: dict[str, list[str]] = {
     "epic": ["https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4"],
@@ -39,10 +44,10 @@ SANDBOX_FHIR_FALLBACKS: dict[str, list[str]] = {
     "tebra": ["https://fhir.prd.cloud.tebra.com/fhir/r4"],
     "cgm": ["https://apigateway.emdscloud.com:7443/infor/CustomerApi/fhir/g10"],
     "trubridge": [],
-    "netsmart": [],
+    "netsmart": ["https://fhir.netsmartcloud.com/v4"],
     "pointclickcare": ["https://connect2.pointclickcare.com/fhir/R4/uscdi"],
     "matrixcare": [],
-    "wellsky": [],
+    "wellsky": ["https://wellsky.dynamicfhir.com/fhir/wellsky/basepractice/r4"],
 }
 
 
@@ -130,8 +135,11 @@ def capture_lantern_and_live_fhir(vendors: list[dict[str, Any]]) -> dict[str, An
                     pass
             list_sources = sorted({(r.get("list_source") or "").strip() for r in all_rows if r.get("list_source")})
 
-            # Pick candidate live FHIR R4 base URLs (prioritize Lantern live healthy endpoints, then sandbox)
+            # Pick candidate live FHIR R4 base URLs (prioritize preferred clinical bases, then Lantern healthy endpoints, then sandbox)
             candidates: list[str] = []
+            for pb in PREFERRED_FHIR_BASES.get(vid, []):
+                if pb.rstrip("/") not in candidates:
+                    candidates.append(pb.rstrip("/"))
             for r in all_rows:
                 if (
                     str(r.get("http_response", "")).strip() == "200"
@@ -142,7 +150,7 @@ def capture_lantern_and_live_fhir(vendors: list[dict[str, Any]]) -> dict[str, An
                     u = r["url"].strip().rstrip("/")
                     if u not in candidates:
                         candidates.append(u)
-                    if len(candidates) >= 5:
+                    if len(candidates) >= 6:
                         break
             for sb in SANDBOX_FHIR_FALLBACKS.get(vid, []):
                 if sb.rstrip("/") not in candidates:

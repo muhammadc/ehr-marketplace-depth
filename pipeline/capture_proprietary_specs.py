@@ -278,53 +278,99 @@ def capture_veradigm(client: httpx.Client) -> dict[str, Any]:
 
 
 def capture_elation(client: httpx.Client) -> dict[str, Any]:
-    url = "https://help.elationhealth.com/api-reference"
-    r = client.get(url)
+    yaml_url = "https://help.elationhealth.com/files/elation-api-full.yaml"
+    doc_portal = "https://help.elationhealth.com/api-reference"
+    r = client.get(yaml_url, timeout=30.0)
     r.raise_for_status()
-    meta = save_raw_artifact("proprietary_specs/elation", "api_reference.html", r.content, url, {"status": r.status_code})
+    meta = save_raw_artifact("proprietary_specs/elation", "elation_api_full.yaml", r.content, yaml_url, {"status": r.status_code})
 
-    # Extract resource action links like /appointments/create-appointment, /bills/create-bill, /visit_notes/create-visit-note
-    action_links = sorted(set(re.findall(r'/([a-z_]+)/((?:create|update|partially-update|delete|list|retrieve|search|sign|post|get)[a-z0-9\-_]*)', r.text, re.I)))
-    by_res: dict[str, dict[str, Any]] = {}
-    for res, action in action_links:
-        e = by_res.setdefault(res, {"methods": set(), "actions": []})
-        al = action.lower()
-        if al.startswith(("list", "retrieve", "search", "get")):
-            e["methods"].add("GET")
-        elif al.startswith(("create", "post", "sign")):
-            e["methods"].add("POST")
-        elif al.startswith("partially-update"):
-            e["methods"].add("PATCH")
-        elif al.startswith("update"):
-            e["methods"].add("PUT")
-        elif al.startswith("delete"):
-            e["methods"].add("DELETE")
-        if action not in e["actions"]:
-            e["actions"].append(action)
+    lines = r.text.splitlines()
+    try:
+        paths_idx = next(i for i, l in enumerate(lines) if l == "paths:")
+    except StopIteration:
+        paths_idx = 0
 
+    method_order = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    parsed_paths: dict[str, dict[str, Any]] = {}
+    cur_path: str | None = None
+    cur_method: str | None = None
+    in_tags = False
+
+    for line in lines[paths_idx + 1 :]:
+        if line and not line.startswith(" "):
+            break
+        m_path = re.match(r"^  (/[^:]+):\s*$", line)
+        if m_path:
+            cur_path = m_path.group(1).strip()
+            cur_method = None
+            in_tags = False
+            parsed_paths.setdefault(
+                cur_path,
+                {"methods": set(), "summaries": [], "category": "", "tag": ""},
+            )
+            continue
+        if not cur_path:
+            continue
+        m_meth = re.match(r"^    (get|post|put|patch|delete):\s*$", line, re.I)
+        if m_meth:
+            cur_method = m_meth.group(1).upper()
+            in_tags = False
+            parsed_paths[cur_path]["methods"].add(cur_method)
+            continue
+        if not cur_method:
+            continue
+        m_sum = re.match(r"^      summary:\s*(.+)$", line)
+        if m_sum:
+            s = m_sum.group(1).strip().strip("'\"")
+            if s and s not in parsed_paths[cur_path]["summaries"]:
+                parsed_paths[cur_path]["summaries"].append(s)
+            in_tags = False
+            continue
+        m_cat = re.match(r"^      x-el8-docs-category:\s*(.+)$", line)
+        if m_cat:
+            parsed_paths[cur_path]["category"] = m_cat.group(1).strip().strip("'\"")
+            in_tags = False
+            continue
+        if re.match(r"^      tags:\s*$", line):
+            in_tags = True
+            continue
+        if in_tags:
+            m_tag = re.match(r"^      -\s*(.+)$", line)
+            if m_tag:
+                if not parsed_paths[cur_path]["tag"]:
+                    parsed_paths[cur_path]["tag"] = m_tag.group(1).strip().strip("'\"")
+            else:
+                in_tags = False
+
+    total_ops = 0
     routes: list[dict[str, Any]] = []
-    for res in sorted(by_res.keys()):
-        e = by_res[res]
-        methods = sorted(e["methods"], key=lambda x: ["GET", "POST", "PUT", "PATCH", "DELETE"].index(x) if x in ["GET", "POST", "PUT", "PATCH", "DELETE"] else 9)
-        desc = ", ".join(e["actions"][:6])
+    for pth in sorted(parsed_paths.keys()):
+        info = parsed_paths[pth]
+        methods = sorted(info["methods"], key=lambda x: method_order.index(x) if x in method_order else 9)
+        total_ops += len(methods)
+        cat = info["category"] or info["tag"] or "Elation REST API v2"
+        # Clean display name from path or first summary
+        seg = pth.replace("/api/2.0/", "").strip("/")
+        name = info["tag"] or seg.replace("_", " ").replace("/", " / ").title()
+        desc = " · ".join(info["summaries"][:4]) if info["summaries"] else f"Elation REST v2 endpoint {pth}"
         routes.append({
-            "route": f"/api/2.0/{res}/",
-            "name": res.replace("_", " ").title(),
-            "protocol": "Elation REST API v2",
+            "route": pth,
+            "name": name,
+            "protocol": "Elation REST API v2 (OpenAPI)",
             "methods": methods,
-            "category": "Elation REST API v2",
+            "category": cat,
             "description": desc,
-            "workflows": _infer_workflow_tags(f"{res} {desc}"),
-            "doc_url": f"https://help.elationhealth.com/api-reference/{res}/",
+            "workflows": _infer_workflow_tags(f"{pth} {name} {cat} {desc}"),
+            "doc_url": doc_portal,
             "provenance": "official_public_spec",
         })
 
     return {
         "vendor_id": "elation",
         "spec_transparency": "open_public_spec",
-        "transparency_note": "Full public Elation REST API v2 documentation at help.elationhealth.com/api-reference covering CRUD endpoints for patients, appointments, visit notes, bills/charges, allergies, problems, medications, lab orders, letters, and webhooks.",
-        "primary_spec_url": url,
-        "source_url": url,
+        "transparency_note": f"Full public Elation REST API v2 OpenAPI YAML ({len(routes)} paths, {total_ops} HTTP operations) openly hosted at help.elationhealth.com/files/elation-api-full.yaml alongside certified FHIR R4, Webhooks, Elation MCP Server, and Hosted Database docs.",
+        "primary_spec_url": doc_portal,
+        "source_url": yaml_url,
         "sha256": meta["sha256"][:12],
         "fetched_at": meta["fetched_at"],
         "route_count": len(routes),
@@ -562,6 +608,254 @@ def capture_modmed(client: httpx.Client) -> dict[str, Any]:
     }
 
 
+def capture_netsmart(client: httpx.Client) -> dict[str, Any]:
+    docs_base = "https://careconnect.netsmartcloud.com/docs/"
+    meta_url = "https://fhir.netsmartcloud.com/v4/metadata"
+    r_meta = client.get(meta_url, headers={**HEADERS, "Accept": "application/fhir+json, application/json"})
+    r_meta.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/netsmart", "careconnect_general_r4_metadata.json", r_meta.content, meta_url, {"status": r_meta.status_code})
+    cs = r_meta.json()
+
+    # Also archive official CareConnect docs pages + Service Base URLs bundle
+    r_r4_doc = client.get("https://careconnect.netsmartcloud.com/docs/api/fhir/general/v1/r4/")
+    if r_r4_doc.status_code == 200:
+        save_raw_artifact("proprietary_specs/netsmart", "careconnect_general_r4.html", r_r4_doc.content, str(r_r4_doc.url), {"status": r_r4_doc.status_code})
+    r_ccd = client.get("https://careconnect.netsmartcloud.com/docs/api/ccd/")
+    if r_ccd.status_code == 200:
+        save_raw_artifact("proprietary_specs/netsmart", "careconnect_ccd.html", r_ccd.content, str(r_ccd.url), {"status": r_ccd.status_code})
+    r_img = client.get("https://careconnect.netsmartcloud.com/docs/api/patient-image/")
+    if r_img.status_code == 200:
+        save_raw_artifact("proprietary_specs/netsmart", "careconnect_patient_image.html", r_img.content, str(r_img.url), {"status": r_img.status_code})
+    r_brands = client.get("https://fhir.netsmartcloud.com/brand/brands.json", headers={**HEADERS, "Accept": "application/fhir+json, application/json"})
+    if r_brands.status_code == 200:
+        save_raw_artifact("proprietary_specs/netsmart", "service_base_urls_brands.json", r_brands.content, str(r_brands.url), {"status": r_brands.status_code})
+
+    routes: list[dict[str, Any]] = []
+    seen_routes: set[str] = set()
+    method_order = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    int_map = {"read": "GET", "vread": "GET", "search-type": "GET", "create": "POST", "update": "PUT", "patch": "PATCH", "delete": "DELETE"}
+
+    for rest_block in cs.get("rest") or []:
+        for res in rest_block.get("resource") or []:
+            rtype = res.get("type")
+            if not rtype:
+                continue
+            mset = {int_map[i["code"]] for i in (res.get("interaction") or []) if i.get("code") in int_map}
+            if not mset:
+                mset = {"GET"}
+            methods = sorted(mset, key=lambda x: method_order.index(x))
+            rp = f"/v4/{rtype}"
+            seen_routes.add(rp)
+            doc_link = f"https://careconnect.netsmartcloud.com/docs/api/fhir/general/v1/r4/resources/{rtype.lower()}/"
+            routes.append({
+                "route": rp,
+                "name": rtype,
+                "protocol": "Netsmart CareConnect General FHIR R4 (Live /metadata)",
+                "methods": methods,
+                "category": "CareConnect General FHIR R4",
+                "description": f"Live CareConnect General Purpose FHIR R4 {rtype} ({', '.join(methods)})",
+                "workflows": _infer_workflow_tags(rtype),
+                "doc_url": doc_link,
+                "provenance": "live_probed",
+            })
+
+    # Parse documented custom operations from CareConnect General R4 docs HTML
+    if r_r4_doc.status_code == 200:
+        op_slugs = sorted(set(re.findall(r"/docs/api/fhir/general/v1/r4/operations/([a-z0-9\-]+)/", r_r4_doc.text)))
+        for slug in op_slugs:
+            op_name = f"${slug}"
+            rp = f"/v4/{op_name}"
+            if rp in seen_routes:
+                continue
+            seen_routes.add(rp)
+            is_write = any(k in slug for k in ("create", "update", "merge", "unmerge", "assign", "process-message"))
+            routes.append({
+                "route": rp,
+                "name": slug.replace("-", " ").title(),
+                "protocol": "Netsmart CareConnect Custom Operation",
+                "methods": ["POST"] if is_write else ["GET", "POST"],
+                "category": "CareConnect Operations",
+                "description": f"CareConnect FHIR custom operation {op_name}",
+                "workflows": _infer_workflow_tags(slug.replace("-", " ")),
+                "doc_url": f"https://careconnect.netsmartcloud.com/docs/api/fhir/general/v1/r4/operations/{slug}/",
+                "provenance": "official_public_spec",
+            })
+
+    # Add CareConnect non-FHIR CCD & PatientImage APIs
+    if r_ccd.status_code == 200:
+        routes.append({
+            "route": "/ccd",
+            "name": "CCD Document Generation API",
+            "protocol": "Netsmart CareConnect CCD API",
+            "methods": ["POST"],
+            "category": "CareConnect Clinical Documents",
+            "description": "Generate and retrieve C-CDA / CCD clinical summary documents across myAvatar, myEvolv, and HomeCare",
+            "workflows": _infer_workflow_tags("ccd clinical document note"),
+            "doc_url": "https://careconnect.netsmartcloud.com/docs/api/ccd/",
+            "provenance": "official_public_spec",
+        })
+    if r_img.status_code == 200:
+        routes.append({
+            "route": "/v4/PatientImage/{id}",
+            "name": "PatientImage API",
+            "protocol": "Netsmart CareConnect REST",
+            "methods": ["GET"],
+            "category": "CareConnect Patient Media",
+            "description": "Retrieve patient photo/image binary via CareConnect PatientImage endpoint",
+            "workflows": _infer_workflow_tags("patient demographics image"),
+            "doc_url": "https://careconnect.netsmartcloud.com/docs/api/patient-image/",
+            "provenance": "official_public_spec",
+        })
+
+    return {
+        "vendor_id": "netsmart",
+        "spec_transparency": "open_public_spec",
+        "transparency_note": "Open public Netsmart CareConnect Developer Portal (careconnect.netsmartcloud.com/docs/) documenting the General Purpose FHIR R4 API (live /v4/metadata exposes 32 resources with 30 write-enabled including Appointment, Patient, DocumentReference, Composition, Coverage, MedicationRequest, ServiceRequest, and Task), 9 custom operations, CCD API, PatientImage API, and official Service Base URLs.",
+        "primary_spec_url": docs_base,
+        "source_url": meta_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_meditech(client: httpx.Client) -> dict[str, Any]:
+    start_url = "https://greenfield.meditech.com/start"
+    nav_url = "https://greenfield-prod-apis.meditech.com/v2/playground-nav/"
+    docs_url = "https://greenfield.meditech.com/explorer/topic/USCore-patient-health-data"
+
+    r_start = client.get(start_url)
+    r_start.raise_for_status()
+    tok = r_start.json().get("token", "")
+    r_nav = client.get(nav_url, headers={**HEADERS, "Authorization": f"Bearer {tok}", "Accept": "application/json"})
+    r_nav.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/meditech", "greenfield_playground_nav.json", r_nav.content, nav_url, {"status": r_nav.status_code})
+    nav = r_nav.json()
+
+    # Also archive the public HL7v2 outbound list
+    try:
+        r_hl7 = client.get("https://ehr.meditech.com/hl7-outbound-list-for-greenfield")
+        if r_hl7.status_code == 200:
+            save_raw_artifact("proprietary_specs/meditech", "hl7_outbound_list.html", r_hl7.content, str(r_hl7.url), {"status": r_hl7.status_code})
+    except Exception:
+        pass
+
+    # Deduplicate cleanly: keep all argoScheduling routes + latest US Core (prefer STU7 over STU6 over R4)
+    selected: dict[str, dict[str, Any]] = {}
+    version_priority = {"STU7": 3, "STU6": 2, "R4": 1}
+
+    for api in nav.get("apis") or []:
+        if not api.get("show", True):
+            continue
+        aid = api.get("id", "")
+        entries = api.get("published") or api.get("experimental") or []
+        if not entries:
+            continue
+        latest = entries[-1]
+        raw_path = (latest.get("path") or "").strip()
+        if not raw_path:
+            continue
+        scopes = latest.get("scopes") or []
+        label_list = latest.get("label") or []
+        label = label_list[0].get("data", "") if label_list and isinstance(label_list[0], dict) else aid
+        ver = latest.get("version", 1)
+
+        if aid.startswith("argoScheduling"):
+            key = f"sched::{raw_path}"
+            is_op = "{operation}" in raw_path
+            has_star = any("ArgoScheduling.*" in s for s in scopes)
+            methods = ["POST"] if is_op else (["GET", "POST"] if has_star and "Appointment" in raw_path else ["GET"])
+            selected[key] = {
+                "prio": 10,
+                "route": f"/{raw_path.lstrip('/')}",
+                "name": f"Argonaut Scheduling: {label}",
+                "protocol": "MEDITECH Greenfield Argonaut Scheduling",
+                "methods": methods,
+                "category": "Patient-Based Scheduling",
+                "description": f"Greenfield Expanse Scheduling endpoint ({', '.join(scopes[:3]) or 'Argonaut Scheduling'})",
+                "workflows": _infer_workflow_tags(f"appointment scheduling {raw_path} {label}"),
+                "doc_url": f"https://greenfield.meditech.com/explorer/api/{aid}/{ver}",
+                "provenance": "official_public_spec",
+            }
+        elif aid.startswith("uscore."):
+            parts = aid.split(".")
+            ver_tag = parts[1] if len(parts) > 1 else "R4"
+            prio = version_priority.get(ver_tag, 0)
+            # Normalize path across R4/STU6/STU7 to avoid 3x duplicates of same resource
+            norm_path = re.sub(r"^uscore/(?:R4|STU6|STU7)/", "uscore/R4/", raw_path)
+            key = f"uscore::{norm_path}"
+            if key in selected and selected[key]["prio"] > prio:
+                continue
+            has_write = any(s.endswith(".write") for s in scopes)
+            methods = ["GET", "POST", "PUT"] if has_write else ["GET"]
+            selected[key] = {
+                "prio": prio,
+                "route": f"/{raw_path.lstrip('/')}",
+                "name": f"US Core ({ver_tag}): {label}",
+                "protocol": f"MEDITECH Greenfield US Core {ver_tag}",
+                "methods": methods,
+                "category": "Greenfield US Core FHIR R4",
+                "description": f"Greenfield Workspace {ver_tag} endpoint" + (" (write scopes supported)" if has_write else " (read/search)"),
+                "workflows": _infer_workflow_tags(f"{raw_path} {label}"),
+                "doc_url": f"https://greenfield.meditech.com/explorer/api/{aid}/{ver}",
+                "provenance": "official_public_spec",
+            }
+
+    routes = [{k: v for k, v in item.items() if k != "prio"} for _, item in sorted(selected.items(), key=lambda kv: kv[1]["route"])]
+
+    return {
+        "vendor_id": "meditech",
+        "spec_transparency": "partial_public_spec",
+        "transparency_note": "MEDITECH Greenfield Workspace publicly documents US Core FHIR R4/STU6/STU7 endpoints (including write scopes for DocumentReference, Communication, Observation, QuestionnaireResponse, and Task) plus 12 Argonaut Patient-Based Scheduling routes; broader hospital Expanse write workflows rely on licensed per-hospital HL7v2 interfaces.",
+        "primary_spec_url": docs_url,
+        "source_url": nav_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_wellsky(client: httpx.Client) -> dict[str, Any]:
+    meta_url = "https://wellsky.dynamicfhir.com/fhir/wellsky/basepractice/r4/metadata"
+    doc_url = "https://wellsky.dynamicfhir.com/wellsky/basepractice/r4/Home/ApiDocumentation"
+    r = client.get(meta_url, headers={**HEADERS, "Accept": "application/fhir+json, application/json"})
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/wellsky", "dynamicfhir_r4_metadata.json", r.content, meta_url, {"status": r.status_code})
+    cs = r.json()
+
+    routes: list[dict[str, Any]] = []
+    for rest_block in cs.get("rest") or []:
+        for res in rest_block.get("resource") or []:
+            rtype = res.get("type")
+            if not rtype:
+                continue
+            routes.append({
+                "route": f"/fhir/wellsky/basepractice/r4/{rtype}",
+                "name": rtype,
+                "protocol": "WellSky DynamicFHIR R4 (Live /metadata)",
+                "methods": ["GET"],
+                "category": "WellSky SMART on FHIR R4",
+                "description": f"Live read-only WellSky DynamicFHIR R4 {rtype} endpoint (post-acute write/Connect APIs remain partner-gated)",
+                "workflows": _infer_workflow_tags(rtype),
+                "doc_url": doc_url,
+                "provenance": "live_probed",
+            })
+
+    return {
+        "vendor_id": "wellsky",
+        "spec_transparency": "partial_public_spec",
+        "transparency_note": "WellSky exposes a public read-only SMART on FHIR R4 server via DynamicFHIR (22 US Core R4 resources, 0 writes, SMART EHR Launch supported); post-acute write and Connect API integrations across Home Health, Hospice, Personal Care, and CarePort remain partner-gated.",
+        "primary_spec_url": doc_url,
+        "source_url": meta_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
 NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     "nextgen": {
         "spec_transparency": "nda_partner_gated",
@@ -585,38 +879,23 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     },
     "advancedmd": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "AdvancedMD XML/REST Billing & Scheduling API docs require Marketplace Partner enrollment; public FHIR R4 /metadata is read-only (24 read / 0 write).",
-        "primary_spec_url": "https://www.advancedmd.com/integrations/marketplace/",
-    },
-    "meditech": {
-        "spec_transparency": "nda_partner_gated",
-        "transparency_note": "Expanse FHIR Scheduling & hospital write workflows require Greenfield Workspace EULA approval or licensed per-hospital HL7v2 interfaces; public FHIR R4 /metadata is read-only (21 read / 0 write).",
-        "primary_spec_url": "https://home.meditech.com/en/d/restapiresources/pages/apidoc.htm",
-    },
-    "netsmart": {
-        "spec_transparency": "nda_partner_gated",
-        "transparency_note": "CareFabric proprietary APIs require Netsmart partner onboarding; public FHIR R4 /metadata exposes 9 read-only resources.",
-        "primary_spec_url": "https://developer.netsmartcloud.com/",
+        "transparency_note": "AdvancedMD Connect REST/XML-RPC Billing & Scheduling API docs require Marketplace Partner enrollment; public FHIR Portal (fhir.advancedmd.com/fhir/apis) exposes read-only US Core 6.1.0 Single & Bulk FHIR APIs (25 resources / 0 write).",
+        "primary_spec_url": "https://fhir.advancedmd.com/fhir/apis",
     },
     "trubridge": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "Hospital write workflows rely on licensed HL7v2 / strategic partnerships; Unify FHIR portal exposes a generic 145-resource R4 facade.",
-        "primary_spec_url": "https://unify-developer.chbase.com/",
+        "transparency_note": "Hospital write workflows rely on licensed HL7v2 / strategic partnerships; new TruBridge FHIR R4 Developer Portal (fhir-developer.plt.trubridge.com) documents read-only USCDI v3 patient access (live probed R4 facade exposes 145 resources).",
+        "primary_spec_url": "https://fhir-developer.plt.trubridge.com/",
     },
     "cgm": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "No public proprietary REST/OpenAPI specification for CGM APRIMA/eMDs; CHPL g(10) FHIR service base URL (port 7443) is unindexed in Lantern.",
-        "primary_spec_url": "https://www.cgm.com/usa_en/solutions/third-party-marketplace.html",
+        "transparency_note": "No open US proprietary REST/OpenAPI developer portal for CGM APRIMA/eMDs; CGM publishes a public FHIR API Documentation Guide PDF (19 US Core STU4 resources) on its APRIMA page while CHPL g(10) port-7443 endpoints remain unindexed in Lantern.",
+        "primary_spec_url": "https://www.cgm.com/usa_en/solutions/healthcare-practices/ehr/cgm-aprima.html",
     },
     "matrixcare": {
         "spec_transparency": "closed_post_acute",
-        "transparency_note": "Closed post-acute Certified Integrator Program with no public API docs, sandbox, or ONC §170.315(g)(10) endpoints.",
+        "transparency_note": "Closed post-acute Certified Integrator Program (MatrixCare Connections) with no public developer portal, API docs, sandbox, or active ONC §170.315(g)(10) endpoints.",
         "primary_spec_url": "https://www.matrixcare.com/integrations/",
-    },
-    "wellsky": {
-        "spec_transparency": "closed_post_acute",
-        "transparency_note": "Closed post-acute partner integration program with no public REST/FHIR API reference or ONC §170.315(g)(10) endpoints.",
-        "primary_spec_url": "https://wellsky.com/about-us/partners/",
     },
 }
 
@@ -633,8 +912,11 @@ def run_capture() -> None:
         ("modmed", capture_modmed),
         ("elation", capture_elation),
         ("drchrono", capture_drchrono),
+        ("netsmart", capture_netsmart),
+        ("meditech", capture_meditech),
         ("tebra", capture_tebra),
         ("pointclickcare", capture_pointclickcare),
+        ("wellsky", capture_wellsky),
     ]
 
     with httpx.Client(headers=HEADERS, follow_redirects=True, timeout=20.0) as client:

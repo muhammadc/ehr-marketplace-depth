@@ -10,8 +10,12 @@
       "portal_url": "https://showroom.epic.com/",
       "developer_portal_url": "https://open.epic.com/",
       "section_170_404_url": "https://open.epic.com/EpicSupport",
-      "lantern_developer_names": ["Epic Systems Corporation"],
-      "chpl_developer_names": ["Epic Systems Corporation"],
+      "lantern_developer_names": [
+        "Epic Systems Corporation"
+      ],
+      "chpl_developer_names": [
+        "Epic Systems Corporation"
+      ],
       "proprietary_api_docs_url": "https://fhir.epic.com/",
       "proprietary_api_summary": "Extensive FHIR R4 (read + selective write), SMART on FHIR (EHR & standalone launch), CDS Hooks, plus proprietary Interconnect/REST/SOAP private APIs via Vendor Services.",
       "sandbox_access": "Self-serve (open.epic)",
@@ -33,8 +37,12 @@
       "portal_url": "https://athenaconnect.athenahealth.com/marketplace/home",
       "developer_portal_url": "https://docs.athenahealth.com/api",
       "section_170_404_url": "https://www.athenahealth.com/sites/default/files/media_docs/ONC-Cert-Update-Clinicals-Additional-Costs-v24_editionless.pdf",
-      "lantern_developer_names": ["athenahealth, Inc."],
-      "chpl_developer_names": ["athenahealth, Inc."],
+      "lantern_developer_names": [
+        "athenahealth, Inc."
+      ],
+      "chpl_developer_names": [
+        "athenahealth, Inc."
+      ],
       "proprietary_api_docs_url": "https://docs.athenahealth.com/api/api-ref",
       "proprietary_api_summary": "800+ proprietary athenaOne REST endpoints (broad clinical, scheduling, billing, and RCM read/write) + FHIR R4 + SMART on FHIR + webhooks/subscriptions.",
       "sandbox_access": "Self-serve preview sandbox (athenaOne Developer Portal)",
@@ -56,8 +64,13 @@
       "portal_url": "https://marketplace.oracle.com/listings?productsGroup=HEALTHCARE&product=Oracle+Healthcare+Marketplace",
       "developer_portal_url": "https://www.oracle.com/health/developer/",
       "section_170_404_url": "https://www.oracle.com/health/developer/api/",
-      "lantern_developer_names": ["Oracle Health"],
-      "chpl_developer_names": ["Oracle Health", "Cerner Corporation"],
+      "lantern_developer_names": [
+        "Oracle Health"
+      ],
+      "chpl_developer_names": [
+        "Oracle Health",
+        "Cerner Corporation"
+      ],
       "proprietary_api_docs_url": "https://docs.oracle.com/en/industries/health/millennium-platform-apis/",
       "proprietary_api_summary": "Millennium Platform FHIR R4 APIs (broad clinical read + substantial write/create/update), SMART on FHIR v1/v2 (EHR & standalone), and CDS Hooks.",
       "sandbox_access": "Self-serve public sandbox (Oracle Health Code Console)",
@@ -79,10 +92,14 @@
       "portal_url": "https://ehr.meditech.com/meditech-alliance-members",
       "developer_portal_url": "https://ehr.meditech.com/ehr-solutions/greenfield-workspace",
       "section_170_404_url": "https://home.meditech.com/en/d/regulatoryresources/pages/certification.htm",
-      "lantern_developer_names": ["Medical Information Technology, Inc. (MEDITECH)"],
-      "chpl_developer_names": ["Medical Information Technology, Inc. (MEDITECH)"],
-      "proprietary_api_docs_url": "https://home.meditech.com/en/d/restapiresources/pages/apidoc.htm",
-      "proprietary_api_summary": "Greenfield Workspace exposes US Core FHIR R4 (primarily view-only patient access) + Expanse FHIR Scheduling APIs; most hospital write workflows rely on licensed HL7v2 interfaces per hospital.",
+      "lantern_developer_names": [
+        "Medical Information Technology, Inc. (MEDITECH)"
+      ],
+      "chpl_developer_names": [
+        "Medical Information Technology, Inc. (MEDITECH)"
+      ],
+      "proprietary_api_docs_url": "https://greenfield.meditech.com/explorer/topic/USCore-patient-health-data",
+      "proprietary_api_summary": "Greenfield Workspace publicly documents US Core FHIR R4/STU6/STU7 endpoints (including write scopes for DocumentReference, Communication, Observation, QuestionnaireResponse, and Task) plus Argonaut Patient-Based Scheduling APIs and HL7v2 outbound feeds; broader hospital write workflows rely on licensed HL7v2 interfaces per hospital.",
       "sandbox_access": "Application-gated Greenfield Workspace (requires EULA + callback URI approval)",
       "developer_membership_fee": "$0 Greenfield Workspace registration; MEDITECH Alliance & hospital HL7v2 interfaces commercially licensed",
       "marketplace_listing_fee": "Curated MEDITECH Alliance partner program (no self-serve public app store)",
@@ -102,8 +119,12 @@
       "portal_url": "https://marketplace.alterahealth.com/Search",
       "developer_portal_url": "https://developer.adp.ahcentral.com/Fhir/Introduction",
       "section_170_404_url": "https://www.alterahealth.com/legal/onc-reg-compliance/",
-      "lantern_developer_names": ["Altera Digital Health Inc."],
-      "chpl_developer_names": ["Altera Digital Health Inc."],
+      "lantern_developer_names": [
+        "Altera Digital Health Inc."
+      ],
+      "chpl_developer_names": [
+        "Altera Digital Health Inc."
+      ],
       "proprietary_api_docs_url": "https://developer.adp.ahcentral.com/Home/LearnMore",
       "proprietary_api_summary": "FHIR R4 APIs across Sunrise, TouchWorks, Paragon, and dbMotion (mostly read-only) plus proprietary Unity/TouchWorks/Sunrise SDK APIs under Altera Developer Program subscriptions.",
       "sandbox_access": "Free trial with click-through agreement (Altera Developer Portal)",
@@ -125,8 +146,12 @@
       "portal_url": "https://fhir.eclinicalworks.com/ecwopendev/active-products",
       "developer_portal_url": "https://fhir.eclinicalworks.com/",
       "section_170_404_url": "https://www.eclinicalworks.com/resources/certified-ehr-technology/",
-      "lantern_developer_names": ["eClinicalWorks, LLC"],
-      "chpl_developer_names": ["eClinicalWorks, LLC"],
+      "lantern_developer_names": [
+        "eClinicalWorks, LLC"
+      ],
+      "chpl_developer_names": [
+        "eClinicalWorks, LLC"
+      ],
       "proprietary_api_docs_url": "https://fhir.eclinicalworks.com/",
       "proprietary_api_summary": "Split FHIR R4 portals: fhir.eclinicalworks.com (provider/backend/bulk with public Active Products catalog) and connect4.healow.com (patient-facing). Write scopes & scheduling APIs require signed eCW partner contract.",
       "sandbox_access": "Self-serve patient FHIR; provider/system sandboxes issued per developer",
@@ -148,8 +173,12 @@
       "portal_url": "https://www.nextgen.com/solutions/marketplace",
       "developer_portal_url": "https://www.nextgen.com/developer-program",
       "section_170_404_url": "https://www.nextgen.com/api",
-      "lantern_developer_names": ["NextGen Healthcare"],
-      "chpl_developer_names": ["NextGen Healthcare"],
+      "lantern_developer_names": [
+        "NextGen Healthcare"
+      ],
+      "chpl_developer_names": [
+        "NextGen Healthcare"
+      ],
       "proprietary_api_docs_url": "https://www.nextgen.com/api",
       "proprietary_api_summary": "NextGen Enterprise proprietary REST APIs (read/write clinical, scheduling, PM/billing), FHIR R4 (NextGen Enterprise & NextGen Office), SMART on FHIR, plus Mirth Connect.",
       "sandbox_access": "Free API sandbox via NextGen Developer Program registration",
@@ -171,8 +200,14 @@
       "portal_url": "https://expo.veradigm.com/",
       "developer_portal_url": "https://developer.veradigm.com/",
       "section_170_404_url": "https://veradigm.com/legal/onc-reg-compliance/",
-      "lantern_developer_names": ["Veradigm, LLC", "Practice Fusion"],
-      "chpl_developer_names": ["Veradigm, LLC", "Practice Fusion"],
+      "lantern_developer_names": [
+        "Veradigm, LLC",
+        "Practice Fusion"
+      ],
+      "chpl_developer_names": [
+        "Veradigm, LLC",
+        "Practice Fusion"
+      ],
       "proprietary_api_docs_url": "https://developer.veradigm.com/content/fhir/ProcessOverview_index.html",
       "proprietary_api_summary": "Certified FHIR R4 API is explicitly read-only (no write-backs). Bidirectional clinical/PM write-back requires proprietary Unity API or Practice Fusion Proprietary API.",
       "sandbox_access": "Self-serve developer portal registration (sandbox included)",
@@ -194,8 +229,12 @@
       "portal_url": "https://devplatform.greenwayhealth.com/app-gallery",
       "developer_portal_url": "https://developers.greenwayhealth.com/developer-platform",
       "section_170_404_url": "https://www.greenwayhealth.com/about/awards-and-certifications",
-      "lantern_developer_names": ["Greenway Health, LLC"],
-      "chpl_developer_names": ["Greenway Health, LLC"],
+      "lantern_developer_names": [
+        "Greenway Health, LLC"
+      ],
+      "chpl_developer_names": [
+        "Greenway Health, LLC"
+      ],
       "proprietary_api_docs_url": "https://developers.greenwayhealth.com/developer-platform/docs/getting-started",
       "proprietary_api_summary": "Public FHIR R4 API (US Core 6.1, SMART App Launch 2.0, Bulk Export) is explicitly read-only with no dedicated public sandbox; write-back requires proprietary Intergy/GAPI commercial partnership.",
       "sandbox_access": "No dedicated public FHIR sandbox (on roadmap per Greenway Developer FAQ)",
@@ -217,8 +256,12 @@
       "portal_url": "https://modmed.my.site.com/synapsysmarketplace/s/",
       "developer_portal_url": "https://portal.api.modmed.com/reference/authentication-1",
       "section_170_404_url": "https://www.modmed.com/onc-certification/",
-      "lantern_developer_names": ["Modernizing Medicine Inc."],
-      "chpl_developer_names": ["Modernizing Medicine Inc."],
+      "lantern_developer_names": [
+        "Modernizing Medicine Inc."
+      ],
+      "chpl_developer_names": [
+        "Modernizing Medicine Inc."
+      ],
       "proprietary_api_docs_url": "https://portal.api.modmed.com/reference/authentication-1",
       "proprietary_api_summary": "Dual-track FHIR R4: public ONC-certified FHIR R4 (read/search/bulk only) vs. openly documented EMA / ModMedPM Commercial API (fhir/v2) supporting POST/PUT writes for ChargeItem, Appointment, Patient, Coverage, DocumentReference, Composition, Task, and clinical chart resources.",
       "sandbox_access": "Vendor-provisioned (requires partner application & approval)",
@@ -237,13 +280,17 @@
       "legal_name": "AdvancedMD",
       "primary_segment": "Independent & Multi-Specialty Ambulatory Practices, Behavioral",
       "marketplace_name": "AdvancedMD Partner Marketplace",
-      "portal_url": "https://www.advancedmd.com/integrations/marketplace/",
-      "developer_portal_url": "https://www.advancedmd.com/group-practice/developer-solutions/",
+      "portal_url": "https://www.advancedmd.com/partner-marketplace/",
+      "developer_portal_url": "https://fhir.advancedmd.com/fhir/apis",
       "section_170_404_url": "https://www.advancedmd.com/emr-ehr-software/meaningful-use/ehr-certification/",
-      "lantern_developer_names": ["AdvancedMD"],
-      "chpl_developer_names": ["AdvancedMD"],
+      "lantern_developer_names": [
+        "AdvancedMD"
+      ],
+      "chpl_developer_names": [
+        "AdvancedMD"
+      ],
       "proprietary_api_docs_url": "https://www.advancedmd.com/group-practice/developer-solutions/",
-      "proprietary_api_summary": "ONC-certified FHIR R4 read/patient APIs vs. partner-gated proprietary XML/REST APIs for scheduling, clinical notes, and billing restricted to approved Marketplace Partners.",
+      "proprietary_api_summary": "Public FHIR Portal (fhir.advancedmd.com/fhir/apis) exposes US Core 6.1.0 Single, Bulk, and Bulk JWKS read APIs vs. partner-gated Connect REST/XML-RPC APIs for scheduling, clinical notes, and billing restricted to approved Marketplace Partners.",
       "sandbox_access": "Partner-gated (requires Marketplace Partner application)",
       "developer_membership_fee": "Commercial Marketplace Partner agreement required for proprietary REST/XML APIs",
       "marketplace_listing_fee": "Curated Partner Marketplace agreement (terms not publicly disclosed)",
@@ -263,10 +310,14 @@
       "portal_url": "https://partners.elationhealth.com/",
       "developer_portal_url": "https://help.elationhealth.com/api-reference",
       "section_170_404_url": "https://www.elationhealth.com/drummond-certification",
-      "lantern_developer_names": ["Elation Health, Inc."],
-      "chpl_developer_names": ["Elation Health, Inc."],
+      "lantern_developer_names": [
+        "Elation Health, Inc."
+      ],
+      "chpl_developer_names": [
+        "Elation Health, Inc."
+      ],
       "proprietary_api_docs_url": "https://help.elationhealth.com/api-reference",
-      "proprietary_api_summary": "Modern API-first ambulatory EHR: 120+ OpenAPI-documented OAuth 2.0 REST v2 endpoints (broad clinical, notes, orders, scheduling, billing read/write + webhooks) alongside certified FHIR R4.",
+      "proprietary_api_summary": "Modern API-first ambulatory EHR: 207 OpenAPI-documented OAuth 2.0 REST v2 paths (422 HTTP operations covering clinical, notes, orders, scheduling, billing read/write + webhooks, Elation MCP Server, and Snowflake Hosted Database) alongside certified FHIR R4.",
       "sandbox_access": "Developer sandbox via Elation API registration (sandbox.elationemr.com)",
       "developer_membership_fee": "$0 certified FHIR R4; commercial partner API tiers for high-volume REST v2 write integrations",
       "marketplace_listing_fee": "Partner Hub (PartnerFleet) listing via Elation Partner Program",
@@ -286,8 +337,12 @@
       "portal_url": "https://partners.drchrono.com/",
       "developer_portal_url": "https://drchrono.com/api-docs/v4/documentation",
       "section_170_404_url": "https://www.drchrono.com/meaningful-use-ehr/",
-      "lantern_developer_names": ["drchrono Inc."],
-      "chpl_developer_names": ["drchrono Inc."],
+      "lantern_developer_names": [
+        "drchrono Inc."
+      ],
+      "chpl_developer_names": [
+        "drchrono Inc."
+      ],
       "proprietary_api_docs_url": "https://drchrono.com/api-docs/v4/documentation",
       "proprietary_api_summary": "Mature OAuth 2.0 REST v4 API with granular read/write scopes (patients, clinical, calendar, billing, labs, messages, tasks, webhooks) + certified FHIR R4.",
       "sandbox_access": "Self-serve API credentials inside DrChrono account (Account > API)",
@@ -307,13 +362,17 @@
       "primary_segment": "Independent & Small Private Practices (Kareo + PatientPop)",
       "marketplace_name": "Tebra Partner Marketplace",
       "portal_url": "https://www.tebra.com/partner-marketplace",
-      "developer_portal_url": "https://www.tebra.com/tebra-resources/macra-mips/",
+      "developer_portal_url": "https://fhir.prd.cloud.tebra.com/appsphere/portal/#/login",
       "section_170_404_url": "https://www.tebra.com/tebra-resources/macra-mips/",
-      "lantern_developer_names": ["Tebra Technologies, Inc."],
-      "chpl_developer_names": ["Tebra Technologies, Inc."],
-      "proprietary_api_docs_url": "https://www.tebra.com/tebra-resources/macra-mips/",
-      "proprietary_api_summary": "Certified FHIR R4 read APIs + legacy Kareo SOAP billing API; proprietary REST API access is partner-gated and historically limited for independent developers.",
-      "sandbox_access": "Partner-gated (no open self-serve REST write sandbox)",
+      "lantern_developer_names": [
+        "Tebra Technologies, Inc."
+      ],
+      "chpl_developer_names": [
+        "Tebra Technologies, Inc."
+      ],
+      "proprietary_api_docs_url": "https://helpme.tebra.com/Tebra_PM/12_API_and_Integration/01_Get_Started_with_Tebra_API_Integration/Tebra_API_Integration_User_Guide",
+      "proprietary_api_summary": "Certified FHIR R4 read APIs via Tebra appSphere (SmileCDR, updated May 2025 PDF guide) + live Kareo SOAP v2.1 WSDL (36 billing/charge/patient/appointment ops); modern Tebra REST write APIs remain partner-gated.",
+      "sandbox_access": "Tebra appSphere FHIR portal + partner-gated SOAP/REST access",
       "developer_membership_fee": "Commercial partner agreement required for non-FHIR integrations",
       "marketplace_listing_fee": "Curated Impartner PRM Partner Marketplace",
       "provider_api_fee_note": "Certified FHIR R4 disclosed at tebra.com/tebra-resources/macra-mips/ (§170.404).",
@@ -330,12 +389,16 @@
       "primary_segment": "Independent Ambulatory Practices (CGM eMDs, CGM APRIMA)",
       "marketplace_name": "CGM Third-Party Marketplace",
       "portal_url": "https://www.cgm.com/usa_en/solutions/third-party-marketplace.html",
-      "developer_portal_url": "https://www.cgm.com/usa_en/products/electronic-health-records/cgm-aprima.html",
-      "section_170_404_url": "https://www.cgm.com/usa_en/products/electronic-health-records/cgm-aprima.html",
-      "lantern_developer_names": ["CompuGroup Medical US"],
-      "chpl_developer_names": ["CompuGroup Medical US"],
-      "proprietary_api_docs_url": "https://www.cgm.com/usa_en/products/electronic-health-records/cgm-aprima.html",
-      "proprietary_api_summary": "ONC-certified FHIR R4 API across CGM APRIMA, APRIMA+, and eMDs; commercial partner integrations handled via bilateral partner agreements rather than self-serve APIs.",
+      "developer_portal_url": "https://www.cgm.com/usa_en/solutions/healthcare-practices/ehr/cgm-aprima.html",
+      "section_170_404_url": "https://www.cgm.com/usa_en/solutions/healthcare-practices/ehr/cgm-aprima.html",
+      "lantern_developer_names": [
+        "CompuGroup Medical US"
+      ],
+      "chpl_developer_names": [
+        "CompuGroup Medical US"
+      ],
+      "proprietary_api_docs_url": "https://www.cgm.com/usa_en/solutions/healthcare-practices/ehr/cgm-aprima.html",
+      "proprietary_api_summary": "ONC-certified FHIR R4 API documented via public CGM APRIMA FHIR API Documentation Guide PDF (19 US Core STU4 resources); no open US developer portal — commercial partner integrations handled via HL7v2 and bilateral partner agreements.",
       "sandbox_access": "Vendor-provisioned upon developer registration",
       "developer_membership_fee": "Certified FHIR disclosed per §170.404; commercial partner terms for marketplace solutions",
       "marketplace_listing_fee": "Curated CGM Third-Party Marketplace (preferred partner program)",
@@ -353,16 +416,20 @@
       "primary_segment": "Rural & Critical Access Hospitals (Evident / Thrive / CHBase)",
       "marketplace_name": "TruBridge Partners Directory",
       "portal_url": "https://trubridge.com/partners/",
-      "developer_portal_url": "https://unify-developer.chbase.com/?page=FHIRAPI",
-      "section_170_404_url": "https://www.trubridge.com/certifications/",
-      "lantern_developer_names": ["TruBridge, Inc."],
-      "chpl_developer_names": ["TruBridge, Inc."],
-      "proprietary_api_docs_url": "https://unify-developer.chbase.com/?page=FHIRAPI",
-      "proprietary_api_summary": "Certified FHIR R4 patient/population APIs via Unify/CHBase across 1,500+ rural hospital endpoints; no open public third-party app marketplace (curated strategic partners).",
-      "sandbox_access": "FHIR developer portal at unify-developer.chbase.com",
+      "developer_portal_url": "https://fhir-developer.plt.trubridge.com/",
+      "section_170_404_url": "https://trubridge.com/fhir-api/",
+      "lantern_developer_names": [
+        "TruBridge, Inc."
+      ],
+      "chpl_developer_names": [
+        "TruBridge, Inc."
+      ],
+      "proprietary_api_docs_url": "https://fhir-developer.plt.trubridge.com/",
+      "proprietary_api_summary": "Certified read-only USCDI v3 FHIR R4 APIs via TruBridge FHIR Developer Portal (fhir-developer.plt.trubridge.com) & Unify/CHBase across 1,500+ rural hospital endpoints; no open public third-party app marketplace (curated strategic partners).",
+      "sandbox_access": "FHIR developer portal at fhir-developer.plt.trubridge.com",
       "developer_membership_fee": "Certified FHIR APIs disclosed under §170.404; strategic integrations negotiated bilaterally",
       "marketplace_listing_fee": "No public self-serve app store; curated Partners page",
-      "provider_api_fee_note": "Certified API terms and RWT reports published at trubridge.com/certifications/ (§170.404).",
+      "provider_api_fee_note": "Certified API terms and RWT reports published at trubridge.com/fhir-api/ (§170.404).",
       "commercial_friction_level": "High",
       "published_benchmark": {
         "source": "TruBridge Partners Page (2026)",
@@ -376,13 +443,17 @@
       "primary_segment": "Behavioral Health, Human Services & Post-Acute Care (myAvatar, myEvolv, HomeCare)",
       "marketplace_name": "Netsmart Marketplace",
       "portal_url": "https://www.ntst.com/marketplace",
-      "developer_portal_url": "https://www.ntst.com/lp/certifications",
+      "developer_portal_url": "https://careconnect.netsmartcloud.com/docs/",
       "section_170_404_url": "https://www.ntst.com/lp/certifications",
-      "lantern_developer_names": ["Netsmart Technologies"],
-      "chpl_developer_names": ["Netsmart Technologies"],
-      "proprietary_api_docs_url": "https://www.ntst.com/lp/certifications",
-      "proprietary_api_summary": "CareFabric FHIR R4 certified APIs across myAvatar, myEvolv, and GEHRIMED plus CareFabric interoperability/QHIN and partner-gated proprietary APIs.",
-      "sandbox_access": "Partner-gated via Netsmart FHIR API Portal & Marketplace application",
+      "lantern_developer_names": [
+        "Netsmart Technologies"
+      ],
+      "chpl_developer_names": [
+        "Netsmart Technologies"
+      ],
+      "proprietary_api_docs_url": "https://careconnect.netsmartcloud.com/docs/api/fhir/",
+      "proprietary_api_summary": "Open CareConnect Developer Portal (careconnect.netsmartcloud.com/docs/) exposing General Purpose FHIR R4 API (live /v4/metadata: 32 resources, 30 write-enabled including Appointment, Patient, DocumentReference, Composition, Coverage, MedicationRequest, ServiceRequest, Task), 9 custom operations, CCD API, PatientImage API, and certified Provider/Payer FHIR APIs across myAvatar, myEvolv, and HomeCare.",
+      "sandbox_access": "Public CareConnect sandbox & documentation (careconnect.netsmartcloud.com/docs/getting-started/sandbox/)",
       "developer_membership_fee": "Partner application required for CareFabric / Marketplace integrations",
       "marketplace_listing_fee": "Commercial Marketplace partner agreement (not publicly disclosed)",
       "provider_api_fee_note": "Certified API pricing published per provider deployment on ntst.com/lp/certifications (§170.404).",
@@ -401,8 +472,12 @@
       "portal_url": "https://marketplace.pointclickcare.com/s/solutions",
       "developer_portal_url": "https://fhir.pointclickcare.com/",
       "section_170_404_url": "https://fhir.pointclickcare.com/",
-      "lantern_developer_names": ["PointClickCare Technologies Inc."],
-      "chpl_developer_names": ["PointClickCare Technologies Inc."],
+      "lantern_developer_names": [
+        "PointClickCare Technologies Inc."
+      ],
+      "chpl_developer_names": [
+        "PointClickCare Technologies Inc."
+      ],
       "proprietary_api_docs_url": "https://developer.pointclickcare.com/",
       "proprietary_api_summary": "Public USCDI Connector FHIR R4 API (read-only + CCD) vs. rich Partner REST API (GET/POST/PUT clinical, ADT, observations, orders, webhooks) gated to Marketplace Partners.",
       "sandbox_access": "Self-serve USCDI FHIR sandbox; Partner API sandbox requires Marketplace approval",
@@ -424,10 +499,14 @@
       "portal_url": "https://www.matrixcare.com/integrations/",
       "developer_portal_url": "https://www.matrixcare.com/partner-integrations/",
       "section_170_404_url": "https://www.matrixcare.com/partner-integrations/",
-      "lantern_developer_names": ["MatrixCare"],
-      "chpl_developer_names": ["MatrixCare"],
+      "lantern_developer_names": [
+        "MatrixCare"
+      ],
+      "chpl_developer_names": [
+        "MatrixCare"
+      ],
       "proprietary_api_docs_url": "https://www.matrixcare.com/partner-integrations/",
-      "proprietary_api_summary": "No public developer portal, public API docs, or active ONC CHPL §170.315(g)(10) certification (all 27 legacy CHPL listings retired). Integrations require Certified Integrator Program partner onboarding and per-facility authorization.",
+      "proprietary_api_summary": "No public developer portal, public API docs, or active ONC CHPL §170.315(g)(10) certification (all 27 legacy CHPL listings retired). Integrations require MatrixCare Connections / Certified Integrator Program partner onboarding and per-facility authorization.",
       "sandbox_access": "No public sandbox (partner-gated Certified Integrator Program)",
       "developer_membership_fee": "Undisclosed commercial Certified Integrator Program terms (exempt from §170.404)",
       "marketplace_listing_fee": "Partner Marketplace application & per-facility activation",
@@ -445,13 +524,18 @@
       "primary_segment": "Home Health, Hospice, Post-Acute & Care Coordination (CarePort)",
       "marketplace_name": "WellSky Partner Network",
       "portal_url": "https://wellsky.com/about-us/partners/",
-      "developer_portal_url": "https://wellsky.com/about-us/partners/",
-      "section_170_404_url": "https://wellsky.com/about-us/partners/",
-      "lantern_developer_names": ["WellSky"],
-      "chpl_developer_names": ["WellSky", "WellSky Corporation"],
-      "proprietary_api_docs_url": "https://wellsky.com/about-us/partners/",
-      "proprietary_api_summary": "No public self-serve developer portal or active ONC §170.315(g)(10) listing (post-acute segment exempt). Offers partner-gated APIs across WellSky Home Health, Hospice, Personal Care, and CarePort.",
-      "sandbox_access": "No public sandbox (partner-gated commercial onboarding)",
+      "developer_portal_url": "https://wellsky.dynamicfhir.com/wellsky/basepractice/r4/Home/ApiDocumentation",
+      "section_170_404_url": "https://wellsky.dynamicfhir.com/wellsky/basepractice/r4/Home/ApiDocumentation",
+      "lantern_developer_names": [
+        "WellSky"
+      ],
+      "chpl_developer_names": [
+        "WellSky",
+        "WellSky Corporation"
+      ],
+      "proprietary_api_docs_url": "https://wellsky.dynamicfhir.com/wellsky/basepractice/r4/Home/ApiDocumentation",
+      "proprietary_api_summary": "Exposes a public read-only SMART on FHIR R4 server via DynamicFHIR (live /metadata: 22 US Core R4 resources, 0 writes, SMART EHR Launch supported) alongside partner-gated Connect API & commercial integrations across WellSky Home Health, Hospice, Personal Care, and CarePort (exempt from mandatory ONC §170.315(g)(10)).",
+      "sandbox_access": "Public DynamicFHIR R4 documentation + partner-gated Connect API onboarding",
       "developer_membership_fee": "Undisclosed commercial partner agreement (exempt from §170.404)",
       "marketplace_listing_fee": "Curated WellSky Partner Network (no open third-party app store)",
       "provider_api_fee_note": "Not subject to ONC §170.404 disclosure; integration fees negotiated per agency/enterprise.",

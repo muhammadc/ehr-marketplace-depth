@@ -1763,7 +1763,7 @@
       if (vid === "__all__") {
         metaEl.innerHTML = `
           <div>
-            <strong>Global Search Across 9 Public-Spec EHRs</strong> &middot;
+            <strong>Global Search Across 12 Public-Spec EHRs</strong> &middot;
             Showing <span class="mono">${fmt(Math.min(filtered.length, 200))}</span> of <span class="mono">${fmt(filtered.length)}</span> matching routes
             (out of <span class="mono">${fmt(items.length)}</span> harvested specs)
           </div>
