@@ -135,8 +135,8 @@
       "provider_api_fee_note": "Certified FHIR APIs currently $0 to customers and developers via On-Demand Activation (30-day advance notice for any future fees).",
       "commercial_friction_level": "High",
       "published_benchmark": {
-        "source": "eClinicalWorks Partners Directory (2026)",
-        "reported_note": "No open third-party app store; public directory spans 16 partner categories dominated by clearinghouses, devices, and curated integrations."
+        "source": "eClinicalWorks OpenDev & Partners Directory (2026)",
+        "reported_note": "1,204 public OpenDev Active Products (FHIR R4, predominantly T1 read-only with 417 multi-customer duplicate tiles and 64 clinic/test registrations) plus 57 curated partners across 16 categories; proprietary write APIs and healow patient apps remain partner-gated."
       }
     },
     {
