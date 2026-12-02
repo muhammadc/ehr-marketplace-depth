@@ -156,10 +156,57 @@ async def verify_ui() -> None:
             await page.click("#about-close-btn")
             assert not await page.locator("#about-modal-backdrop").is_visible(), "About modal did not close"
 
+            # 8. Verify Robust Grid Controls: Non-CAPS headers, Frozen Sticky Headers, Synced Top Scrollbar, Compare 1–5 EHRs
+            await page.click("#tab-heatmap")
+            await page.wait_for_selector("#heatmap-table thead th.hm-vcol")
+            hdr_style = await page.evaluate("""() => {
+                const th = document.querySelector('#heatmap-table thead th.hm-vcol');
+                const cs = getComputedStyle(th);
+                return { textTransform: cs.textTransform, position: cs.position, top: cs.top };
+            }""")
+            assert hdr_style["textTransform"] != "uppercase", f"Headers should not be ALL CAPS: {hdr_style}"
+            assert hdr_style["position"] == "sticky" and hdr_style["top"] == "0px", f"Header not sticky at top: {hdr_style}"
+
+            # Test bidirectional top horizontal scrollbar sync
+            scroll_sync = await page.evaluate("""() => {
+                const wrap = document.querySelector("[data-grid-enhanced='heatmap']");
+                const top = wrap.parentElement.querySelector('.grid-top-scroller');
+                top.scrollLeft = 220;
+                top.dispatchEvent(new Event('scroll'));
+                return { topLeft: top.scrollLeft, wrapLeft: wrap.scrollLeft };
+            }""")
+            assert scroll_sync["wrapLeft"] > 0, f"Top horizontal scrollbar did not sync to table-wrap: {scroll_sync}"
+
+            # Test Amazon-style Compare 1–5 EHRs: pin 3 columns & toggle Compare Selected
+            await page.click("#heatmap-table .col-pin-btn[data-pin-vid='epic']")
+            await page.click("#heatmap-table .col-pin-btn[data-pin-vid='athenahealth']")
+            await page.click("#heatmap-table .col-pin-btn[data-pin-vid='modmed']")
+            await page.click("#heatmap-compare-bar [data-compare-toggle]")
+            await page.wait_for_timeout(150)
+            hm_cols = await page.locator("#heatmap-table thead th.hm-vcol").count()
+            assert hm_cols == 3, f"Expected 3 EHR columns in Compare Mode on Heatmap, got {hm_cols}"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_08_compare_mode.png"), full_page=False)
+
+            # Verify Compare Mode persists across Overlap (3x3), API Matrix (3 rows), and Workflow Matrix (3 cols)
+            await page.click("#tab-overlap")
+            ov_cmp_rows = await page.locator("#overlap-table tbody tr").count()
+            assert ov_cmp_rows == 3, f"Expected 3x3 Overlap sub-matrix in Compare Mode, got {ov_cmp_rows}"
+            await page.click("#tab-api-matrix")
+            api_cmp_rows = await page.locator("#api-matrix-tbody tr").count()
+            assert api_cmp_rows == 3, f"Expected 3 rows in API Matrix in Compare Mode, got {api_cmp_rows}"
+            await page.click("#tab-api-explorer")
+            wf_cmp_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
+            assert wf_cmp_cols == 3, f"Expected 3 columns in Workflow Matrix in Compare Mode, got {wf_cmp_cols}"
+
+            # Reset to Show All 20
+            await page.click("#wf-compare-bar [data-compare-reset]")
+            wf_all_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
+            assert wf_all_cols == 20, f"Expected 20 columns after Show All 20 reset, got {wf_all_cols}"
+
             await browser.close()
 
         assert not errors, f"Browser console/page errors detected: {errors}"
-        print("[UI-VERIFY] ALL 5 VIEWS + LIGHT/DARK CAVE BANNERS + DOMAIN TAGS + API ROUTE EXPLORER PASSED!")
+        print("[UI-VERIFY] ALL 5 VIEWS + LIGHT/DARK CAVE BANNERS + DOMAIN TAGS + API ROUTE EXPLORER + GRID CONTROLS PASSED!")
         print(f"[UI-VERIFY] Screenshots saved in {AUDITS_DIR}")
     finally:
         httpd.shutdown()

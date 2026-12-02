@@ -536,11 +536,11 @@ h3 {
 .data-table th {
   text-align: left;
   padding: 10px 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-secondary);
   background: var(--surface-subtle);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
@@ -857,10 +857,10 @@ html[data-theme="dark"] .dup-pill {
 }
 .heatmap-table th.hm-vcol {
   text-align: center;
-  min-width: 64px;
-  font-size: 10px;
+  min-width: 74px;
+  font-size: 11.5px;
   white-space: normal;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 .hm-cell {
   text-align: center;
@@ -938,12 +938,12 @@ html[data-theme="dark"] .dup-pill {
   text-align: center;
   padding: 7px 6px;
   font-size: 11.5px;
-  min-width: 54px;
+  min-width: 64px;
 }
 .overlap-table thead th {
-  font-size: 10px;
+  font-size: 11.5px;
   white-space: normal;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 .overlap-table th:first-child, .overlap-table td:first-child {
   position: sticky;
@@ -1727,6 +1727,385 @@ html[data-theme="dark"] .prov-official_public_spec {
   color: var(--ink-muted);
 }
 .emp-evidence strong { color: var(--ink-secondary); }
+
+/* =========================================================================
+   ROBUST GRID CONTROLS: 2D FROZEN HEADERS, TOP SCROLLBAR, COMPARE 1–5 EHRs
+   ========================================================================= */
+
+.grid-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Synchronized Top Horizontal Scrollbar + Pan & Freeze Controls */
+.grid-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.grid-top-bar + .table-wrap {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.grid-pan-btn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.grid-pan-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.grid-pan-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.grid-top-scroller {
+  flex: 1 1 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--bg);
+}
+.grid-top-scroller::-webkit-scrollbar {
+  height: 12px;
+}
+.grid-top-scroller::-webkit-scrollbar-track {
+  background: var(--bg);
+  border-radius: 8px;
+}
+.grid-top-scroller::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+.grid-top-scroller::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+.grid-top-scroller-spacer {
+  height: 1px;
+}
+
+.grid-top-scroll-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.grid-top-scroll-group.no-overflow {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.grid-freeze-btn {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.12s ease;
+}
+.grid-freeze-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.grid-freeze-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 2-Axis Frozen Header + First Column Viewport */
+.table-wrap.grid-scroll {
+  max-height: min(70vh, 660px);
+  overflow: auto;
+  position: relative;
+}
+.table-wrap.grid-scroll.is-full-height {
+  max-height: none;
+  overflow-y: visible;
+  overflow-x: auto;
+}
+
+.table-wrap.grid-scroll .data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-wrap.grid-scroll .data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--surface-subtle);
+  box-shadow: inset 0 -1px 0 var(--border-strong), 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.table-wrap.grid-scroll .data-table th:first-child,
+.table-wrap.grid-scroll .data-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  box-shadow: inset -1px 0 0 var(--border-strong);
+}
+.table-wrap.grid-scroll .data-table tbody td:first-child {
+  background: var(--surface);
+}
+.table-wrap.grid-scroll .data-table tbody tr:hover td:first-child {
+  background: var(--row-hover);
+}
+.table-wrap.grid-scroll .data-table tbody tr.selected-row td:first-child {
+  background: var(--accent-soft);
+}
+.table-wrap.grid-scroll .data-table thead th:first-child {
+  top: 0;
+  left: 0;
+  z-index: 7;
+  background: var(--surface-subtle);
+  box-shadow: inset -1px 0 0 var(--border-strong), inset 0 -1px 0 var(--border-strong), 2px 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* Amazon-Style Compare 1–5 EHRs Toolbar */
+.compare-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.compare-toolbar.is-active {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%);
+}
+
+.compare-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.compare-left,
+.compare-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.compare-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.compare-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.compare-chip button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.75;
+}
+.compare-chip button:hover {
+  opacity: 1;
+}
+
+.compare-add-select {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.compare-cta-btn {
+  height: 29px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+.compare-cta-btn:hover:not(:disabled):not(.active) {
+  background: var(--accent-soft);
+}
+.compare-cta-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+.compare-cta-btn.active:hover {
+  filter: brightness(1.07);
+}
+[data-theme="dark"] .compare-cta-btn.active {
+  color: #091014;
+}
+.compare-cta-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.compare-presets-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+/* Direct Column Header Pin Button (Click to Compare) */
+.col-hdr-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.col-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: all 0.12s ease;
+}
+.col-pin-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.col-pin-btn.pinned {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+[data-theme="dark"] .col-pin-btn.pinned {
+  color: #091014;
+}
+
+.data-table thead th.is-pinned-col {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* Roomier Columns When Comparing 1–5 EHRs Side by Side */
+.data-table.is-comparing th.hm-vcol,
+.data-table.is-comparing thead th:not(:first-child) {
+  min-width: 120px;
+  font-size: 12.5px;
+  padding: 10px 12px;
+}
+.data-table.is-comparing td.hm-cell,
+.data-table.is-comparing td.wf-cell,
+.data-table.is-comparing td.overlap-pair,
+.data-table.is-comparing td.overlap-diag {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+/* Row + Column Crosshair Hover on 2D Matrices */
+.data-table thead th.col-hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: inset 0 -2px 0 var(--accent), 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+}
+.data-table tbody tr.row-hover td:first-child {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 3px 0 0 var(--accent), inset -1px 0 0 var(--border-strong) !important;
+}
+
+/* API Matrix Row Pin Checkbox */
+.api-row-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.api-row-pin {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
 
 /* Responsive */
 @media (max-width: 1120px) {

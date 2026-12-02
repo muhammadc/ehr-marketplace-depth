@@ -135,7 +135,7 @@
 
       <div class="scorecard-layout">
         <div class="scorecard-table-pane">
-          <div class="table-wrap">
+          <div class="table-wrap grid-scroll" data-grid-enhanced="scorecard">
             <table class="data-table scorecard-table is-compact" id="scorecard-table">
               <thead>
                 <tr>
@@ -177,7 +177,9 @@
         </div>
       </div>
 
-      <div class="table-wrap">
+      <div class="compare-toolbar" data-compare-bar="heatmap" id="heatmap-compare-bar"></div>
+
+      <div class="table-wrap grid-scroll" data-grid-enhanced="heatmap">
         <table class="data-table heatmap-table" id="heatmap-table"></table>
       </div>
 
@@ -201,7 +203,8 @@
           <h3>Pairwise Ecosystem Overlap Matrix (Canonical Software Entities)</h3>
           <span class="hint-text">Diagonal = total unique software entities per EHR &middot; Off-diagonal = canonical apps listed on both EHRs &middot; Click any cell to filter below</span>
         </div>
-        <div class="table-wrap">
+        <div class="compare-toolbar" data-compare-bar="overlap" id="overlap-compare-bar"></div>
+        <div class="table-wrap grid-scroll" data-grid-enhanced="overlap">
           <table class="data-table overlap-table" id="overlap-table"></table>
         </div>
       </div>
@@ -242,7 +245,7 @@
           <button id="filter-reset" class="ghost-btn">Reset</button>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap grid-scroll" data-grid-enhanced="explorer">
           <table class="data-table explorer-table">
             <thead>
               <tr>
@@ -289,7 +292,9 @@
         </span>
       </div>
 
-      <div class="table-wrap">
+      <div class="compare-toolbar" data-compare-bar="api_matrix" id="api-compare-bar"></div>
+
+      <div class="table-wrap grid-scroll" data-grid-enhanced="api_matrix">
         <table class="data-table api-matrix-table" id="api-matrix-table">
           <thead>
             <tr>
@@ -398,7 +403,9 @@
           <span class="legend-item"><span class="wf-pill wf-none_gated">Gap / Gated</span> HL7v2-only, gated, or unsupported</span>
         </div>
 
-        <div class="table-wrap">
+        <div class="compare-toolbar" data-compare-bar="wf_matrix" id="wf-compare-bar"></div>
+
+        <div class="table-wrap grid-scroll" data-grid-enhanced="wf_matrix">
           <table class="data-table wf-matrix-table" id="wf-matrix-table"></table>
         </div>
         <div id="wf-cell-inspector" class="wf-inspector" hidden></div>
@@ -430,7 +437,7 @@
         </div>
 
         <div id="route-browser-meta" class="route-meta-bar"></div>
-        <div class="table-wrap">
+        <div class="table-wrap grid-scroll" data-grid-enhanced="route_browser">
           <table class="data-table route-browser-table">
             <thead id="route-browser-thead"></thead>
             <tbody id="route-browser-tbody"></tbody>

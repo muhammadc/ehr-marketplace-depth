@@ -36,7 +36,21 @@
       routeSearch: "",
       routeWriteOnly: false,
     },
+    compare: {
+      selected: [], // up to 5 vendor_ids
+      active: false, // true = side-by-side compare mode (hide unselected EHRs)
+      hideEmptyRows: false,
+      maxCols: 5,
+      notice: "",
+    },
   };
+
+  const COMPARE_PRESETS = [
+    { id: "acute", label: "Big 3 Acute", vendors: ["epic", "oracle_health", "meditech"] },
+    { id: "ambulatory", label: "Top 5 Ambulatory", vendors: ["athenahealth", "eclinicalworks", "veradigm", "nextgen", "modmed"] },
+    { id: "open_spec", label: "Open-Spec Top 5", vendors: ["epic", "athenahealth", "elation", "modmed", "drchrono"] },
+    { id: "post_acute", label: "Post-Acute & BH", vendors: ["pointclickcare", "netsmart", "matrixcare", "wellsky"] },
+  ];
 
   const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
   const esc = (s) =>
@@ -68,7 +82,320 @@
       .replace(" Digital Health", "")
       .replace(" Healthcare", "")
       .replace(" Health", "")
-      .replace("CompuGroup Medical US", "CGM US");
+      .replace("CompuGroup Medical (CGM)", "CGM")
+      .replace("CompuGroup Medical US", "CGM");
+
+  // ---------------- SHARED GRID CONTROLS: COMPARE 1–5 EHRs, TOP SCROLLBAR, CROSSHAIR ----------------
+  const gridRegistry = [];
+
+  function getVisibleVendors() {
+    if (!state.data) return [];
+    const all = state.data.vendors;
+    if (!state.compare.active || state.compare.selected.length === 0) return all;
+    const byId = {};
+    for (const v of all) byId[v.vendor_id] = v;
+    return state.compare.selected.map((id) => byId[id]).filter(Boolean);
+  }
+
+  function toggleCompareVendor(vid) {
+    const sel = state.compare.selected;
+    const idx = sel.indexOf(vid);
+    state.compare.notice = "";
+    if (idx >= 0) {
+      sel.splice(idx, 1);
+      if (sel.length === 0) state.compare.active = false;
+    } else {
+      if (sel.length >= state.compare.maxCols) {
+        state.compare.notice = `Max ${state.compare.maxCols} EHRs can be compared side by side. Unpin one to add another.`;
+        renderAllCompareToolbars();
+        return;
+      }
+      sel.push(vid);
+    }
+    refreshCompareViews();
+  }
+
+  function applyComparePreset(vendorIds) {
+    state.compare.selected = vendorIds.slice(0, state.compare.maxCols);
+    state.compare.active = true;
+    state.compare.notice = "";
+    refreshCompareViews();
+  }
+
+  function clearCompare() {
+    state.compare.selected = [];
+    state.compare.active = false;
+    state.compare.hideEmptyRows = false;
+    state.compare.notice = "";
+    refreshCompareViews();
+  }
+
+  function refreshCompareViews() {
+    if (!state.data) return;
+    renderAllCompareToolbars();
+    renderHeatmap();
+    renderOverlapMatrix();
+    renderApiMatrix();
+    renderWorkflowMatrix();
+    syncAllGridScrollbars();
+  }
+
+  function renderVendorColHeader(v, colIdx, extraClass = "") {
+    const isPinned = state.compare.selected.includes(v.vendor_id);
+    const cls = [extraClass, isPinned ? "is-pinned-col" : ""].filter(Boolean).join(" ");
+    return `<th class="${cls}" data-col-idx="${colIdx}" title="${esc(v.display_name)} — Click + Pin to compare side by side">
+      <div class="col-hdr-inner">
+        <button type="button" class="col-pin-btn${isPinned ? " pinned" : ""}" data-pin-vid="${esc(v.vendor_id)}" aria-pressed="${isPinned ? "true" : "false"}">${isPinned ? "&#10003; Pinned" : "+ Pin"}</button>
+        <span>${esc(shortVendorLabel(v.display_name))}</span>
+      </div>
+    </th>`;
+  }
+
+  function bindHeaderPinButtons(tbl) {
+    tbl.querySelectorAll(".col-pin-btn[data-pin-vid]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleCompareVendor(btn.dataset.pinVid);
+      });
+    });
+  }
+
+  function attachCrosshairHover(tbl) {
+    if (!tbl || tbl.dataset.crosshairBound === "1") return;
+    tbl.dataset.crosshairBound = "1";
+    let lastCol = null;
+    let lastRow = null;
+    const clear = () => {
+      if (lastCol) lastCol.classList.remove("col-hover");
+      if (lastRow) lastRow.classList.remove("row-hover");
+      lastCol = null;
+      lastRow = null;
+    };
+    tbl.addEventListener("mouseover", (e) => {
+      const td = e.target.closest("tbody td");
+      if (!td) return;
+      const tr = td.parentElement;
+      const idx = td.cellIndex;
+      if (lastRow && lastRow !== tr) lastRow.classList.remove("row-hover");
+      if (tr) {
+        tr.classList.add("row-hover");
+        lastRow = tr;
+      }
+      const th = tbl.querySelector(`thead th[data-col-idx="${idx}"]`);
+      if (lastCol && lastCol !== th) lastCol.classList.remove("col-hover");
+      if (th) {
+        th.classList.add("col-hover");
+        lastCol = th;
+      } else {
+        lastCol = null;
+      }
+    });
+    tbl.addEventListener("mouseleave", clear);
+  }
+
+  function renderAllCompareToolbars() {
+    if (!state.data) return;
+    const vmap = vendorNameMap();
+    const sel = state.compare.selected;
+    const active = state.compare.active && sel.length > 0;
+    const unselected = state.data.vendors.filter((v) => !sel.includes(v.vendor_id));
+
+    document.querySelectorAll("[data-compare-bar]").forEach((bar) => {
+      const mode = bar.dataset.compareBar;
+      bar.classList.toggle("is-active", active);
+      const chipsHtml = sel.length
+        ? sel
+            .map(
+              (id) =>
+                `<span class="compare-chip">${esc(shortVendorLabel(vmap[id] || id))}<button type="button" data-unpin-vid="${esc(id)}" aria-label="Remove ${esc(vmap[id] || id)}">&times;</button></span>`
+            )
+            .join("")
+        : `<span class="hint-text">Click <strong>+ Pin</strong> on 1&ndash;5 columns below, pick from the dropdown, or choose a preset</span>`;
+
+      const addOpts =
+        sel.length < state.compare.maxCols
+          ? `<select class="compare-add-select" aria-label="Add EHR to compare">
+               <option value="">+ Add EHR (${sel.length}/${state.compare.maxCols})...</option>
+               ${unselected.map((v) => `<option value="${esc(v.vendor_id)}">${esc(v.display_name)}</option>`).join("")}
+             </select>`
+          : "";
+
+      const hideEmptyHtml =
+        mode === "heatmap" && active
+          ? `<label class="checkbox-inline" style="font-size:12px;">
+               <input type="checkbox" class="compare-hide-empty"${state.compare.hideEmptyRows ? " checked" : ""} />
+               Hide empty rows
+             </label>`
+          : "";
+
+      bar.innerHTML = `
+        <div class="compare-row">
+          <div class="compare-left">
+            <span class="compare-label">Compare Side by Side:</span>
+            <div class="compare-chips">${chipsHtml}</div>
+            ${addOpts}
+          </div>
+          <div class="compare-right">
+            ${hideEmptyHtml}
+            <button type="button" class="compare-cta-btn${active ? " active" : ""}" data-compare-toggle ${sel.length === 0 ? "disabled" : ""}>
+              ${active ? `Comparing ${sel.length} of 20 EHRs` : `Compare Selected (${sel.length})`}
+            </button>
+            ${
+              sel.length > 0 || active
+                ? `<button type="button" class="ghost-btn" data-compare-reset style="height:29px;font-size:12px;">Show All 20</button>`
+                : ""
+            }
+          </div>
+        </div>
+        <div class="compare-presets-row">
+          <span class="hint-text">Quick Compare:</span>
+          ${COMPARE_PRESETS.map(
+            (p) => `<button type="button" class="preset-btn" data-compare-preset="${esc(p.id)}">${esc(p.label)}</button>`
+          ).join("")}
+          ${state.compare.notice ? `<span class="hint-text" style="color:var(--crimson);margin-left:auto;">${esc(state.compare.notice)}</span>` : ""}
+        </div>
+      `;
+
+      bar.querySelectorAll("[data-unpin-vid]").forEach((btn) => {
+        btn.addEventListener("click", () => toggleCompareVendor(btn.dataset.unpinVid));
+      });
+      const addSel = bar.querySelector(".compare-add-select");
+      if (addSel) {
+        addSel.addEventListener("change", (e) => {
+          if (e.target.value) toggleCompareVendor(e.target.value);
+        });
+      }
+      const toggleBtn = bar.querySelector("[data-compare-toggle]");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          if (state.compare.selected.length === 0) return;
+          state.compare.active = !state.compare.active;
+          state.compare.notice = "";
+          refreshCompareViews();
+        });
+      }
+      const resetBtn = bar.querySelector("[data-compare-reset]");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", clearCompare);
+      }
+      const hideCb = bar.querySelector(".compare-hide-empty");
+      if (hideCb) {
+        hideCb.addEventListener("change", (e) => {
+          state.compare.hideEmptyRows = e.target.checked;
+          renderHeatmap();
+          syncAllGridScrollbars();
+        });
+      }
+      bar.querySelectorAll("[data-compare-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = COMPARE_PRESETS.find((p) => p.id === btn.dataset.comparePreset);
+          if (preset) applyComparePreset(preset.vendors);
+        });
+      });
+    });
+  }
+
+  function enhanceGridWrap(wrap) {
+    if (!wrap || wrap.dataset.gridInit === "1") return;
+    wrap.dataset.gridInit = "1";
+
+    const shell = document.createElement("div");
+    shell.className = "grid-shell";
+    wrap.parentNode.insertBefore(shell, wrap);
+
+    const topBar = document.createElement("div");
+    topBar.className = "grid-top-bar";
+    topBar.innerHTML = `
+      <div class="grid-top-scroll-group">
+        <button type="button" class="grid-pan-btn" data-pan="-320" title="Scroll left" aria-label="Scroll table left">&#9664;</button>
+        <div class="grid-top-scroller" aria-label="Horizontal table scroll">
+          <div class="grid-top-scroller-spacer"></div>
+        </div>
+        <button type="button" class="grid-pan-btn" data-pan="320" title="Scroll right" aria-label="Scroll table right">&#9654;</button>
+      </div>
+      <button type="button" class="grid-freeze-btn active" title="Toggle frozen headers &amp; scroll viewport" aria-pressed="true">Freeze Headers</button>
+    `;
+
+    shell.appendChild(topBar);
+    shell.appendChild(wrap);
+
+    const scrollGroup = topBar.querySelector(".grid-top-scroll-group");
+    const topScroller = topBar.querySelector(".grid-top-scroller");
+    const spacer = topBar.querySelector(".grid-top-scroller-spacer");
+    const freezeBtn = topBar.querySelector(".grid-freeze-btn");
+    const panBtns = topBar.querySelectorAll(".grid-pan-btn");
+
+    let syncingFromTop = false;
+    let syncingFromWrap = false;
+
+    topScroller.addEventListener("scroll", () => {
+      if (syncingFromWrap) {
+        syncingFromWrap = false;
+        return;
+      }
+      syncingFromTop = true;
+      wrap.scrollLeft = topScroller.scrollLeft;
+    });
+
+    wrap.addEventListener("scroll", () => {
+      if (syncingFromTop) {
+        syncingFromTop = false;
+        return;
+      }
+      syncingFromWrap = true;
+      topScroller.scrollLeft = wrap.scrollLeft;
+    });
+
+    panBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.dataset.pan || 0);
+        wrap.scrollBy({ left: delta, behavior: "smooth" });
+      });
+    });
+
+    freezeBtn.addEventListener("click", () => {
+      const frozen = wrap.classList.toggle("is-full-height") === false;
+      freezeBtn.classList.toggle("active", frozen);
+      freezeBtn.setAttribute("aria-pressed", String(frozen));
+      freezeBtn.textContent = frozen ? "Freeze Headers" : "Headers Unfrozen";
+      sync();
+    });
+
+    function sync() {
+      const sw = wrap.scrollWidth;
+      const cw = wrap.clientWidth;
+      if (cw === 0) return;
+      spacer.style.width = `${sw}px`;
+      const hasOverflow = sw > cw + 2;
+      scrollGroup.classList.toggle("no-overflow", !hasOverflow);
+      panBtns.forEach((b) => {
+        b.disabled = !hasOverflow;
+      });
+      if (topScroller.scrollLeft !== wrap.scrollLeft) {
+        topScroller.scrollLeft = wrap.scrollLeft;
+      }
+    }
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(sync);
+      ro.observe(wrap);
+      const tbl = wrap.querySelector("table");
+      if (tbl) ro.observe(tbl);
+    }
+
+    gridRegistry.push({ wrap, sync });
+    sync();
+  }
+
+  function initAllGridEnhancements() {
+    document.querySelectorAll("[data-grid-enhanced]").forEach(enhanceGridWrap);
+  }
+
+  function syncAllGridScrollbars() {
+    requestAnimationFrame(() => {
+      for (const entry of gridRegistry) entry.sync();
+    });
+  }
 
   function renderDomainHtml(app) {
     if (!app || !app.dom) return '<span class="hint-text">—</span>';
@@ -428,7 +755,9 @@
   }
 
   function renderHeatmap() {
-    const vendors = state.data.vendors;
+    const allVendors = state.data.vendors;
+    const vendors = getVisibleVendors();
+    const isComparing = state.compare.active && state.compare.selected.length > 0;
     const metric = state.heatmapMetric;
     const hm = state.data.heatmap;
     const sel = state.heatmapSelection;
@@ -436,19 +765,21 @@
     let maxVal = 1;
     for (const cat of state.data.taxonomy) {
       if (cat.id === "services_consulting_other" && metric !== "raw") continue;
-      for (const v of vendors) {
+      for (const v of allVendors) {
         const val = ((hm[cat.id] || {})[v.vendor_id] || {})[metric] || 0;
         if (val > maxVal) maxVal = val;
       }
     }
 
     const headerCells = vendors
-      .map((v) => `<th class="hm-vcol" title="${esc(v.display_name)}">${esc(shortVendorLabel(v.display_name))}</th>`)
+      .map((v, idx) => renderVendorColHeader(v, idx + 1, "hm-vcol"))
       .join("");
 
     const dark = isDarkTheme();
     const rowsHtml = state.data.taxonomy
       .map((cat) => {
+        const rowSum = vendors.reduce((acc, v) => acc + (((hm[cat.id] || {})[v.vendor_id] || {})[metric] || 0), 0);
+        if (isComparing && state.compare.hideEmptyRows && rowSum === 0) return "";
         const rowCells = vendors
           .map((v) => {
             if (v.coverage.coverage_status === "gated_unavailable") {
@@ -477,7 +808,6 @@
             return `<td class="hm-cell${isSel ? " hm-selected" : ""}" data-vendor="${esc(v.vendor_id)}" data-cat="${esc(cat.id)}" style="background:${bg};color:${fg}" title="${esc(v.display_name)} · ${esc(cat.label)}: ${val} (${metricLabel(metric)}) — Click to inspect listings">${val}</td>`;
           })
           .join("");
-        const rowSum = vendors.reduce((acc, v) => acc + (((hm[cat.id] || {})[v.vendor_id] || {})[metric] || 0), 0);
         return `
           <tr>
             <td>
@@ -491,16 +821,20 @@
       .join("");
 
     const tbl = document.getElementById("heatmap-table");
+    tbl.classList.toggle("is-comparing", isComparing);
     tbl.innerHTML = `
       <thead>
         <tr>
-          <th>Standardized Functional Domain</th>
+          <th data-col-idx="0">Standardized Functional Domain</th>
           ${headerCells}
-          <th class="num">Cohort Total</th>
+          <th class="num" data-col-idx="${vendors.length + 1}">${isComparing ? "Selected Total" : "Cohort Total"}</th>
         </tr>
       </thead>
       <tbody>${rowsHtml}</tbody>
     `;
+
+    bindHeaderPinButtons(tbl);
+    attachCrosshairHover(tbl);
 
     tbl.querySelectorAll(".hm-cell[data-vendor]").forEach((cell) => {
       cell.addEventListener("click", () => {
@@ -518,6 +852,7 @@
     });
 
     renderHeatmapDrilldown();
+    syncAllGridScrollbars();
   }
 
   function renderHeatmapDrilldown() {
@@ -668,14 +1003,16 @@
 
   // ---------------- VIEW 3: OVERLAP & CANONICAL EXPLORER ----------------
   function renderOverlapMatrix() {
-    const vendors = state.data.vendors;
+    const allVendors = state.data.vendors;
+    const vendors = getVisibleVendors();
+    const isComparing = state.compare.active && state.compare.selected.length > 0;
     const mat = state.data.overlap_matrix;
     const dark = isDarkTheme();
     const osel = state.overlapSelection;
 
     let maxOff = 1;
-    for (const a of vendors) {
-      for (const b of vendors) {
+    for (const a of allVendors) {
+      for (const b of allVendors) {
         if (a.vendor_id !== b.vendor_id) {
           const val = ((mat[a.vendor_id] || {})[b.vendor_id]) || 0;
           if (val > maxOff) maxOff = val;
@@ -683,7 +1020,7 @@
       }
     }
 
-    const head = `<tr><th>EHR</th>${vendors.map((v) => `<th title="${esc(v.display_name)}">${esc(shortVendorLabel(v.display_name))}</th>`).join("")}</tr>`;
+    const head = `<tr><th data-col-idx="0">EHR</th>${vendors.map((v, idx) => renderVendorColHeader(v, idx + 1)).join("")}</tr>`;
     const body = vendors
       .map((a) => {
         const aGated = a.coverage.coverage_status === "gated_unavailable";
@@ -725,7 +1062,12 @@
       .join("");
 
     const tbl = document.getElementById("overlap-table");
+    tbl.classList.toggle("is-comparing", isComparing);
     tbl.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+
+    bindHeaderPinButtons(tbl);
+    attachCrosshairHover(tbl);
+    syncAllGridScrollbars();
 
     tbl.querySelectorAll("td[data-va][data-vb]").forEach((td) => {
       td.addEventListener("click", () => {
@@ -961,11 +1303,13 @@
   function renderApiMatrix() {
     const tbody = document.getElementById("api-matrix-tbody");
     const postAcuteExempt = new Set(["matrixcare", "wellsky"]);
-    tbody.innerHTML = state.data.vendors
+    const vendors = getVisibleVendors();
+    tbody.innerHTML = vendors
       .map((v) => {
         const a = v.api_capabilities;
         const t = v.commercial_terms;
         const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
+        const isPinned = state.compare.selected.includes(v.vendor_id);
         const uptime =
           a.lantern_total_endpoints > 0
             ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
@@ -982,8 +1326,13 @@
         return `
         <tr>
           <td>
-            <div class="vendor-cell-name">${esc(v.display_name)}</div>
-            <div class="vendor-cell-sub"><a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">Developer Portal &nearr;</a></div>
+            <div class="api-row-head">
+              <input type="checkbox" class="api-row-pin" data-pin-vid="${esc(v.vendor_id)}" title="Pin ${esc(v.display_name)} to Compare Side by Side"${isPinned ? " checked" : ""} />
+              <div>
+                <div class="vendor-cell-name">${esc(v.display_name)}</div>
+                <div class="vendor-cell-sub"><a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">Developer Portal &nearr;</a></div>
+              </div>
+            </div>
           </td>
           <td class="num">
             ${
@@ -1031,6 +1380,11 @@
         </tr>`;
       })
       .join("");
+
+    tbody.querySelectorAll(".api-row-pin[data-pin-vid]").forEach((cb) => {
+      cb.addEventListener("change", () => toggleCompareVendor(cb.dataset.pinVid));
+    });
+    syncAllGridScrollbars();
 
     const canaries = (state.data.audits.canary && state.data.audits.canary.results) || [];
     const multiCanaries = canaries.filter((c) => c.matched_ehrs.length >= 2);
@@ -1154,6 +1508,7 @@
     if (window.location.hash !== `#${viewId}`) {
       history.replaceState(null, "", `#${viewId}`);
     }
+    syncAllGridScrollbars();
   }
 
   function wireEvents() {
@@ -1208,6 +1563,7 @@
       colsToggle.addEventListener("click", () => {
         state.scorecardExpandedCols = !state.scorecardExpandedCols;
         renderScorecard();
+        syncAllGridScrollbars();
       });
     }
 
@@ -1605,11 +1961,12 @@
   function renderWorkflowMatrix() {
     const exp = state.data.api_explorer;
     if (!exp) return;
-    const vendors = state.data.vendors;
+    const vendors = getVisibleVendors();
+    const isComparing = state.compare.active && state.compare.selected.length > 0;
     const sel = state.apiExplorer.selectedWfCell;
 
-    const head = `<tr><th>Operational Workflow / Data Category</th>${vendors
-      .map((v) => `<th class="hm-vcol" title="${esc(v.display_name)}">${esc(shortVendorLabel(v.display_name))}</th>`)
+    const head = `<tr><th data-col-idx="0">Operational Workflow / Data Category</th>${vendors
+      .map((v, idx) => renderVendorColHeader(v, idx + 1, "hm-vcol"))
       .join("")}</tr>`;
 
     const body = exp.workflows
@@ -1633,7 +1990,11 @@
       .join("");
 
     const tbl = document.getElementById("wf-matrix-table");
+    tbl.classList.toggle("is-comparing", isComparing);
     tbl.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+
+    bindHeaderPinButtons(tbl);
+    attachCrosshairHover(tbl);
 
     tbl.querySelectorAll(".wf-cell").forEach((td) => {
       td.addEventListener("click", () => {
@@ -1644,6 +2005,7 @@
     });
 
     renderWfInspector();
+    syncAllGridScrollbars();
   }
 
   function renderWfInspector() {
@@ -1883,9 +2245,11 @@
         }
       }
       document.getElementById("loading-banner").hidden = true;
+      initAllGridEnhancements();
       renderHeader();
       populateExplorerSelects();
       populateApiExplorerSelects();
+      renderAllCompareToolbars();
       renderScorecard();
       renderHeatmap();
       renderOverlapMatrix();
