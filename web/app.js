@@ -305,74 +305,34 @@
 
     const topBar = document.createElement("div");
     topBar.className = "grid-top-bar";
-    topBar.innerHTML = `
-      <div class="grid-top-scroll-group">
-        <button type="button" class="grid-pan-btn" data-pan="-320" title="Scroll left" aria-label="Scroll table left">&#9664;</button>
-        <div class="grid-top-scroller" aria-label="Horizontal table scroll">
-          <div class="grid-top-scroller-spacer"></div>
-        </div>
-        <button type="button" class="grid-pan-btn" data-pan="320" title="Scroll right" aria-label="Scroll table right">&#9654;</button>
-      </div>
-      <button type="button" class="grid-freeze-btn active" title="Toggle frozen headers &amp; scroll viewport" aria-pressed="true">Freeze Headers</button>
-    `;
+    topBar.hidden = true;
+    topBar.innerHTML = `<input type="range" class="grid-top-slider" min="0" max="0" value="0" aria-label="Scroll table horizontally" />`;
 
     shell.appendChild(topBar);
     shell.appendChild(wrap);
 
-    const scrollGroup = topBar.querySelector(".grid-top-scroll-group");
-    const topScroller = topBar.querySelector(".grid-top-scroller");
-    const spacer = topBar.querySelector(".grid-top-scroller-spacer");
-    const freezeBtn = topBar.querySelector(".grid-freeze-btn");
-    const panBtns = topBar.querySelectorAll(".grid-pan-btn");
+    const slider = topBar.querySelector(".grid-top-slider");
 
-    let syncingFromTop = false;
-    let syncingFromWrap = false;
-
-    topScroller.addEventListener("scroll", () => {
-      if (syncingFromWrap) {
-        syncingFromWrap = false;
-        return;
-      }
-      syncingFromTop = true;
-      wrap.scrollLeft = topScroller.scrollLeft;
+    slider.addEventListener("input", () => {
+      wrap.scrollLeft = Number(slider.value);
     });
 
     wrap.addEventListener("scroll", () => {
-      if (syncingFromTop) {
-        syncingFromTop = false;
-        return;
+      if (Number(slider.value) !== Math.round(wrap.scrollLeft)) {
+        slider.value = String(Math.round(wrap.scrollLeft));
       }
-      syncingFromWrap = true;
-      topScroller.scrollLeft = wrap.scrollLeft;
-    });
-
-    panBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const delta = Number(btn.dataset.pan || 0);
-        wrap.scrollBy({ left: delta, behavior: "smooth" });
-      });
-    });
-
-    freezeBtn.addEventListener("click", () => {
-      const frozen = wrap.classList.toggle("is-full-height") === false;
-      freezeBtn.classList.toggle("active", frozen);
-      freezeBtn.setAttribute("aria-pressed", String(frozen));
-      freezeBtn.textContent = frozen ? "Freeze Headers" : "Headers Unfrozen";
-      sync();
     });
 
     function sync() {
       const sw = wrap.scrollWidth;
       const cw = wrap.clientWidth;
       if (cw === 0) return;
-      spacer.style.width = `${sw}px`;
-      const hasOverflow = sw > cw + 2;
-      scrollGroup.classList.toggle("no-overflow", !hasOverflow);
-      panBtns.forEach((b) => {
-        b.disabled = !hasOverflow;
-      });
-      if (topScroller.scrollLeft !== wrap.scrollLeft) {
-        topScroller.scrollLeft = wrap.scrollLeft;
+      const maxScroll = Math.max(0, sw - cw);
+      const hasOverflow = maxScroll > 2;
+      topBar.hidden = !hasOverflow;
+      if (hasOverflow) {
+        slider.max = String(Math.round(maxScroll));
+        slider.value = String(Math.round(wrap.scrollLeft));
       }
     }
 

@@ -167,15 +167,16 @@ async def verify_ui() -> None:
             assert hdr_style["textTransform"] != "uppercase", f"Headers should not be ALL CAPS: {hdr_style}"
             assert hdr_style["position"] == "sticky" and hdr_style["top"] == "0px", f"Header not sticky at top: {hdr_style}"
 
-            # Test bidirectional top horizontal scrollbar sync
+            # Test sleek top range slider sync + confirm no Freeze Headers button exists
+            assert await page.locator(".grid-freeze-btn").count() == 0, "Freeze Headers button should be removed"
             scroll_sync = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='heatmap']");
-                const top = wrap.parentElement.querySelector('.grid-top-scroller');
-                top.scrollLeft = 220;
-                top.dispatchEvent(new Event('scroll'));
-                return { topLeft: top.scrollLeft, wrapLeft: wrap.scrollLeft };
+                const slider = wrap.parentElement.querySelector('.grid-top-slider');
+                slider.value = '220';
+                slider.dispatchEvent(new Event('input'));
+                return { sliderVal: Number(slider.value), wrapLeft: wrap.scrollLeft };
             }""")
-            assert scroll_sync["wrapLeft"] > 0, f"Top horizontal scrollbar did not sync to table-wrap: {scroll_sync}"
+            assert scroll_sync["wrapLeft"] > 0, f"Top range slider did not sync to table-wrap: {scroll_sync}"
 
             # Test Amazon-style Compare 1–5 EHRs: pin 3 columns & toggle Compare Selected
             await page.click("#heatmap-table .col-pin-btn[data-pin-vid='epic']")
@@ -185,6 +186,12 @@ async def verify_ui() -> None:
             await page.wait_for_timeout(150)
             hm_cols = await page.locator("#heatmap-table thead th.hm-vcol").count()
             assert hm_cols == 3, f"Expected 3 EHR columns in Compare Mode on Heatmap, got {hm_cols}"
+            # Top slider bar should auto-hide when 3 columns fit cleanly without horizontal overflow
+            top_bar_hidden = await page.evaluate("""() => {
+                const wrap = document.querySelector("[data-grid-enhanced='heatmap']");
+                return wrap.parentElement.querySelector('.grid-top-bar').hidden;
+            }""")
+            assert top_bar_hidden, "Top slider bar should auto-hide when table fits horizontally"
             await page.screenshot(path=str(AUDITS_DIR / "ui_08_compare_mode.png"), full_page=False)
 
             # Verify Compare Mode persists across Overlap (3x3), API Matrix (3 rows), and Workflow Matrix (3 cols)
