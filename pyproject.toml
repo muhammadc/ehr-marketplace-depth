@@ -1,7 +1,8 @@
 [project]
 name = "ehr-marketplace-depth"
 version = "1.0.0"
-description = "Verifiable, primary-source comparison of US EHR API marketplace depth across a fixed 9-vendor cohort."
+description = "Verifiable, primary-source comparison of US EHR API marketplace depth across 25 US EHR ecosystems."
+license = { text = "CC-BY-4.0" }
 requires-python = ">=3.11"
 dependencies = [
     "beautifulsoup4>=4.12",
