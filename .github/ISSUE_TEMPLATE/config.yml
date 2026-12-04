@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Open Interactive Explorer (35 US EHRs)
+    url: https://muhammadc.github.io/ehr-marketplace-depth/
+    about: Browse the live dataset and click "Correct the Record" on any Vendor Dossier, App Listing, or API Workflow cell to auto-fill a correction report.

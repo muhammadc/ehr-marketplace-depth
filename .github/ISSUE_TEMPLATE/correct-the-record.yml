@@ -1,0 +1,78 @@
+name: Correct the Record
+description: Submit a factual correction, missing link, updated API/fee disclosure, or app listing fix for triage and review.
+title: "[Correction] "
+labels: ["correct-the-record", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep **EHR API Marketplace Spelunking** accurate and primary-source verified.
+        Submissions here are triaged against official vendor portals, CHPL/Lantern registries, and live API endpoints before updating the dataset.
+
+  - type: input
+    id: ehr
+    attributes:
+      label: Target EHR Vendor / Scope
+      description: Which EHR ecosystem does this correction apply to (or "General / Cohort-wide")?
+      placeholder: e.g., Elation Health, Epic, CareCloud, or General / Cohort-wide
+    validations:
+      required: true
+
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Correction Type
+      options:
+        - Incorrect / Outdated Information
+        - Missing or Broken Link
+        - Missing or Misclassified App Listing
+        - API / FHIR / Commercial Fee Update
+        - Suggest a New EHR / Other
+    validations:
+      required: true
+
+  - type: input
+    id: element
+    attributes:
+      label: Specific Element / Data Point
+      description: Which exact field, section, app listing, or API workflow cell is affected?
+      placeholder: e.g., Marketplace Portal URL, §170.404 Fees, App: Phreesia, Workflow: Epic × Webhooks
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_value
+    attributes:
+      label: Current Value on Record
+      description: Auto-populated snapshot of what the site currently shows (edit if needed).
+      placeholder: What the dashboard currently displays...
+
+  - type: textarea
+    id: proposed_update
+    attributes:
+      label: Proposed Correction / Update
+      description: What is inaccurate, missing, or outdated, and what should replace it?
+      placeholder: Describe the exact correction or addition...
+    validations:
+      required: true
+
+  - type: input
+    id: source_url
+    attributes:
+      label: Primary-Source Link / Evidence
+      description: Official vendor portal, developer documentation, CHPL listing, §170.404 fee page, or public announcement verifying this update.
+      placeholder: https://...
+
+  - type: input
+    id: reporter
+    attributes:
+      label: Your Role / Affiliation (Optional)
+      description: Helps with triage context (e.g., EHR vendor team, app developer, health system IT, researcher).
+      placeholder: Optional
+
+  - type: input
+    id: page_context
+    attributes:
+      label: Snapshot & Page Context
+      description: Auto-populated metadata from the explorer (dataset snapshot UTC and view).
+      placeholder: Optional

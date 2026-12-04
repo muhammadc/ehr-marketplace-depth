@@ -106,6 +106,7 @@ python3 -m http.server 8765 --directory web
 - `?theme=dark` or `?theme=light` — force dark or light cave theme
 - `?about=1` (add `&prompt=1` to expand the prompt history drawer) — open the `[about]` modal
 - `?methodology=1` — open the **Methodology & Provenance** modal (data collection, verifiability examples, citations, and stack)
+- `?correct=1` (or `?correct=<vendor_id>`, e.g., `?correct=elation`) — open the **Correct the Record** modal to submit a pre-filled `correct-the-record` GitHub triage issue
 
 ## License & Attribution
 

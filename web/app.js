@@ -625,11 +625,14 @@
         isGated
           ? ""
           : `<div class="side-section">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                <h4 style="margin:0;">Inflation &amp; Overcounting Audit</h4>
-                <span class="inflation-summary-pill mono">${inflPct > 0 ? `−${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
+              <div class="side-section-head">
+                <h4>Inflation &amp; Overcounting Audit</h4>
+                <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="counts_inflation" data-corr-type="Incorrect / Outdated Information" title="Suggest a correction for this vendor's app counts or inflation audit">Correct &#9998;</button>
               </div>
-              <p><strong>Headline → Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} → ${fmt(m.adjusted_live_apps)}</span></p>
+              <p style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <span><strong>Headline → Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} → ${fmt(m.adjusted_live_apps)}</span></span>
+                <span class="inflation-summary-pill mono">${inflPct > 0 ? `−${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
+              </p>
               ${
                 inflRows.length > 0
                   ? `<ul class="inflation-list">${inflRows.join("")}</ul>`
@@ -644,7 +647,10 @@
       }
 
       <div class="side-section">
-        <h4>Blind-Spot &amp; Gate Disclosures</h4>
+        <div class="side-section-head">
+          <h4>Blind-Spot &amp; Gate Disclosures</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="coverage_gates" data-corr-type="Incorrect / Outdated Information" title="Suggest an update to coverage status, gate notes, or benchmark">Correct &#9998;</button>
+        </div>
         <p>${coverageBadge(v.coverage.coverage_status)}</p>
         <p>${esc(v.coverage.gate_notes)}</p>
         <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (<em>${esc(v.commercial_terms.published_benchmark_source)}</em>)</p>
@@ -661,8 +667,16 @@
           <p><strong>&sect; 170.404 Disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API Terms &amp; Fees &nearr;</a></p>
           <p><strong>Live FHIR Probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
           <p><strong>URL Liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No Public URL ${fmt(m.liveness.no_url)}</p>
+          <p style="margin-top:8px;">
+            <button type="button" class="inline-flag-btn" style="padding-left:0;" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Spot a broken or missing link? Suggest link update &rarr;</button>
+          </p>
         </div>
       </details>
+
+      <div class="dossier-correct-bar">
+        <span class="dossier-correct-copy">Missing link, updated counts, or outdated note for <strong>${esc(v.display_name)}</strong>?</span>
+        <button type="button" class="ghost-btn" id="drawer-correct-btn" style="height:28px;font-size:11.5px;">Correct the Record &rarr;</button>
+      </div>
     `;
 
     const exploreBtn = document.getElementById("drawer-explore-btn");
@@ -685,6 +699,20 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
     }
+
+    const corrBtn = document.getElementById("drawer-correct-btn");
+    if (corrBtn) {
+      corrBtn.onclick = () => openCorrectionModal({ vendorId: v.vendor_id, element: "general_vendor" });
+    }
+    drawer.querySelectorAll("[data-corr-el]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openCorrectionModal({
+          vendorId: btn.dataset.corrVendor || v.vendor_id,
+          element: btn.dataset.corrEl || "general_vendor",
+          issueType: btn.dataset.corrType || "Incorrect / Outdated Information",
+        });
+      });
+    });
   }
 
   // ---------------- VIEW 2: UNIFIED CATEGORY HEATMAP + INLINE DRILL-DOWN ----------------
@@ -1474,7 +1502,36 @@
         </details>
       </div>`
       )
-      .join("");
+      .join("") +
+      `<div class="modal-correct-bar">
+         <span class="dossier-correct-copy">Spot a missing EHR, wrong depth tier, or broken link for <strong>${esc(app.name)}</strong>?</span>
+         <button type="button" id="app-modal-correct-btn" class="ghost-btn" style="height:28px;font-size:11.5px;">Correct this listing &rarr;</button>
+       </div>`;
+
+    const appCorrBtn = document.getElementById("app-modal-correct-btn");
+    if (appCorrBtn) {
+      appCorrBtn.onclick = () => {
+        document.getElementById("app-modal-backdrop").hidden = true;
+        const obsLines = app.obs
+          .slice(0, 8)
+          .map((o) => `  - ${vmap[o.v] || o.v}: "${o.n}" [${o.t}, ${o.liv}]${o.lu ? ` (${o.lu})` : ""}`)
+          .join("\n");
+        const snap =
+          `App: ${app.name}\n` +
+          `Domain: ${app.dom || "None"} (${app.ds || "marketplace"})\n` +
+          `Category: ${cmap[app.cat] || app.cat}\n` +
+          `EHRs (${app.ec}): ${app.ehrs.map((id) => vmap[id] || id).join(", ")}\n` +
+          `Max Depth Tier: ${app.tier}\n` +
+          `Observations:\n${obsLines}${app.obs.length > 8 ? `\n  ... (+${app.obs.length - 8} more)` : ""}`;
+        openCorrectionModal({
+          vendorId: app.ehrs.length === 1 ? app.ehrs[0] : "__general__",
+          element: "app_listing",
+          elementDetail: `${app.name}${app.dom ? ` (${app.dom})` : ""}`,
+          issueType: "Missing or Misclassified App Listing",
+          customSnapshot: snap,
+        });
+      };
+    }
 
     document.getElementById("app-modal-backdrop").hidden = false;
   }
@@ -1694,7 +1751,10 @@
       </div>
 
       <div class="side-section">
-        <h4>Commercial Terms (&sect; 170.404)</h4>
+        <div class="side-section-head">
+          <h4>Commercial Terms (&sect; 170.404)</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="commercial_terms" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated fees, sandbox access, or commercial friction">Correct &#9998;</button>
+        </div>
         <p><strong>Sandbox:</strong> ${esc(t.sandbox_access)}</p>
         <p><strong>Dev Fee:</strong> ${esc(t.developer_membership_fee)}</p>
         <p><strong>Listing:</strong> ${esc(t.marketplace_listing_fee)}</p>
@@ -1702,12 +1762,18 @@
       </div>
 
       <div class="side-section">
-        <h4>Proprietary &amp; Partner API Surface</h4>
+        <div class="side-section-head">
+          <h4>Proprietary &amp; Partner API Surface</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="proprietary_api" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated proprietary API docs or routes">Correct &#9998;</button>
+        </div>
         <p>${esc(v.proprietary_api_summary)}</p>
       </div>
 
       <div class="side-section">
-        <h4>Live FHIR R4 Write Resources (${fmt(writeRes.length)})</h4>
+        <div class="side-section-head">
+          <h4>Live FHIR R4 Write Resources (${fmt(writeRes.length)})</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="fhir_smart" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated FHIR R4 read/write or SMART launch capabilities">Correct &#9998;</button>
+        </div>
         ${
           writeTags
             ? `<div class="api-res-list" style="max-width:none;">${writeTags}${moreWrite}</div>`
@@ -1724,10 +1790,34 @@
           <p><strong>Probed FHIR Base URL:</strong> <span class="mono" style="word-break:break-all;">${esc(a.probed_fhir_base_url || "—")}</span></p>
         </div>
       </details>
+
+      <div class="dossier-correct-bar">
+        <span class="dossier-correct-copy">Outdated fees, FHIR endpoint, or API spec for <strong>${esc(v.display_name)}</strong>?</span>
+        <button type="button" class="ghost-btn" id="api-drawer-correct-btn" style="height:28px;font-size:11.5px;">Correct the Record &rarr;</button>
+      </div>
     `;
+
+    const apiCorrBtn = document.getElementById("api-drawer-correct-btn");
+    if (apiCorrBtn) {
+      apiCorrBtn.onclick = () =>
+        openCorrectionModal({
+          vendorId: v.vendor_id,
+          element: "commercial_terms",
+          issueType: "API / FHIR / Commercial Fee Update",
+        });
+    }
+    drawer.querySelectorAll("[data-corr-el]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openCorrectionModal({
+          vendorId: btn.dataset.corrVendor || v.vendor_id,
+          element: btn.dataset.corrEl || "commercial_terms",
+          issueType: btn.dataset.corrType || "API / FHIR / Commercial Fee Update",
+        });
+      });
+    });
   }
 
-  // ---------------- THEME & ABOUT MODAL ----------------
+  // ---------------- THEME, ABOUT, METHODOLOGY & CORRECT THE RECORD MODALS ----------------
   function syncThemeUi() {
     const dark = isDarkTheme();
     const icon = document.getElementById("theme-toggle-icon");
@@ -1769,6 +1859,214 @@
   function closeMethodologyModal() {
     const backdrop = document.getElementById("methodology-modal-backdrop");
     if (backdrop) backdrop.hidden = true;
+  }
+
+  const CORRECTION_REPO = "muhammadc/ehr-marketplace-depth";
+  const CORRECTION_ELEMENT_LABELS = {
+    general_vendor: "General Vendor Record / Overview",
+    portal_links: "Marketplace / Developer / §170.404 / FHIR Links",
+    coverage_gates: "Coverage Status, Blind-Spot & Gate Notes",
+    counts_inflation: "App Count, Deduplication & T0 Inflation Audit",
+    commercial_terms: "§170.404 Commercial Terms & Friction Level",
+    fhir_smart: "Live FHIR R4 Read/Write & SMART Capabilities",
+    proprietary_api: "Proprietary & Partner API Surface / Routes",
+    app_listing: "Specific App Listing / Depth Tier / Domain",
+    workflow_cell: "API Workflow Matrix Cell (35×12)",
+    new_ehr: "Suggest Adding a New EHR",
+    other: "Other / Methodology / UI Feedback",
+  };
+  let activeCustomCorrectionSnapshot = null;
+
+  function populateCorrectionVendorSelect() {
+    const sel = document.getElementById("corr-vendor");
+    if (!sel || !state.data) return;
+    const sorted = [...state.data.vendors].sort((a, b) => a.display_name.localeCompare(b.display_name));
+    sel.innerHTML =
+      `<option value="__general__">General / Cohort-wide (All 35 EHRs)</option>` +
+      sorted.map((v) => `<option value="${esc(v.vendor_id)}">${esc(v.display_name)} (${esc(v.primary_segment)})</option>`).join("");
+  }
+
+  function buildCurrentRecordSnapshot(vendorId, elementKey) {
+    if (activeCustomCorrectionSnapshot && (elementKey === "app_listing" || elementKey === "workflow_cell")) {
+      return activeCustomCorrectionSnapshot;
+    }
+    if (!state.data) return "Dataset loading...";
+    const v = state.data.vendors.find((x) => x.vendor_id === vendorId);
+    if (!v || vendorId === "__general__") {
+      const s = state.data.summary || {};
+      return (
+        `Cohort: ${s.vendor_count || 35} US EHRs · ${fmt(s.total_raw_observations)} raw observations\n` +
+        `Unique live SW apps: ${fmt(s.total_adjusted_live_apps)} · Verified API (T1–T3): ${fmt(s.total_verified_api_live_apps)}\n` +
+        `Canonical entities: ${fmt(s.total_canonical_entities)} · Primary-source routes: ${fmt(s.total_proprietary_spec_routes)}\n` +
+        `Snapshot UTC: ${state.data.generated_at || "—"}`
+      );
+    }
+    const m = v.metrics;
+    const a = v.api_capabilities;
+    const t = v.commercial_terms;
+    const cov = v.coverage;
+    if (elementKey === "portal_links") {
+      return (
+        `Marketplace URL: ${v.portal_url || "—"}\n` +
+        `Developer Portal: ${v.developer_portal_url || "—"}\n` +
+        `§170.404 Disclosure: ${v.section_170_404_url || "—"}\n` +
+        `Probed FHIR Base URL: ${a.probed_fhir_base_url || "—"}`
+      );
+    }
+    if (elementKey === "coverage_gates") {
+      return (
+        `Coverage Status: ${cov.coverage_status} (${cov.capture_method})\n` +
+        `Retrieved / Reported: ${cov.unique_retrieved_count} / ${cov.portal_reported_total}\n` +
+        `Gate Notes: ${cov.gate_notes || "—"}\n` +
+        `Benchmark: ${t.published_benchmark_note || "—"} (${t.published_benchmark_source || "—"})`
+      );
+    }
+    if (elementKey === "counts_inflation") {
+      return (
+        `Raw Tiles: ${fmt(m.raw_count)} → Unique Live SW: ${fmt(m.adjusted_live_apps)} → Verified API (T1–T3): ${fmt(m.verified_api_live_apps)}\n` +
+        `Tiers: T3=${m.tiers.T3}, T2=${m.tiers.T2}, T1=${m.tiers.T1}, U=${m.tiers.U}, T0=${m.tiers.T0}\n` +
+        `Duplicates: ${fmt(m.duplicate_tiles)} · Inflation: ${m.inflation_pct}% · Multi/Excl: ${m.multi_ehr_apps}/${m.exclusive_apps}`
+      );
+    }
+    if (elementKey === "commercial_terms") {
+      return (
+        `Commercial Friction: ${t.commercial_friction_level}\n` +
+        `Sandbox: ${t.sandbox_access}\n` +
+        `Dev Fee: ${t.developer_membership_fee}\n` +
+        `Listing Fee: ${t.marketplace_listing_fee}\n` +
+        `Provider Fee: ${t.provider_api_fee_note}`
+      );
+    }
+    if (elementKey === "fhir_smart") {
+      return (
+        `CHPL §g(10): ${a.chpl_active_g10_count} · Lantern Endpoints: ${a.lantern_total_endpoints}\n` +
+        `Live FHIR R4 Read / Write: ${a.fhir_read_resource_count} / ${a.fhir_write_resource_count} (total ${a.fhir_total_resources})\n` +
+        `SMART Launch: EHR=${a.smart_supports_ehr_launch ? "Yes" : "No"}, Standalone=${a.smart_supports_standalone_launch ? "Yes" : "No"}, v2=${a.smart_supports_v2 ? "Yes" : "No"}\n` +
+        `Probed Base URL: ${a.probed_fhir_base_url || "—"}`
+      );
+    }
+    if (elementKey === "proprietary_api") {
+      return (
+        `Proprietary API Docs: ${v.proprietary_api_docs_url || v.developer_portal_url || "—"}\n` +
+        `Summary: ${v.proprietary_api_summary || "—"}`
+      );
+    }
+    return (
+      `Vendor: ${v.display_name} (${v.primary_segment})\n` +
+      `Marketplace: ${v.marketplace_name} (${cov.coverage_status}) — ${v.portal_url || "—"}\n` +
+      `Counts: Raw ${fmt(m.raw_count)} · Unique Live ${fmt(m.adjusted_live_apps)} · Verified API ${fmt(m.verified_api_live_apps)}\n` +
+      `Friction: ${t.commercial_friction_level} · FHIR R/W: ${a.fhir_read_resource_count}/${a.fhir_write_resource_count}`
+    );
+  }
+
+  function refreshCorrectionSnapshot() {
+    const vid = document.getElementById("corr-vendor")?.value || "__general__";
+    const elKey = document.getElementById("corr-element")?.value || "general_vendor";
+    const pre = document.getElementById("corr-current-snapshot");
+    if (pre) pre.textContent = buildCurrentRecordSnapshot(vid, elKey);
+  }
+
+  function openCorrectionModal(opts = {}) {
+    const backdrop = document.getElementById("correction-modal-backdrop");
+    if (!backdrop) return;
+    populateCorrectionVendorSelect();
+    activeCustomCorrectionSnapshot = opts.customSnapshot || null;
+
+    const vidSel = document.getElementById("corr-vendor");
+    const typeSel = document.getElementById("corr-type");
+    const elSel = document.getElementById("corr-element");
+    const detailIn = document.getElementById("corr-element-detail");
+    const propTa = document.getElementById("corr-proposed");
+    const sourceIn = document.getElementById("corr-source-url");
+    const statusBox = document.getElementById("corr-status-msg");
+
+    if (vidSel) {
+      const targetVid = opts.vendorId && state.data?.vendors?.some((x) => x.vendor_id === opts.vendorId) ? opts.vendorId : "__general__";
+      vidSel.value = targetVid;
+    }
+    if (elSel) {
+      elSel.value = opts.element && CORRECTION_ELEMENT_LABELS[opts.element] ? opts.element : (opts.vendorId ? "general_vendor" : "other");
+    }
+    if (typeSel) {
+      typeSel.value = opts.issueType || (opts.element === "portal_links" ? "Missing or Broken Link" : "Incorrect / Outdated Information");
+    }
+    if (detailIn) detailIn.value = opts.elementDetail || "";
+    if (propTa) {
+      propTa.value = "";
+      propTa.classList.remove("is-invalid");
+    }
+    if (sourceIn) sourceIn.value = "";
+    if (statusBox) {
+      statusBox.hidden = true;
+      statusBox.classList.remove("is-warn");
+      statusBox.textContent = "";
+    }
+
+    refreshCorrectionSnapshot();
+    backdrop.hidden = false;
+    if (propTa) setTimeout(() => propTa.focus(), 40);
+  }
+
+  function closeCorrectionModal() {
+    const backdrop = document.getElementById("correction-modal-backdrop");
+    if (backdrop) backdrop.hidden = true;
+  }
+
+  function collectCorrectionPayload() {
+    const vid = document.getElementById("corr-vendor")?.value || "__general__";
+    const v = state.data?.vendors?.find((x) => x.vendor_id === vid);
+    const ehrName = v ? v.display_name : "General / Cohort-wide";
+    const elKey = document.getElementById("corr-element")?.value || "general_vendor";
+    const detail = (document.getElementById("corr-element-detail")?.value || "").trim();
+    const elBase = CORRECTION_ELEMENT_LABELS[elKey] || elKey;
+    const elementFull = detail ? `${elBase} — ${detail}` : elBase;
+    const issueType = document.getElementById("corr-type")?.value || "Incorrect / Outdated Information";
+    const currentValue = (document.getElementById("corr-current-snapshot")?.textContent || "").trim();
+    const proposedUpdate = (document.getElementById("corr-proposed")?.value || "").trim();
+    const sourceUrl = (document.getElementById("corr-source-url")?.value || "").trim();
+    const reporter = (document.getElementById("corr-reporter")?.value || "").trim();
+    const snapshotUtc = state.data?.generated_at || "unknown";
+    const pageContext = `View: #${state.activeView} · Snapshot UTC: ${snapshotUtc} · URL: ${window.location.href}`;
+    const title = `[Correction] ${ehrName}: ${detail || elBase}`;
+    return { ehrName, issueType, elementFull, currentValue, proposedUpdate, sourceUrl, reporter, pageContext, title };
+  }
+
+  function buildGitHubCorrectionIssueUrl(p) {
+    const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 3)}...` : s);
+    const params = new URLSearchParams({
+      template: "correct-the-record.yml",
+      labels: "correct-the-record,triage",
+      title: clip(p.title, 120),
+      ehr: p.ehrName,
+      issue_type: p.issueType,
+      element: clip(p.elementFull, 200),
+      current_value: clip(p.currentValue, 1200),
+      proposed_update: clip(p.proposedUpdate, 2400),
+      source_url: clip(p.sourceUrl, 400),
+      reporter: clip(p.reporter, 160),
+      page_context: clip(p.pageContext, 300),
+    });
+    return `https://github.com/${CORRECTION_REPO}/issues/new?${params.toString()}`;
+  }
+
+  function buildMarkdownCorrectionReport(p) {
+    return [
+      `### ${p.title}`,
+      `- **Target EHR / Scope:** ${p.ehrName}`,
+      `- **Correction Type:** ${p.issueType}`,
+      `- **Specific Element:** ${p.elementFull}`,
+      `- **Primary-Source Link:** ${p.sourceUrl || "_Not provided_"}`,
+      `- **Reporter / Role:** ${p.reporter || "_Anonymous_"}`,
+      `- **Context:** ${p.pageContext}`,
+      "",
+      "**Current Value on Record:**",
+      "```text",
+      p.currentValue || "(none)",
+      "```",
+      "",
+      "**Proposed Correction / Update:**",
+      p.proposedUpdate || "_Describe update here_",
+    ].join("\n");
   }
 
   // ---------------- NAVIGATION & EVENTS ----------------
@@ -1835,6 +2133,82 @@
     if (methBackdrop) {
       methBackdrop.addEventListener("click", (e) => {
         if (e.target === methBackdrop) closeMethodologyModal();
+      });
+    }
+
+    const corrFooterTrigger = document.getElementById("correct-record-footer-btn");
+    const corrClose = document.getElementById("correction-close-btn");
+    const corrBackdrop = document.getElementById("correction-modal-backdrop");
+    const corrVendorSel = document.getElementById("corr-vendor");
+    const corrElementSel = document.getElementById("corr-element");
+    const corrForm = document.getElementById("correction-form");
+    const corrCopyBtn = document.getElementById("corr-copy-md-btn");
+    const corrProposedTa = document.getElementById("corr-proposed");
+
+    if (corrFooterTrigger) {
+      corrFooterTrigger.addEventListener("click", () => openCorrectionModal({}));
+    }
+    if (corrClose) corrClose.addEventListener("click", closeCorrectionModal);
+    if (corrBackdrop) {
+      corrBackdrop.addEventListener("click", (e) => {
+        if (e.target === corrBackdrop) closeCorrectionModal();
+      });
+    }
+    if (corrVendorSel) {
+      corrVendorSel.addEventListener("change", () => {
+        activeCustomCorrectionSnapshot = null;
+        refreshCorrectionSnapshot();
+      });
+    }
+    if (corrElementSel) {
+      corrElementSel.addEventListener("change", () => {
+        if (corrElementSel.value !== "app_listing" && corrElementSel.value !== "workflow_cell") {
+          activeCustomCorrectionSnapshot = null;
+        }
+        refreshCorrectionSnapshot();
+      });
+    }
+    if (corrProposedTa) {
+      corrProposedTa.addEventListener("input", () => corrProposedTa.classList.remove("is-invalid"));
+    }
+    if (corrForm) {
+      corrForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const payload = collectCorrectionPayload();
+        const statusBox = document.getElementById("corr-status-msg");
+        if (!payload.proposedUpdate) {
+          if (corrProposedTa) {
+            corrProposedTa.classList.add("is-invalid");
+            corrProposedTa.focus();
+          }
+          if (statusBox) {
+            statusBox.hidden = false;
+            statusBox.classList.add("is-warn");
+            statusBox.textContent = "Please describe what should be updated or corrected before opening the GitHub triage issue.";
+          }
+          return;
+        }
+        const issueUrl = buildGitHubCorrectionIssueUrl(payload);
+        corrForm.dataset.lastIssueUrl = issueUrl;
+        window.open(issueUrl, "_blank", "noopener,noreferrer");
+        if (statusBox) {
+          statusBox.hidden = false;
+          statusBox.classList.remove("is-warn");
+          statusBox.innerHTML = `Opened pre-filled GitHub Issue for triage &mdash; click <strong>Create</strong> on GitHub to publish. <a href="${esc(issueUrl)}" target="_blank" rel="noopener noreferrer">Open link again &nearr;</a>`;
+        }
+      });
+    }
+    if (corrCopyBtn) {
+      corrCopyBtn.addEventListener("click", async () => {
+        const md = buildMarkdownCorrectionReport(collectCorrectionPayload());
+        try {
+          await navigator.clipboard.writeText(md);
+          corrCopyBtn.textContent = "Copied Markdown!";
+          setTimeout(() => (corrCopyBtn.textContent = "Copy Markdown Report"), 1800);
+        } catch (err) {
+          corrCopyBtn.textContent = "Copy failed";
+          setTimeout(() => (corrCopyBtn.textContent = "Copy Markdown Report"), 1800);
+        }
       });
     }
 
@@ -1981,6 +2355,7 @@
         backdrop.hidden = true;
         closeAboutModal();
         closeMethodologyModal();
+        closeCorrectionModal();
       }
     });
 
@@ -2412,6 +2787,7 @@
         </div>
         <div class="controls-inline">
           <a href="${esc(c.doc_url)}" target="_blank" rel="noopener" class="ghost-btn" style="height:28px;display:inline-flex;align-items:center;">Official API Docs &nearr;</a>
+          <button type="button" id="wf-insp-correct" class="ghost-btn" style="height:28px;">Correct this cell &#9998;</button>
           <button type="button" id="wf-insp-close" class="ghost-btn" style="height:28px;">Close &times;</button>
         </div>
       </div>
@@ -2433,6 +2809,22 @@
         <span><strong>Empirical Marketplace Evidence:</strong> <span class="mono">${fmt(c.mkt_app_evidence_count)}</span> live apps in ${esc(c.mkt_app_evidence_category || "this domain")}</span>
       </div>
     `;
+    document.getElementById("wf-insp-correct").onclick = () => {
+      const vName = vmap[sel.vendorId] || sel.vendorId;
+      const snap =
+        `Workflow Cell: ${vName} × ${wf.label}\n` +
+        `Status: ${c.status} (${c.spec_provenance})\n` +
+        `Route / Mechanism: ${c.route}\n` +
+        `Doc URL: ${c.doc_url || "—"}\n` +
+        `Live FHIR Read: ${c.fhir_read.length ? c.fhir_read.join(", ") : "None"} · Write: ${c.fhir_write.length ? c.fhir_write.join(", ") : "None"}`;
+      openCorrectionModal({
+        vendorId: sel.vendorId,
+        element: "workflow_cell",
+        elementDetail: `${vName} × ${wf.label}`,
+        issueType: "API / FHIR / Commercial Fee Update",
+        customSnapshot: snap,
+      });
+    };
     document.getElementById("wf-insp-close").onclick = () => {
       state.apiExplorer.selectedWfCell = null;
       renderWorkflowMatrix();
@@ -2824,6 +3216,7 @@
       renderFieldFindings();
       populateExplorerSelects();
       populateApiExplorerSelects();
+      populateCorrectionVendorSelect();
       renderAllCompareToolbars();
       renderScorecard();
       renderHeatmap();
@@ -2845,6 +3238,9 @@
         openAboutModal(params.get("prompt") === "1");
       } else if (params.get("methodology") === "1") {
         openMethodologyModal();
+      } else if (params.get("correct")) {
+        const cv = params.get("correct");
+        openCorrectionModal(cv === "1" ? {} : { vendorId: cv, element: "general_vendor" });
       }
     } catch (err) {
       document.getElementById("loading-banner").textContent = `Failed to load verified dataset: ${err.message}`;

@@ -290,6 +290,35 @@ async def verify_ui() -> None:
             await page.click("#methodology-close-btn")
             assert not await page.locator("#methodology-modal-backdrop").is_visible(), "Methodology modal did not close"
 
+            # 9b. Verify "Correct the Record" flow (Footer, Vendor Survey Dossier, Element-level trigger & GitHub Issue URL)
+            await page.click("#correct-record-footer-btn")
+            await page.wait_for_selector("#correction-modal-backdrop:not([hidden])")
+            assert await page.locator("#corr-vendor").input_value() == "__general__", "Footer trigger should default to General/Cohort-wide"
+            await page.click("#correction-close-btn")
+            assert not await page.locator("#correction-modal-backdrop").is_visible(), "Correction modal did not close"
+
+            await page.click("#tab-scorecard")
+            await page.locator("#scorecard-tbody tr[data-vendor='elation']").click()
+            await page.wait_for_timeout(120)
+            await page.click("#vendor-detail-drawer [data-corr-el='coverage_gates']")
+            await page.wait_for_selector("#correction-modal-backdrop:not([hidden])")
+            assert await page.locator("#corr-vendor").input_value() == "elation", "Dossier element trigger should pre-select Elation"
+            assert await page.locator("#corr-element").input_value() == "coverage_gates", "Element trigger should pre-select coverage_gates"
+            snap_txt = await page.locator("#corr-current-snapshot").inner_text()
+            assert "complete_public" in snap_txt and "41" in snap_txt, f"Expected live Elation snapshot, got: {snap_txt}"
+
+            await page.fill("#corr-proposed", "Update Elation Partner Hub note with new partner portal link.")
+            await page.fill("#corr-source-url", "https://partners.elationhealth.com/")
+            await page.evaluate("() => { window.__origOpen = window.open; window.open = (u) => { window.__openedCorrUrl = u; return null; }; }")
+            await page.click("#corr-submit-github-btn")
+            opened_url = await page.evaluate("() => { const u = window.__openedCorrUrl; window.open = window.__origOpen; return u; }")
+            assert opened_url and "github.com/muhammadc/ehr-marketplace-depth/issues/new?" in opened_url, f"Invalid GitHub URL: {opened_url}"
+            assert "template=correct-the-record.yml" in opened_url and "correct-the-record" in opened_url and "Elation+Health" in opened_url, (
+                f"GitHub URL missing pre-filled YAML form fields: {opened_url}"
+            )
+            await page.screenshot(path=str(AUDITS_DIR / "ui_10_correct_record_modal.png"), full_page=False)
+            await page.click("#correction-close-btn")
+
             # 10. Mobile Viewport Audit (390x844 iPhone): zero page-level horizontal overflow across all 6 views + modals
             await page.set_viewport_size({"width": 390, "height": 844})
             await page.click("#theme-toggle-btn")  # switch back to light mode for clean mobile screenshots
@@ -318,6 +347,12 @@ async def verify_ui() -> None:
             await assert_no_mobile_overflow("methodology-modal")
             await page.screenshot(path=str(AUDITS_DIR / "ui_mobile_05_methodology.png"), full_page=False)
             await page.click("#methodology-close-btn")
+
+            await page.click("#correct-record-footer-btn")
+            await page.wait_for_selector("#correction-modal-backdrop:not([hidden])")
+            await assert_no_mobile_overflow("correction-modal")
+            await page.screenshot(path=str(AUDITS_DIR / "ui_mobile_06_correct_record.png"), full_page=False)
+            await page.click("#correction-close-btn")
 
             await browser.close()
 

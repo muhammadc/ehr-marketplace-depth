@@ -760,11 +760,107 @@ Iterative Refinements Shipped:
     </div>
   </div>
 
+  <!-- CORRECT THE RECORD MODAL -->
+  <div id="correction-modal-backdrop" class="about-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="correction-modal-title" hidden>
+    <div class="about-modal correction-modal">
+      <div class="about-modal-top">
+        <span class="about-kicker">Correct the Record &middot; GitHub Triage</span>
+        <button type="button" id="correction-close-btn" class="modal-close" aria-label="Close Correct the Record Modal">&times;</button>
+      </div>
+
+      <h2 id="correction-modal-title">Suggest a Correction or Update</h2>
+      <p class="corr-intro">
+        Spot a broken link, outdated API/fee disclosure, missing marketplace app, or misclassified data point? Select the exact element below to open a pre-filled <strong>GitHub Issue</strong> for primary-source review and triage.
+      </p>
+
+      <form id="correction-form" class="corr-form" novalidate>
+        <div class="corr-grid-2">
+          <label class="corr-field">
+            <span class="corr-label">Target EHR / Scope</span>
+            <select id="corr-vendor" class="select-input corr-input"></select>
+          </label>
+          <label class="corr-field">
+            <span class="corr-label">Correction Type</span>
+            <select id="corr-type" class="select-input corr-input">
+              <option value="Incorrect / Outdated Information">Incorrect / Outdated Information</option>
+              <option value="Missing or Broken Link">Missing or Broken Link</option>
+              <option value="Missing or Misclassified App Listing">Missing or Misclassified App Listing</option>
+              <option value="API / FHIR / Commercial Fee Update">API / FHIR / Commercial Fee Update</option>
+              <option value="Suggest a New EHR / Other">Suggest a New EHR / Other</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="corr-grid-2">
+          <label class="corr-field">
+            <span class="corr-label">Specific Element / Data Point</span>
+            <select id="corr-element" class="select-input corr-input">
+              <option value="general_vendor">General Vendor Record / Overview</option>
+              <option value="portal_links">Marketplace / Developer / &sect;170.404 / FHIR Links</option>
+              <option value="coverage_gates">Coverage Status, Blind-Spot &amp; Gate Notes</option>
+              <option value="counts_inflation">App Count, Deduplication &amp; T0 Inflation Audit</option>
+              <option value="commercial_terms">&sect;170.404 Commercial Terms &amp; Friction Level</option>
+              <option value="fhir_smart">Live FHIR R4 Read/Write &amp; SMART Capabilities</option>
+              <option value="proprietary_api">Proprietary &amp; Partner API Surface / Routes</option>
+              <option value="app_listing">Specific App Listing / Depth Tier / Domain</option>
+              <option value="workflow_cell">API Workflow Matrix Cell (35&times;12)</option>
+              <option value="new_ehr">Suggest Adding a New EHR</option>
+              <option value="other">Other / Methodology / UI Feedback</option>
+            </select>
+          </label>
+          <label class="corr-field">
+            <span class="corr-label">Element Detail <span class="hint-text">(optional)</span></span>
+            <input type="text" id="corr-element-detail" class="text-input corr-input" placeholder="e.g., App name, specific URL, or workflow..." />
+          </label>
+        </div>
+
+        <div class="corr-snapshot-box">
+          <div class="corr-snapshot-head">
+            <span class="corr-label">Current Value on Record</span>
+            <span class="hint-text">Auto-included in the GitHub triage issue</span>
+          </div>
+          <pre id="corr-current-snapshot" class="corr-snapshot-pre"></pre>
+        </div>
+
+        <label class="corr-field">
+          <span class="corr-label">What should be updated or corrected? <span class="corr-req">*</span></span>
+          <textarea id="corr-proposed" class="corr-textarea" rows="3" required placeholder="Describe what is missing, inaccurate, or outdated — and what the corrected value should be..."></textarea>
+        </label>
+
+        <div class="corr-grid-2">
+          <label class="corr-field">
+            <span class="corr-label">Primary-Source Link / Evidence</span>
+            <input type="url" id="corr-source-url" class="text-input corr-input" placeholder="https://official-docs-or-portal..." />
+          </label>
+          <label class="corr-field">
+            <span class="corr-label">Your Role / Affiliation <span class="hint-text">(optional)</span></span>
+            <input type="text" id="corr-reporter" class="text-input corr-input" placeholder="e.g., EHR vendor team, developer, researcher" />
+          </label>
+        </div>
+
+        <div id="corr-status-msg" class="corr-status-msg" hidden></div>
+
+        <div class="corr-actions">
+          <button type="submit" id="corr-submit-github-btn" class="corr-primary-btn">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            Open Pre-filled GitHub Issue &nearr;
+          </button>
+          <button type="button" id="corr-copy-md-btn" class="ghost-btn">Copy Markdown Report</button>
+          <a href="https://github.com/muhammadc/ehr-marketplace-depth/issues?q=is%3Aissue+label%3Acorrect-the-record" target="_blank" rel="noopener noreferrer" class="corr-queue-link">Browse Open Triage Queue &nearr;</a>
+        </div>
+        <p class="hint-text corr-footnote">
+          Opens a pre-filled <code>correct-the-record</code> issue on <code>muhammadc/ehr-marketplace-depth</code> labeled for triage. No GitHub account? Click <strong>Copy Markdown Report</strong> and share via <a href="https://x.com/muhammadc" target="_blank" rel="noopener noreferrer">x.com/muhammadc &#8599;</a>.
+        </p>
+      </form>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-col-main">
         <p class="footer-methodology">
           <button type="button" id="methodology-trigger-btn" class="footer-inline-link">Methodology &amp; Provenance &rarr;</button>
+          <button type="button" id="correct-record-footer-btn" class="footer-inline-link footer-correct-btn">Correct the Record &rarr;</button>
           Every count is derived from archived raw JSON/HTML responses with SHA-256 hashes and verified against ASTP/ONC CHPL, Lantern, and a 25-app multi-EHR canary test suite. Gated or undisclosed catalogs are labeled explicitly rather than inferred.
           &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
         </p>
