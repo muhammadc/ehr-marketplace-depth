@@ -270,6 +270,14 @@ async def verify_ui() -> None:
             wf_all_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
             assert wf_all_cols == 35, f"Expected 35 columns after Show All 35 reset, got {wf_all_cols}"
 
+            # Verify Modern API-First preset includes Medplum and excludes athenahealth
+            await page.click("#wf-compare-bar [data-compare-preset='modern']")
+            modern_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").evaluate_all("els => els.map(e => e.dataset.pinVid)")
+            assert set(modern_cols) == {"healthie", "canvas_medical", "medplum", "elation", "drchrono"}, (
+                f"Unexpected Modern API-First preset vendors: {modern_cols}"
+            )
+            await page.click("#wf-compare-bar [data-compare-reset]")
+
             # 9. Verify clickable footer Methodology & Provenance modal
             await page.click("#methodology-trigger-btn")
             await page.wait_for_selector("#methodology-modal-backdrop:not([hidden])")

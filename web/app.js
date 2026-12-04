@@ -51,7 +51,7 @@
 
   const COMPARE_PRESETS = [
     { id: "acute", label: "Big 3 Acute", vendors: ["epic", "oracle_health", "meditech"] },
-    { id: "modern", label: "Modern API-First", vendors: ["healthie", "canvas_medical", "elation", "athenahealth", "drchrono"] },
+    { id: "modern", label: "Modern API-First", vendors: ["healthie", "canvas_medical", "medplum", "elation", "drchrono"] },
     { id: "ambulatory", label: "Top 5 Ambulatory", vendors: ["athenahealth", "eclinicalworks", "veradigm", "nextgen", "modmed"] },
     { id: "post_acute", label: "BH & Post-Acute", vendors: ["pointclickcare", "netsmart", "qualifacts", "homecare_homebase", "matrixcare"] },
   ];
