@@ -82,6 +82,7 @@ html[data-theme="dark"] .select-input option {
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -350,9 +351,9 @@ html[data-theme="dark"] .kpi-sub {
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  padding: 13px 18px;
+  padding: 13px 14px;
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink-secondary);
   cursor: pointer;
@@ -2452,10 +2453,187 @@ html[data-theme="dark"] .ticker-val {
   color: var(--ink-secondary);
 }
 
+/* View 6: Dedicated App Explorer */
+.explorer-search-input {
+  flex: 1 1 280px;
+  min-width: 220px;
+}
+
+.ehr-tag-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.ehr-tag-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ehr-tag-strip-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.segmented-compact .seg-btn {
+  padding: 3px 9px;
+  font-size: 11.5px;
+}
+
+.ehr-tag-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ehr-tag-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ehr-tag-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.ehr-tag-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.ehr-tag-cnt {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.ehr-tag-btn.active .ehr-tag-cnt {
+  opacity: 0.92;
+  color: #ffffff;
+}
+
+.explorer-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.explorer-kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.explorer-kpi-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.explorer-kpi-val {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.explorer-kpi-val.accent {
+  color: var(--accent);
+}
+
+.explorer-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.explorer-table td {
+  vertical-align: top;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.explorer-app-name {
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.explorer-app-dom {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.explorer-app-dom a {
+  color: var(--ink-muted);
+}
+
+.explorer-app-dom a:hover {
+  color: var(--accent);
+}
+
+.ehr-chip.is-clickable {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ehr-chip.is-clickable:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ehr-chip.is-clickable.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
 /* Responsive */
 @media (max-width: 1120px) {
   .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .findings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .explorer-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scorecard-layout, .api-matrix-layout { grid-template-columns: 1fr; }
   .vendor-side-panel { position: static; }
   .audit-grid { grid-template-columns: 1fr; }
@@ -2467,6 +2645,7 @@ html[data-theme="dark"] .ticker-val {
 @media (max-width: 680px) {
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .findings-grid { grid-template-columns: 1fr; }
+  .explorer-kpi-strip { grid-template-columns: 1fr; }
   .transparency-strip { grid-template-columns: 1fr; }
   .hero-band h1 { font-size: 27px; }
   .about-modal { padding: 16px; }

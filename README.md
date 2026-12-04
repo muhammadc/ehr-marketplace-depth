@@ -68,12 +68,12 @@ ehr-marketplace-depth/
 │   └── run_all.py                   # End-to-end reproducible orchestrator
 ├── tests/
 │   ├── test_verification_suite.py   # Automated DuckDB & completeness verification harness
-│   └── test_webapp_ui.py            # Playwright end-to-end UI verification across all 5 views
+│   └── test_webapp_ui.py            # Playwright end-to-end UI verification across all 6 views
 ├── data/
 │   ├── raw/                         # Immutable raw payloads + .meta.json SHA-256 sidecars (gitignored; regenerate via run_all)
 │   ├── db/ehr_marketplaces.duckdb   # Normalized 7-table DuckDB warehouse
 │   └── audits/                      # crawl_manifest.json, supplemented_domains.json, canary_audit_report.json, triangulation_report.json, stratified_audit_sample_50.csv
-├── web/                             # Static comparison web application (5 views, light/dark cave themes, [about])
+├── web/                             # Static comparison web application (6 views, light/dark cave themes, [about])
 │   ├── index.html
 │   ├── styles.css
 │   ├── app.js
@@ -91,7 +91,7 @@ PYTHONPATH=. .venv/bin/python -m pipeline.run_all
 # Run the DuckDB verification suite (7 invariants)
 PYTHONPATH=. .venv/bin/pytest -v tests/test_verification_suite.py
 
-# Run the Playwright UI verification suite across all 5 views
+# Run the Playwright UI verification suite across all 6 views
 PYTHONPATH=. .venv/bin/pytest -v tests/test_webapp_ui.py
 
 # Serve the comparison web app locally
@@ -99,7 +99,7 @@ python3 -m http.server 8765 --directory web
 ```
 
 ### Shareable URL Parameters
-- `#scorecard`, `#heatmap`, `#overlap`, `#api-matrix`, `#api-explorer` — deep-link directly to any analytical view
+- `#scorecard`, `#heatmap`, `#overlap`, `#api-matrix`, `#api-explorer`, `#app-explorer` — deep-link directly to any analytical view
 - `?theme=dark` or `?theme=light` — force dark or light cave theme
 - `?about=1` (add `&prompt=1` to expand the prompt history drawer) — open the `[about]` modal
 

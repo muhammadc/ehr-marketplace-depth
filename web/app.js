@@ -18,12 +18,14 @@
     overlapSelection: null,
     explorer: {
       search: "",
-      vendor: "",
-      pair: null,
+      ehrs: [],
+      ehrMatchMode: "all", // "all" (AND) | "any" (OR)
       category: "",
       scope: "all",
       tier: "",
+      sort: "ehrs_desc",
       hideNoise: true,
+      fromOverlap: false,
       page: 1,
       pageSize: 50,
     },
@@ -661,16 +663,20 @@
     if (exploreBtn) {
       exploreBtn.onclick = () => {
         state.overlapSelection = null;
-        state.explorer.pair = null;
-        state.explorer.vendor = v.vendor_id;
+        state.explorer.search = "";
+        state.explorer.ehrs = [v.vendor_id];
+        state.explorer.ehrMatchMode = "all";
         state.explorer.category = "";
         state.explorer.scope = "all";
+        state.explorer.tier = "";
         state.explorer.hideNoise = true;
+        state.explorer.fromOverlap = false;
         state.explorer.page = 1;
-        switchView("overlap");
         syncExplorerInputs();
         renderOverlapMatrix();
         renderExplorer();
+        switchView("app-explorer");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       };
     }
   }
@@ -1042,32 +1048,23 @@
         state.explorer.tier = "";
         state.explorer.scope = "all";
         state.explorer.hideNoise = true;
+        state.explorer.ehrs = va === vb ? [va] : [va, vb];
+        state.explorer.ehrMatchMode = "all";
+        state.explorer.fromOverlap = true;
         state.explorer.page = 1;
-        if (va === vb) {
-          state.explorer.pair = null;
-          state.explorer.vendor = va;
-        } else {
-          state.explorer.pair = [va, vb];
-          state.explorer.vendor = "";
-        }
         syncExplorerInputs();
         renderOverlapMatrix();
         renderExplorer();
-        const sec = document.getElementById("explorer-section");
-        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        switchView("app-explorer");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
 
   function populateExplorerSelects() {
-    const vsel = document.getElementById("filter-vendor");
-    for (const v of state.data.vendors) {
-      const opt = document.createElement("option");
-      opt.value = v.vendor_id;
-      opt.textContent = v.display_name;
-      vsel.appendChild(opt);
-    }
     const csel = document.getElementById("filter-category");
+    if (!csel) return;
+    csel.innerHTML = '<option value="">All 14 Categories</option>';
     for (const c of state.data.taxonomy) {
       const opt = document.createElement("option");
       opt.value = c.id;
@@ -1077,71 +1074,228 @@
   }
 
   function syncExplorerInputs() {
-    document.getElementById("filter-search").value = state.explorer.search;
-    document.getElementById("filter-vendor").value = state.explorer.vendor;
-    document.getElementById("filter-category").value = state.explorer.category;
-    document.getElementById("filter-scope").value = state.explorer.scope;
-    document.getElementById("filter-tier").value = state.explorer.tier;
-    document.getElementById("filter-hide-noise").checked = state.explorer.hideNoise;
+    const f = state.explorer;
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    };
+    setVal("filter-search", f.search);
+    setVal("filter-category", f.category);
+    setVal("filter-scope", f.scope);
+    setVal("filter-tier", f.tier);
+    setVal("filter-sort", f.sort);
+    const hn = document.getElementById("filter-hide-noise");
+    if (hn) hn.checked = f.hideNoise;
+    const mAll = document.getElementById("ehr-match-all");
+    const mAny = document.getElementById("ehr-match-any");
+    if (mAll) mAll.classList.toggle("active", f.ehrMatchMode === "all");
+    if (mAny) mAny.classList.toggle("active", f.ehrMatchMode === "any");
   }
 
-  function renderExplorer() {
+  function toggleExplorerEhr(vendorId) {
+    const idx = state.explorer.ehrs.indexOf(vendorId);
+    if (idx >= 0) {
+      state.explorer.ehrs.splice(idx, 1);
+    } else {
+      state.explorer.ehrs.push(vendorId);
+    }
+    state.explorer.fromOverlap = false;
+    state.overlapSelection = null;
+    state.explorer.page = 1;
+    renderOverlapMatrix();
+    renderExplorer();
+  }
+
+  function renderExplorerEhrTags() {
+    const pillsWrap = document.getElementById("explorer-ehr-tag-pills");
+    if (!pillsWrap) return;
+    const f = state.explorer;
+    const selectedSet = new Set(f.ehrs);
+
+    // Count canonical apps per EHR under current non-EHR filters (respecting hideNoise)
+    const ehrCounts = new Map();
+    for (const v of state.data.vendors) ehrCounts.set(v.vendor_id, 0);
+    for (const app of state.data.canonical_apps) {
+      if (f.hideNoise && app.svc) continue;
+      for (const vid of app.ehrs) {
+        ehrCounts.set(vid, (ehrCounts.get(vid) || 0) + 1);
+      }
+    }
+
+    const totalBase = state.data.canonical_apps.reduce((acc, a) => acc + (f.hideNoise && a.svc ? 0 : 1), 0);
+    const allActive = f.ehrs.length === 0;
+    let html = `<button type="button" class="ehr-tag-btn ${allActive ? "active" : ""}" data-ehr-tag="__all__">All ${state.data.vendors.length} EHRs <span class="ehr-tag-cnt">${fmt(totalBase)}</span></button>`;
+
+    for (const v of state.data.vendors) {
+      const cnt = ehrCounts.get(v.vendor_id) || 0;
+      const isAct = selectedSet.has(v.vendor_id);
+      html += `<button type="button" class="ehr-tag-btn ${isAct ? "active" : ""}" data-ehr-tag="${esc(v.vendor_id)}" title="${esc(v.display_name)} (${fmt(cnt)} canonical apps)">${esc(shortVendorLabel(v.display_name))} <span class="ehr-tag-cnt">${fmt(cnt)}</span></button>`;
+    }
+    pillsWrap.innerHTML = html;
+
+    pillsWrap.querySelectorAll(".ehr-tag-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vid = btn.dataset.ehrTag;
+        if (vid === "__all__") {
+          state.explorer.ehrs = [];
+          state.explorer.fromOverlap = false;
+          state.overlapSelection = null;
+          state.explorer.page = 1;
+          renderOverlapMatrix();
+          renderExplorer();
+        } else {
+          toggleExplorerEhr(vid);
+        }
+      });
+    });
+
+    const modeWrap = document.getElementById("ehr-tag-mode-wrap");
+    const hint = document.getElementById("ehr-tag-hint");
+    if (modeWrap) modeWrap.hidden = f.ehrs.length === 0;
+    const mAll = document.getElementById("ehr-match-all");
+    const mAny = document.getElementById("ehr-match-any");
+    const segGroup = mAll ? mAll.closest(".segmented") : null;
+    if (segGroup) segGroup.style.display = f.ehrs.length >= 2 ? "" : "none";
+    const matchLbl = modeWrap ? modeWrap.querySelector(".hint-text") : null;
+    if (matchLbl) matchLbl.style.display = f.ehrs.length >= 2 ? "" : "none";
+    if (mAll) mAll.classList.toggle("active", f.ehrMatchMode === "all");
+    if (mAny) mAny.classList.toggle("active", f.ehrMatchMode === "any");
+
+    if (hint) {
+      if (f.ehrs.length === 0) {
+        hint.textContent = "Click one or more EHRs to filter";
+      } else if (f.ehrs.length === 1) {
+        const vmap = vendorNameMap();
+        hint.textContent = `Showing apps on ${vmap[f.ehrs[0]] || f.ehrs[0]} — click another EHR to intersect`;
+      } else {
+        hint.textContent = f.ehrMatchMode === "all"
+          ? `Showing apps listed on ALL ${f.ehrs.length} selected EHRs`
+          : `Showing apps listed on ANY of the ${f.ehrs.length} selected EHRs`;
+      }
+    }
+  }
+
+  function getFilteredExplorerApps() {
     const f = state.explorer;
     const q = f.search.trim().toLowerCase();
     const vmap = vendorNameMap();
-    const cmap = categoryNameMap();
 
     const filtered = state.data.canonical_apps.filter((app) => {
       if (f.hideNoise && app.svc) return false;
-      if (f.pair) {
-        if (!app.ehrs.includes(f.pair[0]) || !app.ehrs.includes(f.pair[1])) return false;
-      } else if (f.vendor && !app.ehrs.includes(f.vendor)) {
-        return false;
+      if (f.ehrs.length > 0) {
+        if (f.ehrMatchMode === "any") {
+          if (!f.ehrs.some((e) => app.ehrs.includes(e))) return false;
+        } else {
+          if (!f.ehrs.every((e) => app.ehrs.includes(e))) return false;
+        }
       }
       if (f.category && app.cat !== f.category) return false;
       if (f.scope === "multi" && app.ec < 2) return false;
+      if (f.scope === "five_plus" && app.ec < 5) return false;
       if (f.scope === "exclusive" && app.ec !== 1) return false;
       if (f.tier && app.tier !== f.tier) return false;
       if (q) {
-        const hay = `${app.name} ${app.dom || ""} ${app.obs.map((o) => o.n).join(" ")}`.toLowerCase();
+        const ehrNames = app.ehrs.map((e) => vmap[e] || e).join(" ");
+        const hay = `${app.name} ${app.dom || ""} ${app.obs.map((o) => o.n).join(" ")} ${ehrNames}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
+    if (f.sort === "name_asc") {
+      filtered.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (f.sort === "tier_desc") {
+      filtered.sort(
+        (a, b) =>
+          (TIER_RANK[b.tier] || 0) - (TIER_RANK[a.tier] || 0) ||
+          b.ec - a.ec ||
+          a.name.localeCompare(b.name)
+      );
+    } else {
+      filtered.sort(
+        (a, b) =>
+          b.ec - a.ec ||
+          (TIER_RANK[b.tier] || 0) - (TIER_RANK[a.tier] || 0) ||
+          a.name.localeCompare(b.name)
+      );
+    }
+    return filtered;
+  }
+
+  function exportExplorerCsv() {
+    const filtered = getFilteredExplorerApps();
+    const vmap = vendorNameMap();
+    const cmap = categoryNameMap();
+    const csvEsc = (val) => {
+      const s = String(val ?? "");
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = ["App / Vendor", "Primary Domain", "Category", "EHR Count", "Tagged EHR Marketplaces", "Max Depth Tier", "Link Status"];
+    const lines = [header.join(",")];
+    for (const app of filtered) {
+      const status = app.live
+        ? "Live URL"
+        : app.obs.every((o) => o.liv === "no_url")
+        ? "No Public URL"
+        : "Unverified/Dead";
+      const ehrsStr = app.ehrs.map((e) => vmap[e] || e).join("; ");
+      lines.push(
+        [
+          csvEsc(app.name),
+          csvEsc(app.dom || ""),
+          csvEsc(cmap[app.cat] || app.cat),
+          app.ec,
+          csvEsc(ehrsStr),
+          csvEsc(app.tier),
+          csvEsc(status),
+        ].join(",")
+      );
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ehr_app_explorer_${filtered.length}_apps.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function renderExplorer() {
+    const f = state.explorer;
+    const vmap = vendorNameMap();
+    const cmap = categoryNameMap();
+
+    renderExplorerEhrTags();
+    const filtered = getFilteredExplorerApps();
     const total = filtered.length;
+
+    // Seamless handoff banner when coming from View 03 Overlap Matrix
     const banner = document.getElementById("overlap-active-filter");
     if (banner) {
-      if (f.pair) {
+      if (f.fromOverlap && state.overlapSelection) {
+        const { va, vb } = state.overlapSelection;
+        const isPair = va !== vb;
         banner.hidden = false;
         banner.innerHTML = `
           <div>
-            <strong>Filtered to Overlap Coordinate:</strong>
-            ${esc(vmap[f.pair[0]] || f.pair[0])} &cap; ${esc(vmap[f.pair[1]] || f.pair[1])}
-            &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> canonical software apps listed on both EHRs
+            <strong>${isPair ? "Overlap Matrix Intersection:" : "Overlap Matrix Diagonal:"}</strong>
+            ${isPair ? `${esc(vmap[va] || va)} &cap; ${esc(vmap[vb] || vb)}` : esc(vmap[va] || va)}
+            &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> ${isPair ? "canonical software apps listed on both EHRs" : "unique canonical software entities"}
           </div>
-          <button type="button" class="ghost-btn" id="clear-pair-btn" style="height:30px;">Clear Coordinate &times;</button>
+          <div class="controls-inline">
+            <button type="button" class="ghost-btn" id="back-to-overlap-btn" style="height:30px;">&larr; Back to Overlap Matrix</button>
+            <button type="button" class="ghost-btn" id="clear-pair-btn" style="height:30px;">Clear Filter &times;</button>
+          </div>
         `;
-        document.getElementById("clear-pair-btn").onclick = () => {
-          state.overlapSelection = null;
-          state.explorer.pair = null;
-          state.explorer.page = 1;
-          renderOverlapMatrix();
-          renderExplorer();
+        document.getElementById("back-to-overlap-btn").onclick = () => {
+          switchView("overlap");
         };
-      } else if (state.overlapSelection && state.overlapSelection.va === state.overlapSelection.vb) {
-        const va = state.overlapSelection.va;
-        banner.hidden = false;
-        banner.innerHTML = `
-          <div>
-            <strong>Filtered to Diagonal Coordinate:</strong>
-            ${esc(vmap[va] || va)} &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> unique canonical software entities
-          </div>
-          <button type="button" class="ghost-btn" id="clear-pair-btn" style="height:30px;">Clear Coordinate &times;</button>
-        `;
         document.getElementById("clear-pair-btn").onclick = () => {
           state.overlapSelection = null;
-          state.explorer.vendor = "";
+          state.explorer.ehrs = [];
+          state.explorer.fromOverlap = false;
           state.explorer.page = 1;
           syncExplorerInputs();
           renderOverlapMatrix();
@@ -1152,41 +1306,89 @@
       }
     }
 
+    // Live 4-stat summary strip
+    const sumStrip = document.getElementById("explorer-summary-strip");
+    if (sumStrip) {
+      let multiCnt = 0;
+      let t3Cnt = 0;
+      const coveredEhrs = new Set();
+      for (const app of filtered) {
+        if (app.ec >= 2) multiCnt += 1;
+        if (app.tier === "T3") t3Cnt += 1;
+        for (const e of app.ehrs) coveredEhrs.add(e);
+      }
+      sumStrip.innerHTML = `
+        <div class="explorer-kpi-card"><span class="explorer-kpi-label">Matching Apps</span><span class="explorer-kpi-val accent">${fmt(total)}</span></div>
+        <div class="explorer-kpi-card"><span class="explorer-kpi-label">Multi-EHR (&ge; 2)</span><span class="explorer-kpi-val">${fmt(multiCnt)}</span></div>
+        <div class="explorer-kpi-card"><span class="explorer-kpi-label">T3 Embedded</span><span class="explorer-kpi-val">${fmt(t3Cnt)}</span></div>
+        <div class="explorer-kpi-card"><span class="explorer-kpi-label">EHRs Covered</span><span class="explorer-kpi-val">${coveredEhrs.size} / ${state.data.vendors.length}</span></div>
+      `;
+    }
+
     const totalPages = Math.max(1, Math.ceil(total / f.pageSize));
     if (f.page > totalPages) f.page = totalPages;
     const start = (f.page - 1) * f.pageSize;
     const slice = filtered.slice(start, start + f.pageSize);
+    const activeEhrSet = new Set(f.ehrs);
 
     document.getElementById("explorer-count-label").textContent =
       `Showing ${fmt(slice.length)} of ${fmt(total)} canonical entities (page ${f.page}/${totalPages})`;
 
     const tbody = document.getElementById("explorer-tbody");
-    tbody.innerHTML = slice
-      .map((app) => {
-        const chips = app.ehrs.map((e) => `<span class="ehr-chip">${esc(shortVendorLabel(vmap[e] || e))}</span>`).join("");
-        const domHtml = renderDomainHtml(app);
-        const livHtml = app.live
-          ? '<span class="badge badge-complete">Live URL</span>'
-          : app.obs.every((o) => o.liv === "no_url")
-          ? '<span class="badge badge-neutral">No Public URL</span>'
-          : '<span class="badge badge-partial">Unverified/Dead</span>';
-        return `
-        <tr data-cid="${esc(app.id)}">
-          <td><strong>${esc(app.name)}</strong></td>
-          <td class="mono">${domHtml}</td>
-          <td>${esc(cmap[app.cat] || app.cat)}</td>
-          <td class="num"><strong>${app.ec}</strong></td>
-          <td>${chips}</td>
-          <td><span class="tier-pill ${esc(app.tier)}">${esc(app.tier)}</span></td>
-          <td>${livHtml}</td>
-        </tr>`;
-      })
-      .join("");
+    if (slice.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--ink-muted);">No apps match the current filter combination. Try clearing an EHR tag or switching Match mode to <strong>ANY (OR)</strong>.</td></tr>`;
+    } else {
+      tbody.innerHTML = slice
+        .map((app) => {
+          // Best tier per EHR for chip tooltip
+          const ehrBestTier = {};
+          for (const o of app.obs) {
+            const cur = ehrBestTier[o.v];
+            if (!cur || (TIER_RANK[o.t] || 0) > (TIER_RANK[cur] || 0)) {
+              ehrBestTier[o.v] = o.t;
+            }
+          }
+          const chips = app.ehrs
+            .map((e) => {
+              const isAct = activeEhrSet.has(e);
+              const t = ehrBestTier[e] || app.tier;
+              return `<button type="button" class="ehr-chip is-clickable ${isAct ? "is-active" : ""}" data-chip-ehr="${esc(e)}" title="${esc(vmap[e] || e)} &middot; ${esc(t)} (click to filter)">${esc(shortVendorLabel(vmap[e] || e))}</button>`;
+            })
+            .join("");
+          const domHtml = renderDomainHtml(app);
+          const livHtml = app.live
+            ? '<span class="badge badge-complete">Live</span>'
+            : app.obs.every((o) => o.liv === "no_url")
+            ? '<span class="badge badge-neutral">No URL</span>'
+            : '<span class="badge badge-partial">Unverified</span>';
+          return `
+          <tr data-cid="${esc(app.id)}">
+            <td>
+              <div class="explorer-app-name">${esc(app.name)}</div>
+              <div class="explorer-app-dom">${domHtml}</div>
+            </td>
+            <td>${esc(cmap[app.cat] || app.cat)}</td>
+            <td class="num"><strong>${app.ec}</strong></td>
+            <td>${chips}</td>
+            <td><span class="tier-pill ${esc(app.tier)}">${esc(app.tier)}</span></td>
+            <td>${livHtml}</td>
+          </tr>`;
+        })
+        .join("");
+    }
 
-    tbody.querySelectorAll("tr").forEach((tr) => {
-      tr.addEventListener("click", () => {
+    tbody.querySelectorAll("tr[data-cid]").forEach((tr) => {
+      tr.addEventListener("click", (ev) => {
+        if (ev.target.closest("a") || ev.target.closest("button[data-chip-ehr]")) return;
         const app = state.data.canonical_apps.find((a) => a.id === tr.dataset.cid);
         if (app) openAppModal(app);
+      });
+    });
+
+    tbody.querySelectorAll("button[data-chip-ehr]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        toggleExplorerEhr(btn.dataset.chipEhr);
       });
     });
 
@@ -1203,12 +1405,16 @@
       if (state.explorer.page > 1) {
         state.explorer.page -= 1;
         renderExplorer();
+        const tbl = document.getElementById("explorer-table");
+        if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
     document.getElementById("pg-next").onclick = () => {
       if (state.explorer.page < totalPages) {
         state.explorer.page += 1;
         renderExplorer();
+        const tbl = document.getElementById("explorer-table");
+        if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
   }
@@ -1661,34 +1867,78 @@
     });
 
     const onFilterChange = () => {
-      const prevVendor = state.explorer.vendor;
-      state.explorer.search = document.getElementById("filter-search").value;
-      state.explorer.vendor = document.getElementById("filter-vendor").value;
-      state.explorer.category = document.getElementById("filter-category").value;
-      state.explorer.scope = document.getElementById("filter-scope").value;
-      state.explorer.tier = document.getElementById("filter-tier").value;
-      state.explorer.hideNoise = document.getElementById("filter-hide-noise").checked;
-      if (state.explorer.vendor !== prevVendor) {
-        state.explorer.pair = null;
-        state.overlapSelection = null;
-        renderOverlapMatrix();
-      }
+      state.explorer.search = (document.getElementById("filter-search")?.value || "");
+      state.explorer.category = (document.getElementById("filter-category")?.value || "");
+      state.explorer.scope = (document.getElementById("filter-scope")?.value || "all");
+      state.explorer.tier = (document.getElementById("filter-tier")?.value || "");
+      state.explorer.sort = (document.getElementById("filter-sort")?.value || "ehrs_desc");
+      state.explorer.hideNoise = Boolean(document.getElementById("filter-hide-noise")?.checked);
       state.explorer.page = 1;
       renderExplorer();
     };
 
-    ["filter-search", "filter-vendor", "filter-category", "filter-scope", "filter-tier", "filter-hide-noise"].forEach((id) => {
+    ["filter-search", "filter-category", "filter-scope", "filter-tier", "filter-sort", "filter-hide-noise"].forEach((id) => {
       const el = document.getElementById(id);
-      el.addEventListener(id === "filter-search" ? "input" : "change", onFilterChange);
+      if (el) el.addEventListener(id === "filter-search" ? "input" : "change", onFilterChange);
     });
 
-    document.getElementById("filter-reset").addEventListener("click", () => {
-      state.overlapSelection = null;
-      state.explorer = { search: "", vendor: "", pair: null, category: "", scope: "all", tier: "", hideNoise: true, page: 1, pageSize: 50 };
-      syncExplorerInputs();
-      renderOverlapMatrix();
-      renderExplorer();
+    document.querySelectorAll("[data-ehr-match]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.explorer.ehrMatchMode = btn.dataset.ehrMatch;
+        state.explorer.fromOverlap = false;
+        state.explorer.page = 1;
+        syncExplorerInputs();
+        renderExplorer();
+      });
     });
+
+    const clearTagsBtn = document.getElementById("clear-ehr-tags-btn");
+    if (clearTagsBtn) {
+      clearTagsBtn.addEventListener("click", () => {
+        state.explorer.ehrs = [];
+        state.explorer.fromOverlap = false;
+        state.overlapSelection = null;
+        state.explorer.page = 1;
+        renderOverlapMatrix();
+        renderExplorer();
+      });
+    }
+
+    const exportCsvBtn = document.getElementById("explorer-export-csv");
+    if (exportCsvBtn) {
+      exportCsvBtn.addEventListener("click", exportExplorerCsv);
+    }
+
+    const openExplorerFromOverlap = document.getElementById("overlap-open-explorer-btn");
+    if (openExplorerFromOverlap) {
+      openExplorerFromOverlap.addEventListener("click", () => {
+        switchView("app-explorer");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    const resetBtn = document.getElementById("filter-reset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.overlapSelection = null;
+        state.explorer = {
+          search: "",
+          ehrs: [],
+          ehrMatchMode: "all",
+          category: "",
+          scope: "all",
+          tier: "",
+          sort: "ehrs_desc",
+          hideNoise: true,
+          fromOverlap: false,
+          page: 1,
+          pageSize: 50,
+        };
+        syncExplorerInputs();
+        renderOverlapMatrix();
+        renderExplorer();
+      });
+    }
 
     const backdrop = document.getElementById("app-modal-backdrop");
     document.getElementById("modal-close").onclick = () => (backdrop.hidden = true);
@@ -2456,21 +2706,19 @@
       btn.addEventListener("click", () => {
         const fid = btn.dataset.findingId;
         if (fid === "ceiling") {
+          state.overlapSelection = null;
+          state.explorer.search = "";
+          state.explorer.ehrs = [];
           state.explorer.scope = "multi";
-          state.explorer.vendor = "";
           state.explorer.category = "";
-          state.explorer.pair = null;
+          state.explorer.tier = "";
+          state.explorer.fromOverlap = false;
           state.explorer.page = 1;
-          const scSel = document.getElementById("filter-scope");
-          if (scSel) scSel.value = "multi";
-          const catSel = document.getElementById("filter-category");
-          if (catSel) catSel.value = "";
-          const vSel = document.getElementById("filter-vendor");
-          if (vSel) vSel.value = "";
+          syncExplorerInputs();
+          renderOverlapMatrix();
           renderExplorer();
-          switchView("overlap");
-          const sec = document.getElementById("explorer-section");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          switchView("app-explorer");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (fid === "concentration") {
           state.selectedVendorId = "epic";
           renderScorecard();
@@ -2488,19 +2736,19 @@
           const tbl = document.getElementById("wf-matrix-table");
           if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "center" });
         } else if (fid === "ambient_ai") {
+          state.overlapSelection = null;
+          state.explorer.search = "";
+          state.explorer.ehrs = [];
           state.explorer.category = "clinical_ai_documentation";
           state.explorer.scope = "all";
-          state.explorer.vendor = "";
-          state.explorer.pair = null;
+          state.explorer.tier = "";
+          state.explorer.fromOverlap = false;
           state.explorer.page = 1;
-          const catSel = document.getElementById("filter-category");
-          if (catSel) catSel.value = "clinical_ai_documentation";
-          const scSel = document.getElementById("filter-scope");
-          if (scSel) scSel.value = "all";
+          syncExplorerInputs();
+          renderOverlapMatrix();
           renderExplorer();
-          switchView("overlap");
-          const sec = document.getElementById("explorer-section");
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          switchView("app-explorer");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (fid === "open_spec") {
           state.apiExplorer.routeMode = "proprietary";
           state.apiExplorer.routeVendor = "healthie";
@@ -2556,7 +2804,7 @@
       switchApiSubtab(state.apiExplorer.subtab);
 
       const initialHash = (window.location.hash || "#scorecard").replace("#", "");
-      const valid = ["scorecard", "heatmap", "overlap", "api-matrix", "api-explorer"];
+      const valid = ["scorecard", "heatmap", "overlap", "api-matrix", "api-explorer", "app-explorer"];
       switchView(valid.includes(initialHash) ? initialHash : "scorecard");
 
       const params = new URLSearchParams(window.location.search);

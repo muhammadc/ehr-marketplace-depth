@@ -80,19 +80,22 @@
     <nav class="tab-bar" aria-label="Primary analytical views">
       <div class="container tab-list" role="tablist">
         <button class="tab-btn active" role="tab" aria-selected="true" data-view="scorecard" id="tab-scorecard">
-          <span class="tab-num">01</span> Marketplace Depth Scorecard
+          <span class="tab-num">01</span> Marketplace Scorecard
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-view="heatmap" id="tab-heatmap">
-          <span class="tab-num">02</span> Unified Category Heatmap
+          <span class="tab-num">02</span> Category Heatmap
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-view="overlap" id="tab-overlap">
-          <span class="tab-num">03</span> Cross-EHR Overlap &amp; Explorer
+          <span class="tab-num">03</span> Cross-EHR Overlap
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-view="api-matrix" id="tab-api-matrix">
-          <span class="tab-num">04</span> API Surface &amp; Commercial Friction
+          <span class="tab-num">04</span> API &amp; Friction
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-view="api-explorer" id="tab-api-explorer">
           <span class="tab-num">05</span> API &amp; Route Explorer
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="app-explorer" id="tab-app-explorer">
+          <span class="tab-num">06</span> App Explorer
         </button>
       </div>
     </nav>
@@ -200,14 +203,17 @@
       <div id="heatmap-drilldown" class="drilldown-panel" hidden></div>
     </section>
 
-    <!-- VIEW 3: CROSS-EHR OVERLAP & EXCLUSIVITY EXPLORER -->
+    <!-- VIEW 3: CROSS-EHR OVERLAP MATRIX -->
     <section class="view-panel" id="view-overlap" hidden>
       <div class="section-header">
         <div>
-          <h2>Cross-EHR Overlap &amp; Canonical App Explorer</h2>
+          <h2>Cross-EHR Overlap Matrix</h2>
           <p class="section-desc">
-            <strong>75.9% of apps are single-EHR exclusive &mdash; and nobody connects to more than 12 of 25 EHRs.</strong> Click any matrix cell to filter the directory below.
+            <strong>75.9% of apps are single-EHR exclusive &mdash; and nobody connects to more than 12 of 25 EHRs.</strong> Click any matrix cell to inspect those exact apps in <strong>06 App Explorer</strong>.
           </p>
+        </div>
+        <div class="controls-inline">
+          <button type="button" id="overlap-open-explorer-btn" class="ghost-btn">Open Full App Explorer &rarr;</button>
         </div>
       </div>
 
@@ -220,61 +226,6 @@
         <div class="table-wrap grid-scroll" data-grid-enhanced="overlap">
           <table class="data-table overlap-table" id="overlap-table"></table>
         </div>
-      </div>
-
-      <div class="explorer-section" id="explorer-section">
-        <div class="subhead-row">
-          <h3>Canonical App Directory</h3>
-          <span class="mono hint-text" id="explorer-count-label"></span>
-        </div>
-
-        <div id="overlap-active-filter" class="active-coord-banner" hidden></div>
-
-        <div class="filter-bar">
-          <input type="search" id="filter-search" class="text-input" placeholder="Search app, vendor, or domain (e.g., Phreesia, Luma, Metriport)..." />
-          <select id="filter-vendor" class="select-input">
-            <option value="">All 25 EHRs</option>
-          </select>
-          <select id="filter-category" class="select-input">
-            <option value="">All 14 Categories</option>
-          </select>
-          <select id="filter-scope" class="select-input">
-            <option value="all">All Entities</option>
-            <option value="multi">Multi-EHR (&ge; 2 EHRs)</option>
-            <option value="exclusive">Exclusive (1 EHR only)</option>
-          </select>
-          <select id="filter-tier" class="select-input">
-            <option value="">All Depth Tiers</option>
-            <option value="T3">T3 — Embedded Workflow</option>
-            <option value="T2">T2 — Bidirectional / Write API</option>
-            <option value="T1">T1 — Read-Only FHIR / Exchange</option>
-            <option value="U">U — Undisclosed API</option>
-            <option value="T0">T0 — Non-API / Service</option>
-          </select>
-          <label class="checkbox-inline">
-            <input type="checkbox" id="filter-hide-noise" checked />
-            Hide <span class="mono">T0</span> Non-API / Templates
-          </label>
-          <button id="filter-reset" class="ghost-btn">Reset</button>
-        </div>
-
-        <div class="table-wrap grid-scroll" data-grid-enhanced="explorer">
-          <table class="data-table explorer-table">
-            <thead>
-              <tr>
-                <th>Canonical App / Vendor</th>
-                <th>Primary Domain</th>
-                <th>Unified Category</th>
-                <th class="num">EHRs</th>
-                <th>Listed Marketplaces</th>
-                <th>Max Depth</th>
-                <th>Link Status</th>
-              </tr>
-            </thead>
-            <tbody id="explorer-tbody"></tbody>
-          </table>
-        </div>
-        <div class="pagination-bar" id="explorer-pagination"></div>
       </div>
     </section>
 
@@ -481,6 +432,99 @@
             <tbody id="route-browser-tbody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: DEDICATED APP EXPLORER -->
+    <section class="view-panel" id="view-app-explorer" hidden>
+      <div class="section-header">
+        <div>
+          <h2>App Explorer</h2>
+          <p class="section-desc">
+            <strong>Search and filter all 2,851 unique software apps (4,363 total catalog entities) across 25 US EHR marketplaces</strong> &mdash; tagged by EHR, category, and integration depth. Click any EHR tag to filter, or any row for per-EHR evidence.
+          </p>
+        </div>
+        <div class="controls-inline">
+          <label class="select-label" for="filter-sort">Sort by</label>
+          <select id="filter-sort" class="select-input">
+            <option value="ehrs_desc">Most EHRs (Default)</option>
+            <option value="name_asc">App Name (A&ndash;Z)</option>
+            <option value="tier_desc">Deepest Integration (T3 &rarr; T0)</option>
+          </select>
+          <button type="button" id="explorer-export-csv" class="ghost-btn" title="Download currently filtered apps as CSV">&darr; Export CSV</button>
+        </div>
+      </div>
+
+      <div class="explorer-section" id="explorer-section">
+        <div id="overlap-active-filter" class="active-coord-banner" hidden></div>
+
+        <div class="filter-bar">
+          <input type="search" id="filter-search" class="text-input explorer-search-input" placeholder="Search app, vendor, alias, or domain (e.g., Phreesia, DeepScribe, Abridge, redoxengine.com)..." />
+          <select id="filter-category" class="select-input">
+            <option value="">All 14 Categories</option>
+          </select>
+          <select id="filter-scope" class="select-input">
+            <option value="all">All Entities</option>
+            <option value="multi">Multi-EHR (&ge; 2 EHRs)</option>
+            <option value="five_plus">Broad Reach (5+ EHRs)</option>
+            <option value="exclusive">Exclusive (1 EHR only)</option>
+          </select>
+          <select id="filter-tier" class="select-input">
+            <option value="">All Depth Tiers</option>
+            <option value="T3">T3 — Embedded Workflow</option>
+            <option value="T2">T2 — Bidirectional / Write API</option>
+            <option value="T1">T1 — Read-Only FHIR / Exchange</option>
+            <option value="U">U — Undisclosed API</option>
+            <option value="T0">T0 — Non-API / Service</option>
+          </select>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="filter-hide-noise" checked />
+            Hide <span class="mono">T0</span> Non-API
+          </label>
+          <button type="button" id="filter-reset" class="ghost-btn">Reset</button>
+        </div>
+
+        <div class="ehr-tag-strip" id="explorer-ehr-tags-bar" aria-label="Filter apps by EHR marketplace tags">
+          <div class="ehr-tag-strip-head">
+            <div class="ehr-tag-strip-title">
+              <span>Filter by EHR Tags</span>
+              <span class="hint-text" id="ehr-tag-hint">Click one or more EHRs to filter</span>
+            </div>
+            <div class="controls-inline" id="ehr-tag-mode-wrap" hidden>
+              <span class="hint-text">Match:</span>
+              <div class="segmented segmented-compact" role="group" aria-label="Multi-EHR tag match mode">
+                <button type="button" class="seg-btn active" data-ehr-match="all" id="ehr-match-all">ALL (AND)</button>
+                <button type="button" class="seg-btn" data-ehr-match="any" id="ehr-match-any">ANY (OR)</button>
+              </div>
+              <button type="button" id="clear-ehr-tags-btn" class="ghost-btn" style="height:26px;font-size:11.5px;">Clear Tags</button>
+            </div>
+          </div>
+          <div class="ehr-tag-pills" id="explorer-ehr-tag-pills"></div>
+        </div>
+
+        <div class="explorer-kpi-strip" id="explorer-summary-strip" aria-label="Filtered app summary"></div>
+
+        <div class="subhead-row" style="margin-top:4px;">
+          <span class="mono hint-text" id="explorer-count-label"></span>
+          <span class="hint-text">Click any EHR tag chip to filter &middot; Click any row for per-EHR API evidence &amp; listing links</span>
+        </div>
+
+        <div class="table-wrap grid-scroll" data-grid-enhanced="explorer">
+          <table class="data-table explorer-table" id="explorer-table">
+            <thead>
+              <tr>
+                <th style="width:24%;">App / Vendor</th>
+                <th style="width:17%;">Category</th>
+                <th class="num" style="width:6%;">EHRs</th>
+                <th style="width:35%;">EHR Marketplace Tags</th>
+                <th style="width:9%;">Max Depth</th>
+                <th style="width:9%;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar" id="explorer-pagination"></div>
       </div>
     </section>
   </main>

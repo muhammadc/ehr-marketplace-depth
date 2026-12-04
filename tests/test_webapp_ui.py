@@ -94,7 +94,7 @@ async def verify_ui() -> None:
                 )
             await page.screenshot(path=str(AUDITS_DIR / "ui_02_heatmap.png"), full_page=False)
 
-            # 3. Verify View 3: Pairwise Overlap Matrix exact coordinate click + modal
+            # 3. Verify View 3: Pairwise Overlap Matrix exact coordinate click -> seamless handoff to View 6 App Explorer + modal
             await page.click("#tab-overlap")
             await page.wait_for_selector("#overlap-table tbody tr")
             ov_rows = await page.locator("#overlap-table tbody tr").count()
@@ -102,13 +102,44 @@ async def verify_ui() -> None:
             pair_cell = page.locator("td.overlap-pair[data-va='epic'][data-vb='athenahealth']")
             pair_num = int((await pair_cell.inner_text()).strip())
             await pair_cell.click()
+            await page.wait_for_selector("#view-app-explorer:not([hidden])")
             await page.wait_for_selector("#overlap-active-filter:not([hidden])")
             banner_text = await page.locator("#overlap-active-filter").inner_text()
             assert f"{pair_num}" in banner_text, f"Overlap coordinate filter mismatch: expected {pair_num} in '{banner_text}'"
+            assert await page.locator("#back-to-overlap-btn").is_visible(), "Back to Overlap Matrix handoff button missing"
             await page.locator("#explorer-tbody tr").first.click()
             assert await page.locator("#app-modal-backdrop").is_visible(), "Provenance modal did not open"
             await page.screenshot(path=str(AUDITS_DIR / "ui_03_overlap_modal.png"), full_page=False)
             await page.click("#modal-close")
+
+            # 3b. Verify View 6: Dedicated App Explorer (25 EHR tag pills, multi-select AND/OR, search, zero horizontal scroll)
+            await page.click("#clear-pair-btn")
+            await page.wait_for_timeout(120)
+            assert not await page.locator("#overlap-active-filter").is_visible(), "Overlap banner should hide after Clear Filter"
+            assert not await page.locator("#ehr-tag-mode-wrap").is_visible(), "Clear Tags bar should hide when no EHR tags selected"
+            tag_pills = await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn").count()
+            assert tag_pills == 26, f"Expected 26 EHR tag buttons (All + 25 EHRs), got {tag_pills}"
+            no_hscroll_explorer = await page.evaluate("""() => {
+                const wrap = document.querySelector("[data-grid-enhanced='explorer']");
+                return wrap.scrollWidth <= wrap.clientWidth + 2;
+            }""")
+            assert no_hscroll_explorer, "App Explorer table should fit desktop width without horizontal scrollbar"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_06_app_explorer.png"), full_page=False)
+            # Multi-select EHR tags: Epic + Healthie (AND vs OR)
+            await page.click(".ehr-tag-btn[data-ehr-tag='epic']")
+            await page.click(".ehr-tag-btn[data-ehr-tag='healthie']")
+            await page.wait_for_timeout(120)
+            and_lbl = await page.locator("#explorer-count-label").inner_text()
+            await page.click("#ehr-match-any")
+            await page.wait_for_timeout(120)
+            or_lbl = await page.locator("#explorer-count-label").inner_text()
+            assert and_lbl != or_lbl, f"Expected AND vs OR counts to differ: AND='{and_lbl}', OR='{or_lbl}'"
+            await page.click("#filter-reset")
+            await page.fill("#filter-search", "DeepScribe")
+            await page.wait_for_timeout(120)
+            ds_text = await page.locator("#explorer-tbody").inner_text()
+            assert "DeepScribe" in ds_text, f"Expected DeepScribe in App Explorer search results, got: {ds_text[:120]}"
+            await page.click("#filter-reset")
 
             # 4. Verify View 4: Compact 6-Column API Matrix + Sticky Right-Hand API & Commercial Dossier + Collapsible Friction Rubric
             await page.click("#tab-api-matrix")
@@ -242,7 +273,7 @@ async def verify_ui() -> None:
             await browser.close()
 
         assert not errors, f"Browser console/page errors detected: {errors}"
-        print("[UI-VERIFY] ALL 5 VIEWS + LIGHT/DARK CAVE BANNERS + DOMAIN TAGS + API ROUTE EXPLORER + GRID CONTROLS PASSED!")
+        print("[UI-VERIFY] ALL 6 VIEWS + LIGHT/DARK CAVE BANNERS + DOMAIN TAGS + API ROUTE EXPLORER + APP EXPLORER PASSED!")
         print(f"[UI-VERIFY] Screenshots saved in {AUDITS_DIR}")
     finally:
         httpd.shutdown()
