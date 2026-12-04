@@ -447,8 +447,8 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
     s1 = f"""
       <div class="kicker"><span class="kicker-dot"></span>{n_vendors}-VENDOR US EHR API &amp; MARKETPLACE SURVEY</div>
       <h1 style="font-size:74px;margin-top:10px;">EHR API Marketplace <span class="accent">Spelunking</span></h1>
-      <p class="subtitle" style="font-size:26px;margin-bottom:44px;">
-        <strong>{n_vendors} US EHR ecosystems. {summ['total_raw_observations']:,} marketplace listings. {summ['total_proprietary_spec_routes']:,} primary-source API routes.</strong> An open-source look underneath the app-store tiles &mdash; from Epic &amp; Oracle to Healthie, Canvas Medical, Qualifacts, Nextech &amp; HCHB.
+      <p class="subtitle" style="font-size:25px;margin-bottom:44px;">
+        <strong>{n_vendors} US EHR ecosystems. {summ['total_raw_observations']:,} marketplace listings. {summ['total_proprietary_spec_routes']:,} API routes.</strong> An open-source look beneath the app-store tiles &mdash; from Epic &amp; Oracle to Healthie, Canvas, Qualifacts, Nextech &amp; HCHB.
       </p>
       <div class="kpi-grid-2" style="margin-bottom:32px;">
         <div class="card">
