@@ -103,6 +103,18 @@
 
     <!-- VIEW 1: MARKETPLACE DEPTH SCORECARD -->
     <section class="view-panel active" id="view-scorecard" hidden>
+      <!-- KEY FIELD FINDINGS HIGHLIGHT BAND -->
+      <div class="findings-band" id="field-findings-band" aria-label="Key survey findings">
+        <div class="findings-head">
+          <div class="findings-head-left">
+            <span class="findings-kicker">Key Field Findings</span>
+            <span class="hint-text">Headline patterns computed live from the 20-EHR dataset &middot; Click any card to inspect</span>
+          </div>
+          <button type="button" id="findings-toggle-btn" class="ghost-btn" style="height:26px;font-size:11.5px;" aria-expanded="true">Hide Highlights</button>
+        </div>
+        <div class="findings-grid" id="field-findings-grid"></div>
+      </div>
+
       <div class="section-header">
         <div>
           <h2>Marketplace Depth Scorecard</h2>

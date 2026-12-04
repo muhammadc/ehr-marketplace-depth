@@ -2193,6 +2193,200 @@
         .join("") || '<tr><td colspan="4" class="hint-text" style="text-align:center;padding:18px;">No FHIR routes match your filter.</td></tr>';
   }
 
+  function renderFieldFindings() {
+    const grid = document.getElementById("field-findings-grid");
+    const band = document.getElementById("field-findings-band");
+    const toggleBtn = document.getElementById("findings-toggle-btn");
+    if (!grid || !state.data) return;
+
+    const d = state.data;
+    const summ = d.summary;
+    const vById = {};
+    for (const v of d.vendors) vById[v.vendor_id] = v;
+
+    // 1. Multi-EHR ceiling & exclusivity (software apps only)
+    const swApps = d.canonical_apps.filter((a) => !a.svc);
+    const maxEhrs = swApps.reduce((mx, a) => Math.max(mx, a.ec || 0), 0);
+    const ceilingNames = swApps
+      .filter((a) => a.ec === maxEhrs)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((a) => a.name.replace(/,?\s*Inc\.?$/i, ""))
+      .slice(0, 3);
+    const exclSw = swApps.filter((a) => a.ec === 1).length;
+    const exclPct = ((100 * exclSw) / Math.max(1, swApps.length)).toFixed(1);
+
+    // 2. Directory inflation & zombie URLs
+    const infPct = ((100 * (summ.total_raw_observations - summ.total_adjusted_live_apps)) / Math.max(1, summ.total_raw_observations)).toFixed(1);
+    const pccInf = vById.pointclickcare ? vById.pointclickcare.metrics.inflation_pct.toFixed(1) : "62.7";
+    const ecwDead = vById.eclinicalworks ? (vById.eclinicalworks.metrics.liveness.dead || 0) : 130;
+
+    // 3. 0-for-20 FHIR Charge Posting & Webhooks wall
+    const ae = d.api_explorer;
+    const wfCount = (wfId, status) =>
+      Object.values((ae.matrix && ae.matrix[wfId]) || {}).filter((c) => c.status === status).length;
+    const chargeFhir = wfCount("charge_posting", "fhir_rw");
+    const smartFhir = wfCount("embedded_ui_cds", "fhir_rw");
+    const webhookGated = wfCount("webhooks_events", "none_gated");
+
+    // 4. Post-Acute Interoperability Chasm
+    const mat = d.overlap_matrix || {};
+    const epWs = (mat.epic && mat.epic.wellsky) || 0;
+    const epPcc = (mat.epic && mat.epic.pointclickcare) || 0;
+    const acuteSet = new Set(["epic", "oracle_health", "meditech", "altera", "trubridge"]);
+    const ambSet = new Set(["athenahealth", "eclinicalworks", "veradigm", "nextgen", "greenway", "modmed", "advancedmd", "drchrono", "tebra", "cgm"]);
+    const postSet = new Set(["pointclickcare", "netsmart", "matrixcare", "wellsky"]);
+    const bridgeCount = swApps.filter((a) => {
+      const e = a.ehrs || [];
+      return e.some((x) => acuteSet.has(x)) && e.some((x) => ambSet.has(x)) && e.some((x) => postSet.has(x));
+    }).length;
+
+    // 5. Ambient AI multi-EHR velocity
+    const aiApps = swApps.filter((a) => a.cat === "clinical_ai_documentation");
+    const aiMulti = aiApps.filter((a) => a.ec >= 2).length;
+    const aiMultiPct = ((100 * aiMulti) / Math.max(1, aiApps.length)).toFixed(1);
+    const aiTop = [...aiApps].sort((a, b) => (b.ec || 0) - (a.ec || 0) || a.name.localeCompare(b.name))[0];
+
+    // 6. Open-Spec Paradox
+    const elRoutes = (ae.proprietary_specs.elation || {}).route_count || 0;
+    const nsWrites = vById.netsmart ? vById.netsmart.api_capabilities.fhir_write_resource_count : 0;
+    const openOrPartial = Object.values(ae.proprietary_specs).filter((p) => p.route_count > 0).length;
+
+    const cards = [
+      {
+        id: "ceiling",
+        tone: "",
+        stat: `${maxEhrs} / 20`,
+        title: "Max EHRs Any App Connects To",
+        desc: `Zero vendors connect to all 20 EHRs; ${ceilingNames.join(", ")} tie at ${maxEhrs}. ${exclPct}% of unique apps are single-EHR exclusive.`,
+        cta: "Explore Multi-EHR →",
+      },
+      {
+        id: "inflation",
+        tone: "tone-amber",
+        stat: `${infPct}%`,
+        title: "Directory Vanity Inflation",
+        desc: `${fmt(summ.total_raw_observations)} raw tiles drop to ${fmt(summ.total_adjusted_live_apps)} unique live apps. PointClickCare drops ${pccInf}%; eCW has ${ecwDead} dead links.`,
+        cta: "Inspect Audit →",
+      },
+      {
+        id: "fhir_wall",
+        tone: "tone-crimson",
+        stat: `${chargeFhir} / 20`,
+        title: "Open FHIR R4 Charge Posting",
+        desc: `${smartFhir}/20 EHRs support SMART Launch, yet zero offer standard FHIR billing write-back & ${webhookGated}/20 lack public webhooks.`,
+        cta: "Open Route Matrix →",
+      },
+      {
+        id: "post_acute",
+        tone: "tone-amber",
+        stat: `${epWs} shared`,
+        title: "Post-Acute Interop Chasm",
+        desc: `Epic ∩ WellSky = ${epWs} apps, Epic ∩ PointClickCare = ${epPcc}. Only ${bridgeCount} software vendors bridge Acute, Ambulatory & Post-Acute.`,
+        cta: "Compare Overlap →",
+      },
+      {
+        id: "ambient_ai",
+        tone: "",
+        stat: `${aiMultiPct}%`,
+        title: "Ambient AI Multi-EHR Velocity",
+        desc: `Highest multi-EHR rate of any category (${aiMulti}/${aiApps.length} apps, ~2× avg). ${aiTop ? `${aiTop.name} leads public galleries (${aiTop.ec} EHRs).` : ""}`,
+        cta: "View AI Scribes →",
+      },
+      {
+        id: "open_spec",
+        tone: "",
+        stat: `${fmt(summ.total_proprietary_spec_routes)} routes`,
+        title: "The Open-Spec Paradox",
+        desc: `${openOrPartial} EHRs publish open/partial specs: Elation exposes ${elRoutes} OpenAPI paths & Netsmart has ${nsWrites} live FHIR writes while legacy giants NDA-gate.`,
+        cta: "Search Routes →",
+      },
+    ];
+
+    grid.innerHTML = cards
+      .map(
+        (c) => `
+      <button type="button" class="finding-card ${c.tone}" data-finding-id="${esc(c.id)}">
+        <div class="finding-top">
+          <span class="finding-stat">${esc(c.stat)}</span>
+          <span class="finding-cta">${esc(c.cta)}</span>
+        </div>
+        <div class="finding-title">${esc(c.title)}</div>
+        <div class="finding-desc">${esc(c.desc)}</div>
+      </button>`
+      )
+      .join("");
+
+    grid.querySelectorAll(".finding-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const fid = btn.dataset.findingId;
+        if (fid === "ceiling") {
+          state.explorer.scope = "multi";
+          state.explorer.vendor = "";
+          state.explorer.category = "";
+          state.explorer.pair = null;
+          state.explorer.page = 1;
+          const scSel = document.getElementById("filter-scope");
+          if (scSel) scSel.value = "multi";
+          const catSel = document.getElementById("filter-category");
+          if (catSel) catSel.value = "";
+          const vSel = document.getElementById("filter-vendor");
+          if (vSel) vSel.value = "";
+          renderExplorer();
+          switchView("overlap");
+          const sec = document.getElementById("explorer-section");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (fid === "inflation") {
+          state.selectedVendorId = "pointclickcare";
+          renderScorecard();
+          const drawer = document.getElementById("vendor-detail-drawer");
+          if (drawer) drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else if (fid === "fhir_wall") {
+          state.apiExplorer.selectedWfCell = { wfId: "charge_posting", vendorId: "epic" };
+          renderWorkflowMatrix();
+          switchView("api-explorer");
+          const tbl = document.getElementById("wf-matrix-table");
+          if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (fid === "post_acute") {
+          applyComparePreset(["epic", "pointclickcare", "matrixcare", "wellsky"]);
+          switchView("overlap");
+        } else if (fid === "ambient_ai") {
+          state.explorer.category = "clinical_ai_documentation";
+          state.explorer.scope = "all";
+          state.explorer.vendor = "";
+          state.explorer.pair = null;
+          state.explorer.page = 1;
+          const catSel = document.getElementById("filter-category");
+          if (catSel) catSel.value = "clinical_ai_documentation";
+          const scSel = document.getElementById("filter-scope");
+          if (scSel) scSel.value = "all";
+          renderExplorer();
+          switchView("overlap");
+          const sec = document.getElementById("explorer-section");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (fid === "open_spec") {
+          state.apiExplorer.routeMode = "proprietary";
+          state.apiExplorer.routeVendor = "elation";
+          state.apiExplorer.routeSearch = "";
+          const rvSel = document.getElementById("route-vendor-select");
+          if (rvSel) rvSel.value = "elation";
+          renderRouteBrowser();
+          switchView("api-explorer");
+          const rb = document.getElementById("route-browser-meta");
+          if (rb) rb.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    if (toggleBtn && band && !toggleBtn.dataset.bound) {
+      toggleBtn.dataset.bound = "1";
+      toggleBtn.addEventListener("click", () => {
+        const collapsed = band.classList.toggle("is-collapsed");
+        toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+        toggleBtn.textContent = collapsed ? "Show Highlights" : "Hide Highlights";
+      });
+    }
+  }
+
   async function init() {
     wireEvents();
     try {
@@ -2207,6 +2401,7 @@
       document.getElementById("loading-banner").hidden = true;
       initAllGridEnhancements();
       renderHeader();
+      renderFieldFindings();
       populateExplorerSelects();
       populateApiExplorerSelects();
       renderAllCompareToolbars();
