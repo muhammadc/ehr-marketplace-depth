@@ -47,7 +47,10 @@
     ["medbridge", "medispan"],
     ["carecloud", "caresimple"],
     ["kno2", "knowi"],
-    ["veradigm", "veradex"]
+    ["veradigm", "veradex"],
+    ["cozeva", "redox"],
+    ["guardant", "guardian"],
+    ["lightbeam", "healthelink"]
   ],
   "generic_domains_excluded_from_domain_merge": [
     "apple.com",

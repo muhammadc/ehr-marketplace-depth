@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-12-04T07:00:43Z",
+  "audited_at": "2026-12-04T12:49:08Z",
   "results": [
     {
       "canary": "Phreesia",
@@ -197,6 +197,7 @@
       "canary": "Yosi Health",
       "matched_ehrs": [
         "athenahealth",
+        "elation",
         "modmed",
         "oracle_health"
       ],
@@ -233,6 +234,7 @@
         "advancedmd",
         "athenahealth",
         "drchrono",
+        "elation",
         "epic",
         "healthie",
         "modmed",
@@ -308,8 +310,16 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
+        "app_cozeva-vatica-redox-uscdi-fhir_5101",
+        "app_eblu_4888",
+        "app_elevateht-com_3080",
+        "app_flow-ai-backend_5793",
         "app_iqvia-com_1144",
-        "app_redoxengine-com_2658"
+        "app_nephrolytics-backend-app_5854",
+        "app_nephrolytics-backend_5918",
+        "app_redoxengine-com_2658",
+        "app_revelaihealth-com_4476",
+        "app_vector-remote-care_4916"
       ],
       "single_canonical_resolved": false,
       "max_depth_tier": "T1",

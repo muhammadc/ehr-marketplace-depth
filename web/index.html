@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="EHR API Marketplace Spelunking" />
   <meta property="og:url" content="https://muhammadc.github.io/ehr-marketplace-depth/" />
   <meta property="og:title" content="EHR API Marketplace Spelunking — 35-Vendor Primary-Source EHR API Survey" />
-  <meta property="og:description" content="Mapping true EHR API marketplace depth, route-level vendor gaps, and proprietary specs across 35 US EHRs and 6,880+ primary-source listings." />
+  <meta property="og:description" content="Mapping true EHR API marketplace depth, route-level vendor gaps, and proprietary specs across 35 US EHRs and 6,920+ primary-source listings." />
   <meta property="og:image" content="https://muhammadc.github.io/ehr-marketplace-depth/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -122,7 +122,7 @@
         <div>
           <h2>Marketplace Depth Scorecard</h2>
           <p class="section-desc">
-            <strong>Top 3 marketplaces (Epic, eCW, athenahealth) hold 60.0% of verified API apps across 35 US EHRs.</strong> Click any row to inspect its audit dossier.
+            <strong>Top 3 marketplaces (Epic, eCW, athenahealth) hold 59.2% of verified API apps across 35 US EHRs.</strong> Click any row to inspect its audit dossier.
           </p>
         </div>
         <div class="controls-inline">
@@ -183,7 +183,7 @@
         <div>
           <h2>Unified Category Density Heatmap</h2>
           <p class="section-desc">
-            <strong>RCM (731) &amp; Patient Engagement (487) lead volume; Ambient AI leads multi-EHR velocity (36.8%).</strong> Click any cell to inspect its apps, or click an EHR header to pin.
+            <strong>RCM (735) &amp; Patient Engagement (496) lead volume; Ambient AI leads multi-EHR velocity (36.0%).</strong> Click any cell to inspect its apps, or click an EHR header to pin.
           </p>
         </div>
         <div class="segmented" role="group" aria-label="Heatmap metric selector">
@@ -209,7 +209,7 @@
         <div>
           <h2>Cross-EHR Overlap Matrix</h2>
           <p class="section-desc">
-            <strong>76.0% of apps are single-EHR exclusive &mdash; and nobody connects to more than 12 of 35 EHRs.</strong> Click any matrix cell to inspect those exact apps in <strong>06 App Explorer</strong>.
+            <strong>75.9% of apps are single-EHR exclusive &mdash; and nobody connects to more than 12 of 35 EHRs.</strong> Click any matrix cell to inspect those exact apps in <strong>06 App Explorer</strong>.
           </p>
         </div>
         <div class="controls-inline">
@@ -441,7 +441,7 @@
         <div>
           <h2>App Explorer</h2>
           <p class="section-desc">
-            <strong>Search and filter all 2,922 unique software apps (4,481 total catalog entities) across 35 US EHR marketplaces</strong> &mdash; tagged by EHR, category, and integration depth. Click any EHR tag to filter, or any row for per-EHR evidence.
+            <strong>Search and filter all 2,956 unique software apps (4,519 total catalog entities) across 35 US EHR marketplaces</strong> &mdash; tagged by EHR, category, and integration depth. Click any EHR tag to filter, or any row for per-EHR evidence.
           </p>
         </div>
         <div class="controls-inline">
@@ -638,7 +638,7 @@ Iterative Refinements Shipped:
         <h3>1. How the Data Was Collected</h3>
         <ol class="meth-steps">
           <li>
-            <strong>Primary-Source Marketplace Capture (35 US EHRs):</strong> Rather than relying on secondary vendor lists, automated collectors query each EHR's backing public marketplace JSON, GraphQL, Coveo, Impartner, Salesforce Aura, or paginated HTML endpoints directly &mdash; capturing <strong>6,883 raw observations</strong> and archiving immutable payloads with <code>.meta.json</code> SHA-256 sidecars.
+            <strong>Primary-Source Marketplace Capture (35 US EHRs):</strong> Rather than relying on secondary vendor lists, automated collectors query each EHR's backing public marketplace JSON, GraphQL, Coveo, Impartner, Salesforce Aura, or paginated HTML endpoints directly &mdash; capturing <strong>6,924 raw observations</strong> and archiving immutable payloads with <code>.meta.json</code> SHA-256 sidecars.
           </li>
           <li>
             <strong>Regulatory &amp; Live FHIR Probing:</strong> Cross-references ASTP/ONC CHPL <code>&sect;170.315(g)(10)</code> certified modules and official CHPL Service Base URL Lists / Lantern registries, then probes live FHIR R4 <code>/metadata</code> CapabilityStatements and <code>/.well-known/smart-configuration</code> endpoints to measure real read/write resource support and SMART launch capabilities.
@@ -657,7 +657,7 @@ Iterative Refinements Shipped:
         <div class="meth-verify-grid">
           <div class="meth-verify-card">
             <div class="meth-verify-title">Per-Listing SHA-256 Audit Trail</div>
-            <p>Click any app row in <strong>06 App Explorer</strong> (e.g., <em>Phreesia</em>, <em>Redox</em>, or <em>DeepScribe</em>) and expand <strong>Audit Trail &amp; SHA-256</strong> to inspect the exact source API URL, UTC capture timestamp, and SHA-256 payload hash.</p>
+            <p>Click any app row in <strong>06 App Explorer</strong> (e.g., <em>Phreesia</em>, <em>RevSpring</em>, or <em>DeepScribe</em>) and expand <strong>Audit Trail &amp; SHA-256</strong> to inspect the exact source API URL, UTC capture timestamp, and SHA-256 payload hash.</p>
           </div>
           <div class="meth-verify-card">
             <div class="meth-verify-title">Automated 7-Invariant pytest + DuckDB Suite</div>

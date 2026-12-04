@@ -48,7 +48,7 @@ async def verify_ui() -> None:
             assert ff_cards == 6, f"Expected 6 Key Field Findings cards, got {ff_cards}"
             ff_text = await page.locator("#field-findings-grid").inner_text()
             assert "undefined" not in ff_text.lower() and "nan" not in ff_text.lower(), f"Invalid text in findings: {ff_text}"
-            assert "12 / 35" in ff_text and "60.0%" in ff_text and "26 / 35" in ff_text and "DeepScribe" in ff_text, f"Missing expected metrics in findings: {ff_text}"
+            assert "12 / 35" in ff_text and "59.2%" in ff_text and "26 / 35" in ff_text and "DeepScribe" in ff_text, f"Missing expected metrics in findings: {ff_text}"
             assert "vanity inflation" not in ff_text.lower() and "charge posting" not in ff_text.lower() and "post-acute interop chasm" not in ff_text.lower(), f"Dropped findings still present: {ff_text}"
             sc_rows = await page.locator("#scorecard-tbody tr").count()
             assert sc_rows == 35, f"Expected 35 vendor rows in scorecard, got {sc_rows}"

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T07:00:43Z",
+  "generated_at": "2026-12-04T12:49:08Z",
   "vendors": [
     {
       "vendor_id": "epic",
@@ -135,8 +135,8 @@
     },
     {
       "vendor_id": "elation",
-      "captured_marketplace_listings": 0,
-      "coverage_status": "gated_unavailable",
+      "captured_marketplace_listings": 41,
+      "coverage_status": "complete_public",
       "onc_g10_exempt_post_acute": false,
       "chpl_active_g10_modules": 1,
       "lantern_total_endpoints": 1,

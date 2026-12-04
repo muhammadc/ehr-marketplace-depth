@@ -324,8 +324,8 @@
       "provider_api_fee_note": "Certified FHIR R4 disclosed under Drummond Certification (§170.404); REST v2 API included/tiered by plan.",
       "commercial_friction_level": "Low",
       "published_benchmark": {
-        "source": "Elation Health Partner Hub (partners.elationhealth.com)",
-        "reported_note": "Partner Hub is hosted behind Cloudflare anti-bot verification; catalog count is unobservable without interactive browser verification."
+        "source": "Elation Health Partner Hub (partners.elationhealth.com, 2026)",
+        "reported_note": "Publishes 41 Partner Hub listings (38 third-party apps + 2 Built-by-Elation modules + 1 dev agency) backed by 207 public OpenAPI REST v2 paths & webhooks."
       }
     },
     {
@@ -727,14 +727,14 @@
       ],
       "proprietary_api_docs_url": "https://developer.carecloud.com/static/swagger/swagger.json",
       "proprietary_api_summary": "Exposes a full public Swagger 2.0 REST API (63 operations across Appointments, Scheduling, Encounter Notes, Patients, Payers, Referrals, and C-CDA) plus 3 active ONC §170.315(g)(10) products (CareCloud Charts, CareCloud Prime, talkEHR) with live US Core 6.1 FHIR R4 /metadata (48 read-only resources, SMART v2 launch).",
-      "sandbox_access": "Interactive public Swagger docs & demo token flow at developer.carecloud.com/docs; production OAuth requires developer approval",
+      "sandbox_access": "Interactive public Swagger docs & demo token flow at developer.carecloud.com/docs; REST API v2 requires developer signup, app approval, and per-practice BEID authorization",
       "developer_membership_fee": "Developer Portal registration & External API Access Standard compliance; certified FHIR fees disclosed under §170.404",
-      "marketplace_listing_fee": "No open public third-party app store catalog (API integrations approved bilaterally)",
+      "marketplace_listing_fee": "No open public third-party app store catalog (API integrations approved bilaterally with per-practice BEID authorization)",
       "provider_api_fee_note": "Mandatory ONC cost & fee disclosures published at carecloud.com/cost-and-fees-information/.",
       "commercial_friction_level": "Moderate",
       "published_benchmark": {
         "source": "CareCloud Developer Portal & CHPL §g(10) (2026)",
-        "reported_note": "Publishes an open 63-route Swagger REST specification and 3 certified FHIR R4 EHR lines, without a public third-party app gallery."
+        "reported_note": "Publishes an open 63-operation Swagger REST specification and 3 certified FHIR R4 EHR lines, without a public third-party app gallery."
       }
     },
     {
@@ -742,8 +742,8 @@
       "display_name": "Azalea Health",
       "legal_name": "Azalea Health",
       "primary_segment": "Rural Community Hospital & Ambulatory Cloud EHR (Azalea EHR, ChartAccess)",
-      "marketplace_name": "Azalea Health API Marketplace",
-      "portal_url": "https://azaleahealth.com/solutions/api-marketplace/",
+      "marketplace_name": "AzaleaApps Marketplace",
+      "portal_url": "https://knowledge.azaleahealth.com/azaleaapps-marketplace-partner",
       "developer_portal_url": "https://dev.azaleahealth.com/",
       "section_170_404_url": "https://www.azaleahealth.com/resources/onc-certification/",
       "lantern_developer_names": [
@@ -754,14 +754,14 @@
       ],
       "proprietary_api_docs_url": "https://dev.azaleahealth.com/ambulatory/overview",
       "proprietary_api_summary": "Two active ONC §170.315(g)(10) cloud platforms (Azalea EHR & ChartAccess) exposing a public developer portal (dev.azaleahealth.com) and live FHIR R4 /metadata with 33 resources including 13 write-capable clinical & scheduling resources (Appointment, Patient, Condition, AllergyIntolerance, Observation, DocumentReference, MedicationRequest, Procedure, etc.).",
-      "sandbox_access": "Self-serve developer registration & Ambulatory/Hospital/Azalea One FHIR documentation at dev.azaleahealth.com",
-      "developer_membership_fee": "Certified FHIR API terms under §170.404; commercial API Marketplace partner terms negotiated per partner",
-      "marketplace_listing_fee": "Azalea Health API Marketplace is promoted commercially without a publicly browsable app catalog",
+      "sandbox_access": "Self-serve SMART on FHIR sandbox registration & Ambulatory/Hospital/Azalea One FHIR documentation at dev.azaleahealth.com",
+      "developer_membership_fee": "Certified FHIR API terms under §170.404; commercial AzaleaApps Marketplace partner terms negotiated per partner",
+      "marketplace_listing_fee": "AzaleaApps Marketplace partner recruitment is public (knowledge.azaleahealth.com), while the actual app directory is gated inside the vendor/customer portal",
       "provider_api_fee_note": "ONC certification & mandatory fee disclosures published at azaleahealth.com/resources/onc-certification/.",
       "commercial_friction_level": "Moderate",
       "published_benchmark": {
-        "source": "Azalea Health API Portal & CHPL §g(10) (2026)",
-        "reported_note": "Cloud rural-hospital and ambulatory EHR advertising 13 live FHIR R4 write resources while keeping its API Marketplace partner catalog private."
+        "source": "Azalea Health API Portal & AzaleaApps Partner Page (2026)",
+        "reported_note": "Cloud rural-hospital and ambulatory EHR advertising 13 live FHIR R4 write resources while gating its AzaleaApps Marketplace catalog inside the vendor/customer portal."
       }
     },
     {
@@ -888,15 +888,15 @@
         "CureMD.com, Inc."
       ],
       "proprietary_api_docs_url": "https://www.curemd.com/developer/fhir-apis.pdf",
-      "proprietary_api_summary": "Cloud ambulatory EHR certified under ONC §170.315(g)(10) across 882 official CHPL practice endpoints (live /metadata: 32 read-only US Core FHIR R4 resources + SMART v2.0.0 scopes); publishes a PDF FHIR guide with no public third-party app marketplace or open write REST spec.",
-      "sandbox_access": "Public FHIR PDF specification; developer credentials require CureMD onboarding & approval",
+      "proprietary_api_summary": "Cloud ambulatory EHR certified under ONC §170.315(g)(10) across 882 official CHPL practice endpoints (live /metadata: 32 read-only US Core FHIR R4 resources + SMART v2.0.0 scopes); publishes a PDF FHIR guide with email-packet credentialing (no self-serve developer portal, 20 req/min rate limit) and no public third-party app marketplace.",
+      "sandbox_access": "Public FHIR PDF specification; credentials issued via email-based registration packet (no self-serve portal; clinician/backend apps require practice agreement; 20 req/min limit)",
       "developer_membership_fee": "Certified FHIR API terms disclosed under §170.404; proprietary/HL7 integrations negotiated commercially",
       "marketplace_listing_fee": "No public third-party app marketplace catalog",
       "provider_api_fee_note": "Mandatory ONC disclosures published at curemd.com/mu-certified-ehr.asp.",
       "commercial_friction_level": "High",
       "published_benchmark": {
         "source": "CureMD SMART Cloud CHPL §g(10) & FHIR Docs (2026)",
-        "reported_note": "Long-standing cloud ambulatory EHR (882 CHPL FHIR endpoints) providing strictly read-only certified FHIR R4 with no public app store."
+        "reported_note": "Long-standing cloud ambulatory EHR (882 CHPL FHIR endpoints) providing strictly read-only certified FHIR R4 via email-packet onboarding (20 req/min cap) with no public app store."
       }
     },
     {
@@ -931,7 +931,7 @@
       "display_name": "SimplePractice",
       "legal_name": "SimplePractice, LLC",
       "primary_segment": "Outpatient Behavioral Health, Therapy & Solo/Group Private Practice",
-      "marketplace_name": "None (Closed Ecosystem — No Public API)",
+      "marketplace_name": "SimpleConnect (Private Health Plan / EAP Program)",
       "portal_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
       "developer_portal_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
       "section_170_404_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
@@ -943,15 +943,15 @@
         "SimplePractice, LLC"
       ],
       "proprietary_api_docs_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
-      "proprietary_api_summary": "Largest US outpatient behavioral health EHR (185,000+ clinicians) operating outside ONC §170.315(g)(10) certification; explicitly states on its official support portal that it offers no public-facing API, no developer portal, no sandbox, and no third-party app marketplace.",
+      "proprietary_api_summary": "Largest US outpatient behavioral health EHR (185,000+ clinicians) operating outside ONC §170.315(g)(10) certification; explicitly states on its official support portal that it offers no public-facing API, no developer portal, and no sandbox. Official integrations are limited to invited health plans/EAPs via SimpleConnect (e.g., Uprise Health) and built-in DrFirst eRx.",
       "sandbox_access": "None — officially no public API or developer program",
       "developer_membership_fee": "Not available (closed ecosystem; exempt from ONC §170.404 because not CHPL-certified)",
-      "marketplace_listing_fee": "No third-party app marketplace",
-      "provider_api_fee_note": "Not ONC-certified (0 CHPL §g(10) listings); native built-in telehealth/billing add-ons only.",
+      "marketplace_listing_fee": "No public third-party app marketplace (SimpleConnect restricted to invited health plans/EAPs)",
+      "provider_api_fee_note": "Not ONC-certified (0 CHPL §g(10) listings); native built-in telehealth/billing & DrFirst eRx add-ons only.",
       "commercial_friction_level": "High",
       "published_benchmark": {
-        "source": "SimplePractice Support Portal (2026)",
-        "reported_note": "Dominant US behavioral health private-practice EHR (185K+ clinicians); explicitly documents 'SimplePractice doesn't currently offer a public-facing API for integrations'."
+        "source": "SimplePractice Support Portal & SimpleConnect (2026)",
+        "reported_note": "Dominant US behavioral health private-practice EHR (185K+ clinicians); explicitly confirms no public-facing API (SimpleConnect restricted to invited health plans/EAPs)."
       }
     }
   ]

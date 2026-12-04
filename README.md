@@ -19,21 +19,21 @@ Made by **Muhammad Chebli** ([x.com/muhammadc](https://x.com/muhammadc)) using *
 | Metric | Verified Count |
 |---|---:|
 | US EHR ecosystems surveyed | **35** |
-| Raw marketplace observations captured | **6,883** |
-| Unique live software apps (deduplicated, excluding `T0` non-API noise) | **4,123** |
-| Verified API live apps (`T1–T3`) | **3,378** |
-| Canonical app entities resolved across marketplaces | **4,481** (`2,922` unique software apps · `701` multi-EHR) |
+| Raw marketplace observations captured | **6,924** |
+| Unique live software apps (deduplicated, excluding `T0` non-API noise) | **4,186** |
+| Verified API live apps (`T1–T3`) | **3,439** |
+| Canonical app entities resolved across marketplaces | **4,519** (`2,956` unique software apps · `711` multi-EHR) |
 | Primary-source API routes harvested (FHIR R4, OpenAPI/Swagger, GraphQL, REST, SDK) | **2,943** across **21** open/partial-spec EHRs (`14` partner-gated/closed) |
 | Functional taxonomy domains & API workflow matrix | **14** HIT domains · **12** clinical/admin/RCM workflows |
 
 ## Key Field Findings
 
-1. **The Multi-EHR Ceiling (`12 / 35`):** Nobody connects to all 35 EHRs. Phreesia, Redox, and RevSpring tie at **12** public EHR marketplaces; **76.0%** of unique software vendors are single-EHR exclusive.
-2. **Top-3 Marketplace Concentration (`60.0%`):** Epic (808), eClinicalWorks (651), and athenahealth (546) account for **2,027 of 3,378** verified API apps; top 5 marketplaces hold **82.6%**.
+1. **The Multi-EHR Ceiling (`12 / 35`):** Nobody connects to all 35 EHRs. Phreesia and RevSpring tie at **12** public EHR marketplaces (followed by DeepScribe, Curogram, and Zocdoc at **9**); **75.9%** of unique software vendors are single-EHR exclusive.
+2. **Top-3 Marketplace Concentration (`59.2%`):** Epic (812), eClinicalWorks (676), and athenahealth (547) account for **2,035 of 3,439** verified API apps; top 5 marketplaces hold **81.4%**.
 3. **High Commercial Friction Wall (`22 / 35`):** Synthesizing ASTP/ONC §170.404 fee disclosures and developer portals, only **5 of 35** EHRs (DrChrono, Healthie, Canvas Medical, Medplum, Elation Health) offer Low-friction self-serve entry; **22/35** impose High commercial friction.
 4. **Public Webhook / Event Gap (`26 / 35`):** Regulation standardized reads (**31/35** SMART Launch, **29/35** Bulk FHIR `$export`), yet public webhooks/event streams exist on only **9 of 35** EHRs.
-5. **Ambient AI Multi-EHR Velocity (`36.8%`):** Clinical Documentation & Ambient AI spans **87** unique apps yet achieves the #1 multi-EHR rate (**36.8%** vs. **24.0%** overall average), with **DeepScribe** leading public galleries at **9 EHRs**.
-6. **The Open-Spec Paradox (`2,943 routes`):** API-first challengers out-document incumbents — Healthie (**875** public GraphQL operations + native webhooks), Medplum (**146/146** full-CRUD live FHIR R4 resources + GraphQL & Bots), CareCloud (**56** public Swagger REST paths), Canvas Medical (**21/40** live FHIR writes + SDK), Azalea Health (**13** live FHIR writes), and Elation (**207** OpenAPI paths) — while **14** EHRs stay partner-gated or closed.
+5. **Ambient AI Multi-EHR Velocity (`36.0%`):** Clinical Documentation & Ambient AI spans **89** unique apps yet achieves the #1 multi-EHR rate (**36.0%** vs. **24.1%** overall average), with **DeepScribe** leading public galleries at **9 EHRs**.
+6. **The Open-Spec Paradox (`2,943 routes`):** API-first challengers out-document incumbents — Healthie (**875** public GraphQL operations + native webhooks), Medplum (**146/146** full-CRUD live FHIR R4 resources + GraphQL & Bots), CareCloud (**56** public Swagger REST paths), Canvas Medical (**21/40** live FHIR writes + SDK), Azalea Health (**13** live FHIR writes), and Elation (**207** OpenAPI paths + **41** Partner Hub listings) — while **14** EHRs stay partner-gated or closed.
 
 ---
 
@@ -63,6 +63,7 @@ ehr-marketplace-depth/
 │   ├── capture_extended.py          # Tier 1 & Tier 2 EHR marketplace capturers
 │   ├── capture_tier3.py             # Tier 3 capturers (Healthie, Canvas, Qualifacts, Nextech, HCHB)
 │   ├── capture_tier4.py             # Tier 4 capturers (CharmHealth, CareCloud, Azalea, Practice Fusion, MEDHOST, Flatiron, Ontada, CureMD, Medplum, SimplePractice)
+│   ├── capture_elation_snapshot.py  # Verified Elation Partner Hub browser snapshot ingestion (41/41 partners)
 │   ├── liveness_audit.py            # Async HTTP liveness & redirect audit
 │   ├── enrich_domains.py            # Exact-match public search domain supplementation with provenance
 │   ├── build_warehouse.py           # Normalized 7-table DuckDB warehouse & stratified audit CSV
@@ -111,6 +112,6 @@ python3 -m http.server 8765 --directory web
 This dataset, methodology, visuals, and codebase are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) — see [LICENSE](LICENSE) for details. You are free to share, reuse, and adapt the material for any purpose (including commercially) with appropriate attribution and an indication if changes were made.
 
 **Suggested attribution:**
-> Chebli, Muhammad (2026). *EHR API Marketplace Spelunking — 25-Vendor Primary-Source US EHR API Survey*. https://muhammadc.github.io/ehr-marketplace-depth/ (Licensed under CC BY 4.0).
+> Chebli, Muhammad (2026). *EHR API Marketplace Spelunking — 35-Vendor Primary-Source US EHR API Survey*. https://muhammadc.github.io/ehr-marketplace-depth/ (Licensed under CC BY 4.0).
 
 Machine-readable citation metadata is also available in [`CITATION.cff`](CITATION.cff) (use GitHub's **"Cite this repository"** button on the right sidebar).

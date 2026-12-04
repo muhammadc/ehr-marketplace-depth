@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T06:48:12Z",
+  "generated_at": "2026-12-04T12:41:59Z",
   "total_raw_listings": 5086,
   "vendors": [
     {
@@ -1402,29 +1402,6 @@
       ]
     },
     {
-      "vendor_id": "elation",
-      "portal_url": "https://partners.elationhealth.com/",
-      "backing_endpoints": [
-        "https://partners.elationhealth.com/"
-      ],
-      "capture_method": "blocked_cloudflare_challenge",
-      "portal_reported_total": null,
-      "unique_retrieved_count": 0,
-      "pagination_limits": "Unobservable \u2014 Cloudflare anti-bot verification challenge (HTTP 403)",
-      "coverage_status": "gated_unavailable",
-      "gate_notes": "Elation Health Partner Hub (partners.elationhealth.com) is gated by Cloudflare anti-bot verification (HTTP 403). Catalog count is explicitly recorded as gated_unavailable (never inferred as zero). Full CHPL \u00a7170.315(g)(10), live FHIR R4 /metadata (143 resources), SMART v2 config, and \u00a7170.404 disclosures were captured directly.",
-      "artifacts": [
-        {
-          "file": "data/raw/marketplaces/elation/gate_probe.json",
-          "source_url": "https://partners.elationhealth.com/",
-          "fetched_at": "2026-11-30T17:07:39Z",
-          "sha256": "63a4d912ab48a1fb82e2213ddff58b116944f9c576948d10381f5018989e4736",
-          "bytes": 393,
-          "http_status": 403
-        }
-      ]
-    },
-    {
       "vendor_id": "matrixcare",
       "portal_url": "https://www.matrixcare.com/integrations/",
       "backing_endpoints": [
@@ -2503,6 +2480,31 @@
           "bytes": 250000,
           "http_status": 200,
           "note": "Primary-source gate / no-public-marketplace evidence"
+        }
+      ]
+    },
+    {
+      "vendor_id": "elation",
+      "portal_url": "https://partners.elationhealth.com/",
+      "backing_endpoints": [
+        "https://partners.elationhealth.com/",
+        "https://partners.elationhealth.com/?page=2"
+      ],
+      "capture_method": "interactive_browser_snapshot_complete",
+      "portal_reported_total": 41,
+      "unique_retrieved_count": 41,
+      "pagination_limits": "None (Pages 1 & 2 captured: 41 of 41 listed partners)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of publicly browsable Elation Partner Hub listings (41 of 41 across Pages 1-2, no login required) captured via interactive desktop browser snapshot because partners.elationhealth.com enforces Cloudflare anti-bot verification against automated headless clients. Built-by-Elation native modules (Elation Billing, Elation Note Assist) and custom dev agency (40AU) are explicitly separated as T0.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/elation/elation_partner_hub_41_snapshot.json",
+          "source_url": "https://partners.elationhealth.com/",
+          "fetched_at": "2026-12-04T12:41:59Z",
+          "sha256": "3ab13a3cc77941aa5240794fa8597471dd09e95a64a56bb27de57d20d983e2f9",
+          "bytes": 21262,
+          "capture_method": "interactive_browser_snapshot",
+          "portal_reported_total": 41
         }
       ]
     }

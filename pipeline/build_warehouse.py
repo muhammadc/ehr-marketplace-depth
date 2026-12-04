@@ -459,6 +459,12 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
             return False, None, is_native, "T3", "Healthie Harbor embedded workflow app (GraphQL API + embedded Harbor UI)"
         return False, None, is_native, "T2", "Healthie Harbor API integration (Healthie GraphQL read/write API + webhooks)"
 
+    if vid == "elation":
+        tl = text.lower()
+        if _T3_PATTERNS.search(text) or any(k in tl for k in ("without leaving elation", "inside elation", "through elation", "in the chart before the visit")):
+            return False, None, is_native, "T3", "Elation Partner Hub embedded in-chart workflow app (Elation REST v2 + webhooks / SMART on FHIR)"
+        return False, None, is_native, "T2", "Elation Partner Hub bidirectional software integration (Elation REST v2 207-path API + webhooks)"
+
     if vid == "canvas_medical":
         return (
             False,
@@ -622,25 +628,36 @@ def resolve_entities(
         core_app = normalize_vendor_core(r.get("app_name"))
         core_ven = normalize_vendor_core(r.get("app_vendor_name"))
 
-        # For PCC Network Partner pass-throughs (e.g. OpenText / ELLKAY / MediMatrix), key by the lab/pharmacy name, not the aggregator
+        # Guard against iPaaS / integration-broker pass-through listings (e.g., Healthie apps linking to keragon.com,
+        # or eCW/Greenway client FHIR apps submitted under vendor "Redox" like "ElevateHT - Redox FHIR App" / "Cozeva/Vatica^Redox")
+        is_keragon_broker = raw_dom == "keragon.com" and "keragon" not in nm_app and "keragon" not in nm_ven
+        is_redox_proxy = core_ven == "redox" and not nm_app.startswith("redox")
+        if is_keragon_broker or (is_redox_proxy and raw_dom == "redoxengine.com"):
+            r["_resolved_domain"] = None
+
+        # For PCC Network Partner pass-throughs (e.g. OpenText / ELLKAY / MediMatrix) and Redox-proxied client apps,
+        # key by the client app/lab name rather than the middleware aggregator
         is_pcc_net = r.get("vendor_id") == "pointclickcare" and (r.get("integration_evidence") or {}).get("pcc_tab") == "network_partners"
+        is_aggregator_passthrough = is_pcc_net or is_redox_proxy
+        r["_is_aggregator_passthrough"] = is_aggregator_passthrough
 
         # Check explicit alias table
         aliased = None
-        if not is_pcc_net:
+        if not is_aggregator_passthrough:
             for cand in (nm_app, nm_ven, core_app, core_ven):
                 if cand in name_aliases:
                     aliased = name_aliases[cand]
                     break
             if not aliased:
-                # Also check substring match for multi-word aliases like "dax copilot"
+                # Only allow substring matching for explicit multi-word product aliases (e.g. "dax copilot", "applied research works"),
+                # never single-word EHR/vendor tokens that appear in third-party connector titles ("LogicNerve Veradigm Pilot")
                 for k, v in name_aliases.items():
-                    if len(k) >= 5 and (k == nm_app or k == nm_ven or f" {k} " in f" {nm_app} "):
+                    if " " in k and len(k) >= 5 and (k == nm_app or k == nm_ven or f" {k} " in f" {nm_app} "):
                         aliased = v
                         break
 
         r["_alias_key"] = aliased
-        if is_pcc_net:
+        if is_aggregator_passthrough:
             r["_core_key"] = core_app or nm_app
         else:
             r["_core_key"] = aliased or (core_ven if (core_ven and len(core_ven) >= 3) else core_app) or nm_app
@@ -724,7 +741,11 @@ def resolve_entities(
         best_domain = domains.most_common(1)[0][0] if domains else None
         # Prefer name from canonical alias or most common vendor/app name
         alias_names = [m["_alias_key"] for m in members if m["_alias_key"]]
-        cand_names = [m["app_vendor_name"] or m["app_name"] for m in members if (m.get("app_vendor_name") or m.get("app_name"))]
+        cand_names = [
+            (m["app_name"] if m.get("_is_aggregator_passthrough") else (m["app_vendor_name"] or m["app_name"]))
+            for m in members
+            if (m.get("app_vendor_name") or m.get("app_name"))
+        ]
         # Pick the shortest non-empty reasonable name or most frequent
         name_counts = Counter(cand_names)
         best_name = name_counts.most_common(1)[0][0] if name_counts else f"Entity_{root_idx}"
