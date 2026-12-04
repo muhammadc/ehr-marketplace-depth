@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T22:00:36Z",
+  "generated_at": "2026-12-04T03:14:20Z",
   "total_raw_listings": 5086,
   "vendors": [
     {
@@ -2119,6 +2119,153 @@
           "bytes": 10112,
           "batch_start": 192,
           "batch_size": 12
+        }
+      ]
+    },
+    {
+      "vendor_id": "healthie",
+      "portal_url": "https://www.gethealthie.com/healthie-harbor",
+      "backing_endpoints": [
+        "https://www.gethealthie.com/healthie-harbor"
+      ],
+      "capture_method": "webflow_paginated_crawl_and_detail_enrichment",
+      "portal_reported_total": 60,
+      "unique_retrieved_count": 60,
+      "pagination_limits": "None (captured all 3 Webflow pages and detail pages)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Healthie Harbor listings captured across all paginated pages and detail-enriched. First-party Healthie native modules (e.g., AI Scribe by Healthie, Bridge by Healthie, E-Fax, E-Rx) are transparently separated as first-party self-listings (T0).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/healthie/harbor_page_1.html",
+          "source_url": "https://www.gethealthie.com/healthie-harbor",
+          "fetched_at": "2026-12-04T03:14:16Z",
+          "sha256": "734307533e87f3265135053f14c5f053eaa85f1b35c790117fdb942823c0d963",
+          "bytes": 213017,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/healthie/harbor_page_2.html",
+          "source_url": "https://www.gethealthie.com/healthie-harbor?bacf0b00_page=2",
+          "fetched_at": "2026-12-04T03:14:17Z",
+          "sha256": "aa071218fb19f13e00f53225ef3c3dda365ec6d3cdeb78f0958fc88a58d79a9a",
+          "bytes": 213199,
+          "http_status": 200
+        },
+        {
+          "file": "data/raw/marketplaces/healthie/harbor_page_3.html",
+          "source_url": "https://www.gethealthie.com/healthie-harbor?bacf0b00_page=3",
+          "fetched_at": "2026-12-04T03:14:17Z",
+          "sha256": "a29590682847ce207c08208778431dd4bf1892624b6def239bc29f07537d2f55",
+          "bytes": 202278,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "canvas_medical",
+      "portal_url": "https://www.canvasmedical.com/extensions",
+      "backing_endpoints": [
+        "https://canvas-website.cdn.prismic.io/api/v2/documents/search"
+      ],
+      "capture_method": "prismic_public_json_api",
+      "portal_reported_total": 293,
+      "unique_retrieved_count": 293,
+      "pagination_limits": "None (100% of Prismic protocol documents captured)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of Canvas Extensions Catalog captured (293 executable Python SDK extensions). 23 connect named third-party platforms (e.g., Metriport, Candid, Claim.MD, Health Gorilla, Zus, DrFirst, Dexcom, Stripe, Twilio); the remaining 270 are Canvas / Medical-Software-Foundation open-source clinical & UI workflow scripts (classified as first-party SDK templates for apples-to-apples third-party vendor comparison).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/canvas_medical/prismic_protocols_p1.json",
+          "source_url": "https://canvas-website.cdn.prismic.io/api/v2/documents/search?ref=aw8_khIAAC4AeCst&q=%5B%5Bat%28document.type%2C+%22protocol%22%29%5D%5D&pageSize=100&page=1",
+          "fetched_at": "2026-12-04T03:14:17Z",
+          "sha256": "8b0f1d0ff7cf4bc4f370c92b330934d362c83f325fdf0f104f7b942324284d61",
+          "bytes": 634220,
+          "page": 1
+        },
+        {
+          "file": "data/raw/marketplaces/canvas_medical/prismic_protocols_p2.json",
+          "source_url": "https://canvas-website.cdn.prismic.io/api/v2/documents/search?ref=aw8_khIAAC4AeCst&q=%5B%5Bat%28document.type%2C+%22protocol%22%29%5D%5D&pageSize=100&page=2",
+          "fetched_at": "2026-12-04T03:14:17Z",
+          "sha256": "e565371bc498f52dbe792ad47b19e917a25a73d931dcbc4cb002b9ed5ba6380d",
+          "bytes": 492130,
+          "page": 2
+        },
+        {
+          "file": "data/raw/marketplaces/canvas_medical/prismic_protocols_p3.json",
+          "source_url": "https://canvas-website.cdn.prismic.io/api/v2/documents/search?ref=aw8_khIAAC4AeCst&q=%5B%5Bat%28document.type%2C+%22protocol%22%29%5D%5D&pageSize=100&page=3",
+          "fetched_at": "2026-12-04T03:14:17Z",
+          "sha256": "27e4c802ca8efdc7bfd5fd0147e7e8a843298eabc31af0e6981cd6361d85f44d",
+          "bytes": 404133,
+          "page": 3
+        }
+      ]
+    },
+    {
+      "vendor_id": "qualifacts",
+      "portal_url": "https://marketplace.qualifacts.com/integrations/index.html",
+      "backing_endpoints": [
+        "https://marketplace.qualifacts.com/integrations/index.html"
+      ],
+      "capture_method": "html_directory_and_detail_crawl",
+      "portal_reported_total": 10,
+      "unique_retrieved_count": 10,
+      "pagination_limits": "None (all public Qualifacts Integration Marketplace partner pages captured)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of public Qualifacts Integration Marketplace partners captured and detail-enriched across CareLogic, Credible, and InSync. Marked partial_gated because Qualifacts curates strategic marketplace partners rather than publishing an open self-serve app catalog.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/qualifacts/integrations_index.html",
+          "source_url": "https://marketplace.qualifacts.com/integrations/index.html",
+          "fetched_at": "2026-12-04T03:14:16Z",
+          "sha256": "523316af97606ec045a60cb3472d2609047d161764bffc6911efd4971539c55f",
+          "bytes": 129382,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "nextech",
+      "portal_url": "https://www.nextech.com/partnerships",
+      "backing_endpoints": [
+        "https://www.nextech.com/partnerships"
+      ],
+      "capture_method": "webflow_directory_crawl",
+      "portal_reported_total": 45,
+      "unique_retrieved_count": 45,
+      "pagination_limits": "None (all unique Webflow partner cards captured; responsive duplicates collapsed)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of public Nextech Partnerships listings captured with external URLs and descriptions. Marked partial_gated because Nextech does not run an open self-serve app store (third-party apps require Nextech partner approval & security screening).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/nextech/partnerships.html",
+          "source_url": "https://www.nextech.com/partnerships",
+          "fetched_at": "2026-12-04T03:14:16Z",
+          "sha256": "2df8690ff93ab7c7606f9c3be61a5c7b85e6e714af668810cb66f6da2f268658",
+          "bytes": 314515,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "homecare_homebase",
+      "portal_url": "https://hchb.com/partnerships/",
+      "backing_endpoints": [
+        "https://hchb.com/partnerships/"
+      ],
+      "capture_method": "html_strategic_partner_extraction",
+      "portal_reported_total": 13,
+      "unique_retrieved_count": 13,
+      "pagination_limits": "None (all publicly named HCHB Strategic Partners captured)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "100% of publicly featured Homecare Homebase Strategic Partners captured from hchb.com/partnerships/. Marked partial_gated because HCHB does not publish an open self-serve app marketplace or public API developer portal (Marketplace Integrations tier & self-serve agency activation targeted for 2027); medical supply/hardware/advisory partners (Medline, McKesson, Stratix, SimiTree, Qualis DME) are separated as T0.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/homecare_homebase/partnerships.html",
+          "source_url": "https://hchb.com/partnerships/",
+          "fetched_at": "2026-12-04T03:14:16Z",
+          "sha256": "3e8ddc17f429b5b44ebba7edb36badb90b17143852c1d847eee6aaaede46c5f2",
+          "bytes": 359087,
+          "http_status": 200
         }
       ]
     }

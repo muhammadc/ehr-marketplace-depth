@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-12-01T13:18:56Z",
+  "audited_at": "2026-12-04T03:26:02Z",
   "results": [
     {
       "canary": "Phreesia",
@@ -13,6 +13,7 @@
         "greenway",
         "meditech",
         "modmed",
+        "nextech",
         "veradigm"
       ],
       "distinct_canonical_ids": [
@@ -31,6 +32,7 @@
         "epic",
         "meditech",
         "modmed",
+        "nextech",
         "oracle_health",
         "veradigm"
       ],
@@ -94,10 +96,11 @@
       "canary": "Nabla",
       "matched_ehrs": [
         "athenahealth",
+        "canvas_medical",
         "epic"
       ],
       "distinct_canonical_ids": [
-        "app_nabla_1046"
+        "app_nabla-com_1046"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -130,12 +133,14 @@
         "altera",
         "eclinicalworks",
         "epic",
-        "meditech"
+        "meditech",
+        "nextech"
       ],
       "distinct_canonical_ids": [
         "app_dragon-one_4603",
         "app_microsoft_1106",
         "app_nda_5618",
+        "app_nuance-com_6687",
         "app_nuance-communications_1360",
         "app_nuancepowershare-com_422"
       ],
@@ -208,6 +213,7 @@
         "athenahealth",
         "drchrono",
         "modmed",
+        "nextech",
         "veradigm"
       ],
       "distinct_canonical_ids": [
@@ -225,7 +231,9 @@
         "athenahealth",
         "drchrono",
         "epic",
+        "healthie",
         "modmed",
+        "nextech",
         "veradigm"
       ],
       "distinct_canonical_ids": [
@@ -346,10 +354,11 @@
       "canary": "Brevium",
       "matched_ehrs": [
         "modmed",
+        "nextech",
         "nextgen"
       ],
       "distinct_canonical_ids": [
-        "app_brevium_1547"
+        "app_brevium-com_1547"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",

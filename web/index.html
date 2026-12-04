@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EHR API Marketplace Spelunking — 20-Vendor Primary-Source EHR API Survey</title>
-  <meta name="description" content="Primary-source EHR API survey of marketplace depth, cross-EHR apps, and route-level API gaps across 20 major US acute, ambulatory, specialty, behavioral health, and post-acute EHR vendors." />
+  <title>EHR API Marketplace Spelunking — 25-Vendor Primary-Source EHR API Survey</title>
+  <meta name="description" content="Primary-source EHR API survey of marketplace depth, cross-EHR apps, and route-level API gaps across 25 major US acute, ambulatory, specialty, digital health, behavioral health, and post-acute EHR vendors." />
   <meta name="author" content="Muhammad C" />
   <meta name="theme-color" content="#0e1318" />
   <link rel="canonical" href="https://muhammadc.github.io/ehr-marketplace-depth/" />
@@ -21,15 +21,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EHR API Marketplace Spelunking" />
   <meta property="og:url" content="https://muhammadc.github.io/ehr-marketplace-depth/" />
-  <meta property="og:title" content="EHR API Marketplace Spelunking — 20-Vendor Primary-Source EHR API Survey" />
-  <meta property="og:description" content="Mapping true EHR API marketplace depth, route-level vendor gaps, proprietary specs, and directory inflation across 20 US EHRs and 6,290+ primary-source listings." />
+  <meta property="og:title" content="EHR API Marketplace Spelunking — 25-Vendor Primary-Source EHR API Survey" />
+  <meta property="og:description" content="Mapping true EHR API marketplace depth, route-level vendor gaps, and proprietary specs across 25 US EHRs and 6,710+ primary-source listings." />
   <meta property="og:image" content="https://muhammadc.github.io/ehr-marketplace-depth/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@muhammadc" />
   <meta name="twitter:title" content="EHR API Marketplace Spelunking" />
-  <meta name="twitter:description" content="Mapping true subterranean API integration depth and route-level vendor gaps across 20 US EHR vendors." />
+  <meta name="twitter:description" content="Mapping true subterranean API integration depth and route-level vendor gaps across 25 US EHR vendors." />
   <meta name="twitter:image" content="https://muhammadc.github.io/ehr-marketplace-depth/og-preview.png" />
 
   <script>
@@ -57,11 +57,11 @@
         <div class="brand-block">
           <div class="eyebrow">
             <img src="favicon.svg" alt="" class="brand-emblem" width="20" height="20" />
-            Primary-Source EHR API Survey &middot; 20-Vendor US EHR Cohort
+            Primary-Source EHR API Survey &middot; 25-Vendor US EHR Cohort
           </div>
           <h1>EHR API Marketplace Spelunking</h1>
           <p class="subtitle">
-            Mapping real API integration depth, route-level vendor gaps, and cross-EHR app overlap across 20 major US EHRs.
+            Mapping real API integration depth, route-level vendor gaps, and cross-EHR app overlap across 25 major US EHRs.
           </p>
         </div>
         <div class="header-controls">
@@ -119,7 +119,7 @@
         <div>
           <h2>Marketplace Depth Scorecard</h2>
           <p class="section-desc">
-            <strong>38.7% of raw EHR listings are non-API padding or duplicates</strong> &mdash; leaving 3,853 unique live software apps. Click any row to inspect its audit dossier.
+            <strong>Top 3 marketplaces (Epic, eCW, athenahealth) hold 60.4% of verified API apps across 25 US EHRs.</strong> Click any row to inspect its audit dossier.
           </p>
         </div>
         <div class="controls-inline">
@@ -180,7 +180,7 @@
         <div>
           <h2>Unified Category Density Heatmap</h2>
           <p class="section-desc">
-            <strong>RCM (687) &amp; Patient Engagement (461) lead volume; Ambient AI leads multi-EHR velocity (40.2%).</strong> Click any cell to inspect its apps, or click an EHR header to pin.
+            <strong>RCM (701) &amp; Patient Engagement (468) lead volume; Ambient AI leads multi-EHR velocity (38.8%).</strong> Click any cell to inspect its apps, or click an EHR header to pin.
           </p>
         </div>
         <div class="segmented" role="group" aria-label="Heatmap metric selector">
@@ -206,7 +206,7 @@
         <div>
           <h2>Cross-EHR Overlap &amp; Canonical App Explorer</h2>
           <p class="section-desc">
-            <strong>76.2% of apps are single-EHR exclusive &mdash; and nobody connects to more than 11 of 20 EHRs.</strong> Click any matrix cell to filter the directory below.
+            <strong>75.9% of apps are single-EHR exclusive &mdash; and nobody connects to more than 12 of 25 EHRs.</strong> Click any matrix cell to filter the directory below.
           </p>
         </div>
       </div>
@@ -231,9 +231,9 @@
         <div id="overlap-active-filter" class="active-coord-banner" hidden></div>
 
         <div class="filter-bar">
-          <input type="search" id="filter-search" class="text-input" placeholder="Search app, vendor, or domain (e.g., Phreesia, Luma, abridge.com)..." />
+          <input type="search" id="filter-search" class="text-input" placeholder="Search app, vendor, or domain (e.g., Phreesia, Luma, Metriport)..." />
           <select id="filter-vendor" class="select-input">
-            <option value="">All 20 EHRs</option>
+            <option value="">All 25 EHRs</option>
           </select>
           <select id="filter-category" class="select-input">
             <option value="">All 14 Categories</option>
@@ -253,7 +253,7 @@
           </select>
           <label class="checkbox-inline">
             <input type="checkbox" id="filter-hide-noise" checked />
-            Hide <span class="mono">T0</span> Non-API Noise
+            Hide <span class="mono">T0</span> Non-API / Templates
           </label>
           <button id="filter-reset" class="ghost-btn">Reset</button>
         </div>
@@ -284,7 +284,7 @@
         <div>
           <h2>Underlying API Surface &amp; Commercial Friction</h2>
           <p class="section-desc">
-            <strong>18 of 20 EHRs support SMART Launch, yet commercial write-back remains high-friction on 15 of 20.</strong> Click any EHR row to inspect full FHIR write scopes and &sect; 170.404 fees.
+            <strong>20 of 25 EHRs support SMART EHR Launch, yet 16 of 25 impose high commercial friction.</strong> Click any EHR row to inspect full FHIR write scopes and &sect; 170.404 fees.
           </p>
         </div>
         <div class="controls-inline">
@@ -344,7 +344,7 @@
         <div>
           <h2>API &amp; Route Explorer</h2>
           <p class="section-desc">
-            <strong>0 of 20 EHRs offer open FHIR R4 charge posting; 12 EHRs publish 1,404 primary-source routes.</strong>
+            <strong>17 of 25 EHRs lack public webhooks; 16 EHRs publish 2,627 primary-source API routes.</strong>
           </p>
         </div>
         <div class="controls-inline">
@@ -356,7 +356,7 @@
       <div class="legend-bar provenance-legend" id="provenance-rubric-bar" aria-label="API specification provenance and route status legend" hidden>
         <span class="legend-title">Provenance:</span>
         <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Live FHIR <code>/metadata</code> or SOAP WSDL</span>
-        <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed vendor REST/OpenAPI/Unity docs</span>
+        <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed vendor REST/GraphQL/OpenAPI/SDK docs</span>
         <span class="legend-item"><span class="prov-pill prov-nda_triangulated">Partner-Gated</span> Inferred via marketplace app density</span>
         <span class="legend-title" style="margin-left:8px;">Status:</span>
         <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Read + write</span>
@@ -373,21 +373,21 @@
       <!-- 5.1 Clean 3-Sub-Tab Switcher -->
       <div class="subtab-bar" role="tablist" aria-label="API Explorer tools" id="api-subtabs">
         <button type="button" class="subtab-btn active" role="tab" aria-selected="true" data-api-subtab="wf_matrix" id="subtab-wf-matrix">
-          Workflow Matrix <span class="mono subtab-count">20&times;12</span>
+          Workflow Matrix <span class="mono subtab-count">25&times;12</span>
         </button>
         <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-api-subtab="gap_diff" id="subtab-gap-diff">
           Head-to-Head Diff <span class="mono subtab-count">A vs B</span>
         </button>
         <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-api-subtab="route_browser" id="subtab-route-browser">
-          Route Browser <span class="mono subtab-count">1,404</span>
+          Route Browser <span class="mono subtab-count">2,627</span>
         </button>
       </div>
 
-      <!-- 5A. Full 20-EHR x 12-Workflow Gap Matrix (Default Executive View) -->
+      <!-- 5A. Full 25-EHR x 12-Workflow Gap Matrix (Default Executive View) -->
       <div class="explorer-card api-subpanel" id="subpanel-wf_matrix">
         <div class="subhead-row">
           <div>
-            <h3>20-EHR Operational Workflow &amp; Route Matrix</h3>
+            <h3>25-EHR Operational Workflow &amp; Route Matrix</h3>
             <span class="hint-text">Click any cell to inspect exact harvested routes &amp; live FHIR resources &middot; Click any EHR header to pin</span>
           </div>
         </div>
@@ -409,10 +409,10 @@
           </div>
           <div class="gap-presets">
             <span class="hint-text">Presets:</span>
-            <button type="button" class="preset-btn" data-pair="epic,nextgen">Epic vs NextGen</button>
-            <button type="button" class="preset-btn" data-pair="athenahealth,meditech">athenahealth vs MEDITECH</button>
-            <button type="button" class="preset-btn" data-pair="epic,oracle_health">Epic vs Oracle</button>
-            <button type="button" class="preset-btn" data-pair="drchrono,modmed">DrChrono vs ModMed</button>
+            <button type="button" class="preset-btn" data-pair="epic,canvas_medical">Epic vs Canvas</button>
+            <button type="button" class="preset-btn" data-pair="healthie,athenahealth">Healthie vs athenahealth</button>
+            <button type="button" class="preset-btn" data-pair="modmed,nextech">ModMed vs Nextech</button>
+            <button type="button" class="preset-btn" data-pair="netsmart,qualifacts">Netsmart vs Qualifacts</button>
           </div>
         </div>
 
@@ -454,7 +454,7 @@
         <div class="subhead-row">
           <div>
             <h3>Unified Route Browser &mdash; Proprietary Specs &amp; Live FHIR R4</h3>
-            <span class="hint-text">Search across 1,404 harvested proprietary/provider routes or inspect live FHIR R4 <code>/metadata</code> endpoints</span>
+            <span class="hint-text">Search across 2,627 harvested proprietary/provider routes or inspect live FHIR R4 <code>/metadata</code> endpoints</span>
           </div>
           <div class="segmented" role="group" aria-label="Route catalog source">
             <button type="button" class="seg-btn active" data-route-mode="proprietary" id="route-mode-prop">Proprietary &amp; Provider Specs</button>
@@ -564,12 +564,12 @@
 Build a verifiable, primary-source comparison tool measuring the true depth of US EHR API marketplaces—not raw marketing tile counts. Capture complete public marketplace catalogs from backing JSON, GraphQL, Coveo, Salesforce Aura, and paginated HTML endpoints with immutable SHA-256 archives; cross-reference ASTP/ONC CHPL §170.315(g)(10) certifications, Lantern FHIR endpoints, live FHIR R4 /metadata CapabilityStatements, SMART configurations, and §170.404 commercial fee disclosures; resolve cross-EHR app entities into a normalized DuckDB warehouse; score every app on an evidence-backed Integration Depth Rubric (Tiers T0–T3 &amp; U); run async URL liveness audits and a 25-app multi-EHR canary pytest suite; and publish an interactive web explorer to GitHub Pages.
 
 Iterative Refinements Shipped:
-1. Cohort Expansion (9 → 20 US EHRs): Added Tier 1 &amp; Tier 2 ambulatory, acute, behavioral health, and post-acute EHRs while transparently flagging Cloudflare-gated directories (Elation) and ONC-exempt post-acute EHRs (MatrixCare, WellSky).
-2. Theme, Branding &amp; UX ("EHR API Marketplace Spelunking"): Created custom light (sunlit limestone) and dark (basalt cavern) cave banners + favicon/mobile icon suite, switched monospace counters to slashed-zero IBM Plex Mono so T0 is unmistakable, moved [about] and audit metadata to the footer, redesigned View 1 into a sticky split Scorecard/Dossier layout with collapsible columns, and wired exact 1:1 coordinate drill-downs on both the 14-Category Heatmap and 20×20 Pairwise Overlap Matrix.
-3. Commercial Friction &amp; Governance: Added a 4-criteria Commercial Friction scoring rubric (Low / Moderate / High), CC BY 4.0 license, and [about] modal.
-4. Public-Search Domain Enrichment: Built a multi-stage domain resolver (canary/brand registry + multi-query public index + live HTTPS brand &amp; healthcare-context verification) visibly tagging supplemented domains vs. marketplace-native URLs.
-5. Proprietary + Live FHIR API &amp; Route Explorer (View 05): Harvested 1,404 primary-source proprietary/provider API specs (Epic, athenahealth, Veradigm, Elation OpenAPI v2, ModMed EMA FHIR v2, MEDITECH Greenfield, DrChrono, Oracle Health Millennium Provider R4, Netsmart CareConnect R4/CCD, Tebra live SOAP WSDL, PointClickCare USCDI OpenAPI, WellSky DynamicFHIR R4), paired with side-by-side Vendor Gap Diff, 20-EHR × 12-Workflow Matrix, 3-tier Spec Provenance (Live Probed, Official Public Spec, Partner-Gated / Inferred), and global route search.
-6. Anti-Inflation &amp; Overcounting Audit: Reclassified non-app network pass-throughs (778 PointClickCare OpenText/ELLKAY/MediMatrix labs &amp; local LTC pharmacies, 71 Epic Payer/Aura/Registry nodes, 87 Netsmart state HIEs/registries/physical labs), 26 dev/sandbox/test junk listings, and first-party self-listings to T0; deduplicated Scorecard &amp; Heatmap counts across 569 multi-SKU duplicate tiles; flagged Altera's 76.9% legacy Veradigm carryover; and surfaced a per-vendor Inflation Audit in the Dossier.</pre>
+1. Cohort Expansion (9 → 25 US EHRs): Expanded to 25 major US EHRs spanning Acute, Ambulatory, Specialty (ModMed, Nextech), Modern API-First (Healthie, Canvas Medical, Elation), Behavioral Health (Netsmart, Qualifacts), and Post-Acute (PointClickCare, MatrixCare, WellSky, Homecare Homebase), transparently flagging gated directories and ONC-exempt post-acute lines.
+2. Theme, Branding &amp; UX ("EHR API Marketplace Spelunking"): Built sunlit limestone (light) and basalt cavern (dark) themes, slashed-zero IBM Plex Mono counters, sticky split Scorecard &amp; API Dossiers, progressive disclosure rubrics, direct click-to-pin 1–5 EHR side-by-side comparison, and exact 1:1 drill-downs across the 14-Category Heatmap and 25×25 Overlap Matrix.
+3. Commercial Friction &amp; Governance: Added a 4-criteria Commercial Friction rubric (Low / Moderate / High), CC BY 4.0 license, and [about] modal.
+4. Public-Search Domain Enrichment: Built a multi-stage domain resolver visibly tagging supplemented domains vs. marketplace-native URLs.
+5. Proprietary + Live FHIR API &amp; Route Explorer (View 05): Harvested 2,627 primary-source API routes across 16 open/partial-spec EHRs (including Healthie's 875 GraphQL ops, Canvas Medical's FHIR + Python SDK, Nextech's Select/ICP R4 specs, Epic, athenahealth, Veradigm, Elation, ModMed, MEDITECH, DrChrono, Oracle Health, Netsmart, Tebra, PointClickCare, Qualifacts, and WellSky), organized into a 3-sub-tab Workflow Matrix (25×12), Head-to-Head Diff, and unified Route Browser.
+6. Transparent Taxonomy &amp; Deduplication: Separated non-app network nodes, services/hardware, and first-party SDK/module templates into T0; deduplicated multi-SKU tiles into unique canonical apps per EHR; and surfaced full per-vendor categorization audits in the Dossier.</pre>
         </div>
       </details>
     </div>

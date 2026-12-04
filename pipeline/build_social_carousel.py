@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import os
 import shutil
 from pathlib import Path
 from typing import Any
@@ -16,9 +17,7 @@ from pipeline.common import AUDITS_DIR, DB_DIR, ROOT_DIR
 
 WEB_DIR = ROOT_DIR / "web"
 OUT_DIR = AUDITS_DIR / "social_carousel"
-ARTIFACT_DIR = Path(
-    "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/ae2a1494-4636-4afe-a310-da90360f9c56"
-)
+ARTIFACT_DIR = Path(os.environ["CAROUSEL_ARTIFACT_DIR"]) if os.environ.get("CAROUSEL_ARTIFACT_DIR") else None
 
 
 def _img_data_uri(path: Path) -> str:
@@ -726,7 +725,7 @@ async def render_carousel() -> None:
             await page.close()
             png_paths.append(out_png)
             # Copy to artifact directory for inline viewing/sharing
-            if ARTIFACT_DIR.exists():
+            if ARTIFACT_DIR and ARTIFACT_DIR.exists():
                 shutil.copy2(out_png, ARTIFACT_DIR / f"linkedin_{slug}.png")
             print(f"[CAROUSEL] Rendered {out_png.name}")
 
@@ -741,7 +740,7 @@ async def render_carousel() -> None:
         pdf_out = OUT_DIR / "ehr_marketplace_spelunking_linkedin_carousel.pdf"
         await pdf_page.pdf(path=str(pdf_out), width="1080px", height="1350px", print_background=True, margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
         await pdf_page.close()
-        if ARTIFACT_DIR.exists():
+        if ARTIFACT_DIR and ARTIFACT_DIR.exists():
             shutil.copy2(pdf_out, ARTIFACT_DIR / pdf_out.name)
         print(f"[CAROUSEL] Exported LinkedIn PDF: {pdf_out} ({pdf_out.stat().st_size / 1024:.1f} KB)")
 

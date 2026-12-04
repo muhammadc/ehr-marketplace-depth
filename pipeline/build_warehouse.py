@@ -454,7 +454,21 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
             f"eCW OpenDev Active Product FHIR R4 read/exchange app (bulk={ev.get('is_bulk_fhir')}; fhir.eclinicalworks.com)",
         )
 
-    # Vendors whose public catalogs do NOT disclose technical API scopes (ModMed, Netsmart, eCW curated, MEDITECH, AdvancedMD, MatrixCare, Tebra, CGM, TruBridge, WellSky)
+    if vid == "healthie":
+        if _T3_PATTERNS.search(text) or "embedded" in text.lower():
+            return False, None, is_native, "T3", "Healthie Harbor embedded workflow app (GraphQL API + embedded Harbor UI)"
+        return False, None, is_native, "T2", "Healthie Harbor API integration (Healthie GraphQL read/write API + webhooks)"
+
+    if vid == "canvas_medical":
+        return (
+            False,
+            None,
+            is_native,
+            "T3",
+            f"Canvas Extensions Python SDK embedded third-party integration (sdk_version={ev.get('sdk_version')}, repo={ev.get('github_url') or 'Canvas Extensions'})",
+        )
+
+    # Vendors whose public catalogs do NOT disclose per-app technical API scopes (ModMed, Netsmart, eCW curated, MEDITECH, AdvancedMD, MatrixCare, Tebra, CGM, TruBridge, WellSky, Qualifacts, Nextech, Homecare Homebase)
     if _T3_PATTERNS.search(text):
         m3 = _T3_PATTERNS.search(text)
         return False, None, is_native, "T3", f"Public description states embedded/SMART workflow ({m3.group(0)})"

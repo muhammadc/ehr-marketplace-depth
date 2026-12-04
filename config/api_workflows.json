@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-30",
-  "description": "Primary-source operational workflow & proprietary API route matrix across 20 US EHR vendors, combined programmatically with live FHIR R4 /metadata CapabilityStatements and SMART configs.",
+  "version": "2026-12-03",
+  "description": "Primary-source operational workflow & proprietary API route matrix across 25 US EHR vendors, combined programmatically with live FHIR R4 /metadata CapabilityStatements and SMART configs.",
   "workflows": [
     {
       "id": "charge_posting",
@@ -1366,6 +1366,316 @@
         "status": "fhir_rw",
         "route": "Live SMART on FHIR EHR Launch verified in wellsky.dynamicfhir.com .well-known/smart-configuration",
         "doc_url": "https://wellsky.dynamicfhir.com/wellsky/basepractice/r4/Home/ApiDocumentation"
+      }
+    },
+    "healthie": {
+      "charge_posting": {
+        "status": "prop_write",
+        "route": "Open GraphQL mutations (createBillingItem, createCms1500, createRequestedPayment, createInvoice)",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "claims_eligibility": {
+        "status": "prop_write",
+        "route": "Open GraphQL mutations (createCms1500, createPolicy, updatePolicy, createInsuranceAuthorization)",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "scheduling_write": {
+        "status": "prop_write",
+        "route": "Open GraphQL mutations (createAppointment, updateAppointment, deleteAppointment, createAvailability)",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "clinical_notes_write": {
+        "status": "fhir_rw",
+        "route": "Live Aidbox FHIR R4 DocumentReference Write + Open GraphQL charting/form mutations (createFormAnswerGroup, createDocument)",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "patient_demographics_write": {
+        "status": "fhir_rw",
+        "route": "Live Aidbox FHIR R4 Patient Write + Open GraphQL createClient / updateClient mutations",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "orders_labs_write": {
+        "status": "fhir_rw",
+        "route": "Live Aidbox FHIR R4 DiagnosticReport Write + Open GraphQL lab order & diagnostic mutations",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "medications_erx": {
+        "status": "fhir_rw",
+        "route": "Live Aidbox FHIR R4 MedicationRequest Write + Open GraphQL medication/pharmacy mutations (addPharmacy)",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "clinical_chart_write": {
+        "status": "fhir_rw",
+        "route": "Live Aidbox FHIR R4 Write (Condition, AllergyIntolerance, Observation, Immunization, CarePlan) + GraphQL charting mutations",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "messaging_inbox": {
+        "status": "prop_write",
+        "route": "Open GraphQL messaging & task mutations (createNote, createConversation, createTask)",
+        "doc_url": "https://docs.gethealthie.com/schema/mutation/"
+      },
+      "webhooks_events": {
+        "status": "prop_write",
+        "route": "Native Healthie Webhooks for appointments, forms, billing, patient & charting events (docs.gethealthie.com/docs/webhooks/)",
+        "doc_url": "https://docs.gethealthie.com/docs/webhooks/"
+      },
+      "bulk_export": {
+        "status": "fhir_rw",
+        "route": "ONC §170.315(g)(10) certified Aidbox FHIR R4 bulk/population export + GraphQL bulk mutations",
+        "doc_url": "https://fhir-app-portal.aidbox.app/documentation"
+      },
+      "embedded_ui_cds": {
+        "status": "fhir_rw",
+        "route": "Live SMART on FHIR EHR Launch + Healthie Harbor Embedded Custom UI Apps",
+        "doc_url": "https://www.gethealthie.com/plus/developers"
+      }
+    },
+    "canvas_medical": {
+      "charge_posting": {
+        "status": "prop_write",
+        "route": "Canvas Python SDK billing/CPT commands & FHIR R4 Claim/PaymentNotice write (docs.canvasmedical.com/api/claim/)",
+        "doc_url": "https://docs.canvasmedical.com/api/claim/"
+      },
+      "claims_eligibility": {
+        "status": "fhir_rw",
+        "route": "Live FHIR R4 Write: Claim, Coverage, CoverageEligibilityRequest, PaymentNotice + Claim operations",
+        "doc_url": "https://docs.canvasmedical.com/api/claim/"
+      },
+      "scheduling_write": {
+        "status": "fhir_rw",
+        "route": "Live FHIR R4 Appointment Write (POST/PUT) + Canvas SDK scheduling commands",
+        "doc_url": "https://docs.canvasmedical.com/api/appointment/"
+      },
+      "clinical_notes_write": {
+        "status": "fhir_rw",
+        "route": "Live FHIR R4 DocumentReference Write + Canvas Python SDK Note/Charting Commands",
+        "doc_url": "https://docs.canvasmedical.com/api/documentreference/"
+      },
+      "patient_demographics_write": {
+        "status": "fhir_rw",
+        "route": "Live FHIR R4 Write: Patient, QuestionnaireResponse, Consent",
+        "doc_url": "https://docs.canvasmedical.com/api/patient/"
+      },
+      "orders_labs_write": {
+        "status": "prop_write",
+        "route": "Canvas Python SDK LabOrder, ImagingOrder & Refer commands + FHIR DiagnosticReport/ServiceRequest read",
+        "doc_url": "https://docs.canvasmedical.com/sdk/commands/"
+      },
+      "medications_erx": {
+        "status": "prop_write",
+        "route": "Live FHIR R4 MedicationStatement Write + Canvas Python SDK Prescribe/Refill commands",
+        "doc_url": "https://docs.canvasmedical.com/sdk/commands/"
+      },
+      "clinical_chart_write": {
+        "status": "fhir_rw",
+        "route": "Live FHIR R4 Write: Condition, AllergyIntolerance, Observation, Immunization, DetectedIssue, CareTeam",
+        "doc_url": "https://docs.canvasmedical.com/api/"
+      },
+      "messaging_inbox": {
+        "status": "fhir_rw",
+        "route": "Live FHIR R4 Write: Communication, Task + Canvas SDK Notification/Task effects",
+        "doc_url": "https://docs.canvasmedical.com/api/communication/"
+      },
+      "webhooks_events": {
+        "status": "prop_write",
+        "route": "Canvas Python SDK Event Handlers & Outbound Webhook/HTTP Effects (docs.canvasmedical.com/sdk/)",
+        "doc_url": "https://docs.canvasmedical.com/sdk/"
+      },
+      "bulk_export": {
+        "status": "fhir_rw",
+        "route": "ONC §170.315(g)(10) certified FHIR R4 Group/$export (live Group write/read verified)",
+        "doc_url": "https://docs.canvasmedical.com/api/"
+      },
+      "embedded_ui_cds": {
+        "status": "fhir_rw",
+        "route": "Live SMART on FHIR v2 EHR Launch + Canvas Python SDK Embedded UI Applications & CDS Recommendations",
+        "doc_url": "https://docs.canvasmedical.com/sdk/handlers-applications/"
+      }
+    },
+    "qualifacts": {
+      "charge_posting": {
+        "status": "none_gated",
+        "route": "No public FHIR ChargeItem or open billing write API; commercial partner interfaces gated per platform",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "claims_eligibility": {
+        "status": "fhir_read",
+        "route": "Live FHIR R4 Coverage Read across CareLogic, Credible & InSync (0 FHIR claim writes)",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "scheduling_write": {
+        "status": "none_gated",
+        "route": "No public FHIR Appointment write across CareLogic/Credible/InSync; partner-gated scheduling interfaces",
+        "doc_url": "https://marketplace.qualifacts.com/integrations/index.html"
+      },
+      "clinical_notes_write": {
+        "status": "fhir_rw",
+        "route": "Live InSync FHIR R4 DocumentReference Write (CareLogic & Credible FHIR endpoints are read-only)",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "patient_demographics_write": {
+        "status": "fhir_rw",
+        "route": "Live InSync FHIR R4 Patient Write (CareLogic & Credible FHIR endpoints are read-only)",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "orders_labs_write": {
+        "status": "fhir_rw",
+        "route": "Live InSync FHIR R4 DiagnosticReport Write (CareLogic & Credible lab feeds partner-gated/HL7v2)",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "medications_erx": {
+        "status": "fhir_read",
+        "route": "Live FHIR R4 Medication/MedicationRequest Read across CareLogic, Credible & InSync (InSync Medication write)",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "clinical_chart_write": {
+        "status": "fhir_rw",
+        "route": "Live InSync FHIR R4 Write: Condition, AllergyIntolerance, Observation, Immunization, Encounter, Procedure (CareLogic/Credible read-only)",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "messaging_inbox": {
+        "status": "none_gated",
+        "route": "No public FHIR Communication/Task write API; partner-gated integrations",
+        "doc_url": "https://marketplace.qualifacts.com/integrations/index.html"
+      },
+      "webhooks_events": {
+        "status": "none_gated",
+        "route": "No public webhooks/subscriptions documented",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "bulk_export": {
+        "status": "fhir_rw",
+        "route": "ONC §170.315(g)(10) certified Bulk FHIR Group/$export across CareLogic, Credible & InSync (3,707 endpoints)",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      },
+      "embedded_ui_cds": {
+        "status": "fhir_rw",
+        "route": "Live SMART on FHIR v2 EHR Launch verified across Qualifacts endpoints",
+        "doc_url": "https://www.qualifacts.com/api-documentation/"
+      }
+    },
+    "nextech": {
+      "charge_posting": {
+        "status": "none_gated",
+        "route": "No public FHIR ChargeItem or billing write API; Select/NexCloud R4 exposes Account read only",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "claims_eligibility": {
+        "status": "fhir_read",
+        "route": "Live FHIR R4 Coverage Read across Select/NexCloud & IntelleChartPRO (no public claim submission API)",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "scheduling_write": {
+        "status": "prop_write",
+        "route": "Nextech Select/NexCloud R4 supports limited appointment status confirmation; broader scheduling writes partner-gated",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "clinical_notes_write": {
+        "status": "fhir_rw",
+        "route": "Live Nextech Select/NexCloud FHIR R4 DocumentReference Write (IntelleChartPRO FHIR R4 is read-only)",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "patient_demographics_write": {
+        "status": "fhir_read",
+        "route": "Live FHIR R4 Patient Read on Select/NexCloud & IntelleChartPRO (registration writes partner-gated)",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "orders_labs_write": {
+        "status": "fhir_rw",
+        "route": "Live Nextech Select/NexCloud FHIR R4 DiagnosticReport Write (IntelleChartPRO read-only)",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "medications_erx": {
+        "status": "fhir_read",
+        "route": "Live FHIR R4 MedicationRequest Read only (eRx via NewCropRx)",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "clinical_chart_write": {
+        "status": "fhir_read",
+        "route": "Live FHIR R4 Condition, AllergyIntolerance, Observation & Immunization Read only (0 clinical chart writes in /metadata)",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "messaging_inbox": {
+        "status": "none_gated",
+        "route": "No public FHIR Communication/Task write API; daily call caps enforced (HTTP 429)",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "webhooks_events": {
+        "status": "none_gated",
+        "route": "No public webhooks or FHIR Subscriptions documented",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "bulk_export": {
+        "status": "fhir_rw",
+        "route": "ONC §170.315(g)(10) certified Bulk FHIR Export documented in Select/NexCloud & IntelleChartPRO R4 specs",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      },
+      "embedded_ui_cds": {
+        "status": "fhir_rw",
+        "route": "Live SMART on FHIR v2 EHR Launch verified on Nextech R4 endpoints",
+        "doc_url": "https://nextechsystems.github.io/selectapidocspub/r4.html"
+      }
+    },
+    "homecare_homebase": {
+      "charge_posting": {
+        "status": "none_gated",
+        "route": "Closed post-acute partner-gated integration; no public billing/charge API",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "claims_eligibility": {
+        "status": "none_gated",
+        "route": "Partner-gated HCHB Strategic Partner integrations only (no public spec)",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "scheduling_write": {
+        "status": "none_gated",
+        "route": "Co-engineered partner FHIR/HL7 APIs only; no public developer portal",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "clinical_notes_write": {
+        "status": "none_gated",
+        "route": "Co-engineered partner FHIR/HL7 APIs & Mobile PointCare extensions only (no public spec)",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "patient_demographics_write": {
+        "status": "none_gated",
+        "route": "Partner-gated HCHB Connect / FHIR & HL7 intake feeds only",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "orders_labs_write": {
+        "status": "none_gated",
+        "route": "Partner-gated physician orders / HCHB Connect CIE only",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "medications_erx": {
+        "status": "none_gated",
+        "route": "Closed post-acute; no public medication API",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "clinical_chart_write": {
+        "status": "none_gated",
+        "route": "Co-engineered Strategic Partner FHIR/HL7 APIs only (self-serve activation targeted 2027)",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "messaging_inbox": {
+        "status": "none_gated",
+        "route": "No public messaging API; HCHB Connect Suite partner-gated",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "webhooks_events": {
+        "status": "none_gated",
+        "route": "No public webhooks; partner-gated real-time exchange",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "bulk_export": {
+        "status": "none_gated",
+        "route": "Exempt Home Health/Hospice EHR (0 ONC §170.315(g)(10) listings)",
+        "doc_url": "https://hchb.com/partnerships/"
+      },
+      "embedded_ui_cds": {
+        "status": "prop_only",
+        "route": "Mobile PointCare & Back-Office embedded workflows available exclusively via co-engineered HCHB Strategic Partner program",
+        "doc_url": "https://hchb.com/partnerships/"
       }
     }
   }

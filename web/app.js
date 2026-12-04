@@ -49,9 +49,9 @@
 
   const COMPARE_PRESETS = [
     { id: "acute", label: "Big 3 Acute", vendors: ["epic", "oracle_health", "meditech"] },
+    { id: "modern", label: "Modern API-First", vendors: ["healthie", "canvas_medical", "elation", "athenahealth", "drchrono"] },
     { id: "ambulatory", label: "Top 5 Ambulatory", vendors: ["athenahealth", "eclinicalworks", "veradigm", "nextgen", "modmed"] },
-    { id: "open_spec", label: "Open-Spec Top 5", vendors: ["epic", "athenahealth", "elation", "modmed", "drchrono"] },
-    { id: "post_acute", label: "Post-Acute & BH", vendors: ["pointclickcare", "netsmart", "matrixcare", "wellsky"] },
+    { id: "post_acute", label: "BH & Post-Acute", vendors: ["pointclickcare", "netsmart", "qualifacts", "homecare_homebase", "matrixcare"] },
   ];
 
   const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
@@ -84,6 +84,8 @@
       .replace(" Digital Health", "")
       .replace(" Healthcare", "")
       .replace(" Health", "")
+      .replace("Canvas Medical", "Canvas")
+      .replace("Homecare Homebase", "HCHB")
       .replace("CompuGroup Medical (CGM)", "CGM")
       .replace("CompuGroup Medical US", "CGM");
 
@@ -254,9 +256,9 @@
             <div class="compare-inline-right">
               ${hideEmptyHtml}
               <button type="button" class="compare-cta-btn${active ? " active" : ""}" data-compare-toggle>
-                ${active ? `Comparing ${sel.length} of 20 EHRs` : `Compare Selected (${sel.length})`}
+                ${active ? `Comparing ${sel.length} of ${state.data.vendors.length} EHRs` : `Compare Selected (${sel.length})`}
               </button>
-              <button type="button" class="ghost-btn" data-compare-reset style="height:29px;font-size:12px;">Show All 20</button>
+              <button type="button" class="ghost-btn" data-compare-reset style="height:29px;font-size:12px;">Show All ${state.data.vendors.length}</button>
             </div>
           </div>
           ${state.compare.notice ? `<div class="hint-text" style="color:var(--crimson);margin-top:4px;">${esc(state.compare.notice)}</div>` : ""}
@@ -1268,7 +1270,7 @@
   // ---------------- VIEW 4: API SURFACE & COMMERCIAL FRICTION (COMPACT SPLIT LAYOUT) ----------------
   function renderApiMatrix() {
     const tbody = document.getElementById("api-matrix-tbody");
-    const postAcuteExempt = new Set(["matrixcare", "wellsky"]);
+    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase"]);
     const vendors = getVisibleVendors();
     if (!state.selectedApiVendorId || !vendors.some((v) => v.vendor_id === state.selectedApiVendorId)) {
       state.selectedApiVendorId = vendors.length > 0 ? vendors[0].vendor_id : null;
@@ -1428,7 +1430,7 @@
     if (!v) return;
     const a = v.api_capabilities;
     const t = v.commercial_terms;
-    const postAcuteExempt = new Set(["matrixcare", "wellsky"]);
+    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase"]);
     const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
     const uptime =
       a.lantern_total_endpoints > 0
@@ -2216,13 +2218,14 @@
       });
 
       if (vid === "__all__") {
+        const openSpecCount = Object.values(pspecs).filter((p) => p && p.route_count > 0).length;
         metaEl.innerHTML = `
           <div>
-            <strong>Global Search Across 12 Public-Spec EHRs</strong> &middot;
+            <strong>Global Search Across ${openSpecCount} Public-Spec EHRs</strong> &middot;
             Showing <span class="mono">${fmt(Math.min(filtered.length, 200))}</span> of <span class="mono">${fmt(filtered.length)}</span> matching routes
             (out of <span class="mono">${fmt(items.length)}</span> harvested specs)
           </div>
-          <div class="hint-text">Try searching <code>charge</code>, <code>bill</code>, <code>appointment</code>, <code>SaveNote</code>, or <code>webhook</code></div>
+          <div class="hint-text">Try searching <code>appointment</code>, <code>claim</code>, <code>note</code>, <code>SaveNote</code>, or <code>webhook</code></div>
         `;
       } else {
         const ps = pspecs[vid];
@@ -2334,6 +2337,7 @@
 
     const d = state.data;
     const summ = d.summary;
+    const nVendors = d.vendors.length;
     const vById = {};
     for (const v of d.vendors) vById[v.vendor_id] = v;
 
@@ -2348,30 +2352,28 @@
     const exclSw = swApps.filter((a) => a.ec === 1).length;
     const exclPct = ((100 * exclSw) / Math.max(1, swApps.length)).toFixed(1);
 
-    // 2. Directory inflation & zombie URLs
-    const infPct = ((100 * (summ.total_raw_observations - summ.total_adjusted_live_apps)) / Math.max(1, summ.total_raw_observations)).toFixed(1);
-    const pccInf = vById.pointclickcare ? vById.pointclickcare.metrics.inflation_pct.toFixed(1) : "62.7";
-    const ecwDead = vById.eclinicalworks ? (vById.eclinicalworks.metrics.liveness.dead || 0) : 130;
+    // 2. Ecosystem concentration (Top 3 & Top 5 EHRs share of verified apps)
+    const byVer = [...d.vendors].sort((a, b) => (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0));
+    const totVer = byVer.reduce((acc, v) => acc + (v.metrics.verified_api_live_apps || 0), 0);
+    const top3Ver = byVer.slice(0, 3).reduce((acc, v) => acc + (v.metrics.verified_api_live_apps || 0), 0);
+    const top5Ver = byVer.slice(0, 5).reduce((acc, v) => acc + (v.metrics.verified_api_live_apps || 0), 0);
+    const top3Pct = ((100 * top3Ver) / Math.max(1, totVer)).toFixed(1);
+    const top5Pct = ((100 * top5Ver) / Math.max(1, totVer)).toFixed(1);
+    const top3Names = byVer.slice(0, 3).map((v) => shortVendorLabel(v.display_name)).join(", ");
 
-    // 3. 0-for-20 FHIR Charge Posting & Webhooks wall
+    // 3. Commercial Friction Wall
+    const highFric = d.vendors.filter((v) => v.commercial_terms.commercial_friction_level === "High").length;
+    const lowFricVendors = d.vendors
+      .filter((v) => v.commercial_terms.commercial_friction_level === "Low")
+      .map((v) => shortVendorLabel(v.display_name));
+
+    // 4. Event-Driven / Public Webhook Gap (vs. SMART Launch & Bulk FHIR)
     const ae = d.api_explorer;
     const wfCount = (wfId, status) =>
       Object.values((ae.matrix && ae.matrix[wfId]) || {}).filter((c) => c.status === status).length;
-    const chargeFhir = wfCount("charge_posting", "fhir_rw");
     const smartFhir = wfCount("embedded_ui_cds", "fhir_rw");
+    const bulkFhir = wfCount("bulk_export", "fhir_rw");
     const webhookGated = wfCount("webhooks_events", "none_gated");
-
-    // 4. Post-Acute Interoperability Chasm
-    const mat = d.overlap_matrix || {};
-    const epWs = (mat.epic && mat.epic.wellsky) || 0;
-    const epPcc = (mat.epic && mat.epic.pointclickcare) || 0;
-    const acuteSet = new Set(["epic", "oracle_health", "meditech", "altera", "trubridge"]);
-    const ambSet = new Set(["athenahealth", "eclinicalworks", "veradigm", "nextgen", "greenway", "modmed", "advancedmd", "drchrono", "tebra", "cgm"]);
-    const postSet = new Set(["pointclickcare", "netsmart", "matrixcare", "wellsky"]);
-    const bridgeCount = swApps.filter((a) => {
-      const e = a.ehrs || [];
-      return e.some((x) => acuteSet.has(x)) && e.some((x) => ambSet.has(x)) && e.some((x) => postSet.has(x));
-    }).length;
 
     // 5. Ambient AI multi-EHR velocity
     const aiApps = swApps.filter((a) => a.cat === "clinical_ai_documentation");
@@ -2379,50 +2381,51 @@
     const aiMultiPct = ((100 * aiMulti) / Math.max(1, aiApps.length)).toFixed(1);
     const aiTop = [...aiApps].sort((a, b) => (b.ec || 0) - (a.ec || 0) || a.name.localeCompare(b.name))[0];
 
-    // 6. Open-Spec Paradox
-    const elRoutes = (ae.proprietary_specs.elation || {}).route_count || 0;
-    const nsWrites = vById.netsmart ? vById.netsmart.api_capabilities.fhir_write_resource_count : 0;
+    // 6. Open-Spec Paradox (Healthie GraphQL + Canvas FHIR/SDK vs gated incumbents)
+    const healthieRoutes = (ae.proprietary_specs.healthie || {}).route_count || 0;
+    const canvasWrites = vById.canvas_medical ? vById.canvas_medical.api_capabilities.fhir_write_resource_count : 0;
     const openOrPartial = Object.values(ae.proprietary_specs).filter((p) => p.route_count > 0).length;
+    const gatedSpecs = nVendors - openOrPartial;
 
     const cards = [
       {
         id: "ceiling",
         tone: "",
-        stat: `${maxEhrs} / 20`,
+        stat: `${maxEhrs} / ${nVendors}`,
         title: "Max EHRs Any App Connects To",
-        desc: `Zero vendors connect to all 20 EHRs; ${ceilingNames.join(", ")} tie at ${maxEhrs}. ${exclPct}% of unique apps are single-EHR exclusive.`,
+        desc: `Zero vendors connect to all ${nVendors} EHRs; ${ceilingNames.join(" & ")} tie at ${maxEhrs}. ${exclPct}% of unique apps are single-EHR exclusive.`,
         cta: "Explore Multi-EHR →",
       },
       {
-        id: "inflation",
+        id: "concentration",
         tone: "tone-amber",
-        stat: `${infPct}%`,
-        title: "Directory Vanity Inflation",
-        desc: `${fmt(summ.total_raw_observations)} raw tiles drop to ${fmt(summ.total_adjusted_live_apps)} unique live apps. PointClickCare drops ${pccInf}%; eCW has ${ecwDead} dead links.`,
-        cta: "Inspect Audit →",
+        stat: `${top3Pct}%`,
+        title: "Top-3 Marketplace Concentration",
+        desc: `${top3Names} hold ${fmt(top3Ver)} of ${fmt(totVer)} verified API apps (${top3Pct}%); the top 5 marketplaces account for ${top5Pct}%.`,
+        cta: "Inspect Scorecard →",
       },
       {
-        id: "fhir_wall",
+        id: "friction_wall",
         tone: "tone-crimson",
-        stat: `${chargeFhir} / 20`,
-        title: "Open FHIR R4 Charge Posting",
-        desc: `${smartFhir}/20 EHRs support SMART Launch, yet zero offer standard FHIR billing write-back & ${webhookGated}/20 lack public webhooks.`,
-        cta: "Open Route Matrix →",
+        stat: `${highFric} / ${nVendors}`,
+        title: "High Commercial Friction Wall",
+        desc: `${highFric} of ${nVendors} EHRs impose gated sandboxes, setup/annual fees, or per-call pricing; only ${lowFricVendors.length} (${lowFricVendors.join(", ")}) offer Low-friction entry.`,
+        cta: "View Friction Matrix →",
       },
       {
-        id: "post_acute",
+        id: "webhook_gap",
         tone: "tone-amber",
-        stat: `${epWs} shared`,
-        title: "Post-Acute Interop Chasm",
-        desc: `Epic ∩ WellSky = ${epWs} apps, Epic ∩ PointClickCare = ${epPcc}. Only ${bridgeCount} software vendors bridge Acute, Ambulatory & Post-Acute.`,
-        cta: "Compare Overlap →",
+        stat: `${webhookGated} / ${nVendors}`,
+        title: "Public Webhook / Event Gap",
+        desc: `${webhookGated} of ${nVendors} EHRs lack public webhooks or event subscriptions (forcing polling), while ${smartFhir}/${nVendors} support SMART Launch & ${bulkFhir}/${nVendors} Bulk FHIR.`,
+        cta: "Open Workflow Matrix →",
       },
       {
         id: "ambient_ai",
         tone: "",
         stat: `${aiMultiPct}%`,
         title: "Ambient AI Multi-EHR Velocity",
-        desc: `Highest multi-EHR rate of any category (${aiMulti}/${aiApps.length} apps, ~2× avg). ${aiTop ? `${aiTop.name} leads public galleries (${aiTop.ec} EHRs).` : ""}`,
+        desc: `Highest multi-EHR rate of any software category (${aiMulti}/${aiApps.length} apps). ${aiTop ? `${aiTop.name} leads public galleries (${aiTop.ec} EHRs).` : ""}`,
         cta: "View AI Scribes →",
       },
       {
@@ -2430,7 +2433,7 @@
         tone: "",
         stat: `${fmt(summ.total_proprietary_spec_routes)} routes`,
         title: "The Open-Spec Paradox",
-        desc: `${openOrPartial} EHRs publish open/partial specs: Elation exposes ${elRoutes} OpenAPI paths & Netsmart has ${nsWrites} live FHIR writes while legacy giants NDA-gate.`,
+        desc: `${openOrPartial}/${nVendors} EHRs publish open/partial specs: Healthie exposes ${healthieRoutes} GraphQL ops & Canvas offers ${canvasWrites} live FHIR writes, while ${gatedSpecs} legacy/post-acute EHRs stay gated.`,
         cta: "Search Routes →",
       },
     ];
@@ -2468,21 +2471,22 @@
           switchView("overlap");
           const sec = document.getElementById("explorer-section");
           if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else if (fid === "inflation") {
-          state.selectedVendorId = "pointclickcare";
+        } else if (fid === "concentration") {
+          state.selectedVendorId = "epic";
           renderScorecard();
-          const drawer = document.getElementById("vendor-detail-drawer");
-          if (drawer) drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        } else if (fid === "fhir_wall") {
-          state.apiExplorer.selectedWfCell = { wfId: "charge_posting", vendorId: "epic" };
+          const tbl = document.getElementById("scorecard-table");
+          if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else if (fid === "friction_wall") {
+          state.selectedApiVendorId = "canvas_medical";
+          renderApiMatrix();
+          switchView("api-matrix");
+        } else if (fid === "webhook_gap") {
+          state.apiExplorer.selectedWfCell = { wfId: "webhooks_events", vendorId: "healthie" };
           renderWorkflowMatrix();
           switchApiSubtab("wf_matrix");
           switchView("api-explorer");
           const tbl = document.getElementById("wf-matrix-table");
           if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "center" });
-        } else if (fid === "post_acute") {
-          applyComparePreset(["epic", "pointclickcare", "matrixcare", "wellsky"]);
-          switchView("overlap");
         } else if (fid === "ambient_ai") {
           state.explorer.category = "clinical_ai_documentation";
           state.explorer.scope = "all";
@@ -2499,10 +2503,10 @@
           if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
         } else if (fid === "open_spec") {
           state.apiExplorer.routeMode = "proprietary";
-          state.apiExplorer.routeVendor = "elation";
+          state.apiExplorer.routeVendor = "healthie";
           state.apiExplorer.routeSearch = "";
           const rvSel = document.getElementById("route-vendor-select");
-          if (rvSel) rvSel.value = "elation";
+          if (rvSel) rvSel.value = "healthie";
           renderRouteBrowser();
           switchApiSubtab("route_browser");
           switchView("api-explorer");

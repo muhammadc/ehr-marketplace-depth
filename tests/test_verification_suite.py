@@ -29,7 +29,7 @@ EXPECTED_VENDORS = {
     for v in json.loads((CONFIG_DIR / "vendors.json").read_text(encoding="utf-8"))["vendors"]
 }
 # Post-acute SNF/home-health/hospice EHRs exempt from mandatory CMS Promoting Interoperability ONC g(10) certification
-ONC_G10_EXEMPT_VENDORS = {"matrixcare", "wellsky"}
+ONC_G10_EXEMPT_VENDORS = {"matrixcare", "wellsky", "homecare_homebase"}
 
 
 @pytest.fixture(scope="module")
@@ -43,11 +43,11 @@ def con() -> duckdb.DuckDBPyConnection:
 # ---------------------------------------------------------------------------
 # 1. SCHEMA & INVARIANT CHECKS
 # ---------------------------------------------------------------------------
-def test_required_tables_and_twenty_vendor_cohort(con: duckdb.DuckDBPyConnection) -> None:
+def test_required_tables_and_twenty_five_vendor_cohort(con: duckdb.DuckDBPyConnection) -> None:
     tables = {r[0] for r in con.execute("SHOW TABLES").fetchall()}
     missing = REQUIRED_TABLES - tables
     assert not missing, f"Missing required DuckDB tables: {missing}"
-    assert len(EXPECTED_VENDORS) == 20, f"Expected 20 vendors in config/vendors.json, got {len(EXPECTED_VENDORS)}"
+    assert len(EXPECTED_VENDORS) == 25, f"Expected 25 vendors in config/vendors.json, got {len(EXPECTED_VENDORS)}"
 
     for tbl in ("ehr_vendors", "api_capabilities", "commercial_terms", "coverage_audits"):
         vids = {r[0] for r in con.execute(f"SELECT vendor_id FROM {tbl}").fetchall()}
@@ -117,7 +117,7 @@ def test_completeness_reconciliation(con: duckdb.DuckDBPyConnection) -> None:
         FROM coverage_audits
         """
     ).fetchall()
-    assert len(rows) == 20, f"Expected 20 rows in coverage_audits, got {len(rows)}"
+    assert len(rows) == 25, f"Expected 25 rows in coverage_audits, got {len(rows)}"
 
     for vid, reported, retrieved, status, notes in rows:
         assert status in ("complete_public", "partial_gated", "gated_unavailable"), f"Invalid coverage_status {status} for {vid}"
@@ -237,7 +237,7 @@ def test_regulatory_and_benchmark_triangulation(con: duckdb.DuckDBPyConnection) 
         JOIN coverage_audits c ON a.vendor_id = c.vendor_id
         """
     ).fetchall()
-    assert len(rows) == 20, f"Expected 20 rows in triangulation join, got {len(rows)}"
+    assert len(rows) == 25, f"Expected 25 rows in triangulation join, got {len(rows)}"
 
     # Load ASTP/ONC historical ecosystem CSV if captured
     onc_csv = RAW_DIR / "regulatory" / "onc_ecosystem_marketplace_history.csv"

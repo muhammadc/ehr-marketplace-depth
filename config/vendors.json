@@ -1,5 +1,5 @@
 {
-  "cohort_version": "2026-11-30-v2-20-vendors",
+  "cohort_version": "2026-12-03-v3-25-vendors",
   "vendors": [
     {
       "vendor_id": "epic",
@@ -543,6 +543,142 @@
       "published_benchmark": {
         "source": "WellSky Partner Network (2026)",
         "reported_note": "Leading home health/hospice & CarePort post-acute platform; publishes curated strategic partner list without an open API app store."
+      }
+    },
+    {
+      "vendor_id": "healthie",
+      "display_name": "Healthie",
+      "legal_name": "Healthie, Inc.",
+      "primary_segment": "Digital Health, Virtual Care & Modern Outpatient Clinics",
+      "marketplace_name": "The Healthie Harbor",
+      "portal_url": "https://www.gethealthie.com/healthie-harbor",
+      "developer_portal_url": "https://docs.gethealthie.com/",
+      "section_170_404_url": "https://www.gethealthie.com/meaningful-use",
+      "lantern_developer_names": [
+        "Healthie"
+      ],
+      "chpl_developer_names": [
+        "Healthie"
+      ],
+      "proprietary_api_docs_url": "https://docs.gethealthie.com/schema/mutation/",
+      "proprietary_api_summary": "API-first GraphQL platform with 850+ publicly documented queries & mutations (460 mutations + 390 queries covering scheduling, charting, forms, billing/CMS-1500, messaging, care plans, and webhooks) plus ONC-certified §170.315(g)(10) Aidbox FHIR R4 endpoint.",
+      "sandbox_access": "Developer sandbox keys issued upon request (hello@gethealthie.com); full GraphQL schema public without login",
+      "developer_membership_fee": "API & GraphQL access included on Healthie Plus/Enterprise plans; Healthie Harbor partner listing via marketplace@gethealthie.com",
+      "marketplace_listing_fee": "Healthie Harbor App Marketplace supports public & private embedded apps via scoped API keys",
+      "provider_api_fee_note": "Monthly platform subscription by usage/seats; optional ONC Cures certification/interface setup costs disclosed at gethealthie.com/meaningful-use.",
+      "commercial_friction_level": "Low",
+      "published_benchmark": {
+        "source": "The Healthie Harbor & GraphQL API Docs (2026)",
+        "reported_note": "Leading API-first EHR for digital health startups; publishes ~60 Harbor integrations plus 850+ open GraphQL operations."
+      }
+    },
+    {
+      "vendor_id": "canvas_medical",
+      "display_name": "Canvas Medical",
+      "legal_name": "Canvas Medical, Inc.",
+      "primary_segment": "Developer-First Primary Care, Specialty & Virtual Clinics",
+      "marketplace_name": "Canvas Extensions Catalog",
+      "portal_url": "https://www.canvasmedical.com/extensions",
+      "developer_portal_url": "https://docs.canvasmedical.com/",
+      "section_170_404_url": "https://docs.canvasmedical.com/api/developer-access/",
+      "lantern_developer_names": [
+        "Canvas Medical, Inc."
+      ],
+      "chpl_developer_names": [
+        "Canvas Medical, Inc."
+      ],
+      "proprietary_api_docs_url": "https://docs.canvasmedical.com/api/",
+      "proprietary_api_summary": "Programmable cloud EHR exposing 40 live FHIR R4 resources (21 write-capable including Appointment, Claim, Coverage, Communication, Condition, Consent) plus an open-source Python Server-Side SDK (240+ doc modules for embedded UI apps, clinical commands, webhooks, and custom data models).",
+      "sandbox_access": "Self-serve open documentation, Canvas CLI & trial EMR sandboxes; 5-business-day §170.404 third-party FHIR registration",
+      "developer_membership_fee": "$0 for ONC-certified FHIR R4 API access (explicitly zero fees/royalties per §170.404 disclosure); open-source Python Plugin SDK",
+      "marketplace_listing_fee": "Open Canvas Extensions Catalog (GitHub-backed Python SDK plugins & third-party connectors)",
+      "provider_api_fee_note": "Zero fees or royalties for §170.315(g)(10) certified API rights; transparent platform/SDK pricing at canvasmedical.com/pricing.",
+      "commercial_friction_level": "Low",
+      "published_benchmark": {
+        "source": "Canvas Extensions Catalog & Developer Docs (2026)",
+        "reported_note": "Publishes 293 open-source Python SDK extensions & third-party connectors (Metriport, Candid, Claim.MD, Health Gorilla, Zus, Stripe, Twilio, etc.)."
+      }
+    },
+    {
+      "vendor_id": "qualifacts",
+      "display_name": "Qualifacts",
+      "legal_name": "Qualifacts Systems, LLC",
+      "primary_segment": "Enterprise Behavioral Health & Human Services (CareLogic, Credible, InSync)",
+      "marketplace_name": "Qualifacts Integration Marketplace",
+      "portal_url": "https://marketplace.qualifacts.com/integrations/index.html",
+      "developer_portal_url": "https://www.qualifacts.com/api-documentation/",
+      "section_170_404_url": "https://www.qualifacts.com/onc-certification-and-costs/",
+      "lantern_developer_names": [
+        "Qualifacts Systems, LLC"
+      ],
+      "chpl_developer_names": [
+        "Qualifacts Systems, LLC"
+      ],
+      "proprietary_api_docs_url": "https://documentation.qualifacts.com/platform/insync/insync-fhir.html",
+      "proprietary_api_summary": "Three ONC §170.315(g)(10) behavioral health platforms (3,707 official Service Base URLs): InSync exposes live FHIR R4 with 11 write-capable clinical resources, while CareLogic (26 resources) and Credible (30 resources) expose read-only FHIR R4 alongside commercial partner HL7/proprietary interfaces.",
+      "sandbox_access": "Partner/developer registration via Qualifacts API documentation & integration onboarding",
+      "developer_membership_fee": "$0 certified FHIR patient access; commercial partner agreements for bidirectional CareLogic/Credible/InSync marketplace integrations",
+      "marketplace_listing_fee": "Curated Qualifacts Integration Marketplace partner program across CareLogic, Credible & InSync",
+      "provider_api_fee_note": "ONC certification & additional API/interface costs disclosed at qualifacts.com/onc-certification-and-costs/.",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "Qualifacts Integration Marketplace & CHPL §g(10) (2026)",
+        "reported_note": "#2 enterprise behavioral health EHR behind Netsmart; curates certified marketplace partners across CareLogic, Credible, and InSync."
+      }
+    },
+    {
+      "vendor_id": "nextech",
+      "display_name": "Nextech",
+      "legal_name": "Nextech Systems, LLC",
+      "primary_segment": "Specialty Ambulatory (Ophthalmology, Dermatology, Plastic Surgery, MedSpa)",
+      "marketplace_name": "Nextech Partnerships",
+      "portal_url": "https://www.nextech.com/partnerships",
+      "developer_portal_url": "https://nextechsystems.github.io/selectapidocspub/r4.html",
+      "section_170_404_url": "https://www.nextech.com/compliance/onc-health-it/nextech",
+      "lantern_developer_names": [
+        "Nextech"
+      ],
+      "chpl_developer_names": [
+        "Nextech"
+      ],
+      "proprietary_api_docs_url": "https://nextechsystems.github.io/selectapidocspub/r4.html",
+      "proprietary_api_summary": "Public GitHub Pages FHIR R4 specs for Select/NexCloud (83 documented endpoints; live /metadata shows 24 resources with 2 writes: DiagnosticReport & DocumentReference) and IntelleChartPRO (64 endpoints; 26 read-only resources), subject to daily client call rate limits (HTTP 429) and partner security review.",
+      "sandbox_access": "Partner-gated credentials issued by Nextech representative after connection request & security screen",
+      "developer_membership_fee": "$0 connection fees stated for ONC-certified EHR APIs; commercial terms for expanded partner integrations",
+      "marketplace_listing_fee": "Curated Nextech Partnerships program (no self-serve public app store)",
+      "provider_api_fee_note": "Mandatory ONC disclosures & additional interface costs published at nextech.com/compliance/onc-health-it/nextech.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Nextech Partnerships Directory & GitHub R4 Specs (2026)",
+        "reported_note": "Direct specialty rival to ModMed (acquired by TPG for $1.4B); lists ~45 curated integration partners across Ophtho, Derm & Plastics."
+      }
+    },
+    {
+      "vendor_id": "homecare_homebase",
+      "display_name": "Homecare Homebase",
+      "legal_name": "Homecare Homebase, LLC",
+      "primary_segment": "Enterprise Home Health, Hospice & Personal Care (HCHB)",
+      "marketplace_name": "HCHB Partner Ecosystem",
+      "portal_url": "https://hchb.com/partnerships/",
+      "developer_portal_url": "https://hchb.com/partnerships/",
+      "section_170_404_url": "https://hchb.com/partnerships/",
+      "lantern_developer_names": [
+        "Homecare Homebase"
+      ],
+      "chpl_developer_names": [
+        "Homecare Homebase",
+        "Homecare Homebase, LLC"
+      ],
+      "proprietary_api_docs_url": "https://hchb.com/partnerships/",
+      "proprietary_api_summary": "Partner-gated FHIR & HL7 APIs plus Mobile PointCare embedded workflows via co-engineered Strategic Partner and Marketplace Integration tiers (self-serve agency activation targeted for 2027). No public developer portal, endpoint reference, or ONC §170.315(g)(10) certification (exempt home health/hospice).",
+      "sandbox_access": "No public sandbox (co-engineered partner application & certification required)",
+      "developer_membership_fee": "Undisclosed commercial Strategic Partner / Marketplace Integration revenue-share & certification terms (exempt from §170.404)",
+      "marketplace_listing_fee": "Curated HCHB Strategic Partners & Marketplace Partner Directory (application-gated)",
+      "provider_api_fee_note": "Not subject to ONC §170.404 public fee disclosure; agency integration fees negotiated per partner tier.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "HCHB Partnerships Directory (2026)",
+        "reported_note": "#1 enterprise US Home Health & Hospice EHR (Hearst); showcases ~13 curated strategic partners with no public developer portal."
       }
     }
   ]

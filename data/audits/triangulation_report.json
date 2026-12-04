@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T13:18:57Z",
+  "generated_at": "2026-12-04T03:26:02Z",
   "vendors": [
     {
       "vendor_id": "epic",
@@ -240,6 +240,66 @@
       "live_fhir_resources_total": 22,
       "live_fhir_write_resources": 0,
       "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "healthie",
+      "captured_marketplace_listings": 60,
+      "coverage_status": "complete_public",
+      "onc_g10_exempt_post_acute": false,
+      "chpl_active_g10_modules": 1,
+      "lantern_total_endpoints": 1,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 18,
+      "live_fhir_write_resources": 18,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "canvas_medical",
+      "captured_marketplace_listings": 293,
+      "coverage_status": "complete_public",
+      "onc_g10_exempt_post_acute": false,
+      "chpl_active_g10_modules": 1,
+      "lantern_total_endpoints": 76,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 40,
+      "live_fhir_write_resources": 21,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "qualifacts",
+      "captured_marketplace_listings": 10,
+      "coverage_status": "partial_gated",
+      "onc_g10_exempt_post_acute": false,
+      "chpl_active_g10_modules": 3,
+      "lantern_total_endpoints": 3707,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 27,
+      "live_fhir_write_resources": 11,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "nextech",
+      "captured_marketplace_listings": 45,
+      "coverage_status": "partial_gated",
+      "onc_g10_exempt_post_acute": false,
+      "chpl_active_g10_modules": 3,
+      "lantern_total_endpoints": 2,
+      "lantern_http_200_pct": 100.0,
+      "live_fhir_resources_total": 24,
+      "live_fhir_write_resources": 2,
+      "smart_ehr_launch": true
+    },
+    {
+      "vendor_id": "homecare_homebase",
+      "captured_marketplace_listings": 13,
+      "coverage_status": "partial_gated",
+      "onc_g10_exempt_post_acute": true,
+      "chpl_active_g10_modules": 0,
+      "lantern_total_endpoints": 0,
+      "lantern_http_200_pct": 0.0,
+      "live_fhir_resources_total": 0,
+      "live_fhir_write_resources": 0,
+      "smart_ehr_launch": false
     }
   ],
   "onc_historical_benchmark_sources": {

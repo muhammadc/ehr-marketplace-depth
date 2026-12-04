@@ -73,31 +73,43 @@ async def check_one(client: httpx.AsyncClient, sem: asyncio.Semaphore, url: str)
             }
 
 
-async def run_liveness_audit() -> dict[str, dict[str, Any]]:
+async def run_liveness_audit(incremental: bool = False) -> dict[str, dict[str, Any]]:
     listings_path = RAW_DIR / "marketplaces" / "all_raw_listings.json"
     listings = json.loads(listings_path.read_text(encoding="utf-8"))
 
-    unique_urls = sorted({
+    all_unique_urls = sorted({
         normalize_url(rec.get("external_url"))
         for rec in listings
         if normalize_url(rec.get("external_url"))
     })
-    print(f"[LIVENESS] Checking {len(unique_urls)} unique external URLs asynchronously...")
 
-    sem = asyncio.Semaphore(40)
-    limits = httpx.Limits(max_connections=50, max_keepalive_connections=20)
-    async with httpx.AsyncClient(
-        headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"},
-        follow_redirects=True,
-        verify=False,
-        limits=limits,
-    ) as client:
-        tasks = [check_one(client, sem, u) for u in unique_urls]
-        results = await asyncio.gather(*tasks)
+    audit_path = RAW_DIR / "liveness" / "liveness_audit.json"
+    by_url: dict[str, dict[str, Any]] = {}
+    if incremental and audit_path.exists():
+        existing_data = json.loads(audit_path.read_text(encoding="utf-8"))
+        by_url = dict(existing_data.get("results") or {})
+        urls_to_check = [u for u in all_unique_urls if u not in by_url]
+        print(f"[LIVENESS] Incremental mode: {len(urls_to_check)} new URLs to check ({len(by_url)} cached)...")
+    else:
+        urls_to_check = all_unique_urls
+        print(f"[LIVENESS] Checking {len(urls_to_check)} unique external URLs asynchronously...")
 
-    by_url = {r["input_url"]: r for r in results}
+    if urls_to_check:
+        sem = asyncio.Semaphore(40)
+        limits = httpx.Limits(max_connections=50, max_keepalive_connections=20)
+        async with httpx.AsyncClient(
+            headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"},
+            follow_redirects=True,
+            verify=False,
+            limits=limits,
+        ) as client:
+            tasks = [check_one(client, sem, u) for u in urls_to_check]
+            results = await asyncio.gather(*tasks)
+        for r in results:
+            by_url[r["input_url"]] = r
+
     counts: dict[str, int] = {}
-    for r in results:
+    for r in by_url.values():
         counts[r["liveness_status"]] = counts.get(r["liveness_status"], 0) + 1
 
     meta = save_raw_artifact(
@@ -105,11 +117,13 @@ async def run_liveness_audit() -> dict[str, dict[str, Any]]:
         "liveness_audit.json",
         {"checked_at": utc_now_iso(), "summary": counts, "results": by_url},
         "local://async-httpx-liveness-audit",
-        {"unique_urls_checked": len(unique_urls)},
+        {"unique_urls_checked": len(by_url)},
     )
-    print(f"[LIVENESS] Done ({len(unique_urls)} URLs) | {counts} | sha256={meta['sha256'][:12]}")
+    print(f"[LIVENESS] Done ({len(by_url)} total URLs) | {counts} | sha256={meta['sha256'][:12]}")
     return by_url
 
 
 if __name__ == "__main__":
-    asyncio.run(run_liveness_audit())
+    import sys
+    inc = "--incremental" in sys.argv
+    asyncio.run(run_liveness_audit(incremental=inc))

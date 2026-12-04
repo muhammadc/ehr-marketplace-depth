@@ -48,9 +48,10 @@ async def verify_ui() -> None:
             assert ff_cards == 6, f"Expected 6 Key Field Findings cards, got {ff_cards}"
             ff_text = await page.locator("#field-findings-grid").inner_text()
             assert "undefined" not in ff_text.lower() and "nan" not in ff_text.lower(), f"Invalid text in findings: {ff_text}"
-            assert "11 / 20" in ff_text and "40.2%" in ff_text and "DeepScribe" in ff_text, f"Missing expected metrics in findings: {ff_text}"
+            assert "12 / 25" in ff_text and "60.4%" in ff_text and "17 / 25" in ff_text and "DeepScribe" in ff_text, f"Missing expected metrics in findings: {ff_text}"
+            assert "vanity inflation" not in ff_text.lower() and "charge posting" not in ff_text.lower() and "post-acute interop chasm" not in ff_text.lower(), f"Dropped findings still present: {ff_text}"
             sc_rows = await page.locator("#scorecard-tbody tr").count()
-            assert sc_rows == 20, f"Expected 20 vendor rows in scorecard, got {sc_rows}"
+            assert sc_rows == 25, f"Expected 25 vendor rows in scorecard, got {sc_rows}"
             assert await page.locator("#vendor-detail-drawer").is_visible(), "Right-hand vendor survey panel should be visible immediately"
             # Click second row (eClinicalWorks) and confirm side panel updates
             await page.locator("#scorecard-tbody tr").nth(1).click()
@@ -97,7 +98,7 @@ async def verify_ui() -> None:
             await page.click("#tab-overlap")
             await page.wait_for_selector("#overlap-table tbody tr")
             ov_rows = await page.locator("#overlap-table tbody tr").count()
-            assert ov_rows == 20, f"Expected 20x20 overlap matrix rows, got {ov_rows}"
+            assert ov_rows == 25, f"Expected 25x25 overlap matrix rows, got {ov_rows}"
             pair_cell = page.locator("td.overlap-pair[data-va='epic'][data-vb='athenahealth']")
             pair_num = int((await pair_cell.inner_text()).strip())
             await pair_cell.click()
@@ -113,11 +114,11 @@ async def verify_ui() -> None:
             await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
             api_rows = await page.locator("#api-matrix-tbody tr").count()
-            assert api_rows == 20, f"Expected 20 vendor rows in API matrix, got {api_rows}"
+            assert api_rows == 25, f"Expected 25 vendor rows in API matrix, got {api_rows}"
             assert await page.locator("#api-detail-drawer").is_visible(), "Right-hand API & Commercial Dossier should be visible"
-            await page.locator("#api-matrix-tbody tr[data-vendor='athenahealth']").click()
+            await page.locator("#api-matrix-tbody tr[data-vendor='canvas_medical']").click()
             api_drawer_text = await page.locator("#api-detail-drawer").inner_text()
-            assert "athenahealth" in api_drawer_text and "§ 170.404" in api_drawer_text, f"API drawer did not update: {api_drawer_text[:200]}"
+            assert "Canvas Medical" in api_drawer_text and "§ 170.404" in api_drawer_text, f"API drawer did not update: {api_drawer_text[:200]}"
             assert not await page.locator(".friction-legend").is_visible(), "Friction rubric should start collapsed by default"
             await page.click("[data-toggle-target='friction-rubric-bar']")
             assert await page.locator(".friction-legend").is_visible(), "Friction rubric did not expand on toggle click"
@@ -136,8 +137,8 @@ async def verify_ui() -> None:
             await page.click("[data-toggle-target='spec-transparency-strip']")
             # Default sub-tab: Workflow Matrix
             wf_rows = await page.locator("#wf-matrix-table tbody tr").count()
-            assert wf_rows == 12, f"Expected 12 workflow rows in 20-EHR matrix, got {wf_rows}"
-            await page.locator(".wf-cell[data-wf='charge_posting'][data-vid='epic']").click()
+            assert wf_rows == 12, f"Expected 12 workflow rows in 25-EHR matrix, got {wf_rows}"
+            await page.locator(".wf-cell[data-wf='webhooks_events'][data-vid='healthie']").click()
             assert await page.locator("#wf-cell-inspector").is_visible(), "Workflow cell inspector did not open"
             await page.screenshot(path=str(AUDITS_DIR / "ui_07_api_explorer.png"), full_page=False)
             # Sub-tab 2: Head-to-Head Diff
@@ -150,10 +151,10 @@ async def verify_ui() -> None:
             await page.wait_for_selector("#subpanel-route_browser:not([hidden])")
             prop_rows = await page.locator("#route-browser-tbody tr").count()
             assert prop_rows >= 50, f"Expected >=50 proprietary routes displayed globally, got {prop_rows}"
-            await page.fill("#route-search", "charge")
+            await page.fill("#route-search", "appointment")
             await page.wait_for_timeout(150)
-            charge_rows = await page.locator("#route-browser-tbody tr").count()
-            assert charge_rows >= 10, f"Expected >=10 proprietary charge routes across open-spec EHRs, got {charge_rows}"
+            appt_rows = await page.locator("#route-browser-tbody tr").count()
+            assert appt_rows >= 20, f"Expected >=20 proprietary appointment routes across open-spec EHRs, got {appt_rows}"
             await page.fill("#route-search", "")
             await page.click("#route-mode-fhir")
             await page.wait_for_timeout(150)
@@ -209,7 +210,7 @@ async def verify_ui() -> None:
             # Test Amazon-style Compare 1–5 EHRs: directly click 3 EHR column headers to pin & toggle Compare Selected
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='epic']")
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='athenahealth']")
-            await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='modmed']")
+            await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='healthie']")
             await page.click("#heatmap-compare-bar [data-compare-toggle]")
             await page.wait_for_timeout(150)
             hm_cols = await page.locator("#heatmap-table thead th.hm-vcol").count()
@@ -233,10 +234,10 @@ async def verify_ui() -> None:
             wf_cmp_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
             assert wf_cmp_cols == 3, f"Expected 3 columns in Workflow Matrix in Compare Mode, got {wf_cmp_cols}"
 
-            # Reset to Show All 20
+            # Reset to Show All 25
             await page.click("#wf-compare-bar [data-compare-reset]")
             wf_all_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
-            assert wf_all_cols == 20, f"Expected 20 columns after Show All 20 reset, got {wf_all_cols}"
+            assert wf_all_cols == 25, f"Expected 25 columns after Show All 25 reset, got {wf_all_cols}"
 
             await browser.close()
 

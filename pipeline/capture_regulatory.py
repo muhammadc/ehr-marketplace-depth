@@ -24,6 +24,25 @@ HDRS_JSON = {
 # Preferred clinical/general-purpose FHIR R4 base URLs to probe BEFORE narrow Lantern directory endpoints
 PREFERRED_FHIR_BASES: dict[str, list[str]] = {
     "netsmart": ["https://fhir.netsmartcloud.com/v4"],
+    "healthie": ["https://app-70202.on-aptible.com/tenant/example-tenant/patient/smart-api"],
+    "canvas_medical": ["https://fumage-abetterlou.canvasmedical.com"],
+    "qualifacts": ["https://fhir.qualifacts.org/insync/aiawellness-156", "https://api.qualifacts.org/api/fhir/aamh/r4"],
+    "nextech": ["https://select.nextech-api.com/api/r4", "https://api.intellechart.net/icp-fhir-api"],
+}
+
+# Official CHPL Service Base URL Lists for fallback endpoint counts when Lantern CSV blocks automated downloads
+OFFICIAL_SBUL_URLS: dict[str, list[str]] = {
+    "healthie": ["https://app-70202.on-aptible.com/endpoints"],
+    "canvas_medical": ["https://docs.canvasmedical.com/assets/static/fhir-service-base-urls-production.json"],
+    "qualifacts": [
+        "https://api.qualifacts.org/api/fhir/r4/endpoints",
+        "https://api.cbh4.crediblebh.com/fhir",
+        "https://resources.insynchcs.com/docrepos/InSyncDocs/insync-fhir-org-list-uscdi-v3.json",
+    ],
+    "nextech": [
+        "https://306056.fs1.hubspotusercontent-na1.net/hubfs/306056/ICP_R4.json",
+        "https://306056.fs1.hubspotusercontent-na1.net/hubfs/306056/NexCloud_R4.json",
+    ],
 }
 
 # Known public FHIR R4 sandbox fallbacks if a vendor's Lantern production endpoint blocks unauthenticated /metadata
@@ -48,6 +67,11 @@ SANDBOX_FHIR_FALLBACKS: dict[str, list[str]] = {
     "pointclickcare": ["https://connect2.pointclickcare.com/fhir/R4/uscdi"],
     "matrixcare": [],
     "wellsky": ["https://wellsky.dynamicfhir.com/fhir/wellsky/basepractice/r4"],
+    "healthie": ["https://app-70202.on-aptible.com/tenant/example-tenant/patient/smart-api"],
+    "canvas_medical": ["https://fumage-abetterlou.canvasmedical.com"],
+    "qualifacts": ["https://fhir.qualifacts.org/insync/aiawellness-156"],
+    "nextech": ["https://select.nextech-api.com/api/r4"],
+    "homecare_homebase": [],
 }
 
 
@@ -388,16 +412,116 @@ async def capture_chpl_g10_via_browser(vendors: list[dict[str, Any]]) -> dict[st
     return {"status": "ok", "nationwide_active_g10_count": len(all_g10), "vendors": chpl_results}
 
 
-def main() -> None:
+def _probe_sbul_endpoints(client: httpx.Client, vid: str) -> tuple[int, list[str], list[dict[str, Any]]]:
+    urls = OFFICIAL_SBUL_URLS.get(vid, [])
+    if not urls:
+        return 0, [], []
+    addrs: list[str] = []
+    seen: set[str] = set()
+    arts: list[dict[str, Any]] = []
+    for idx, u in enumerate(urls):
+        try:
+            r = client.get(u, timeout=20)
+            if r.status_code == 200 and r.text.strip().startswith("{"):
+                meta = save_raw_artifact("regulatory/lantern", f"sbul_{vid}_{idx}.json", r.content, u, {"vendor_id": vid, "source": "official_chpl_sbul"})
+                arts.append(meta)
+                d = r.json()
+                for e in (d.get("entry") or []):
+                    res = e.get("resource") or {}
+                    if res.get("resourceType") == "Endpoint" and res.get("address"):
+                        a = res["address"].strip().rstrip("/")
+                        if a not in seen:
+                            seen.add(a)
+                            addrs.append(a)
+                for ep in (d.get("Endpoints") or []):
+                    if isinstance(ep, dict) and ep.get("URL"):
+                        a = ep["URL"].strip().rstrip("/")
+                        if a not in seen:
+                            seen.add(a)
+                            addrs.append(a)
+        except Exception:
+            pass
+    return len(addrs), addrs, arts
+
+
+def match_chpl_from_local_archive(vendors: list[dict[str, Any]]) -> dict[str, Any]:
+    chpl_dir = RAW_DIR / "regulatory" / "chpl"
+    pages = sorted(chpl_dir.glob("chpl_active_g10_page_*.json"))
+    all_g10: list[dict[str, Any]] = []
+    for p in pages:
+        all_g10.extend(json.loads(p.read_text(encoding="utf-8")).get("results") or [])
+    chpl_results: dict[str, Any] = {}
+    for v in vendors:
+        vid = v["vendor_id"]
+        dev_targets = {d.lower() for d in v["chpl_developer_names"]}
+        matched: list[dict[str, Any]] = []
+        for item in all_g10:
+            dname = ((item.get("developer") or {}).get("name") if isinstance(item.get("developer"), dict) else str(item.get("developer") or "")).strip()
+            if dname.lower() in dev_targets or any(t == dname.lower() for t in dev_targets):
+                matched.append({
+                    "chpl_product_number": item.get("chplProductNumber"),
+                    "developer": dname,
+                    "product": (item.get("product") or {}).get("name") if isinstance(item.get("product"), dict) else item.get("product"),
+                    "version": (item.get("version") or {}).get("name") if isinstance(item.get("version"), dict) else item.get("version"),
+                    "certification_status": (item.get("certificationStatus") or {}).get("name") if isinstance(item.get("certificationStatus"), dict) else item.get("certificationStatus"),
+                    "api_documentation": item.get("apiDocumentation"),
+                    "service_base_url_list": item.get("serviceBaseUrlList"),
+                    "mandatory_disclosures": item.get("mandatoryDisclosures"),
+                    "rwt_plans_url": item.get("rwtPlansUrl"),
+                    "rwt_results_url": item.get("rwtResultsUrl"),
+                    "svap_notice_url": item.get("svapNoticeUrl"),
+                })
+        chpl_results[vid] = {"active_g10_listings_count": len(matched), "listings": matched, "artifacts": []}
+        print(f"[CHPL-ARCHIVE] {vid:17s} | active §170.315(g)(10) listings = {len(matched)} | products = {[m['product'] for m in matched[:4]]}")
+    return {"status": "ok", "nationwide_active_g10_count": len(all_g10), "vendors": chpl_results}
+
+
+def main(only_vendors: set[str] | None = None) -> None:
     vendors = load_vendors()
+    out_path = RAW_DIR / "regulatory" / "regulatory_summary.json"
+
+    if only_vendors and out_path.exists():
+        target_vendors = [v for v in vendors if v["vendor_id"] in only_vendors]
+        existing = json.loads(out_path.read_text(encoding="utf-8"))
+        part = capture_lantern_and_live_fhir(target_vendors)
+        # Supplement endpoint counts from official CHPL SBULs when Lantern CSV returns 0
+        with httpx.Client(follow_redirects=True, headers=HDRS_JSON, timeout=25) as client:
+            for v in target_vendors:
+                vid = v["vendor_id"]
+                vdat = part["vendors"][vid]
+                if vdat["lantern"]["total_endpoints"] == 0 and vid in OFFICIAL_SBUL_URLS:
+                    cnt, addrs, arts = _probe_sbul_endpoints(client, vid)
+                    if cnt > 0:
+                        has_live_cap = bool(vdat["fhir_capability"]["probed_base_url"])
+                        has_smart = bool(vdat["smart_configuration"]["probed_url"])
+                        vdat["lantern"]["total_endpoints"] = cnt
+                        vdat["lantern"]["http_200_endpoints"] = cnt if has_live_cap else 0
+                        vdat["lantern"]["fhir_r4_endpoints"] = cnt if has_live_cap else 0
+                        vdat["lantern"]["smart_200_endpoints"] = cnt if has_smart else 0
+                        vdat["lantern"]["cap_stat_endpoints"] = cnt if has_live_cap else 0
+                        vdat["lantern"]["list_sources"] = OFFICIAL_SBUL_URLS[vid]
+                        vdat["lantern"]["artifacts"] = arts
+                        print(f"[SBUL] {vid:17s} | populated {cnt} official CHPL Service Base URLs (live_cap={has_live_cap})")
+                existing["vendors"][vid] = vdat
+
+        chpl_part = match_chpl_from_local_archive(target_vendors)
+        existing.setdefault("chpl", {}).setdefault("vendors", {})
+        for vid, cv in chpl_part["vendors"].items():
+            existing["chpl"]["vendors"][vid] = cv
+
+        out_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+        print(f"\nMerged regulatory baseline for {len(target_vendors)} vendors -> {out_path}")
+        return
+
     reg = capture_lantern_and_live_fhir(vendors)
     chpl = asyncio.run(capture_chpl_g10_via_browser(vendors))
     reg["chpl"] = chpl
 
-    out_path = RAW_DIR / "regulatory" / "regulatory_summary.json"
     out_path.write_text(json.dumps(reg, indent=2), encoding="utf-8")
     print(f"\nSaved regulatory baseline to {out_path}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    only = set(sys.argv[1:]) if len(sys.argv) > 1 else None
+    main(only)

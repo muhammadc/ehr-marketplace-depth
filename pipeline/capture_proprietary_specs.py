@@ -856,6 +856,219 @@ def capture_wellsky(client: httpx.Client) -> dict[str, Any]:
     }
 
 
+def capture_healthie(client: httpx.Client) -> dict[str, Any]:
+    url = "https://docs.gethealthie.com/schema/mutation/"
+    r = client.get(url)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/healthie", "graphql_schema_nav.html", r.content, url, {"status": r.status_code})
+
+    routes: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    # Extract link text and href for mutations and queries from Astro sidebar
+    soup = BeautifulSoup(r.text, "lxml")
+    for a in soup.find_all("a", href=True):
+        href = a["href"]
+        m = re.match(r"^(/reference/[^/]+/(mutations|queries)/([a-zA-Z0-9_\-]+))$", href)
+        if not m:
+            continue
+        op_kind = m.group(2)
+        op_name = clean_text(a.get_text(" ", strip=True)) or m.group(3)
+        if not op_name or (op_kind, op_name) in seen:
+            continue
+        seen.add((op_kind, op_name))
+        is_mut = op_kind == "mutations"
+        routes.append({
+            "route": f"{'mutation' if is_mut else 'query'} {op_name}",
+            "name": op_name,
+            "protocol": "Healthie GraphQL API",
+            "methods": ["POST (Mutation)"] if is_mut else ["GET/POST (Query)"],
+            "category": "GraphQL Mutations" if is_mut else "GraphQL Queries",
+            "description": f"Healthie GraphQL {'write mutation' if is_mut else 'read query'} ({op_name})",
+            "workflows": _infer_workflow_tags(f"{op_name} {'webhook' if 'webhook' in op_name.lower() else ''}"),
+            "doc_url": f"https://docs.gethealthie.com{href}",
+            "provenance": "official_public_spec",
+        })
+
+    return {
+        "vendor_id": "healthie",
+        "spec_transparency": "open_public_spec",
+        "transparency_note": "Full public Healthie GraphQL API schema (460 mutations + 390 queries covering scheduling, charting, intake forms, billing/CMS-1500, care plans, messaging, and webhooks) openly documented at docs.gethealthie.com without login.",
+        "primary_spec_url": "https://docs.gethealthie.com/schema/mutation/",
+        "source_url": url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_canvas_medical(client: httpx.Client) -> dict[str, Any]:
+    url = "https://docs.canvasmedical.com/sitemap.xml"
+    r = client.get(url)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/canvas_medical", "docs_sitemap.xml", r.content, url, {"status": r.status_code})
+
+    locs = re.findall(r"<loc>([^<]+)</loc>", r.text)
+    skip_api = {
+        "accessing-resource-attachment-files", "authentication-best-practices", "conditional-requests",
+        "customer-authentication", "date-filtering", "developer-access", "error-handling",
+        "introduction", "pagination", "quickstart", "rate-limiting", "search-parameters",
+        "software-requirements", "third-party-authentication", "us-core-profiles", "versioning",
+    }
+    routes: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    for loc in sorted(set(locs)):
+        if "/api/" in loc:
+            slug = loc.split("/api/")[1].strip("/")
+            if not slug or "/" in slug or slug in skip_api or slug in seen:
+                continue
+            seen.add(slug)
+            label = slug.replace("-", " ").title()
+            routes.append({
+                "route": f"/fhir/{slug}",
+                "name": f"Canvas FHIR / API: {label}",
+                "protocol": "Canvas FHIR R4 / REST API",
+                "methods": ["GET", "POST", "PUT"],
+                "category": "Canvas FHIR & REST API",
+                "description": f"Documented Canvas Medical API endpoint ({slug})",
+                "workflows": _infer_workflow_tags(f"{slug} {label}"),
+                "doc_url": loc,
+                "provenance": "official_public_spec",
+            })
+        elif "/sdk/" in loc:
+            slug = loc.split("/sdk/")[1].strip("/")
+            if not slug or "/" in slug:
+                continue
+            if not any(slug.startswith(p) for p in ("commands-", "handlers-", "events-", "effects-", "clients-", "data-")):
+                continue
+            key = f"sdk:{slug}"
+            if key in seen:
+                continue
+            seen.add(key)
+            label = slug.replace("-", " ").title()
+            is_write = slug.startswith(("commands-", "effects-", "handlers-"))
+            routes.append({
+                "route": f"sdk.{slug.replace('-', '.')}",
+                "name": f"Canvas SDK: {label}",
+                "protocol": "Canvas Python Plugin SDK",
+                "methods": ["WRITE / EFFECT"] if is_write else ["EVENT / READ"],
+                "category": "Canvas Python SDK",
+                "description": f"Embedded Canvas Server-Side SDK module ({slug})",
+                "workflows": _infer_workflow_tags(f"{slug} {label} {'webhook' if 'event' in slug or 'handler' in slug else ''}"),
+                "doc_url": loc,
+                "provenance": "official_public_spec",
+            })
+
+    return {
+        "vendor_id": "canvas_medical",
+        "spec_transparency": "open_public_spec",
+        "transparency_note": "Fully open Canvas Medical developer docs covering 40+ FHIR R4 resources (21 live write-capable) plus the open-source Python Server-Side SDK (commands, effects, event handlers, embedded UI apps, and external clients).",
+        "primary_spec_url": "https://docs.canvasmedical.com/",
+        "source_url": url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_nextech(client: httpx.Client) -> dict[str, Any]:
+    sources = [
+        ("select", "https://nextechsystems.github.io/selectapidocspub/r4.html", "Nextech Select/NexCloud FHIR R4"),
+        ("icp", "https://nextechsystems.github.io/intellechartapidocspub/r4.html", "Nextech IntelleChartPRO FHIR R4"),
+    ]
+    routes_map: dict[tuple[str, str], dict[str, Any]] = {}
+    first_meta = None
+
+    for key, url, proto in sources:
+        r = client.get(url)
+        if r.status_code != 200:
+            continue
+        meta = save_raw_artifact("proprietary_specs/nextech", f"{key}_r4.html", r.content, url, {"status": r.status_code})
+        if first_meta is None:
+            first_meta = meta
+        for verb, path in re.findall(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/[A-Za-z0-9_\-\{\}/\.]+)", r.text):
+            norm_path = path.rstrip(".")
+            if len(norm_path) < 3 or norm_path == "/r4/":
+                continue
+            rk = (key, norm_path)
+            if rk not in routes_map:
+                routes_map[rk] = {
+                    "route": norm_path,
+                    "name": f"{proto.split()[1]} {norm_path}",
+                    "protocol": proto,
+                    "methods": [verb],
+                    "category": proto,
+                    "description": f"Documented {proto} endpoint ({norm_path})",
+                    "workflows": _infer_workflow_tags(norm_path),
+                    "doc_url": url,
+                    "provenance": "official_public_spec",
+                }
+            elif verb not in routes_map[rk]["methods"]:
+                routes_map[rk]["methods"].append(verb)
+
+    routes = sorted(routes_map.values(), key=lambda x: (x["protocol"], x["route"]))
+    return {
+        "vendor_id": "nextech",
+        "spec_transparency": "open_public_spec",
+        "transparency_note": "Public GitHub Pages R4 API specs for both Nextech Select/NexCloud (includes POST/PUT writes for DocumentReference & DiagnosticReport plus appointment confirmation) and IntelleChartPRO (read-only FHIR R4), subject to daily call rate limits and partner credentials.",
+        "primary_spec_url": "https://nextechsystems.github.io/selectapidocspub/r4.html",
+        "source_url": "https://nextechsystems.github.io/selectapidocspub/r4.html",
+        "sha256": first_meta["sha256"][:12] if first_meta else None,
+        "fetched_at": first_meta["fetched_at"] if first_meta else utc_now_iso(),
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_qualifacts(client: httpx.Client) -> dict[str, Any]:
+    meta_url = "https://fhir.qualifacts.org/insync/aiawellness-156/metadata"
+    doc_url = "https://www.qualifacts.com/api-documentation/"
+    r = client.get(meta_url, headers={**HEADERS, "Accept": "application/fhir+json, application/json"})
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/qualifacts", "insync_r4_metadata.json", r.content, meta_url, {"status": r.status_code})
+    cs = r.json()
+
+    routes: list[dict[str, Any]] = []
+    for rest_block in cs.get("rest") or []:
+        for res in rest_block.get("resource") or []:
+            rtype = res.get("type")
+            if not rtype:
+                continue
+            ops = {i.get("code") for i in (res.get("interaction") or []) if i.get("code")}
+            methods = ["GET"]
+            if "create" in ops:
+                methods.append("POST")
+            if "update" in ops:
+                methods.append("PUT")
+            if "patch" in ops:
+                methods.append("PATCH")
+            routes.append({
+                "route": f"/insync/{rtype}",
+                "name": rtype,
+                "protocol": "Qualifacts InSync FHIR R4 (Live /metadata)",
+                "methods": methods,
+                "category": "Qualifacts FHIR R4 (InSync)",
+                "description": f"Live Qualifacts InSync FHIR R4 {rtype} endpoint (CareLogic & Credible FHIR endpoints are read-only)",
+                "workflows": _infer_workflow_tags(rtype),
+                "doc_url": doc_url,
+                "provenance": "live_probed",
+            })
+
+    return {
+        "vendor_id": "qualifacts",
+        "spec_transparency": "partial_public_spec",
+        "transparency_note": "Qualifacts exposes live public FHIR R4 endpoints across 3,707 CareLogic, Credible, and InSync clinics (InSync advertises 11 write-capable clinical resources while CareLogic & Credible are read-only); commercial CareLogic/Credible partner interfaces remain partner-gated.",
+        "primary_spec_url": doc_url,
+        "source_url": meta_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
 NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     "nextgen": {
         "spec_transparency": "nda_partner_gated",
@@ -897,12 +1110,22 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
         "transparency_note": "Closed post-acute Certified Integrator Program (MatrixCare Connections) with no public developer portal, API docs, sandbox, or active ONC §170.315(g)(10) endpoints.",
         "primary_spec_url": "https://www.matrixcare.com/integrations/",
     },
+    "homecare_homebase": {
+        "spec_transparency": "closed_post_acute",
+        "transparency_note": "Partner-gated Home Health & Hospice ecosystem (HCHB Strategic Partners & Marketplace Integrations) with co-engineered FHIR/HL7 APIs and Mobile PointCare extensions; no public developer portal, endpoint docs, sandbox, or ONC §170.315(g)(10) listing.",
+        "primary_spec_url": "https://hchb.com/partnerships/",
+    },
 }
 
 
-def run_capture() -> None:
+def run_capture(only_vendors: set[str] | None = None) -> None:
     PROP_DIR.mkdir(parents=True, exist_ok=True)
-    summary: dict[str, Any] = {"captured_at": utc_now_iso(), "vendors": {}}
+    out_path = PROP_DIR / "proprietary_specs_summary.json"
+    if only_vendors and out_path.exists():
+        summary: dict[str, Any] = json.loads(out_path.read_text(encoding="utf-8"))
+        summary["captured_at"] = utc_now_iso()
+    else:
+        summary = {"captured_at": utc_now_iso(), "vendors": {}}
 
     capturers = [
         ("athenahealth", capture_athenahealth),
@@ -917,18 +1140,26 @@ def run_capture() -> None:
         ("tebra", capture_tebra),
         ("pointclickcare", capture_pointclickcare),
         ("wellsky", capture_wellsky),
+        ("healthie", capture_healthie),
+        ("canvas_medical", capture_canvas_medical),
+        ("nextech", capture_nextech),
+        ("qualifacts", capture_qualifacts),
     ]
 
-    with httpx.Client(headers=HEADERS, follow_redirects=True, timeout=20.0) as client:
+    with httpx.Client(headers=HEADERS, follow_redirects=True, timeout=25.0) as client:
         for vid, fn in capturers:
+            if only_vendors and vid not in only_vendors:
+                continue
             try:
                 res = fn(client)
                 summary["vendors"][vid] = res
-                print(f"[PROP-SPEC] {vid:15s} | {res['spec_transparency']:20s} | routes={res['route_count']:4d} | sha={res['sha256']}")
+                print(f"[PROP-SPEC] {vid:17s} | {res['spec_transparency']:20s} | routes={res['route_count']:4d} | sha={res['sha256']}")
             except Exception as e:
-                print(f"[PROP-SPEC] {vid:15s} | ERROR: {e}")
+                print(f"[PROP-SPEC] {vid:17s} | ERROR: {e}")
 
     for vid, profile in NDA_GATED_PROFILES.items():
+        if only_vendors and vid not in only_vendors:
+            continue
         summary["vendors"][vid] = {
             "vendor_id": vid,
             **profile,
@@ -938,13 +1169,14 @@ def run_capture() -> None:
             "route_count": 0,
             "routes": [],
         }
-        print(f"[PROP-SPEC] {vid:15s} | {profile['spec_transparency']:20s} | routes=   0 (documented gate)")
+        print(f"[PROP-SPEC] {vid:17s} | {profile['spec_transparency']:20s} | routes=   0 (documented gate)")
 
-    out_path = PROP_DIR / "proprietary_specs_summary.json"
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     total_routes = sum(v["route_count"] for v in summary["vendors"].values())
     print(f"\n[PROP-SPEC] Complete: {total_routes} primary-source proprietary/provider API routes captured across {len(summary['vendors'])} vendors -> {out_path}")
 
 
 if __name__ == "__main__":
-    run_capture()
+    import sys
+    only = set(sys.argv[1:]) if len(sys.argv) > 1 else None
+    run_capture(only)
