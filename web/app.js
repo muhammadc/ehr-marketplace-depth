@@ -83,6 +83,8 @@
       .replace(" (Cerner)", "")
       .replace(" (CPSI)", "")
       .replace(" (Kareo)", "")
+      .replace(" (OncoEMR)", "")
+      .replace(" (iKnowMed)", "")
       .replace(" Digital Health", "")
       .replace(" Healthcare", "")
       .replace(" Health", "")
@@ -522,6 +524,10 @@
       tr.addEventListener("click", () => {
         state.selectedVendorId = tr.dataset.vendor;
         renderScorecard();
+        if (window.innerWidth <= 1120) {
+          const drw = document.getElementById("vendor-detail-drawer");
+          if (drw) drw.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       });
     });
 
@@ -1476,7 +1482,7 @@
   // ---------------- VIEW 4: API SURFACE & COMMERCIAL FRICTION (COMPACT SPLIT LAYOUT) ----------------
   function renderApiMatrix() {
     const tbody = document.getElementById("api-matrix-tbody");
-    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase"]);
+    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase", "simplepractice"]);
     const vendors = getVisibleVendors();
     if (!state.selectedApiVendorId || !vendors.some((v) => v.vendor_id === state.selectedApiVendorId)) {
       state.selectedApiVendorId = vendors.length > 0 ? vendors[0].vendor_id : null;
@@ -1549,6 +1555,10 @@
         state.selectedApiVendorId = tr.dataset.vendor;
         tbody.querySelectorAll("tr").forEach((r) => r.classList.toggle("selected-row", r === tr));
         renderApiDetailDrawer();
+        if (window.innerWidth <= 1120) {
+          const drw = document.getElementById("api-detail-drawer");
+          if (drw) drw.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       });
     });
 
@@ -1636,7 +1646,7 @@
     if (!v) return;
     const a = v.api_capabilities;
     const t = v.commercial_terms;
-    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase"]);
+    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase", "simplepractice"]);
     const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
     const uptime =
       a.lantern_total_endpoints > 0
@@ -2145,7 +2155,7 @@
       { title: "Open Public Proprietary Spec", count: `${groups.open_public_spec.length} EHRs`, list: groups.open_public_spec.join(", ") },
       { title: "Partial Public Spec (WSDL/USCDI)", count: `${groups.partial_public_spec.length} EHRs`, list: groups.partial_public_spec.join(", ") },
       { title: "Partner-Gated / Registration Required", count: `${groups.nda_partner_gated.length} EHRs`, list: groups.nda_partner_gated.join(", ") },
-      { title: "Closed Post-Acute (Non-CEHRT)", count: `${groups.closed_post_acute.length} EHRs`, list: groups.closed_post_acute.join(", ") },
+      { title: "Closed / Non-CEHRT (No Public API)", count: `${groups.closed_post_acute.length} EHRs`, list: groups.closed_post_acute.join(", ") },
     ];
 
     el.innerHTML = cards
@@ -2653,8 +2663,9 @@
     const aiMultiPct = ((100 * aiMulti) / Math.max(1, aiApps.length)).toFixed(1);
     const aiTop = [...aiApps].sort((a, b) => (b.ec || 0) - (a.ec || 0) || a.name.localeCompare(b.name))[0];
 
-    // 6. Open-Spec Paradox (Healthie GraphQL + Canvas FHIR/SDK vs gated incumbents)
+    // 6. Open-Spec Paradox (Healthie GraphQL + Medplum & Canvas FHIR/SDK vs gated incumbents)
     const healthieRoutes = (ae.proprietary_specs.healthie || {}).route_count || 0;
+    const medplumWrites = vById.medplum ? vById.medplum.api_capabilities.fhir_write_resource_count : 0;
     const canvasWrites = vById.canvas_medical ? vById.canvas_medical.api_capabilities.fhir_write_resource_count : 0;
     const openOrPartial = Object.values(ae.proprietary_specs).filter((p) => p.route_count > 0).length;
     const gatedSpecs = nVendors - openOrPartial;
@@ -2705,7 +2716,7 @@
         tone: "",
         stat: `${fmt(summ.total_proprietary_spec_routes)} routes`,
         title: "The Open-Spec Paradox",
-        desc: `${openOrPartial}/${nVendors} EHRs publish open/partial specs: Healthie exposes ${healthieRoutes} GraphQL ops & Canvas offers ${canvasWrites} live FHIR writes, while ${gatedSpecs} legacy/post-acute EHRs stay gated.`,
+        desc: `${openOrPartial}/${nVendors} EHRs publish open/partial specs: Healthie (${healthieRoutes} GraphQL ops), Medplum (${medplumWrites} FHIR writes) & Canvas (${canvasWrites}), while ${gatedSpecs} EHRs stay gated.`,
         cta: "Search Routes →",
       },
     ];

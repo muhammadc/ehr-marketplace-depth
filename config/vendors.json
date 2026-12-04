@@ -680,6 +680,279 @@
         "source": "HCHB Partnerships Directory (2026)",
         "reported_note": "#1 enterprise US Home Health & Hospice EHR (Hearst); showcases ~13 curated strategic partners with no public developer portal."
       }
+    },
+    {
+      "vendor_id": "charmhealth",
+      "display_name": "CharmHealth",
+      "legal_name": "MedicalMine Inc.",
+      "primary_segment": "Cloud Ambulatory EHR, Practice Management & Digital Health",
+      "marketplace_name": "CharmHealthHub",
+      "portal_url": "https://www.charmhealthhub.com/explore/category/all",
+      "developer_portal_url": "https://www.charmhealth.com/resources/fhir/index.html",
+      "section_170_404_url": "https://www.charmhealth.com/ehr/meaningful-use-certified-ehr.html",
+      "lantern_developer_names": [
+        "MedicalMine Inc."
+      ],
+      "chpl_developer_names": [
+        "MedicalMine Inc."
+      ],
+      "proprietary_api_docs_url": "https://www.charmhealth.com/resources/ehr-api-program.html",
+      "proprietary_api_summary": "Publishes an ONC §170.315(g)(10) certified US Core 6.1.0 FHIR R4 API across 5,281 official SBUL practice endpoints (live /metadata: 31 resources, 0 writes, SMART v2 EHR & standalone launch) alongside the CharmHealth REST API Program (partner access via Zoho request form) and public CharmHealthHub marketplace.",
+      "sandbox_access": "Public FHIR R4 documentation & CharmHealth API Program request form",
+      "developer_membership_fee": "Developer license & partner agreement required for CharmHealth API Program; certified patient FHIR access per §170.404",
+      "marketplace_listing_fee": "CharmHealthHub partner listing program (app, service, biller, and device vendor directory)",
+      "provider_api_fee_note": "Mandatory ONC §170.404 disclosures published at charmhealth.com/ehr/meaningful-use-certified-ehr.html; REST API access priced per practice/partner.",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "CharmHealthHub Marketplace (2026)",
+        "reported_note": "Public GraphQL-backed marketplace listing ~153 apps, billers, consultants, devices, and health-tech partners for CharmHealth EHR."
+      }
+    },
+    {
+      "vendor_id": "carecloud",
+      "display_name": "CareCloud",
+      "legal_name": "CareCloud, Inc.",
+      "primary_segment": "Ambulatory EHR, Practice Management & Revenue Cycle (Charts, Prime, talkEHR)",
+      "marketplace_name": "CareCloud Developer Portal",
+      "portal_url": "https://developer.carecloud.com/",
+      "developer_portal_url": "https://developer.carecloud.com/docs",
+      "section_170_404_url": "https://carecloud.com/cost-and-fees-information/",
+      "lantern_developer_names": [
+        "CareCloud, Inc.",
+        "CareCloud Health, Inc."
+      ],
+      "chpl_developer_names": [
+        "CareCloud, Inc.",
+        "CareCloud Health, Inc."
+      ],
+      "proprietary_api_docs_url": "https://developer.carecloud.com/static/swagger/swagger.json",
+      "proprietary_api_summary": "Exposes a full public Swagger 2.0 REST API (63 operations across Appointments, Scheduling, Encounter Notes, Patients, Payers, Referrals, and C-CDA) plus 3 active ONC §170.315(g)(10) products (CareCloud Charts, CareCloud Prime, talkEHR) with live US Core 6.1 FHIR R4 /metadata (48 read-only resources, SMART v2 launch).",
+      "sandbox_access": "Interactive public Swagger docs & demo token flow at developer.carecloud.com/docs; production OAuth requires developer approval",
+      "developer_membership_fee": "Developer Portal registration & External API Access Standard compliance; certified FHIR fees disclosed under §170.404",
+      "marketplace_listing_fee": "No open public third-party app store catalog (API integrations approved bilaterally)",
+      "provider_api_fee_note": "Mandatory ONC cost & fee disclosures published at carecloud.com/cost-and-fees-information/.",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "CareCloud Developer Portal & CHPL §g(10) (2026)",
+        "reported_note": "Publishes an open 63-route Swagger REST specification and 3 certified FHIR R4 EHR lines, without a public third-party app gallery."
+      }
+    },
+    {
+      "vendor_id": "azalea_health",
+      "display_name": "Azalea Health",
+      "legal_name": "Azalea Health",
+      "primary_segment": "Rural Community Hospital & Ambulatory Cloud EHR (Azalea EHR, ChartAccess)",
+      "marketplace_name": "Azalea Health API Marketplace",
+      "portal_url": "https://azaleahealth.com/solutions/api-marketplace/",
+      "developer_portal_url": "https://dev.azaleahealth.com/",
+      "section_170_404_url": "https://www.azaleahealth.com/resources/onc-certification/",
+      "lantern_developer_names": [
+        "Azalea Health"
+      ],
+      "chpl_developer_names": [
+        "Azalea Health"
+      ],
+      "proprietary_api_docs_url": "https://dev.azaleahealth.com/ambulatory/overview",
+      "proprietary_api_summary": "Two active ONC §170.315(g)(10) cloud platforms (Azalea EHR & ChartAccess) exposing a public developer portal (dev.azaleahealth.com) and live FHIR R4 /metadata with 33 resources including 13 write-capable clinical & scheduling resources (Appointment, Patient, Condition, AllergyIntolerance, Observation, DocumentReference, MedicationRequest, Procedure, etc.).",
+      "sandbox_access": "Self-serve developer registration & Ambulatory/Hospital/Azalea One FHIR documentation at dev.azaleahealth.com",
+      "developer_membership_fee": "Certified FHIR API terms under §170.404; commercial API Marketplace partner terms negotiated per partner",
+      "marketplace_listing_fee": "Azalea Health API Marketplace is promoted commercially without a publicly browsable app catalog",
+      "provider_api_fee_note": "ONC certification & mandatory fee disclosures published at azaleahealth.com/resources/onc-certification/.",
+      "commercial_friction_level": "Moderate",
+      "published_benchmark": {
+        "source": "Azalea Health API Portal & CHPL §g(10) (2026)",
+        "reported_note": "Cloud rural-hospital and ambulatory EHR advertising 13 live FHIR R4 write resources while keeping its API Marketplace partner catalog private."
+      }
+    },
+    {
+      "vendor_id": "practice_fusion",
+      "display_name": "Practice Fusion",
+      "legal_name": "Practice Fusion",
+      "primary_segment": "Independent & Small-Practice Ambulatory Cloud EHR (Veradigm subsidiary)",
+      "marketplace_name": "Practice Fusion App Marketplace (In-EHR)",
+      "portal_url": "https://help.practicefusion.com/s/article/what-is-the-app-marketplace",
+      "developer_portal_url": "https://www.practicefusion.com/developer-center/",
+      "section_170_404_url": "https://www.practicefusion.com/onc-certified-ehr/",
+      "lantern_developer_names": [
+        "Practice Fusion"
+      ],
+      "chpl_developer_names": [
+        "Practice Fusion"
+      ],
+      "proprietary_api_docs_url": "https://www.practicefusion.com/fhir/api-specifications/",
+      "proprietary_api_summary": "Massive small-practice footprint (7,220 official CHPL Service Base URLs) with live FHIR R4 /metadata (47 resources, 1 write: DocumentReference) and public Developer Center guides for FHIR R4, Labs API, Imaging API, Billing API, and Patient Data Sharing (PDS) API; its App Marketplace is strictly inside the authenticated EHR.",
+      "sandbox_access": "Public FHIR R4 & Labs/PDS documentation; developer registration & approval required for credentials",
+      "developer_membership_fee": "Published ONC Certified EHR API Fees spreadsheet (.xlsx) plus partner agreements for Labs/Billing/Integrated Apps",
+      "marketplace_listing_fee": "In-EHR App Marketplace gated to logged-in practice administrators (no public web catalog)",
+      "provider_api_fee_note": "Mandatory ONC cost & API fee spreadsheets published at practicefusion.com/onc-certified-ehr/ (§170.404).",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Practice Fusion Developer Center & CHPL SBUL (2026)",
+        "reported_note": "Dominant 1–3 clinician US cloud EHR (7,220 CHPL FHIR endpoints); hides its SMART/integrated App Marketplace behind EHR administrator login."
+      }
+    },
+    {
+      "vendor_id": "medhost",
+      "display_name": "MEDHOST",
+      "legal_name": "MEDHOST",
+      "primary_segment": "Community & Acute Care Hospital EHR (MEDHOST Enterprise Clinicals)",
+      "marketplace_name": "MEDHOST YourCare Interact Portal",
+      "portal_url": "https://yourcareinteract.medhost.com/",
+      "developer_portal_url": "https://developer.yourcareinteract.com/documentation",
+      "section_170_404_url": "https://www.medhost.com/about-us/regulatory-and-compliance/",
+      "lantern_developer_names": [
+        "MEDHOST"
+      ],
+      "chpl_developer_names": [
+        "MEDHOST"
+      ],
+      "proprietary_api_docs_url": "https://developer.yourcareinteract.com/documentation",
+      "proprietary_api_summary": "Two active ONC §170.315(g)(10) hospital clinical products across 128 official CHPL hospital FHIR endpoints (live /metadata: 32 strictly read-only US Core FHIR R4 resources + SMART launch) exposed via YourCare Interact; hospital write workflows rely on licensed HL7v2 interfaces with no open public app store.",
+      "sandbox_access": "YourCare Interact developer portal registration required (developer.yourcareinteract.com)",
+      "developer_membership_fee": "Certified FHIR API terms disclosed under §170.404; commercial hospital HL7/partner integrations billed per facility",
+      "marketplace_listing_fee": "No public third-party app marketplace catalog",
+      "provider_api_fee_note": "Mandatory ONC compliance & cost disclosures published at medhost.com/about-us/regulatory-and-compliance/.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "MEDHOST YourCare Interact & CHPL §g(10) (2026)",
+        "reported_note": "Major US community acute hospital EHR (128 hospital FHIR endpoints); offers certified read-only FHIR R4 without a public third-party app gallery."
+      }
+    },
+    {
+      "vendor_id": "flatiron",
+      "display_name": "Flatiron Health (OncoEMR)",
+      "legal_name": "Flatiron Health",
+      "primary_segment": "Specialty Ambulatory EHR — Community Oncology (OncoEMR)",
+      "marketplace_name": "Flatiron OncoEMR FHIR Portal",
+      "portal_url": "https://flatiron.my.site.com/FHIR/s/",
+      "developer_portal_url": "https://flatiron.my.site.com/FHIR/s/",
+      "section_170_404_url": "https://flatiron.com/certification/",
+      "lantern_developer_names": [
+        "Flatiron Health"
+      ],
+      "chpl_developer_names": [
+        "Flatiron Health"
+      ],
+      "proprietary_api_docs_url": "https://flatiron.my.site.com/FHIR/s/",
+      "proprietary_api_summary": "Leading US community oncology EHR (OncoEMR) exposing a centralized ONC §170.315(g)(10) FHIR R4 endpoint (fhir.prod.flatiron.io/fhir; live /metadata: 32 read-only US Core resources + SMART launch) with no public third-party app marketplace or open write API.",
+      "sandbox_access": "Public FHIR getting-started portal (flatiron.my.site.com/FHIR/s/); app registration required for OAuth credentials",
+      "developer_membership_fee": "Certified FHIR API terms under §170.404; non-FHIR oncology integrations handled via direct enterprise partnerships",
+      "marketplace_listing_fee": "No public third-party app store or partner directory",
+      "provider_api_fee_note": "ONC certification & mandatory cost disclosures published at flatiron.com/certification/.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Flatiron OncoEMR FHIR Portal & CHPL §g(10) (2026)",
+        "reported_note": "Dominant US community oncology EHR (Roche subsidiary); exposes centralized read-only US Core FHIR R4 without an open app store."
+      }
+    },
+    {
+      "vendor_id": "ontada",
+      "display_name": "Ontada (iKnowMed)",
+      "legal_name": "McKesson Specialty Health Technology Products LLC (Ontada)",
+      "primary_segment": "Specialty Ambulatory EHR — Community Oncology (iKnowMed Generation 2)",
+      "marketplace_name": "Ontada App Marketplace",
+      "portal_url": "https://marketplace.ontada.com/",
+      "developer_portal_url": "https://developer-portal.ontada.com/",
+      "section_170_404_url": "https://developer-portal.ontada.com/docs/endpoint-list",
+      "lantern_developer_names": [
+        "McKesson Specialty Health Technology Products LLC (Ontada)"
+      ],
+      "chpl_developer_names": [
+        "McKesson Specialty Health Technology Products LLC (Ontada)"
+      ],
+      "proprietary_api_docs_url": "https://developer-portal.ontada.com/",
+      "proprietary_api_summary": "McKesson's community oncology EHR (iKnowMed G2) pairs a public SMART v2.0 App Marketplace (marketplace.ontada.com) with a live ONC §170.315(g)(10) FHIR R4 endpoint (g2fhir.mckesson.com/xfhir; live /metadata: 33 resources with 1 write: DocumentReference) and public endpoint registry.",
+      "sandbox_access": "Developer portal & FHIR documentation at developer-portal.ontada.com; app review required for marketplace publication",
+      "developer_membership_fee": "Certified FHIR API terms under §170.404; Ontada App Marketplace partner validation required",
+      "marketplace_listing_fee": "Curated Ontada App Marketplace listing (SMART v2.0 & iKnowMed G2 integrations)",
+      "provider_api_fee_note": "ONC endpoint list & developer documentation published at developer-portal.ontada.com.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "Ontada App Marketplace (2026)",
+        "reported_note": "#2 US community oncology EHR (McKesson / US Oncology Network); unlike rival Flatiron OncoEMR, publishes a live public App Marketplace featuring ambient AI & document-processing apps."
+      }
+    },
+    {
+      "vendor_id": "curemd",
+      "display_name": "CureMD",
+      "legal_name": "CureMD.com, Inc.",
+      "primary_segment": "Cloud Multi-Specialty Ambulatory EHR, Practice Management & RCM",
+      "marketplace_name": "CureMD Developer & FHIR Portal",
+      "portal_url": "https://www.curemd.com/developer/fhir-apis.pdf",
+      "developer_portal_url": "https://www.curemd.com/developer/fhir-apis.pdf",
+      "section_170_404_url": "https://www.curemd.com/mu-certified-ehr.asp",
+      "lantern_developer_names": [
+        "CureMD.com, Inc."
+      ],
+      "chpl_developer_names": [
+        "CureMD.com, Inc."
+      ],
+      "proprietary_api_docs_url": "https://www.curemd.com/developer/fhir-apis.pdf",
+      "proprietary_api_summary": "Cloud ambulatory EHR certified under ONC §170.315(g)(10) across 882 official CHPL practice endpoints (live /metadata: 32 read-only US Core FHIR R4 resources + SMART v2.0.0 scopes); publishes a PDF FHIR guide with no public third-party app marketplace or open write REST spec.",
+      "sandbox_access": "Public FHIR PDF specification; developer credentials require CureMD onboarding & approval",
+      "developer_membership_fee": "Certified FHIR API terms disclosed under §170.404; proprietary/HL7 integrations negotiated commercially",
+      "marketplace_listing_fee": "No public third-party app marketplace catalog",
+      "provider_api_fee_note": "Mandatory ONC disclosures published at curemd.com/mu-certified-ehr.asp.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "CureMD SMART Cloud CHPL §g(10) & FHIR Docs (2026)",
+        "reported_note": "Long-standing cloud ambulatory EHR (882 CHPL FHIR endpoints) providing strictly read-only certified FHIR R4 with no public app store."
+      }
+    },
+    {
+      "vendor_id": "medplum",
+      "display_name": "Medplum",
+      "legal_name": "Medplum",
+      "primary_segment": "Open-Source Headless Developer-First EHR & Clinical Data Platform",
+      "marketplace_name": "Medplum Integrations Catalog",
+      "portal_url": "https://www.medplum.com/docs/integration",
+      "developer_portal_url": "https://www.medplum.com/docs/api/fhir",
+      "section_170_404_url": "https://www.medplum.com/docs/compliance/onc",
+      "lantern_developer_names": [
+        "Medplum"
+      ],
+      "chpl_developer_names": [
+        "Medplum"
+      ],
+      "proprietary_api_docs_url": "https://www.medplum.com/docs/api/fhir",
+      "proprietary_api_summary": "Open-source (Apache 2.0) ONC §170.315(g)(10) certified headless EHR exposing 146/146 live FHIR R4 read+write resources (full CRUD on Patient, Appointment, Encounter, ChargeItem, Claim, Coverage, MedicationRequest, ServiceRequest, DocumentReference, Subscription, etc.), GraphQL API, real-time FHIR Subscriptions & serverless Bots webhooks, and CDS Hooks.",
+      "sandbox_access": "Instant self-serve free developer tier, open-source self-hosting, and full public docs without login",
+      "developer_membership_fee": "$0 open-source / self-serve developer tier; transparent usage-based cloud hosting tiers at medplum.com/pricing",
+      "marketplace_listing_fee": "Open-source integration blueprints & prebuilt connectors (Health Gorilla, DoseSpot, ScriptSure, Stedi, Candid, Twilio)",
+      "provider_api_fee_note": "Zero fees for certified FHIR APIs & open-source core; transparent cloud/enterprise tiers published at medplum.com/pricing.",
+      "commercial_friction_level": "Low",
+      "published_benchmark": {
+        "source": "Medplum Live FHIR R4 & ONC Certification (2026)",
+        "reported_note": "Benchmark open-source ONC-certified headless EHR — 146/146 full CRUD FHIR R4 resources with native Subscriptions, Bots, and GraphQL."
+      }
+    },
+    {
+      "vendor_id": "simplepractice",
+      "display_name": "SimplePractice",
+      "legal_name": "SimplePractice, LLC",
+      "primary_segment": "Outpatient Behavioral Health, Therapy & Solo/Group Private Practice",
+      "marketplace_name": "None (Closed Ecosystem — No Public API)",
+      "portal_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
+      "developer_portal_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
+      "section_170_404_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
+      "lantern_developer_names": [
+        "SimplePractice"
+      ],
+      "chpl_developer_names": [
+        "SimplePractice",
+        "SimplePractice, LLC"
+      ],
+      "proprietary_api_docs_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
+      "proprietary_api_summary": "Largest US outpatient behavioral health EHR (185,000+ clinicians) operating outside ONC §170.315(g)(10) certification; explicitly states on its official support portal that it offers no public-facing API, no developer portal, no sandbox, and no third-party app marketplace.",
+      "sandbox_access": "None — officially no public API or developer program",
+      "developer_membership_fee": "Not available (closed ecosystem; exempt from ONC §170.404 because not CHPL-certified)",
+      "marketplace_listing_fee": "No third-party app marketplace",
+      "provider_api_fee_note": "Not ONC-certified (0 CHPL §g(10) listings); native built-in telehealth/billing add-ons only.",
+      "commercial_friction_level": "High",
+      "published_benchmark": {
+        "source": "SimplePractice Support Portal (2026)",
+        "reported_note": "Dominant US behavioral health private-practice EHR (185K+ clinicians); explicitly documents 'SimplePractice doesn't currently offer a public-facing API for integrations'."
+      }
     }
   ]
 }

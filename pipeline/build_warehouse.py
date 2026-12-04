@@ -468,6 +468,43 @@ def classify_noise_and_depth(rec: dict[str, Any]) -> tuple[bool, str | None, boo
             f"Canvas Extensions Python SDK embedded third-party integration (sdk_version={ev.get('sdk_version')}, repo={ev.get('github_url') or 'Canvas Extensions'})",
         )
 
+    if vid == "ontada":
+        sver = ev.get("smart_version")
+        cats_l = [c.lower() for c in (rec.get("raw_categories") or [])]
+        if sver and ("ehr-integ" in cats_l or "provider" in cats_l or _T3_PATTERNS.search(text)):
+            return (
+                False,
+                None,
+                is_native,
+                "T3",
+                f"Ontada App Marketplace SMART on FHIR v{sver} embedded iKnowMed G2 provider app (categories={cats_l[:4]})",
+            )
+        if sver:
+            return (
+                False,
+                None,
+                is_native,
+                "T2",
+                f"Ontada App Marketplace SMART on FHIR v{sver} app on iKnowMed G2",
+            )
+
+    if vid == "medplum":
+        if "iframe" in text.lower() or "embedded" in text.lower() or _T3_PATTERNS.search(text):
+            return (
+                False,
+                None,
+                is_native,
+                "T3",
+                "Medplum prebuilt integration with embedded UI + full-CRUD FHIR R4 & Medplum Bots",
+            )
+        return (
+            False,
+            None,
+            is_native,
+            "T2",
+            "Medplum prebuilt bidirectional integration using full-CRUD FHIR R4 (146/146 resources) & Medplum Bots",
+        )
+
     # Vendors whose public catalogs do NOT disclose per-app technical API scopes (ModMed, Netsmart, eCW curated, MEDITECH, AdvancedMD, MatrixCare, Tebra, CGM, TruBridge, WellSky, Qualifacts, Nextech, Homecare Homebase)
     if _T3_PATTERNS.search(text):
         m3 = _T3_PATTERNS.search(text)
@@ -1033,19 +1070,30 @@ def build_warehouse() -> None:
 
     sample: list[dict[str, Any]] = []
     seen_pairs: set[tuple[str, str]] = set()
-    # First guarantee representation across every vendor with captured observations (~2 per vendor)
+    vendor_pools: dict[str, list[dict[str, Any]]] = {}
+    # Pass 1: Guarantee at least 1 record from EVERY active vendor with captured observations
     for vid in sorted(by_vendor.keys()):
         pool = list(by_vendor[vid])
         rng.shuffle(pool)
-        # Prefer one multi-EHR and one general record per vendor
+        vendor_pools[vid] = pool
         multi_p = [x for x in pool if canonical_map[x["canonical_app_id"]]["ehr_count"] >= 2]
-        picked = multi_p[:1] + [x for x in pool if x not in multi_p[:1]][:1]
-        for item in picked:
+        first = (multi_p[:1] or pool[:1])
+        for item in first:
             key = (item["vendor_id"], item["external_id"])
             if key not in seen_pairs and len(sample) < 50:
                 seen_pairs.add(key)
                 sample.append(item)
-    # Fill remaining slots up to 50 with multi-EHR merged observations for entity-resolution precision auditing
+    # Pass 2: Add a second diverse record per vendor where space allows
+    for vid in sorted(vendor_pools.keys()):
+        if len(sample) >= 50:
+            break
+        for item in vendor_pools[vid]:
+            key = (item["vendor_id"], item["external_id"])
+            if key not in seen_pairs:
+                seen_pairs.add(key)
+                sample.append(item)
+                break
+    # Pass 3: Fill any remaining slots up to 50 with multi-EHR merged observations for entity-resolution precision auditing
     rng.shuffle(multi_ehr_obs)
     for item in multi_ehr_obs:
         if len(sample) >= 50:

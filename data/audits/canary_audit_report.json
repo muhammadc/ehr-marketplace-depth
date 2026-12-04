@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-12-04T03:26:02Z",
+  "audited_at": "2026-12-04T07:00:43Z",
   "results": [
     {
       "canary": "Phreesia",
@@ -97,6 +97,7 @@
       "matched_ehrs": [
         "athenahealth",
         "canvas_medical",
+        "charmhealth",
         "epic"
       ],
       "distinct_canonical_ids": [
@@ -112,14 +113,16 @@
       "matched_ehrs": [
         "advancedmd",
         "athenahealth",
+        "charmhealth",
         "drchrono",
         "eclinicalworks",
         "epic",
         "modmed",
+        "ontada",
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_deepscribe-ai_1040"
+        "app_deepscribe-ai_6866"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -138,9 +141,8 @@
       ],
       "distinct_canonical_ids": [
         "app_dragon-one_4603",
-        "app_microsoft_1106",
         "app_nda_5618",
-        "app_nuance-com_6687",
+        "app_nuance-com_1106",
         "app_nuance-communications_1360",
         "app_nuancepowershare-com_422"
       ],
@@ -173,6 +175,7 @@
         "advancedmd",
         "altera",
         "athenahealth",
+        "charmhealth",
         "epic",
         "meditech",
         "modmed",
@@ -426,6 +429,7 @@
       "matched_ehrs": [
         "altera",
         "athenahealth",
+        "charmhealth",
         "netsmart",
         "nextgen",
         "veradigm"

@@ -28,6 +28,15 @@ PREFERRED_FHIR_BASES: dict[str, list[str]] = {
     "canvas_medical": ["https://fumage-abetterlou.canvasmedical.com"],
     "qualifacts": ["https://fhir.qualifacts.org/insync/aiawellness-156", "https://api.qualifacts.org/api/fhir/aamh/r4"],
     "nextech": ["https://select.nextech-api.com/api/r4", "https://api.intellechart.net/icp-fhir-api"],
+    "charmhealth": ["https://ehr.charmtracker.com/api/ehr/v2/fhir"],
+    "carecloud": ["https://api-datamanager.carecloud.com:8081/api/fhir/R4/DCM"],
+    "azalea_health": ["https://api.azaleahealth.com/fhir/R4/monroe-county-hospital", "https://app.azaleahealth.com/fhir/R4/139843"],
+    "practice_fusion": ["https://api.practicefusion.com/fhir/fmh/r4/v1/99404555-6a88-44e7-8b7d-03e94e14636d"],
+    "medhost": ["https://fhir.yourcareuniverse.net/tenant/b0e97807-b27f-4bdb-a798-ff4882ff0587"],
+    "flatiron": ["https://fhir.prod.flatiron.io/fhir"],
+    "ontada": ["https://g2fhir.mckesson.com/xfhir"],
+    "curemd": ["https://fhirendpoint.curemd.net/fhir/CMIZN"],
+    "medplum": ["https://api.medplum.com/fhir/R4"],
 }
 
 # Official CHPL Service Base URL Lists for fallback endpoint counts when Lantern CSV blocks automated downloads
@@ -43,6 +52,18 @@ OFFICIAL_SBUL_URLS: dict[str, list[str]] = {
         "https://306056.fs1.hubspotusercontent-na1.net/hubfs/306056/ICP_R4.json",
         "https://306056.fs1.hubspotusercontent-na1.net/hubfs/306056/NexCloud_R4.json",
     ],
+    "charmhealth": ["https://www.charmhealth.com/resources/fhir/baseurls.json"],
+    "carecloud": ["https://api-datamanager.carecloud.com/fhirurl/Organization"],
+    "azalea_health": [
+        "https://api.azaleahealth.com/fhir/R4/Endpoint",
+        "https://app.azaleahealth.com/fhir/R4/Endpoint",
+    ],
+    "practice_fusion": ["https://www.practicefusion.com/assets/static_files/ServiceBaseURLs.json"],
+    "medhost": ["https://api.mhdi10xasayd.com/medhost-developer-composition/v1/fhir-base-service-url-bundle"],
+    "flatiron": ["https://fhir.prod.flatiron.io/fhir"],
+    "ontada": ["https://developer-portal.ontada.com/docs/endpoint-list"],
+    "curemd": ["https://fhirendpoint.curemd.net/fhir/DEFAULT/Bundle/ServiceBaseURLs"],
+    "medplum": ["https://www.medplum.com/onc/base.json"],
 }
 
 # Known public FHIR R4 sandbox fallbacks if a vendor's Lantern production endpoint blocks unauthenticated /metadata
@@ -72,6 +93,16 @@ SANDBOX_FHIR_FALLBACKS: dict[str, list[str]] = {
     "qualifacts": ["https://fhir.qualifacts.org/insync/aiawellness-156"],
     "nextech": ["https://select.nextech-api.com/api/r4"],
     "homecare_homebase": [],
+    "charmhealth": ["https://ehr.charmtracker.com/api/ehr/v2/fhir"],
+    "carecloud": ["https://api-datamanager.carecloud.com:8081/api/fhir/R4/DCM"],
+    "azalea_health": ["https://api.azaleahealth.com/fhir/R4/monroe-county-hospital"],
+    "practice_fusion": ["https://api.practicefusion.com/fhir/fmh/r4/v1/99404555-6a88-44e7-8b7d-03e94e14636d"],
+    "medhost": ["https://fhir.yourcareuniverse.net/tenant/b0e97807-b27f-4bdb-a798-ff4882ff0587"],
+    "flatiron": ["https://fhir.prod.flatiron.io/fhir"],
+    "ontada": ["https://g2fhir.mckesson.com/xfhir"],
+    "curemd": ["https://fhirendpoint.curemd.net/fhir/CMIZN"],
+    "medplum": ["https://api.medplum.com/fhir/R4"],
+    "simplepractice": [],
 }
 
 
@@ -439,8 +470,19 @@ def _probe_sbul_endpoints(client: httpx.Client, vid: str) -> tuple[int, list[str
                         if a not in seen:
                             seen.add(a)
                             addrs.append(a)
+            elif r.status_code == 200 and vid in ("flatiron", "ontada"):
+                meta = save_raw_artifact("regulatory/lantern", f"sbul_{vid}_{idx}.txt", r.content[:250_000], u, {"vendor_id": vid, "source": "official_chpl_sbul"})
+                arts.append(meta)
+                for pb in PREFERRED_FHIR_BASES.get(vid, []):
+                    a = pb.strip().rstrip("/")
+                    if a not in seen:
+                        seen.add(a)
+                        addrs.append(a)
         except Exception:
             pass
+    if not addrs and vid in ("flatiron", "ontada"):
+        for pb in PREFERRED_FHIR_BASES.get(vid, []):
+            addrs.append(pb.strip().rstrip("/"))
     return len(addrs), addrs, arts
 
 

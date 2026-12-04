@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T03:14:20Z",
+  "generated_at": "2026-12-04T06:48:12Z",
   "total_raw_listings": 5086,
   "vendors": [
     {
@@ -2266,6 +2266,243 @@
           "sha256": "3e8ddc17f429b5b44ebba7edb36badb90b17143852c1d847eee6aaaede46c5f2",
           "bytes": 359087,
           "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "charmhealth",
+      "portal_url": "https://www.charmhealthhub.com/explore/category/all",
+      "backing_endpoints": [
+        "https://h5d7cqtrjnhw7mc7pktq467y6q.appsync-api.us-east-1.amazonaws.com/graphql"
+      ],
+      "capture_method": "graphql_public_products_complete",
+      "portal_reported_total": 153,
+      "unique_retrieved_count": 153,
+      "pagination_limits": "None (full unpaginated GraphQL publicProducts(filter: {}) response)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public CharmHealthHub listings captured directly from its backing AWS AppSync GraphQL API (publicProducts). Non-API billing agencies, consultants, VCs, and custom dev shops are explicitly separated into T0.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/charmhealth/charmhealthhub_public_products.json",
+          "source_url": "https://h5d7cqtrjnhw7mc7pktq467y6q.appsync-api.us-east-1.amazonaws.com/graphql",
+          "fetched_at": "2026-12-04T06:48:10Z",
+          "sha256": "37d98b3fb8f59f6c7fd8b319580b87ab13b3e8322ffe6e26b451c58082cbf0f8",
+          "bytes": 196108,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "ontada",
+      "portal_url": "https://marketplace.ontada.com/",
+      "backing_endpoints": [
+        "https://marketplace.ontada.com/api/marketplace/apps?page=1&pageSize=100&categories=&search=&sortDir=desc&sort=inProd&organizations=&authors=&types=&client_type=&appStatus="
+      ],
+      "capture_method": "rest_json_marketplace_api",
+      "portal_reported_total": 12,
+      "unique_retrieved_count": 12,
+      "pagination_limits": "None (pageSize=100 captured 100% of reported apps)",
+      "coverage_status": "complete_public",
+      "gate_notes": "100% of public Ontada App Marketplace listings for McKesson iKnowMed Generation 2 captured directly from marketplace.ontada.com/api/marketplace/apps (all apps carry explicit SMART on FHIR v2.0 metadata).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/ontada/ontada_marketplace_apps.json",
+          "source_url": "https://marketplace.ontada.com/api/marketplace/apps?page=1&pageSize=100&categories=&search=&sortDir=desc&sort=inProd&organizations=&authors=&types=&client_type=&appStatus=",
+          "fetched_at": "2026-12-04T06:48:07Z",
+          "sha256": "e532aaed994b0f003411a97a9782101f463f77d4093bf95048db9ef0b0f46166",
+          "bytes": 45413,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "medplum",
+      "portal_url": "https://www.medplum.com/docs/integration",
+      "backing_endpoints": [
+        "https://www.medplum.com/docs/integration"
+      ],
+      "capture_method": "html_integration_catalog_extraction",
+      "portal_reported_total": 7,
+      "unique_retrieved_count": 7,
+      "pagination_limits": "None (all documented third-party Medplum integrations captured)",
+      "coverage_status": "partial_gated",
+      "gate_notes": "Medplum is an open-source developer-first headless EHR (146/146 live FHIR R4 read+write resources) rather than a traditional closed app store. Captured 100% of third-party software connectors officially documented under medplum.com/docs/integration (ScriptSure, DoseSpot, Health Gorilla, Stedi, Candid Health, Twilio SMS, eFax).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/medplum/medplum_integrations.html",
+          "source_url": "https://www.medplum.com/docs/integration",
+          "fetched_at": "2026-12-04T06:48:02Z",
+          "sha256": "879e0286f8f1c3298a7695bcfa29873328521f960e655e88db71b7061f2609b7",
+          "bytes": 113049,
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "vendor_id": "carecloud",
+      "portal_url": "https://developer.carecloud.com/",
+      "backing_endpoints": [
+        "https://developer.carecloud.com/overview"
+      ],
+      "capture_method": "documented_gated_no_public_catalog",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "N/A (no public web-browsable third-party app catalog)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "CareCloud publishes an open 63-operation Swagger 2.0 REST specification (developer.carecloud.com/docs) and live ONC \u00a7170.315(g)(10) FHIR R4 endpoints across Charts, Prime & talkEHR, but maintains no public third-party app store catalog (integrations are authorized bilaterally).",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/carecloud/carecloud_gate_evidence.html",
+          "source_url": "https://developer.carecloud.com/overview",
+          "fetched_at": "2026-12-04T06:48:11Z",
+          "sha256": "2752a0dfbb5a7b4b83c637ab1c02282d1f382a9ebb5b9b754e12e6936d01aae6",
+          "bytes": 1592,
+          "http_status": 200,
+          "note": "Primary-source gate / no-public-marketplace evidence"
+        }
+      ]
+    },
+    {
+      "vendor_id": "azalea_health",
+      "portal_url": "https://azaleahealth.com/solutions/api-marketplace/",
+      "backing_endpoints": [
+        "https://dev.azaleahealth.com/"
+      ],
+      "capture_method": "documented_gated_no_public_catalog",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "N/A (no public web-browsable third-party app catalog)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "Azalea Health markets an 'API Marketplace' commercially and exposes a public FHIR R4 Developer Portal (dev.azaleahealth.com) with 13 live write-capable FHIR resources, but does not publish a public browsable catalog of third-party marketplace apps.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/azalea_health/azalea_health_gate_evidence.html",
+          "source_url": "https://dev.azaleahealth.com/",
+          "fetched_at": "2026-12-04T06:48:11Z",
+          "sha256": "b32a6ca6fb9905e9dde456b3240a4e4ca555e454ab53323590d2ffde1fddb104",
+          "bytes": 18172,
+          "http_status": 200,
+          "note": "Primary-source gate / no-public-marketplace evidence"
+        }
+      ]
+    },
+    {
+      "vendor_id": "practice_fusion",
+      "portal_url": "https://help.practicefusion.com/s/article/what-is-the-app-marketplace",
+      "backing_endpoints": [
+        "https://www.practicefusion.com/developer-center/"
+      ],
+      "capture_method": "documented_gated_no_public_catalog",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "N/A (no public web-browsable third-party app catalog)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "Practice Fusion's official Help Center confirms its App Marketplace (SMART & Integrated Apps) is accessible strictly to authenticated practice administrators inside the EHR, with no public web-browsable app directory.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/practice_fusion/practice_fusion_gate_evidence.html",
+          "source_url": "https://www.practicefusion.com/developer-center/",
+          "fetched_at": "2026-12-04T06:48:11Z",
+          "sha256": "af180d60431d25b42e91ee3c04b93cda87ebf6a6c358698eb62beca548d5dda0",
+          "bytes": 34236,
+          "http_status": 200,
+          "note": "Primary-source gate / no-public-marketplace evidence"
+        }
+      ]
+    },
+    {
+      "vendor_id": "medhost",
+      "portal_url": "https://yourcareinteract.medhost.com/",
+      "backing_endpoints": [
+        "https://developer.yourcareinteract.com/documentation"
+      ],
+      "capture_method": "documented_gated_no_public_catalog",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "N/A (no public web-browsable third-party app catalog)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "MEDHOST exposes YourCare Interact for ONC \u00a7170.315(g)(10) certified FHIR R4 registration across 128 hospital endpoints, but does not publish a public third-party app marketplace or partner catalog.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/medhost/medhost_gate_evidence.html",
+          "source_url": "https://developer.yourcareinteract.com/documentation",
+          "fetched_at": "2026-12-04T06:48:11Z",
+          "sha256": "ea4625008eb851b82763c8286886d0131e0c8632b9fa1ee75db052a49beb30a9",
+          "bytes": 2227,
+          "http_status": 200,
+          "note": "Primary-source gate / no-public-marketplace evidence"
+        }
+      ]
+    },
+    {
+      "vendor_id": "flatiron",
+      "portal_url": "https://flatiron.my.site.com/FHIR/s/",
+      "backing_endpoints": [
+        "https://flatiron.my.site.com/FHIR/s/"
+      ],
+      "capture_method": "documented_gated_no_public_catalog",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "N/A (no public web-browsable third-party app catalog)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "Flatiron Health (OncoEMR) exposes a centralized ONC \u00a7170.315(g)(10) read-only FHIR R4 endpoint and developer onboarding site, but maintains no public third-party app marketplace or partner directory.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/flatiron/flatiron_gate_evidence.html",
+          "source_url": "https://flatiron.my.site.com/FHIR/s/",
+          "fetched_at": "2026-12-04T06:48:11Z",
+          "sha256": "19974b72eac526c3b718f9f1d85dae5410a61de81eb4aa8fac047a43eb81409b",
+          "bytes": 250000,
+          "http_status": 200,
+          "note": "Primary-source gate / no-public-marketplace evidence"
+        }
+      ]
+    },
+    {
+      "vendor_id": "curemd",
+      "portal_url": "https://www.curemd.com/developer/fhir-apis.pdf",
+      "backing_endpoints": [
+        "https://www.curemd.com/mu-certified-ehr.asp"
+      ],
+      "capture_method": "documented_gated_no_public_catalog",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "N/A (no public web-browsable third-party app catalog)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "CureMD publishes a certified FHIR R4 PDF guide across 882 practice endpoints, but maintains no public third-party app marketplace or partner app catalog.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/curemd/curemd_gate_evidence.html",
+          "source_url": "https://www.curemd.com/mu-certified-ehr.asp",
+          "fetched_at": "2026-12-04T06:48:11Z",
+          "sha256": "a611112e78ffb74b7095b27d3edd937f080d46722e8727531cd6eb972fc8f24c",
+          "bytes": 165178,
+          "http_status": 200,
+          "note": "Primary-source gate / no-public-marketplace evidence"
+        }
+      ]
+    },
+    {
+      "vendor_id": "simplepractice",
+      "portal_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
+      "backing_endpoints": [
+        "https://www.simplepractice.com/"
+      ],
+      "capture_method": "documented_gated_no_public_catalog",
+      "portal_reported_total": null,
+      "unique_retrieved_count": 0,
+      "pagination_limits": "N/A (no public web-browsable third-party app catalog)",
+      "coverage_status": "gated_unavailable",
+      "gate_notes": "SimplePractice (185,000+ behavioral health clinicians, non-CHPL) explicitly states on its official support portal that it does not offer a public-facing API, developer portal, or third-party app marketplace.",
+      "artifacts": [
+        {
+          "file": "data/raw/marketplaces/simplepractice/simplepractice_gate_evidence.html",
+          "source_url": "https://www.simplepractice.com/",
+          "fetched_at": "2026-12-04T06:48:11Z",
+          "sha256": "5997afa2139dd63f56a6ace3fbdd096653c459a5a718e8077b92164e93341333",
+          "bytes": 250000,
+          "http_status": 200,
+          "note": "Primary-source gate / no-public-marketplace evidence"
         }
       ]
     }

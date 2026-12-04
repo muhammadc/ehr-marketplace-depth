@@ -48,10 +48,10 @@ async def verify_ui() -> None:
             assert ff_cards == 6, f"Expected 6 Key Field Findings cards, got {ff_cards}"
             ff_text = await page.locator("#field-findings-grid").inner_text()
             assert "undefined" not in ff_text.lower() and "nan" not in ff_text.lower(), f"Invalid text in findings: {ff_text}"
-            assert "12 / 25" in ff_text and "60.4%" in ff_text and "17 / 25" in ff_text and "DeepScribe" in ff_text, f"Missing expected metrics in findings: {ff_text}"
+            assert "12 / 35" in ff_text and "60.0%" in ff_text and "26 / 35" in ff_text and "DeepScribe" in ff_text, f"Missing expected metrics in findings: {ff_text}"
             assert "vanity inflation" not in ff_text.lower() and "charge posting" not in ff_text.lower() and "post-acute interop chasm" not in ff_text.lower(), f"Dropped findings still present: {ff_text}"
             sc_rows = await page.locator("#scorecard-tbody tr").count()
-            assert sc_rows == 25, f"Expected 25 vendor rows in scorecard, got {sc_rows}"
+            assert sc_rows == 35, f"Expected 35 vendor rows in scorecard, got {sc_rows}"
             assert await page.locator("#vendor-detail-drawer").is_visible(), "Right-hand vendor survey panel should be visible immediately"
             # Click second row (eClinicalWorks) and confirm side panel updates
             await page.locator("#scorecard-tbody tr").nth(1).click()
@@ -98,7 +98,7 @@ async def verify_ui() -> None:
             await page.click("#tab-overlap")
             await page.wait_for_selector("#overlap-table tbody tr")
             ov_rows = await page.locator("#overlap-table tbody tr").count()
-            assert ov_rows == 25, f"Expected 25x25 overlap matrix rows, got {ov_rows}"
+            assert ov_rows == 35, f"Expected 35x35 overlap matrix rows, got {ov_rows}"
             pair_cell = page.locator("td.overlap-pair[data-va='epic'][data-vb='athenahealth']")
             pair_num = int((await pair_cell.inner_text()).strip())
             await pair_cell.click()
@@ -112,13 +112,13 @@ async def verify_ui() -> None:
             await page.screenshot(path=str(AUDITS_DIR / "ui_03_overlap_modal.png"), full_page=False)
             await page.click("#modal-close")
 
-            # 3b. Verify View 6: Dedicated App Explorer (25 EHR tag pills, multi-select AND/OR, search, zero horizontal scroll)
+            # 3b. Verify View 6: Dedicated App Explorer (35 EHR tag pills, multi-select AND/OR, search, zero horizontal scroll)
             await page.click("#clear-pair-btn")
             await page.wait_for_timeout(120)
             assert not await page.locator("#overlap-active-filter").is_visible(), "Overlap banner should hide after Clear Filter"
             assert not await page.locator("#ehr-tag-mode-wrap").is_visible(), "Clear Tags bar should hide when no EHR tags selected"
             tag_pills = await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn").count()
-            assert tag_pills == 26, f"Expected 26 EHR tag buttons (All + 25 EHRs), got {tag_pills}"
+            assert tag_pills == 36, f"Expected 36 EHR tag buttons (All + 35 EHRs), got {tag_pills}"
             no_hscroll_explorer = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='explorer']");
                 return wrap.scrollWidth <= wrap.clientWidth + 2;
@@ -145,7 +145,7 @@ async def verify_ui() -> None:
             await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
             api_rows = await page.locator("#api-matrix-tbody tr").count()
-            assert api_rows == 25, f"Expected 25 vendor rows in API matrix, got {api_rows}"
+            assert api_rows == 35, f"Expected 35 vendor rows in API matrix, got {api_rows}"
             assert await page.locator("#api-detail-drawer").is_visible(), "Right-hand API & Commercial Dossier should be visible"
             await page.locator("#api-matrix-tbody tr[data-vendor='canvas_medical']").click()
             api_drawer_text = await page.locator("#api-detail-drawer").inner_text()
@@ -265,12 +265,12 @@ async def verify_ui() -> None:
             wf_cmp_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
             assert wf_cmp_cols == 3, f"Expected 3 columns in Workflow Matrix in Compare Mode, got {wf_cmp_cols}"
 
-            # Reset to Show All 25
+            # Reset to Show All 35
             await page.click("#wf-compare-bar [data-compare-reset]")
             wf_all_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
-            assert wf_all_cols == 25, f"Expected 25 columns after Show All 25 reset, got {wf_all_cols}"
+            assert wf_all_cols == 35, f"Expected 35 columns after Show All 35 reset, got {wf_all_cols}"
 
-            # 6. Verify clickable footer Methodology & Provenance modal
+            # 9. Verify clickable footer Methodology & Provenance modal
             await page.click("#methodology-trigger-btn")
             await page.wait_for_selector("#methodology-modal-backdrop:not([hidden])")
             meth_text = await page.locator("#methodology-modal-backdrop").inner_text()
@@ -290,10 +290,39 @@ async def verify_ui() -> None:
             await page.click("#methodology-close-btn")
             assert not await page.locator("#methodology-modal-backdrop").is_visible(), "Methodology modal did not close"
 
+            # 10. Mobile Viewport Audit (390x844 iPhone): zero page-level horizontal overflow across all 6 views + modals
+            await page.set_viewport_size({"width": 390, "height": 844})
+            await page.click("#theme-toggle-btn")  # switch back to light mode for clean mobile screenshots
+            await page.wait_for_timeout(180)
+
+            async def assert_no_mobile_overflow(label: str) -> None:
+                ov = await page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
+                assert ov["sw"] <= ov["iw"] + 1, f"Mobile horizontal overflow on {label}: scrollWidth={ov['sw']} > innerWidth={ov['iw']}"
+
+            for tab_id, shot in (
+                ("#tab-scorecard", "ui_mobile_01_scorecard.png"),
+                ("#tab-heatmap", "ui_mobile_02_heatmap.png"),
+                ("#tab-overlap", None),
+                ("#tab-api-matrix", None),
+                ("#tab-api-explorer", "ui_mobile_03_api_explorer.png"),
+                ("#tab-app-explorer", "ui_mobile_04_app_explorer.png"),
+            ):
+                await page.click(tab_id)
+                await page.wait_for_timeout(200)
+                await assert_no_mobile_overflow(tab_id)
+                if shot:
+                    await page.screenshot(path=str(AUDITS_DIR / shot), full_page=False)
+
+            await page.click("#methodology-trigger-btn")
+            await page.wait_for_selector("#methodology-modal-backdrop:not([hidden])")
+            await assert_no_mobile_overflow("methodology-modal")
+            await page.screenshot(path=str(AUDITS_DIR / "ui_mobile_05_methodology.png"), full_page=False)
+            await page.click("#methodology-close-btn")
+
             await browser.close()
 
         assert not errors, f"Browser console/page errors detected: {errors}"
-        print("[UI-VERIFY] ALL 6 VIEWS + LIGHT/DARK CAVE BANNERS + DOMAIN TAGS + API ROUTE EXPLORER + APP EXPLORER PASSED!")
+        print("[UI-VERIFY] ALL 6 VIEWS (35 EHRs) + DESKTOP & MOBILE (390x844) + MODALS PASSED!")
         print(f"[UI-VERIFY] Screenshots saved in {AUDITS_DIR}")
     finally:
         httpd.shutdown()

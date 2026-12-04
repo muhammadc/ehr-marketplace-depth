@@ -1069,6 +1069,262 @@ def capture_qualifacts(client: httpx.Client) -> dict[str, Any]:
     }
 
 
+def capture_carecloud(client: httpx.Client) -> dict[str, Any]:
+    """CareCloud: Public Swagger 2.0 REST API (63 CRUD operations across Appointments, Patients, Notes, Payers, Referrals)."""
+    spec_url = "https://developer.carecloud.com/static/swagger/swagger.json"
+    doc_url = "https://developer.carecloud.com/docs"
+    r = client.get(spec_url, timeout=25)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/carecloud", "carecloud_swagger.json", r.content, spec_url, {"http_status": r.status_code})
+    spec = r.json()
+    routes: list[dict[str, Any]] = []
+    for path, methods_obj in (spec.get("paths") or {}).items():
+        if not isinstance(methods_obj, dict):
+            continue
+        ops = []
+        tags: list[str] = []
+        summaries: list[str] = []
+        for m, op in methods_obj.items():
+            ml = m.lower()
+            if ml in ("get", "post", "put", "patch", "delete") and isinstance(op, dict):
+                ops.append(ml.upper())
+                tags.extend(op.get("tags") or [])
+                if op.get("summary"):
+                    summaries.append(str(op["summary"]).strip())
+        if not ops:
+            continue
+        cat = tags[0] if tags else "CareCloud REST v2"
+        desc = " / ".join(dict.fromkeys(summaries))[:240] or f"CareCloud REST API {path}"
+        routes.append({
+            "route": path,
+            "protocol": "CareCloud REST v2 (Swagger 2.0)",
+            "methods": sorted(set(ops)),
+            "category": cat,
+            "description": desc,
+            "workflows": _infer_workflow_tags(f"{path} {cat} {desc}"),
+            "doc_url": doc_url,
+            "provenance": "primary_spec",
+        })
+    return {
+        "vendor_id": "carecloud",
+        "spec_transparency": "open_public_spec",
+        "transparency_note": f"CareCloud publishes an unauthenticated Swagger 2.0 REST specification ({len(routes)} paths across Appointments, Patients, Encounter Notes, Payers, Referrals, and C-CDA) alongside 3 ONC-certified read-only FHIR R4 EHR products.",
+        "primary_spec_url": doc_url,
+        "source_url": spec_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_medplum(client: httpx.Client) -> dict[str, Any]:
+    """Medplum: Open-source ONC g(10) headless EHR — 146/146 live FHIR R4 full-CRUD resources + GraphQL & Subscriptions."""
+    meta_url = "https://api.medplum.com/fhir/R4/metadata"
+    doc_url = "https://www.medplum.com/docs/api/fhir"
+    r = client.get(meta_url, headers={"Accept": "application/fhir+json"}, timeout=25)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/medplum", "medplum_fhir_r4_metadata.json", r.content, meta_url, {"http_status": r.status_code})
+    cap = r.json()
+    routes: list[dict[str, Any]] = []
+    for rb in cap.get("rest") or []:
+        if rb.get("mode") not in (None, "server"):
+            continue
+        for res in rb.get("resource") or []:
+            rtype = res.get("type")
+            if not rtype:
+                continue
+            ops = {i.get("code") for i in (res.get("interaction") or []) if i.get("code")}
+            methods: list[str] = []
+            if ops & {"read", "vread", "search-type"}:
+                methods.append("GET")
+            if "create" in ops:
+                methods.append("POST")
+            if "update" in ops:
+                methods.append("PUT")
+            if "patch" in ops:
+                methods.append("PATCH")
+            if "delete" in ops:
+                methods.append("DELETE")
+            routes.append({
+                "route": f"/fhir/R4/{rtype}",
+                "protocol": "Medplum FHIR R4 (Live /metadata)",
+                "methods": methods or ["GET"],
+                "category": "Medplum Open-Source FHIR R4",
+                "description": f"Full CRUD Medplum FHIR R4 {rtype} resource ({', '.join(sorted(ops))})",
+                "workflows": _infer_workflow_tags(rtype),
+                "doc_url": f"https://www.medplum.com/docs/api/fhir/resources/{rtype.lower()}",
+                "provenance": "live_probed",
+            })
+    # Add documented GraphQL & Bots platform endpoints
+    routes.append({
+        "route": "/fhir/R4/$graphql",
+        "protocol": "Medplum GraphQL API",
+        "methods": ["POST"],
+        "category": "Medplum GraphQL & Subscriptions",
+        "description": "FHIR-native GraphQL query & search endpoint across all 146 FHIR R4 resource types",
+        "workflows": ["clinical_chart_write", "patient_demographics_write"],
+        "doc_url": "https://www.medplum.com/docs/graphql",
+        "provenance": "primary_spec",
+    })
+    return {
+        "vendor_id": "medplum",
+        "spec_transparency": "open_public_spec",
+        "transparency_note": f"Open-source (Apache 2.0) ONC §170.315(g)(10) headless EHR exposing {len(routes)-1} live full-CRUD FHIR R4 resources (100% write-capable), GraphQL, native FHIR Subscriptions, WebSockets, and serverless Bots webhooks.",
+        "primary_spec_url": doc_url,
+        "source_url": meta_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_azalea_health(client: httpx.Client) -> dict[str, Any]:
+    """Azalea Health: Live FHIR R4 /metadata exposing 33 resources including 13 write-capable clinical & scheduling resources."""
+    meta_url = "https://api.azaleahealth.com/fhir/R4/monroe-county-hospital/metadata"
+    doc_url = "https://dev.azaleahealth.com/ambulatory/overview"
+    r = client.get(meta_url, headers={"Accept": "application/fhir+json"}, timeout=25)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/azalea_health", "azalea_fhir_r4_metadata.json", r.content, meta_url, {"http_status": r.status_code})
+    cap = r.json()
+    routes: list[dict[str, Any]] = []
+    for rb in cap.get("rest") or []:
+        if rb.get("mode") not in (None, "server"):
+            continue
+        for res in rb.get("resource") or []:
+            rtype = res.get("type")
+            if not rtype:
+                continue
+            ops = {i.get("code") for i in (res.get("interaction") or []) if i.get("code")}
+            methods: list[str] = []
+            if ops & {"read", "vread", "search-type"}:
+                methods.append("GET")
+            if "create" in ops:
+                methods.append("POST")
+            if "update" in ops:
+                methods.append("PUT")
+            if "patch" in ops:
+                methods.append("PATCH")
+            if "delete" in ops:
+                methods.append("DELETE")
+            routes.append({
+                "route": f"/fhir/R4/{rtype}",
+                "protocol": "Azalea Health FHIR R4 (Live /metadata)",
+                "methods": methods or ["GET"],
+                "category": "Azalea Health FHIR R4",
+                "description": f"Live Azalea Health FHIR R4 {rtype} endpoint ({', '.join(sorted(ops))})",
+                "workflows": _infer_workflow_tags(rtype),
+                "doc_url": doc_url,
+                "provenance": "live_probed",
+            })
+    return {
+        "vendor_id": "azalea_health",
+        "spec_transparency": "partial_public_spec",
+        "transparency_note": f"Azalea Health publishes a public developer portal (dev.azaleahealth.com) and live FHIR R4 endpoints ({len(routes)} resources, 13 write-capable across clinical & scheduling), while keeping its API Marketplace partner catalog private.",
+        "primary_spec_url": doc_url,
+        "source_url": meta_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_practice_fusion(client: httpx.Client) -> dict[str, Any]:
+    """Practice Fusion: Live FHIR R4 /metadata (47 resources, DocumentReference write) + public Labs/Imaging/Billing docs."""
+    meta_url = "https://api.practicefusion.com/fhir/fmh/r4/v1/99404555-6a88-44e7-8b7d-03e94e14636d/metadata"
+    doc_url = "https://www.practicefusion.com/fhir/api-specifications/"
+    r = client.get(meta_url, headers={"Accept": "application/fhir+json"}, timeout=25)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/practice_fusion", "practice_fusion_fhir_r4_metadata.json", r.content, meta_url, {"http_status": r.status_code})
+    cap = r.json()
+    routes: list[dict[str, Any]] = []
+    for rb in cap.get("rest") or []:
+        if rb.get("mode") not in (None, "server"):
+            continue
+        for res in rb.get("resource") or []:
+            rtype = res.get("type")
+            if not rtype:
+                continue
+            ops = {i.get("code") for i in (res.get("interaction") or []) if i.get("code")}
+            methods: list[str] = []
+            if ops & {"read", "vread", "search-type"}:
+                methods.append("GET")
+            if "create" in ops:
+                methods.append("POST")
+            if "update" in ops:
+                methods.append("PUT")
+            routes.append({
+                "route": f"/fhir/r4/{rtype}",
+                "protocol": "Practice Fusion FHIR R4 (Live /metadata)",
+                "methods": methods or ["GET"],
+                "category": "Practice Fusion FHIR R4",
+                "description": f"Live Practice Fusion FHIR R4 {rtype} endpoint ({', '.join(sorted(ops))})",
+                "workflows": _infer_workflow_tags(rtype),
+                "doc_url": doc_url,
+                "provenance": "live_probed",
+            })
+    return {
+        "vendor_id": "practice_fusion",
+        "spec_transparency": "partial_public_spec",
+        "transparency_note": f"Practice Fusion exposes {len(routes)} live FHIR R4 resources (1 write: DocumentReference) across 7,220 CHPL practice endpoints plus public Labs/Imaging/Billing Developer Center guides; broader write APIs & its in-EHR App Marketplace remain partner-gated.",
+        "primary_spec_url": doc_url,
+        "source_url": meta_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
+def capture_ontada(client: httpx.Client) -> dict[str, Any]:
+    """Ontada (iKnowMed G2): Live FHIR R4 /metadata (33 resources, DocumentReference write)."""
+    meta_url = "https://g2fhir.mckesson.com/xfhir/metadata"
+    doc_url = "https://developer-portal.ontada.com/"
+    r = client.get(meta_url, headers={"Accept": "application/fhir+json"}, timeout=25)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/ontada", "ontada_fhir_r4_metadata.json", r.content, meta_url, {"http_status": r.status_code})
+    cap = r.json()
+    routes: list[dict[str, Any]] = []
+    for rb in cap.get("rest") or []:
+        if rb.get("mode") not in (None, "server"):
+            continue
+        for res in rb.get("resource") or []:
+            rtype = res.get("type")
+            if not rtype:
+                continue
+            ops = {i.get("code") for i in (res.get("interaction") or []) if i.get("code")}
+            methods: list[str] = []
+            if ops & {"read", "vread", "search-type"}:
+                methods.append("GET")
+            if "create" in ops:
+                methods.append("POST")
+            if "update" in ops:
+                methods.append("PUT")
+            routes.append({
+                "route": f"/xfhir/{rtype}",
+                "protocol": "Ontada iKnowMed G2 FHIR R4 (Live /metadata)",
+                "methods": methods or ["GET"],
+                "category": "Ontada iKnowMed FHIR R4",
+                "description": f"Live Ontada iKnowMed G2 FHIR R4 {rtype} endpoint ({', '.join(sorted(ops))})",
+                "workflows": _infer_workflow_tags(rtype),
+                "doc_url": doc_url,
+                "provenance": "live_probed",
+            })
+    return {
+        "vendor_id": "ontada",
+        "spec_transparency": "partial_public_spec",
+        "transparency_note": f"Ontada (McKesson iKnowMed Generation 2) publishes a public SMART v2.0 App Marketplace and {len(routes)} live FHIR R4 resources (including DocumentReference write for ambient AI & IDP), while broader proprietary workflows remain partner-gated.",
+        "primary_spec_url": doc_url,
+        "source_url": meta_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
 NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     "nextgen": {
         "spec_transparency": "nda_partner_gated",
@@ -1105,6 +1361,26 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
         "transparency_note": "No open US proprietary REST/OpenAPI developer portal for CGM APRIMA/eMDs; CGM publishes a public FHIR API Documentation Guide PDF (19 US Core STU4 resources) on its APRIMA page while CHPL g(10) port-7443 endpoints remain unindexed in Lantern.",
         "primary_spec_url": "https://www.cgm.com/usa_en/solutions/healthcare-practices/ehr/cgm-aprima.html",
     },
+    "charmhealth": {
+        "spec_transparency": "nda_partner_gated",
+        "transparency_note": "CharmHealth REST API Program write specifications require developer license approval via Zoho intake form; live ONC §170.315(g)(10) FHIR R4 /metadata is strictly read-only (31 resources / 0 write) across 5,281 endpoints.",
+        "primary_spec_url": "https://www.charmhealth.com/resources/ehr-api-program.html",
+    },
+    "medhost": {
+        "spec_transparency": "nda_partner_gated",
+        "transparency_note": "MEDHOST YourCare Interact exposes strictly read-only certified FHIR R4 (32 resources / 0 write) across 128 hospital endpoints; hospital write integrations rely on licensed HL7v2 interfaces.",
+        "primary_spec_url": "https://developer.yourcareinteract.com/documentation",
+    },
+    "flatiron": {
+        "spec_transparency": "nda_partner_gated",
+        "transparency_note": "Flatiron Health (OncoEMR) exposes a centralized strictly read-only certified FHIR R4 server (32 resources / 0 write); deeper oncology write integrations require direct enterprise partnerships.",
+        "primary_spec_url": "https://flatiron.my.site.com/FHIR/s/",
+    },
+    "curemd": {
+        "spec_transparency": "nda_partner_gated",
+        "transparency_note": "CureMD publishes a read-only FHIR R4 PDF guide (live /metadata: 32 resources / 0 write) across 882 endpoints; proprietary write APIs are not publicly documented.",
+        "primary_spec_url": "https://www.curemd.com/developer/fhir-apis.pdf",
+    },
     "matrixcare": {
         "spec_transparency": "closed_post_acute",
         "transparency_note": "Closed post-acute Certified Integrator Program (MatrixCare Connections) with no public developer portal, API docs, sandbox, or active ONC §170.315(g)(10) endpoints.",
@@ -1114,6 +1390,11 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
         "spec_transparency": "closed_post_acute",
         "transparency_note": "Partner-gated Home Health & Hospice ecosystem (HCHB Strategic Partners & Marketplace Integrations) with co-engineered FHIR/HL7 APIs and Mobile PointCare extensions; no public developer portal, endpoint docs, sandbox, or ONC §170.315(g)(10) listing.",
         "primary_spec_url": "https://hchb.com/partnerships/",
+    },
+    "simplepractice": {
+        "spec_transparency": "closed_post_acute",
+        "transparency_note": "Closed non-CEHRT behavioral health EHR (185,000+ clinicians); SimplePractice's official support portal explicitly confirms it does not offer a public-facing API, developer portal, sandbox, or app marketplace.",
+        "primary_spec_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
     },
 }
 
@@ -1144,6 +1425,11 @@ def run_capture(only_vendors: set[str] | None = None) -> None:
         ("canvas_medical", capture_canvas_medical),
         ("nextech", capture_nextech),
         ("qualifacts", capture_qualifacts),
+        ("carecloud", capture_carecloud),
+        ("medplum", capture_medplum),
+        ("azalea_health", capture_azalea_health),
+        ("practice_fusion", capture_practice_fusion),
+        ("ontada", capture_ontada),
     ]
 
     with httpx.Client(headers=HEADERS, follow_redirects=True, timeout=25.0) as client:
