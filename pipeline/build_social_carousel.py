@@ -447,8 +447,8 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
     s1 = f"""
       <div class="kicker"><span class="kicker-dot"></span>{n_vendors}-VENDOR US EHR API &amp; MARKETPLACE SURVEY</div>
       <h1 style="font-size:74px;margin-top:10px;">EHR API Marketplace <span class="accent">Spelunking</span></h1>
-      <p class="subtitle" style="font-size:27px;margin-bottom:44px;">
-        We mapped <strong>{n_vendors} major US EHR ecosystems</strong> &mdash; from Epic, Oracle &amp; athenahealth to Healthie, Canvas Medical, Qualifacts, Nextech &amp; HCHB &mdash; across <strong>{summ['total_raw_observations']:,} listings</strong> and <strong>{summ['total_proprietary_spec_routes']:,} primary-source API routes</strong>.
+      <p class="subtitle" style="font-size:26px;margin-bottom:44px;">
+        <strong>{n_vendors} US EHR ecosystems. {summ['total_raw_observations']:,} marketplace listings. {summ['total_proprietary_spec_routes']:,} primary-source API routes.</strong> An open-source look underneath the app-store tiles &mdash; from Epic &amp; Oracle to Healthie, Canvas Medical, Qualifacts, Nextech &amp; HCHB.
       </p>
       <div class="kpi-grid-2" style="margin-bottom:32px;">
         <div class="card">
@@ -746,7 +746,7 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
       <div class="kicker"><span class="kicker-dot"></span>FINDING 06 &middot; THE OPEN-SPEC PARADOX</div>
       <h1>API-First Challengers <span class="accent">Out-Document</span> Legacy Giants</h1>
       <p class="subtitle">
-        API transparency no longer tracks EHR market share. We indexed <strong>{summ['total_proprietary_spec_routes']:,} primary-source routes</strong> across {open_or_partial} open/partial-spec EHRs while {gated_specs} stay partner-gated.
+        API transparency no longer tracks EHR market share: <strong>{open_or_partial} EHRs</strong> expose <strong>{summ['total_proprietary_spec_routes']:,} primary-source routes</strong> publicly, while <strong>{gated_specs} incumbents</strong> keep write specs behind partner gates.
       </p>
       <div class="kpi-grid-2" style="margin-bottom:26px;">
         <div class="card">
