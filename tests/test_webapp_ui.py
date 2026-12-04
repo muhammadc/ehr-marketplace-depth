@@ -206,7 +206,7 @@ async def verify_ui() -> None:
             await page.click("#about-trigger-btn")
             assert await page.locator("#about-modal-backdrop").is_visible(), "About modal did not open"
             about_text = await page.locator("#about-modal-backdrop .about-modal").inner_text()
-            for token in ("Spelunking", "Muhammad C", "x.com/muhammadc", "CC BY 4.0", "Google Antigravity"):
+            for token in ("Spelunking", "Muhammad Chebli", "x.com/muhammadc", "CC BY 4.0", "Google Antigravity"):
                 assert token in about_text, f"Missing expected token in About modal: {token}"
             await page.screenshot(path=str(AUDITS_DIR / "ui_06_about_modal.png"), full_page=False)
             await page.click("#about-close-btn")

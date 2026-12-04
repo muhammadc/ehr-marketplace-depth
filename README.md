@@ -9,7 +9,7 @@ A verifiable, primary-source EHR API survey and interactive comparison web appli
 - **Ambulatory, Specialty & Digital Health (14):** athenahealth, eClinicalWorks, NextGen Healthcare, Veradigm, Greenway Health, AdvancedMD, ModMed, Nextech, Elation Health, DrChrono, Healthie, Canvas Medical, Tebra (Kareo), CompuGroup Medical (CGM)
 - **Behavioral Health, Post-Acute & Home Health (6):** PointClickCare, MatrixCare, Netsmart, Qualifacts, WellSky, Homecare Homebase
 
-Made by **Muhammad C** ([x.com/muhammadc](https://x.com/muhammadc)) using **Google Gemini Neon 4 High** in **Google Antigravity**.
+Made by **Muhammad Chebli** ([x.com/muhammadc](https://x.com/muhammadc)) using **Google Gemini Neon 4 High** in **Google Antigravity**.
 
 ---
 
@@ -104,6 +104,11 @@ python3 -m http.server 8765 --directory web
 - `?about=1` (add `&prompt=1` to expand the prompt history drawer) — open the `[about]` modal
 - `?methodology=1` — open the **Methodology & Provenance** modal (data collection, verifiability examples, citations, and stack)
 
-## License
+## License & Attribution
 
-This project and dataset are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) — see [LICENSE](LICENSE) for details. You are free to share and adapt the material for any purpose with appropriate attribution.
+This dataset, methodology, visuals, and codebase are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) — see [LICENSE](LICENSE) for details. You are free to share, reuse, and adapt the material for any purpose (including commercially) with appropriate attribution and an indication if changes were made.
+
+**Suggested attribution:**
+> Chebli, Muhammad (2026). *EHR API Marketplace Spelunking — 25-Vendor Primary-Source US EHR API Survey*. https://muhammadc.github.io/ehr-marketplace-depth/ (Licensed under CC BY 4.0).
+
+Machine-readable citation metadata is also available in [`CITATION.cff`](CITATION.cff) (use GitHub's **"Cite this repository"** button on the right sidebar).

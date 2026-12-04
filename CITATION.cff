@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+type: dataset
+title: "EHR API Marketplace Spelunking"
+message: "If you use this dataset, methodology, visuals, or findings, please cite it using the metadata below."
+authors:
+  - family-names: "Chebli"
+    given-names: "Muhammad"
+version: "1.0.0"
+date-released: "2026-12-04"
+url: "https://muhammadc.github.io/ehr-marketplace-depth/"
+repository-code: "https://github.com/muhammadc/ehr-marketplace-depth"
+license: "CC-BY-4.0"
+keywords:
+  - ehr
+  - fhir
+  - health-it
+  - healthcare-interoperability
+  - smart-on-fhir
+  - healthcare-api
+  - open-data
