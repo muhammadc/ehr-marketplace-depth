@@ -2156,11 +2156,307 @@ html[data-theme="dark"] .prov-official_public_spec {
   line-height: 1.4;
 }
 
+/* =========================================================================
+   MCKINSEY CRISP EDITION: PROGRESSIVE DISCLOSURE & EXECUTIVE DENSITY
+   ========================================================================= */
+
+/* Compact 1-Line Metric Ticker (replaces 6 bulky KPI cards) */
+.metric-ticker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(252, 250, 245, 0.86);
+  border: 1px solid rgba(154, 78, 8, 0.16);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+html[data-theme="dark"] .metric-ticker {
+  background: rgba(15, 22, 30, 0.78);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #b7c2cd;
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.ticker-val {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+html[data-theme="dark"] .ticker-val {
+  color: #f6f2e8;
+}
+.ticker-sep {
+  color: var(--border-strong);
+  user-select: none;
+}
+
+/* Slim Masthead on Analytical Tabs (Views 2–5) */
+.hero-band.is-compact-hero {
+  padding: 12px 0 12px;
+}
+.hero-band.is-compact-hero .hero-inner {
+  margin-bottom: 0;
+  align-items: center;
+}
+.hero-band.is-compact-hero .eyebrow,
+.hero-band.is-compact-hero .subtitle,
+.hero-band.is-compact-hero .metric-ticker {
+  display: none;
+}
+.hero-band.is-compact-hero h1 {
+  font-size: 21px;
+  margin: 0;
+}
+
+/* Collapsible Rubric / Legend Toggle Buttons */
+.rubric-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+.rubric-toggle-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.rubric-toggle-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.legend-bar[hidden],
+.transparency-strip[hidden] {
+  display: none !important;
+}
+
+/* Single-Row Compact Compare Toolbar */
+.compare-toolbar {
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.compare-inline-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compare-inline-left,
+.compare-inline-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Direct Click-to-Pin EHR Column Headers (no 20 repeating +Pin pills) */
+.data-table thead th.col-pinnable {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.data-table thead th.col-pinnable:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.col-pin-check {
+  display: inline-block;
+  margin-right: 3px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* Compact Single-Line Heatmap Rows (All 14 Categories Fit on One Screen) */
+.heatmap-table td {
+  padding: 7px 6px;
+}
+.heatmap-table td:first-child {
+  padding: 7px 12px;
+}
+.heatmap-table .hm-cat-name {
+  font-size: 12.5px;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hm-info-dot {
+  font-size: 11px;
+  color: var(--ink-muted);
+  opacity: 0.65;
+  flex: 0 0 auto;
+}
+.heatmap-table tr:hover .hm-info-dot {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* View 4 Compact Split API Matrix */
+.api-matrix-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.api-matrix-table tbody tr:hover {
+  background: var(--row-hover);
+}
+.api-matrix-table tbody tr.selected-row {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.api-matrix-table td {
+  padding: 9px 10px;
+}
+.api-matrix-layout {
+  grid-template-columns: minmax(0, 1fr) 395px;
+}
+
+/* View 5 Compact Transparency Ticker & 3-Sub-Tab Bar */
+.transparency-ticker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.transp-tick-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.transp-tick-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.transp-tick-dot.open { background: var(--accent); }
+.transp-tick-dot.partial { background: var(--amber); }
+.transp-tick-dot.gated { background: var(--crimson); }
+.transp-tick-dot.closed { background: var(--ink-muted); }
+
+.subtab-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.subtab-btn:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.subtab-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.subtab-count {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink-muted);
+}
+.subtab-btn.active .subtab-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.api-subpanel[hidden] {
+  display: none !important;
+}
+
+/* Progressive Disclosure Technical Provenance Blocks */
+.tech-details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  padding: 8px 12px;
+  margin-top: 10px;
+}
+.tech-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tech-details summary::before {
+  content: "▸";
+  font-size: 11px;
+  color: var(--accent);
+  transition: transform 0.12s ease;
+}
+.tech-details[open] summary::before {
+  transform: rotate(90deg);
+}
+.tech-details summary::-webkit-details-marker {
+  display: none;
+}
+.tech-details-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
 /* Responsive */
 @media (max-width: 1120px) {
   .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .findings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scorecard-layout { grid-template-columns: 1fr; }
+  .scorecard-layout, .api-matrix-layout { grid-template-columns: 1fr; }
   .vendor-side-panel { position: static; }
   .audit-grid { grid-template-columns: 1fr; }
   .friction-grid { grid-template-columns: 1fr; }
@@ -2175,4 +2471,5 @@ html[data-theme="dark"] .prov-official_public_spec {
   .hero-band h1 { font-size: 27px; }
   .about-modal { padding: 16px; }
   .audit-meta { width: 100%; min-width: 0; }
+  .subtab-bar { display: flex; flex-wrap: wrap; }
 }

@@ -52,7 +52,7 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="hero-band">
+    <div class="hero-band" id="hero-band">
       <div class="container hero-inner">
         <div class="brand-block">
           <div class="eyebrow">
@@ -61,7 +61,7 @@
           </div>
           <h1>EHR API Marketplace Spelunking</h1>
           <p class="subtitle">
-            Descending past surface marketing tiles to map real subterranean API integration depth, route-level vendor gaps, and cross-EHR app overlap across 20 major US EHR vendors.
+            Mapping real API integration depth, route-level vendor gaps, and cross-EHR app overlap across 20 major US EHRs.
           </p>
         </div>
         <div class="header-controls">
@@ -73,7 +73,7 @@
       </div>
 
       <div class="container">
-        <section class="kpi-strip" id="kpi-strip" aria-label="Cohort summary metrics"></section>
+        <section class="metric-ticker" id="kpi-strip" aria-label="Cohort summary metrics"></section>
       </div>
     </div>
 
@@ -107,8 +107,8 @@
       <div class="findings-band" id="field-findings-band" aria-label="Key survey findings">
         <div class="findings-head">
           <div class="findings-head-left">
-            <span class="findings-kicker">Key Field Findings</span>
-            <span class="hint-text">Headline patterns computed live from the 20-EHR dataset &middot; Click any card to inspect</span>
+            <span class="findings-kicker">Executive Briefing &middot; Key Field Findings</span>
+            <span class="hint-text">Click any card to drill into the live data</span>
           </div>
           <button type="button" id="findings-toggle-btn" class="ghost-btn" style="height:26px;font-size:11.5px;" aria-expanded="true">Hide Highlights</button>
         </div>
@@ -119,10 +119,11 @@
         <div>
           <h2>Marketplace Depth Scorecard</h2>
           <p class="section-desc">
-            Compare <strong>Verified Apps (<span class="mono">T1&ndash;T3</span>)</strong> (deduplicated unique third-party apps backed by public API integration evidence) against raw directory inflation (<span class="mono">T0</span> network/lab/payer/service/test nodes and multi-SKU duplicate tiles). Click any vendor row to inspect its Inflation Audit, crawl manifest, and primary API sources in the right-hand panel.
+            <strong>38.7% of raw EHR listings are non-API padding or duplicates</strong> &mdash; leaving 3,853 unique live software apps. Click any row to inspect its audit dossier.
           </p>
         </div>
         <div class="controls-inline">
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="depth-rubric-bar" aria-expanded="false">? Depth Rubric</button>
           <button type="button" id="scorecard-cols-toggle" class="ghost-btn" aria-expanded="false">+ Expand Columns</button>
           <label class="select-label" for="scorecard-sort">Sort by</label>
           <select id="scorecard-sort" class="select-input">
@@ -135,7 +136,7 @@
         </div>
       </div>
 
-      <div class="legend-bar" aria-label="Integration depth tier legend">
+      <div class="legend-bar" id="depth-rubric-bar" aria-label="Integration depth tier legend" hidden>
         <span class="legend-title">Depth Rubric (<span class="mono">T</span> = Tier):</span>
         <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded Workflow (SMART Launch / CDS Hooks / Native EHR UI)</span>
         <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / Write-Back API</span>
@@ -179,7 +180,7 @@
         <div>
           <h2>Unified Category Density Heatmap</h2>
           <p class="section-desc">
-            Every unique app is normalized into a single primary healthcare functional domain (zero cross-category or multi-SKU double counting). Toggle between deduplicated <strong>Verified Apps</strong>, <strong>Unique Live SW</strong>, and un-deduplicated <strong>Raw Listings</strong>. <strong>Click any coordinate cell</strong> to inspect its exact 1:1 filtered table below.
+            <strong>RCM (687) &amp; Patient Engagement (461) lead volume; Ambient AI leads multi-EHR velocity (40.2%).</strong> Click any cell to inspect its apps, or click an EHR header to pin.
           </p>
         </div>
         <div class="segmented" role="group" aria-label="Heatmap metric selector">
@@ -205,15 +206,15 @@
         <div>
           <h2>Cross-EHR Overlap &amp; Canonical App Explorer</h2>
           <p class="section-desc">
-            Apps resolved across all 20 marketplaces via post-redirect root domains, adjudicated aliases, and RapidFuzz blocked clustering. <strong>Click any coordinate box</strong> in the overlap matrix to filter the directory below to that exact intersection (or single-EHR diagonal total).
+            <strong>76.2% of apps are single-EHR exclusive &mdash; and nobody connects to more than 11 of 20 EHRs.</strong> Click any matrix cell to filter the directory below.
           </p>
         </div>
       </div>
 
       <div class="overlap-section">
         <div class="subhead-row">
-          <h3>Pairwise Ecosystem Overlap Matrix (Canonical Software Entities)</h3>
-          <span class="hint-text">Diagonal = total unique software entities per EHR &middot; Off-diagonal = canonical apps listed on both EHRs &middot; Click any cell to filter below</span>
+          <h3>Pairwise Ecosystem Overlap Matrix</h3>
+          <span class="hint-text">Diagonal = unique software entities per EHR &middot; Off-diagonal = apps shared by both EHRs &middot; Click any header to pin</span>
         </div>
         <div class="compare-toolbar" data-compare-bar="overlap" id="overlap-compare-bar"></div>
         <div class="table-wrap grid-scroll" data-grid-enhanced="overlap">
@@ -281,14 +282,17 @@
     <section class="view-panel" id="view-api-matrix" hidden>
       <div class="section-header">
         <div>
-          <h2>Underlying API Surface &amp; Commercial Friction Matrix</h2>
+          <h2>Underlying API Surface &amp; Commercial Friction</h2>
           <p class="section-desc">
-            Technical API capabilities harvested directly from ASTP/ONC CHPL &sect; 170.315(g)(10), ASTP/ONC Lantern production endpoints, live FHIR R4 <code>/metadata</code> CapabilityStatements, and <code>/.well-known/smart-configuration</code>, paired with &sect; 170.404 commercial terms.
+            <strong>18 of 20 EHRs support SMART Launch, yet commercial write-back remains high-friction on 15 of 20.</strong> Click any EHR row to inspect full FHIR write scopes and &sect; 170.404 fees.
           </p>
+        </div>
+        <div class="controls-inline">
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="friction-rubric-bar" aria-expanded="false">? Friction Rubric</button>
         </div>
       </div>
 
-      <div class="legend-bar friction-legend" aria-label="Commercial friction scoring rubric">
+      <div class="legend-bar friction-legend" id="friction-rubric-bar" aria-label="Commercial friction scoring rubric" hidden>
         <span class="legend-title">How Commercial Friction Is Defined:</span>
         <span class="legend-item">
           <span class="badge badge-complete">Low</span>
@@ -306,54 +310,102 @@
 
       <div class="compare-toolbar" data-compare-bar="api_matrix" id="api-compare-bar"></div>
 
-      <div class="table-wrap grid-scroll" data-grid-enhanced="api_matrix">
-        <table class="data-table api-matrix-table" id="api-matrix-table">
-          <thead>
-            <tr>
-              <th>EHR Vendor</th>
-              <th class="num">CHPL &sect;g(10) Modules</th>
-              <th class="num">Lantern Live Endpoints</th>
-              <th class="num">Live FHIR Resources (Read / Write)</th>
-              <th>SMART Launch &amp; v2</th>
-              <th>Proprietary API Surface</th>
-              <th>Developer &amp; Listing Fees (&sect; 170.404)</th>
-              <th>Friction</th>
-            </tr>
-          </thead>
-          <tbody id="api-matrix-tbody"></tbody>
-        </table>
+      <div class="scorecard-layout api-matrix-layout">
+        <div class="scorecard-table-pane">
+          <div class="table-wrap grid-scroll" data-grid-enhanced="api_matrix">
+            <table class="data-table api-matrix-table" id="api-matrix-table">
+              <thead>
+                <tr>
+                  <th>EHR Vendor</th>
+                  <th class="num" style="white-space:nowrap;">CHPL &sect;g(10)</th>
+                  <th class="num" style="white-space:nowrap;">Lantern Live</th>
+                  <th class="num" style="white-space:nowrap;">FHIR (R / W)</th>
+                  <th style="white-space:nowrap;">SMART Launch</th>
+                  <th>Friction</th>
+                </tr>
+              </thead>
+              <tbody id="api-matrix-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside id="api-detail-drawer" class="vendor-side-panel" aria-label="Selected vendor API & commercial terms"></aside>
       </div>
 
-      <div class="audit-grid" id="audit-verification-block"></div>
+      <details class="tech-details" style="margin-top:20px;">
+        <summary>Regulatory &amp; Canary Verification Audit Summary</summary>
+        <div class="audit-grid" id="audit-verification-block" style="margin-top:12px;"></div>
+      </details>
     </section>
 
-    <!-- VIEW 5: API & ROUTE EXPLORER (WORKFLOW GAP MATRIX + VENDOR DIFF + UNIFIED FHIR & PROPRIETARY ROUTE BROWSER) -->
+    <!-- VIEW 5: API & ROUTE EXPLORER (3 SUB-TABS: WORKFLOW MATRIX, HEAD-TO-HEAD DIFF, ROUTE BROWSER) -->
     <section class="view-panel" id="view-api-explorer" hidden>
       <div class="section-header">
         <div>
-          <h2>API &amp; Route Explorer &mdash; FHIR, Proprietary Specs &amp; Vendor Gaps</h2>
+          <h2>API &amp; Route Explorer</h2>
           <p class="section-desc">
-            Combines <strong>live probed FHIR R4 <code>/metadata</code> &amp; SOAP WSDLs</strong>, <strong>1,404 harvested primary-source proprietary/provider API specs</strong> (Epic, athenahealth, Oracle Health, Veradigm, ModMed, Elation, DrChrono, Netsmart, MEDITECH, Tebra, PointClickCare, WellSky), and <strong>inferred marketplace app density</strong> for partner-gated EHRs.
+            <strong>0 of 20 EHRs offer open FHIR R4 charge posting; 12 EHRs publish 1,404 primary-source routes.</strong>
           </p>
+        </div>
+        <div class="controls-inline">
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="provenance-rubric-bar" aria-expanded="false">? Provenance &amp; Status Key</button>
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="spec-transparency-strip" aria-expanded="false">Spec Transparency Breakdown</button>
         </div>
       </div>
 
-      <!-- 5.0 Proprietary Spec Transparency Summary -->
-      <div class="legend-bar provenance-legend" aria-label="API specification provenance tiers">
-        <span class="legend-title">Spec Provenance:</span>
-        <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Verified directly from live FHIR <code>/metadata</code> or SOAP WSDL</span>
-        <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed from vendor&rsquo;s public REST, OpenAPI, Unity, or Interconnect docs</span>
-        <span class="legend-item"><span class="prov-pill prov-nda_triangulated">Partner-Gated / Inferred</span> Docs require partner registration; capabilities inferred from live marketplace app density</span>
+      <div class="legend-bar provenance-legend" id="provenance-rubric-bar" aria-label="API specification provenance and route status legend" hidden>
+        <span class="legend-title">Provenance:</span>
+        <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Live FHIR <code>/metadata</code> or SOAP WSDL</span>
+        <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed vendor REST/OpenAPI/Unity docs</span>
+        <span class="legend-item"><span class="prov-pill prov-nda_triangulated">Partner-Gated</span> Inferred via marketplace app density</span>
+        <span class="legend-title" style="margin-left:8px;">Status:</span>
+        <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Read + write</span>
+        <span class="legend-item"><span class="wf-pill wf-prop_write">Prop. Write</span> Proprietary write</span>
+        <span class="legend-item"><span class="wf-pill wf-prop_only">Prop. Only</span> No FHIR</span>
+        <span class="legend-item"><span class="wf-pill wf-fhir_read">FHIR Read</span> Read-only</span>
+        <span class="legend-item"><span class="wf-pill wf-none_gated">Gap</span> HL7v2 / gated</span>
       </div>
 
-      <div class="transparency-strip" id="spec-transparency-strip"></div>
+      <!-- 5.0 Compact Transparency Ticker + Expandable 4-Card Breakdown -->
+      <div class="transparency-ticker" id="spec-transparency-ticker"></div>
+      <div class="transparency-strip" id="spec-transparency-strip" hidden></div>
 
-      <!-- 5A. Side-by-Side Vendor A vs. Vendor B Gap Diff -->
-      <div class="explorer-card">
+      <!-- 5.1 Clean 3-Sub-Tab Switcher -->
+      <div class="subtab-bar" role="tablist" aria-label="API Explorer tools" id="api-subtabs">
+        <button type="button" class="subtab-btn active" role="tab" aria-selected="true" data-api-subtab="wf_matrix" id="subtab-wf-matrix">
+          Workflow Matrix <span class="mono subtab-count">20&times;12</span>
+        </button>
+        <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-api-subtab="gap_diff" id="subtab-gap-diff">
+          Head-to-Head Diff <span class="mono subtab-count">A vs B</span>
+        </button>
+        <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-api-subtab="route_browser" id="subtab-route-browser">
+          Route Browser <span class="mono subtab-count">1,404</span>
+        </button>
+      </div>
+
+      <!-- 5A. Full 20-EHR x 12-Workflow Gap Matrix (Default Executive View) -->
+      <div class="explorer-card api-subpanel" id="subpanel-wf_matrix">
+        <div class="subhead-row">
+          <div>
+            <h3>20-EHR Operational Workflow &amp; Route Matrix</h3>
+            <span class="hint-text">Click any cell to inspect exact harvested routes &amp; live FHIR resources &middot; Click any EHR header to pin</span>
+          </div>
+        </div>
+
+        <div class="compare-toolbar" data-compare-bar="wf_matrix" id="wf-compare-bar"></div>
+
+        <div class="table-wrap grid-scroll" data-grid-enhanced="wf_matrix">
+          <table class="data-table wf-matrix-table" id="wf-matrix-table"></table>
+        </div>
+        <div id="wf-cell-inspector" class="wf-inspector" hidden></div>
+      </div>
+
+      <!-- 5B. Side-by-Side Vendor A vs. Vendor B Gap Diff -->
+      <div class="explorer-card api-subpanel" id="subpanel-gap_diff" hidden>
         <div class="subhead-row">
           <div>
             <h3>Side-by-Side Vendor Gap Diff</h3>
-            <span class="hint-text">Compare any two EHRs across 12 clinical/billing workflows, proprietary routes, live FHIR R4 resources, and empirical marketplace evidence</span>
+            <span class="hint-text">Compare any two EHRs across 12 clinical/billing workflows, proprietary routes, and live FHIR R4 resources</span>
           </div>
           <div class="gap-presets">
             <span class="hint-text">Presets:</span>
@@ -397,38 +449,12 @@
         <div class="fhir-diff-block" id="fhir-diff-block"></div>
       </div>
 
-      <!-- 5B. Full 20-EHR x 12-Workflow Gap Matrix -->
-      <div class="explorer-card" style="margin-top:24px;">
-        <div class="subhead-row">
-          <div>
-            <h3>20-EHR Operational Workflow &amp; Route Matrix</h3>
-            <span class="hint-text">Click any cell to inspect exact harvested proprietary routes, live FHIR resources, spec provenance, and empirical marketplace app counts</span>
-          </div>
-        </div>
-
-        <div class="legend-bar" style="margin-bottom:12px;">
-          <span class="legend-title">Route Status:</span>
-          <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Live FHIR R4 read + write</span>
-          <span class="legend-item"><span class="wf-pill wf-prop_write">Prop. Write</span> FHIR read + proprietary REST/Unity write</span>
-          <span class="legend-item"><span class="wf-pill wf-prop_only">Prop. Only</span> Proprietary REST/SOAP/Partner API (no FHIR)</span>
-          <span class="legend-item"><span class="wf-pill wf-fhir_read">FHIR Read</span> Read-only FHIR (no public write)</span>
-          <span class="legend-item"><span class="wf-pill wf-none_gated">Gap / Gated</span> HL7v2-only, gated, or unsupported</span>
-        </div>
-
-        <div class="compare-toolbar" data-compare-bar="wf_matrix" id="wf-compare-bar"></div>
-
-        <div class="table-wrap grid-scroll" data-grid-enhanced="wf_matrix">
-          <table class="data-table wf-matrix-table" id="wf-matrix-table"></table>
-        </div>
-        <div id="wf-cell-inspector" class="wf-inspector" hidden></div>
-      </div>
-
       <!-- 5C. Unified Proprietary + Live FHIR R4 Route Browser -->
-      <div class="explorer-card" style="margin-top:24px;">
+      <div class="explorer-card api-subpanel" id="subpanel-route_browser" hidden>
         <div class="subhead-row">
           <div>
             <h3>Unified Route Browser &mdash; Proprietary Specs &amp; Live FHIR R4</h3>
-            <span class="hint-text">Search across 1,404 harvested proprietary/provider routes (REST, Unity, Interconnect, SOAP WSDL, OpenAPI) or inspect live FHIR R4 <code>/metadata</code> endpoints</span>
+            <span class="hint-text">Search across 1,404 harvested proprietary/provider routes or inspect live FHIR R4 <code>/metadata</code> endpoints</span>
           </div>
           <div class="segmented" role="group" aria-label="Route catalog source">
             <button type="button" class="seg-btn active" data-route-mode="proprietary" id="route-mode-prop">Proprietary &amp; Provider Specs</button>

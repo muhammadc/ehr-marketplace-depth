@@ -52,9 +52,9 @@ async def verify_ui() -> None:
             sc_rows = await page.locator("#scorecard-tbody tr").count()
             assert sc_rows == 20, f"Expected 20 vendor rows in scorecard, got {sc_rows}"
             assert await page.locator("#vendor-detail-drawer").is_visible(), "Right-hand vendor survey panel should be visible immediately"
-            # Click second row (Epic) and confirm side panel updates
+            # Click second row (eClinicalWorks) and confirm side panel updates
             await page.locator("#scorecard-tbody tr").nth(1).click()
-            panel_title = await page.locator(".side-panel-title").inner_text()
+            panel_title = await page.locator("#vendor-detail-drawer .side-panel-title").inner_text()
             assert panel_title.strip(), "Vendor side panel title empty"
             # Verify audit-meta is in footer (not header)
             assert await page.locator("footer #footer-audit-meta").count() == 1, "Audit metadata should be in footer"
@@ -109,39 +109,58 @@ async def verify_ui() -> None:
             await page.screenshot(path=str(AUDITS_DIR / "ui_03_overlap_modal.png"), full_page=False)
             await page.click("#modal-close")
 
-            # 4. Verify View 4: API Surface & Commercial Friction Matrix + Friction Rubric
+            # 4. Verify View 4: Compact 6-Column API Matrix + Sticky Right-Hand API & Commercial Dossier + Collapsible Friction Rubric
             await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
             api_rows = await page.locator("#api-matrix-tbody tr").count()
             assert api_rows == 20, f"Expected 20 vendor rows in API matrix, got {api_rows}"
-            assert await page.locator(".friction-legend").is_visible(), "Commercial Friction rubric bar not visible"
+            assert await page.locator("#api-detail-drawer").is_visible(), "Right-hand API & Commercial Dossier should be visible"
+            await page.locator("#api-matrix-tbody tr[data-vendor='athenahealth']").click()
+            api_drawer_text = await page.locator("#api-detail-drawer").inner_text()
+            assert "athenahealth" in api_drawer_text and "§ 170.404" in api_drawer_text, f"API drawer did not update: {api_drawer_text[:200]}"
+            assert not await page.locator(".friction-legend").is_visible(), "Friction rubric should start collapsed by default"
+            await page.click("[data-toggle-target='friction-rubric-bar']")
+            assert await page.locator(".friction-legend").is_visible(), "Friction rubric did not expand on toggle click"
+            await page.click("[data-toggle-target='friction-rubric-bar']")
             await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
 
-            # 5. Verify View 5: API & Route Explorer (Transparency Strip + Gap Diff + Workflow Matrix + Unified Route Browser)
+            # 5. Verify View 5: API & Route Explorer (Transparency Ticker + 3-Sub-Tab Switcher)
             await page.click("#tab-api-explorer")
-            await page.wait_for_selector("#gap-diff-tbody tr")
+            await page.wait_for_selector("#wf-matrix-table tbody tr")
+            assert await page.locator("#spec-transparency-ticker").is_visible(), "Compact transparency ticker should be visible"
+            # Expand Spec Transparency Breakdown and verify 4 cards
+            await page.click("[data-toggle-target='spec-transparency-strip']")
+            assert await page.locator("#spec-transparency-strip").is_visible(), "Spec transparency breakdown did not expand"
             transp_cards = await page.locator("#spec-transparency-strip .transp-card").count()
             assert transp_cards == 4, f"Expected 4 spec transparency cards, got {transp_cards}"
-            diff_rows = await page.locator("#gap-diff-tbody tr").count()
-            assert diff_rows == 12, f"Expected 12 workflow rows in Gap Diff, got {diff_rows}"
+            await page.click("[data-toggle-target='spec-transparency-strip']")
+            # Default sub-tab: Workflow Matrix
             wf_rows = await page.locator("#wf-matrix-table tbody tr").count()
             assert wf_rows == 12, f"Expected 12 workflow rows in 20-EHR matrix, got {wf_rows}"
             await page.locator(".wf-cell[data-wf='charge_posting'][data-vid='epic']").click()
             assert await page.locator("#wf-cell-inspector").is_visible(), "Workflow cell inspector did not open"
-            # Default Proprietary Route Browser shows harvested routes globally; filter by 'charge'
+            await page.screenshot(path=str(AUDITS_DIR / "ui_07_api_explorer.png"), full_page=False)
+            # Sub-tab 2: Head-to-Head Diff
+            await page.click("#subtab-gap-diff")
+            await page.wait_for_selector("#subpanel-gap_diff:not([hidden])")
+            diff_rows = await page.locator("#gap-diff-tbody tr").count()
+            assert diff_rows == 12, f"Expected 12 workflow rows in Gap Diff, got {diff_rows}"
+            # Sub-tab 3: Route Browser (Proprietary search + Live FHIR R4)
+            await page.click("#subtab-route-browser")
+            await page.wait_for_selector("#subpanel-route_browser:not([hidden])")
             prop_rows = await page.locator("#route-browser-tbody tr").count()
             assert prop_rows >= 50, f"Expected >=50 proprietary routes displayed globally, got {prop_rows}"
             await page.fill("#route-search", "charge")
             await page.wait_for_timeout(150)
             charge_rows = await page.locator("#route-browser-tbody tr").count()
             assert charge_rows >= 10, f"Expected >=10 proprietary charge routes across open-spec EHRs, got {charge_rows}"
-            await page.screenshot(path=str(AUDITS_DIR / "ui_07_api_explorer.png"), full_page=False)
-            # Switch to Live FHIR R4 mode
             await page.fill("#route-search", "")
             await page.click("#route-mode-fhir")
             await page.wait_for_timeout(150)
             fhir_rows = await page.locator("#route-browser-tbody tr").count()
             assert fhir_rows >= 20, f"Expected >=20 live Epic FHIR routes, got {fhir_rows}"
+            # Switch back to default Workflow Matrix subtab
+            await page.click("#subtab-wf-matrix")
 
             # 6. Verify Dark Mode toggle on Scorecard (dark basalt banner vs sunlit limestone banner)
             await page.click("#theme-toggle-btn")
@@ -161,9 +180,12 @@ async def verify_ui() -> None:
             await page.click("#about-close-btn")
             assert not await page.locator("#about-modal-backdrop").is_visible(), "About modal did not close"
 
-            # 8. Verify Robust Grid Controls: Non-CAPS headers, Frozen Sticky Headers, Synced Top Scrollbar, Compare 1–5 EHRs
+            # 8. Verify Robust Grid Controls: Compact Hero, Non-CAPS headers, Frozen Sticky Headers, Synced Top Scrollbar, Direct Click-to-Pin Compare 1–5 EHRs
             await page.click("#tab-heatmap")
             await page.wait_for_selector("#heatmap-table thead th.hm-vcol")
+            is_compact_hero = await page.evaluate("() => document.getElementById('hero-band').classList.contains('is-compact-hero')")
+            assert is_compact_hero, "Hero band should collapse to is-compact-hero on analytical tabs (Views 2–5)"
+            assert await page.locator("#heatmap-table .hm-cat-desc").count() == 0, "Heatmap rows should be compact single-line without inline descriptions"
             hdr_style = await page.evaluate("""() => {
                 const th = document.querySelector('#heatmap-table thead th.hm-vcol');
                 const cs = getComputedStyle(th);
@@ -172,8 +194,9 @@ async def verify_ui() -> None:
             assert hdr_style["textTransform"] != "uppercase", f"Headers should not be ALL CAPS: {hdr_style}"
             assert hdr_style["position"] == "sticky" and hdr_style["top"] == "0px", f"Header not sticky at top: {hdr_style}"
 
-            # Test sleek top range slider sync + confirm no Freeze Headers button exists
+            # Test sleek top range slider sync + confirm no Freeze Headers button or repeating +Pin buttons exist
             assert await page.locator(".grid-freeze-btn").count() == 0, "Freeze Headers button should be removed"
+            assert await page.locator(".col-pin-btn").count() == 0, "Repeating +Pin buttons should be replaced by direct clickable headers"
             scroll_sync = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='heatmap']");
                 const slider = wrap.parentElement.querySelector('.grid-top-slider');
@@ -183,10 +206,10 @@ async def verify_ui() -> None:
             }""")
             assert scroll_sync["wrapLeft"] > 0, f"Top range slider did not sync to table-wrap: {scroll_sync}"
 
-            # Test Amazon-style Compare 1–5 EHRs: pin 3 columns & toggle Compare Selected
-            await page.click("#heatmap-table .col-pin-btn[data-pin-vid='epic']")
-            await page.click("#heatmap-table .col-pin-btn[data-pin-vid='athenahealth']")
-            await page.click("#heatmap-table .col-pin-btn[data-pin-vid='modmed']")
+            # Test Amazon-style Compare 1–5 EHRs: directly click 3 EHR column headers to pin & toggle Compare Selected
+            await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='epic']")
+            await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='athenahealth']")
+            await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='modmed']")
             await page.click("#heatmap-compare-bar [data-compare-toggle]")
             await page.wait_for_timeout(150)
             hm_cols = await page.locator("#heatmap-table thead th.hm-vcol").count()

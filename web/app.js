@@ -12,6 +12,7 @@
     scorecardSort: "verified_api",
     scorecardExpandedCols: false,
     selectedVendorId: null,
+    selectedApiVendorId: null,
     heatmapMetric: "verified_api",
     heatmapSelection: null,
     overlapSelection: null,
@@ -27,6 +28,7 @@
       pageSize: 50,
     },
     apiExplorer: {
+      subtab: "wf_matrix", // "wf_matrix" | "gap_diff" | "route_browser"
       vendorA: "epic",
       vendorB: "nextgen",
       onlyGaps: false,
@@ -142,20 +144,18 @@
 
   function renderVendorColHeader(v, colIdx, extraClass = "") {
     const isPinned = state.compare.selected.includes(v.vendor_id);
-    const cls = [extraClass, isPinned ? "is-pinned-col" : ""].filter(Boolean).join(" ");
-    return `<th class="${cls}" data-col-idx="${colIdx}" title="${esc(v.display_name)} — Click + Pin to compare side by side">
-      <div class="col-hdr-inner">
-        <button type="button" class="col-pin-btn${isPinned ? " pinned" : ""}" data-pin-vid="${esc(v.vendor_id)}" aria-pressed="${isPinned ? "true" : "false"}">${isPinned ? "&#10003; Pinned" : "+ Pin"}</button>
-        <span>${esc(shortVendorLabel(v.display_name))}</span>
-      </div>
-    </th>`;
+    const cls = [extraClass, "col-pinnable", isPinned ? "is-pinned-col" : ""].filter(Boolean).join(" ");
+    const tip = isPinned
+      ? `${v.display_name} (Pinned) — Click to unpin`
+      : `${v.display_name} — Click header to pin for side-by-side compare`;
+    return `<th class="${cls}" data-col-idx="${colIdx}" data-pin-vid="${esc(v.vendor_id)}" title="${esc(tip)}" aria-pressed="${isPinned ? "true" : "false"}">${isPinned ? '<span class="col-pin-check" aria-hidden="true">&#10003;</span>' : ""}${esc(shortVendorLabel(v.display_name))}</th>`;
   }
 
   function bindHeaderPinButtons(tbl) {
-    tbl.querySelectorAll(".col-pin-btn[data-pin-vid]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
+    tbl.querySelectorAll("th.col-pinnable[data-pin-vid]").forEach((th) => {
+      th.addEventListener("click", (e) => {
         e.stopPropagation();
-        toggleCompareVendor(btn.dataset.pinVid);
+        toggleCompareVendor(th.dataset.pinVid);
       });
     });
   }
@@ -203,14 +203,6 @@
     document.querySelectorAll("[data-compare-bar]").forEach((bar) => {
       const mode = bar.dataset.compareBar;
       bar.classList.toggle("is-active", active);
-      const chipsHtml = sel.length
-        ? sel
-            .map(
-              (id) =>
-                `<span class="compare-chip">${esc(shortVendorLabel(vmap[id] || id))}<button type="button" data-unpin-vid="${esc(id)}" aria-label="Remove ${esc(vmap[id] || id)}">&times;</button></span>`
-            )
-            .join("")
-        : `<span class="hint-text">Click <strong>+ Pin</strong> on 1&ndash;5 columns below, pick from the dropdown, or choose a preset</span>`;
 
       const addOpts =
         sel.length < state.compare.maxCols
@@ -220,41 +212,56 @@
              </select>`
           : "";
 
-      const hideEmptyHtml =
-        mode === "heatmap" && active
-          ? `<label class="checkbox-inline" style="font-size:12px;">
-               <input type="checkbox" class="compare-hide-empty"${state.compare.hideEmptyRows ? " checked" : ""} />
-               Hide empty rows
-             </label>`
-          : "";
+      const presetsHtml = COMPARE_PRESETS.map(
+        (p) => `<button type="button" class="preset-btn" data-compare-preset="${esc(p.id)}">${esc(p.label)}</button>`
+      ).join("");
 
-      bar.innerHTML = `
-        <div class="compare-row">
-          <div class="compare-left">
-            <span class="compare-label">Compare Side by Side:</span>
-            <div class="compare-chips">${chipsHtml}</div>
-            ${addOpts}
+      if (sel.length === 0) {
+        bar.innerHTML = `
+          <div class="compare-inline-bar">
+            <div class="compare-inline-left">
+              <span class="compare-label">Compare 1&ndash;5 EHRs:</span>
+              ${presetsHtml}
+            </div>
+            <div class="compare-inline-right">
+              ${addOpts}
+            </div>
           </div>
-          <div class="compare-right">
-            ${hideEmptyHtml}
-            <button type="button" class="compare-cta-btn${active ? " active" : ""}" data-compare-toggle ${sel.length === 0 ? "disabled" : ""}>
-              ${active ? `Comparing ${sel.length} of 20 EHRs` : `Compare Selected (${sel.length})`}
-            </button>
-            ${
-              sel.length > 0 || active
-                ? `<button type="button" class="ghost-btn" data-compare-reset style="height:29px;font-size:12px;">Show All 20</button>`
-                : ""
-            }
+        `;
+      } else {
+        const chipsHtml = sel
+          .map(
+            (id) =>
+              `<span class="compare-chip">${esc(shortVendorLabel(vmap[id] || id))}<button type="button" data-unpin-vid="${esc(id)}" aria-label="Remove ${esc(vmap[id] || id)}">&times;</button></span>`
+          )
+          .join("");
+
+        const hideEmptyHtml =
+          mode === "heatmap" && active
+            ? `<label class="checkbox-inline" style="font-size:12px;">
+                 <input type="checkbox" class="compare-hide-empty"${state.compare.hideEmptyRows ? " checked" : ""} />
+                 Hide empty rows
+               </label>`
+            : "";
+
+        bar.innerHTML = `
+          <div class="compare-inline-bar">
+            <div class="compare-inline-left">
+              <span class="compare-label">Pinned (${sel.length}/${state.compare.maxCols}):</span>
+              <div class="compare-chips">${chipsHtml}</div>
+              ${addOpts}
+            </div>
+            <div class="compare-inline-right">
+              ${hideEmptyHtml}
+              <button type="button" class="compare-cta-btn${active ? " active" : ""}" data-compare-toggle>
+                ${active ? `Comparing ${sel.length} of 20 EHRs` : `Compare Selected (${sel.length})`}
+              </button>
+              <button type="button" class="ghost-btn" data-compare-reset style="height:29px;font-size:12px;">Show All 20</button>
+            </div>
           </div>
-        </div>
-        <div class="compare-presets-row">
-          <span class="hint-text">Quick Compare:</span>
-          ${COMPARE_PRESETS.map(
-            (p) => `<button type="button" class="preset-btn" data-compare-preset="${esc(p.id)}">${esc(p.label)}</button>`
-          ).join("")}
-          ${state.compare.notice ? `<span class="hint-text" style="color:var(--crimson);margin-left:auto;">${esc(state.compare.notice)}</span>` : ""}
-        </div>
-      `;
+          ${state.compare.notice ? `<div class="hint-text" style="color:var(--crimson);margin-top:4px;">${esc(state.compare.notice)}</div>` : ""}
+        `;
+      }
 
       bar.querySelectorAll("[data-unpin-vid]").forEach((btn) => {
         btn.addEventListener("click", () => toggleCompareVendor(btn.dataset.unpinVid));
@@ -405,24 +412,20 @@
     document.getElementById("footer-stats").textContent =
       `${fmt(s.total_raw_observations)} observations · ${fmt(s.total_canonical_entities)} canonical entities (${fmt(s.primary_domains_supplemented)} domains supplemented via public search) · ${s.vendor_count} EHRs`;
 
-    const kpis = [
-      { label: "Raw Observations", value: fmt(s.total_raw_observations), sub: `Across all ${s.vendor_count} EHR portals` },
-      { label: "Unique Live SW Apps", value: fmt(s.total_adjusted_live_apps), subHtml: `Excl. <span class="mono">T0</span>, ${fmt(s.total_duplicate_tiles || 0)} dup tiles &amp; dead URLs` },
-      { labelHtml: 'Verified Apps (<span class="mono">T1–T3</span>)', value: fmt(s.total_verified_api_live_apps), sub: "Deduplicated apps w/ API depth" },
-      { labelHtml: '<span class="mono">T0</span> Non-API Noise', value: fmt(s.total_non_api_noise), sub: "Network nodes, services, test junk" },
-      { label: "Canonical Entities", value: fmt(s.total_canonical_entities), sub: "Cross-EHR resolved apps" },
-      { label: "Multi-EHR Apps", value: fmt(s.multi_ehr_canonical_entities), sub: "Software spanning ≥ 2 EHRs" },
+    const tickerItems = [
+      { value: fmt(s.vendor_count), label: "EHRs Audited" },
+      { value: fmt(s.total_raw_observations), label: "Raw Listings" },
+      { value: fmt(s.total_adjusted_live_apps), label: "Unique Live SW" },
+      { value: fmt(s.total_verified_api_live_apps), label: "Verified API Apps" },
+      { value: fmt(s.multi_ehr_canonical_entities), label: "Multi-EHR Apps" },
+      { value: fmt(s.total_proprietary_spec_routes), label: "Harvested API Routes" },
     ];
-    document.getElementById("kpi-strip").innerHTML = kpis
+    document.getElementById("kpi-strip").innerHTML = tickerItems
       .map(
-        (k) => `
-        <div class="kpi-card">
-          <div class="kpi-label">${k.labelHtml || esc(k.label)}</div>
-          <div class="kpi-value">${esc(k.value)}</div>
-          <div class="kpi-sub">${k.subHtml || esc(k.sub)}</div>
-        </div>`
+        (k) =>
+          `<span class="ticker-item"><span class="ticker-val">${esc(k.value)}</span><span>${esc(k.label)}</span></span>`
       )
-      .join("");
+      .join('<span class="ticker-sep" aria-hidden="true">&middot;</span>');
   }
 
   // ---------------- VIEW 1: SCORECARD (SPLIT LAYOUT + COLLAPSIBLE COLUMNS) ----------------
@@ -631,27 +634,25 @@
       }
 
       <div class="side-section">
-        <h4>Crawl Manifest &amp; Reconciliation</h4>
-        <p><strong>Capture Method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
-        <p><strong>Reconciled:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
-        <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
-        <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
-      </div>
-
-      <div class="side-section">
         <h4>Blind-Spot &amp; Gate Disclosures</h4>
         <p>${coverageBadge(v.coverage.coverage_status)}</p>
         <p>${esc(v.coverage.gate_notes)}</p>
         <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (<em>${esc(v.commercial_terms.published_benchmark_source)}</em>)</p>
       </div>
 
-      <div class="side-section">
-        <h4>Primary Technical Sources</h4>
-        <p><strong>Developer Portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
-        <p><strong>&sect; 170.404 Disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API Terms &amp; Fees &nearr;</a></p>
-        <p><strong>Live FHIR Probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
-        <p><strong>URL Liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No Public URL ${fmt(m.liveness.no_url)}</p>
-      </div>
+      <details class="tech-details">
+        <summary>Technical Provenance &amp; Crawl Manifest</summary>
+        <div class="tech-details-body">
+          <p><strong>Capture Method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
+          <p><strong>Reconciled:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
+          <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
+          <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
+          <p style="margin-top:8px;"><strong>Developer Portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
+          <p><strong>&sect; 170.404 Disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API Terms &amp; Fees &nearr;</a></p>
+          <p><strong>Live FHIR Probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
+          <p><strong>URL Liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No Public URL ${fmt(m.liveness.no_url)}</p>
+        </div>
+      </details>
     `;
 
     const exploreBtn = document.getElementById("drawer-explore-btn");
@@ -770,9 +771,8 @@
           .join("");
         return `
           <tr>
-            <td>
-              <div class="hm-cat-name">${esc(cat.label)}</div>
-              <div class="hm-cat-desc">${esc(cat.description)}</div>
+            <td title="${esc(cat.description)}">
+              <div class="hm-cat-name"><span>${esc(cat.label)}</span><span class="hm-info-dot" aria-hidden="true">&#9432;</span></div>
             </td>
             ${rowCells}
             <td class="num"><strong>${fmt(rowSum)}</strong></td>
@@ -826,6 +826,7 @@
 
     const vmap = vendorNameMap();
     const cmap = categoryNameMap();
+    const catObj = state.data.taxonomy.find((c) => c.id === sel.catId);
     const metric = state.heatmapMetric;
     const allMatching = getHeatmapCellObservations(sel.vendorId, sel.catId, metric);
     const q = (sel.search || "").trim().toLowerCase();
@@ -852,7 +853,7 @@
             <span class="badge badge-neutral">${esc(metricLabel(metric))}</span>
           </div>
           <div class="hint-text" style="margin-top:4px;">
-            Showing exact ${metric === "raw" ? "raw marketplace tiles" : "deduplicated canonical apps"} counted in this coordinate cell. Click any row to open its full SHA-256 provenance modal.
+            ${catObj ? `${esc(catObj.description)} &mdash; ` : ""}Click any row to open its full audit provenance modal.
           </div>
         </div>
         <div class="controls-inline">
@@ -1245,13 +1246,18 @@
         </div>
         <div class="obs-evidence"><strong>Depth Evidence:</strong> ${esc(o.ev)}</div>
         <div class="obs-meta">
-          <span>Resolution: <code>${esc(o.rm)}</code> (${o.rc})</span>
-          <span>SHA-256: <code>${esc(o.sha)}&hellip;</code></span>
-          <span>Fetched: <span class="mono">${esc(o.ts)}</span></span>
           ${o.lu ? `<a href="${esc(o.lu)}" target="_blank" rel="noopener">Marketplace Listing &nearr;</a>` : ""}
           ${o.fu ? `<a href="${esc(o.fu)}" target="_blank" rel="noopener">External URL &nearr;</a>` : ""}
-          <a href="${esc(o.su)}" target="_blank" rel="noopener">Raw Source &nearr;</a>
         </div>
+        <details class="tech-details">
+          <summary>Audit Trail &amp; SHA-256</summary>
+          <div class="tech-details-body">
+            <span>Resolution: <code>${esc(o.rm)}</code> (${o.rc})</span> &middot;
+            <span>SHA-256: <code>${esc(o.sha)}&hellip;</code></span> &middot;
+            <span>Fetched: <span class="mono">${esc(o.ts)}</span></span> &middot;
+            <a href="${esc(o.su)}" target="_blank" rel="noopener">Raw Source &nearr;</a>
+          </div>
+        </details>
       </div>`
       )
       .join("");
@@ -1259,91 +1265,86 @@
     document.getElementById("app-modal-backdrop").hidden = false;
   }
 
-  // ---------------- VIEW 4: API SURFACE & COMMERCIAL FRICTION ----------------
+  // ---------------- VIEW 4: API SURFACE & COMMERCIAL FRICTION (COMPACT SPLIT LAYOUT) ----------------
   function renderApiMatrix() {
     const tbody = document.getElementById("api-matrix-tbody");
     const postAcuteExempt = new Set(["matrixcare", "wellsky"]);
     const vendors = getVisibleVendors();
+    if (!state.selectedApiVendorId || !vendors.some((v) => v.vendor_id === state.selectedApiVendorId)) {
+      state.selectedApiVendorId = vendors.length > 0 ? vendors[0].vendor_id : null;
+    }
+
     tbody.innerHTML = vendors
       .map((v) => {
         const a = v.api_capabilities;
         const t = v.commercial_terms;
         const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
         const isPinned = state.compare.selected.includes(v.vendor_id);
+        const isSel = state.selectedApiVendorId === v.vendor_id;
         const uptime =
           a.lantern_total_endpoints > 0
             ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
             : "—";
-        const writeTags = (a.fhir_write_resources || [])
-          .slice(0, 10)
-          .map((r) => `<span class="res-tag">${esc(r)}</span>`)
-          .join("");
-        const moreWrite =
-          (a.fhir_write_resources || []).length > 10
-            ? `<span class="res-tag">+${a.fhir_write_resources.length - 10}</span>`
-            : "";
+
+        let smartSummary = '<span class="badge badge-neutral">None</span>';
+        const v2Tag = a.smart_supports_v2 ? " &middot; v2" : "";
+        if (a.smart_supports_ehr_launch && a.smart_supports_standalone_launch) {
+          smartSummary = `<span class="badge badge-complete">EHR + Standalone${v2Tag}</span>`;
+        } else if (a.smart_supports_ehr_launch) {
+          smartSummary = `<span class="badge badge-complete">EHR Launch${v2Tag}</span>`;
+        } else if (a.smart_supports_standalone_launch) {
+          smartSummary = `<span class="badge badge-partial">Standalone${v2Tag}</span>`;
+        }
 
         return `
-        <tr>
+        <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
           <td>
             <div class="api-row-head">
               <input type="checkbox" class="api-row-pin" data-pin-vid="${esc(v.vendor_id)}" title="Pin ${esc(v.display_name)} to Compare Side by Side"${isPinned ? " checked" : ""} />
               <div>
                 <div class="vendor-cell-name">${esc(v.display_name)}</div>
-                <div class="vendor-cell-sub"><a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">Developer Portal &nearr;</a></div>
+                <div class="vendor-cell-sub">${esc(v.primary_segment)}</div>
               </div>
             </div>
           </td>
           <td class="num">
             ${
               isExempt
-                ? '<span class="badge badge-neutral">Exempt (0)</span><div class="vendor-cell-sub">Post-acute non-CEHRT</div>'
-                : `<strong>${fmt(a.chpl_active_g10_count)}</strong><div class="vendor-cell-sub">${esc((a.chpl_products || []).slice(0, 2).join(", "))}</div>`
+                ? '<span class="badge badge-neutral">Exempt</span>'
+                : `<strong>${fmt(a.chpl_active_g10_count)}</strong>`
             }
           </td>
           <td class="num">
             <strong>${fmt(a.lantern_total_endpoints)}</strong>
-            <div class="vendor-cell-sub">${uptime} HTTP 200${a.lantern_median_response_sec ? ` &middot; ${a.lantern_median_response_sec}s` : ""}</div>
+            <div class="vendor-cell-sub">${uptime}</div>
           </td>
           <td class="num">
-            <strong>${a.fhir_total_resources ? fmt(a.fhir_total_resources) : "—"}</strong>
-            <div class="vendor-cell-sub">${
+            ${
               a.fhir_total_resources
-                ? `Read: ${fmt(a.fhir_read_resource_count)} &middot; Write: <strong>${fmt(a.fhir_write_resource_count)}</strong>`
-                : isExempt
-                ? "Proprietary REST/HL7v2"
-                : "Not publicly reachable"
-            }</div>
-            ${writeTags ? `<div class="api-res-list">${writeTags}${moreWrite}</div>` : ""}
+                ? `<strong>${fmt(a.fhir_read_resource_count)} / ${fmt(a.fhir_write_resource_count)}</strong><div class="vendor-cell-sub">${fmt(a.fhir_total_resources)} total</div>`
+                : `<span class="hint-text">${isExempt ? "Exempt" : "Unreachable"}</span>`
+            }
           </td>
-          <td>
-            <div class="fee-detail">
-              <div>EHR Launch: <strong>${a.smart_supports_ehr_launch ? "Yes" : "No"}</strong></div>
-              <div>Standalone: <strong>${a.smart_supports_standalone_launch ? "Yes" : "No"}</strong></div>
-              <div>SMART v2: <strong>${a.smart_supports_v2 ? "Yes" : "No"}</strong></div>
-              <div>Write Scopes: <span class="mono">${fmt(a.smart_write_scopes_count)}</span> / ${fmt(a.smart_scopes_count)}</div>
-            </div>
-          </td>
-          <td>
-            <div class="fee-detail">${esc(v.proprietary_api_summary)}</div>
-          </td>
-          <td>
-            <div class="fee-detail">
-              <div><strong>Sandbox:</strong> ${esc(t.sandbox_access)}</div>
-              <div><strong>Dev Fee:</strong> ${esc(t.developer_membership_fee)}</div>
-              <div><strong>Listing:</strong> ${esc(t.marketplace_listing_fee)}</div>
-              <div><strong>Provider:</strong> ${esc(t.provider_api_fee_note)}</div>
-              <div style="margin-top:4px;"><a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">&sect; 170.404 Primary Source &nearr;</a></div>
-            </div>
-          </td>
+          <td>${smartSummary}</td>
           <td>${frictionBadge(t.commercial_friction_level)}</td>
         </tr>`;
       })
       .join("");
 
     tbody.querySelectorAll(".api-row-pin[data-pin-vid]").forEach((cb) => {
+      cb.addEventListener("click", (e) => e.stopPropagation());
       cb.addEventListener("change", () => toggleCompareVendor(cb.dataset.pinVid));
     });
+    tbody.querySelectorAll("tr[data-vendor]").forEach((tr) => {
+      tr.addEventListener("click", (e) => {
+        if (e.target.closest("input, a, button")) return;
+        state.selectedApiVendorId = tr.dataset.vendor;
+        tbody.querySelectorAll("tr").forEach((r) => r.classList.toggle("selected-row", r === tr));
+        renderApiDetailDrawer();
+      });
+    });
+
+    renderApiDetailDrawer();
     syncAllGridScrollbars();
 
     const canaries = (state.data.audits.canary && state.data.audits.canary.results) || [];
@@ -1420,6 +1421,94 @@
     `;
   }
 
+  function renderApiDetailDrawer() {
+    const drawer = document.getElementById("api-detail-drawer");
+    if (!drawer || !state.data) return;
+    const v = state.data.vendors.find((x) => x.vendor_id === state.selectedApiVendorId) || state.data.vendors[0];
+    if (!v) return;
+    const a = v.api_capabilities;
+    const t = v.commercial_terms;
+    const postAcuteExempt = new Set(["matrixcare", "wellsky"]);
+    const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
+    const uptime =
+      a.lantern_total_endpoints > 0
+        ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
+        : "—";
+
+    const writeRes = a.fhir_write_resources || [];
+    const writeTags = writeRes
+      .slice(0, 18)
+      .map((r) => `<span class="res-tag">${esc(r)}</span>`)
+      .join("");
+    const moreWrite =
+      writeRes.length > 18 ? `<span class="res-tag">+${writeRes.length - 18} more</span>` : "";
+
+    drawer.innerHTML = `
+      <div class="side-panel-kicker">
+        <span>API &amp; Commercial Dossier</span>
+        ${frictionBadge(t.commercial_friction_level)}
+      </div>
+      <h3 class="side-panel-title">${esc(v.display_name)}</h3>
+      <div class="vendor-cell-sub">${esc(v.primary_segment)} &middot; ${esc(v.marketplace_name)}</div>
+
+      <div class="side-panel-actions">
+        <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer Portal &nearr;</a>
+        <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener" class="ghost-btn">&sect; 170.404 Fees &nearr;</a>
+      </div>
+
+      <div class="side-metrics-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+        <div class="side-metric-tile">
+          <div class="side-metric-label">CHPL &sect;g(10)</div>
+          <div class="side-metric-val">${isExempt ? "Exempt" : fmt(a.chpl_active_g10_count)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Lantern Live</div>
+          <div class="side-metric-val">${fmt(a.lantern_total_endpoints)} <span style="font-size:11px;font-weight:500;color:var(--ink-muted);">(${uptime})</span></div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">FHIR Read / Write</div>
+          <div class="side-metric-val">${a.fhir_total_resources ? `${fmt(a.fhir_read_resource_count)} / ${fmt(a.fhir_write_resource_count)}` : "—"}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">SMART Write Scopes</div>
+          <div class="side-metric-val">${fmt(a.smart_write_scopes_count)} / ${fmt(a.smart_scopes_count)}</div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <h4>Commercial Terms (&sect; 170.404)</h4>
+        <p><strong>Sandbox:</strong> ${esc(t.sandbox_access)}</p>
+        <p><strong>Dev Fee:</strong> ${esc(t.developer_membership_fee)}</p>
+        <p><strong>Listing:</strong> ${esc(t.marketplace_listing_fee)}</p>
+        <p><strong>Provider:</strong> ${esc(t.provider_api_fee_note)}</p>
+      </div>
+
+      <div class="side-section">
+        <h4>Proprietary &amp; Partner API Surface</h4>
+        <p>${esc(v.proprietary_api_summary)}</p>
+      </div>
+
+      <div class="side-section">
+        <h4>Live FHIR R4 Write Resources (${fmt(writeRes.length)})</h4>
+        ${
+          writeTags
+            ? `<div class="api-res-list" style="max-width:none;">${writeTags}${moreWrite}</div>`
+            : `<p class="hint-text">${isExempt ? "Exempt post-acute EHR (proprietary REST / HL7v2)." : a.fhir_total_resources ? "Read-only public FHIR /metadata (no write interactions advertised)." : "No publicly reachable FHIR /metadata endpoint."}</p>`
+        }
+      </div>
+
+      <details class="tech-details">
+        <summary>SMART Capabilities &amp; Technical Endpoints</summary>
+        <div class="tech-details-body">
+          <p><strong>EHR Launch:</strong> ${a.smart_supports_ehr_launch ? "Yes" : "No"} &middot; <strong>Standalone:</strong> ${a.smart_supports_standalone_launch ? "Yes" : "No"} &middot; <strong>SMART v2:</strong> ${a.smart_supports_v2 ? "Yes" : "No"}</p>
+          <p><strong>Lantern Median Latency:</strong> ${a.lantern_median_response_sec ? `${a.lantern_median_response_sec}s` : "—"}</p>
+          <p><strong>CHPL Certified Products:</strong> ${esc((a.chpl_products || []).join(", ") || "None / Exempt")}</p>
+          <p><strong>Probed FHIR Base URL:</strong> <span class="mono" style="word-break:break-all;">${esc(a.probed_fhir_base_url || "—")}</span></p>
+        </div>
+      </details>
+    `;
+  }
+
   // ---------------- THEME & ABOUT MODAL ----------------
   function syncThemeUi() {
     const dark = isDarkTheme();
@@ -1457,6 +1546,10 @@
   // ---------------- NAVIGATION & EVENTS ----------------
   function switchView(viewId) {
     state.activeView = viewId;
+    const heroBand = document.getElementById("hero-band");
+    if (heroBand) {
+      heroBand.classList.toggle("is-compact-hero", viewId !== "scorecard");
+    }
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.dataset.view === viewId;
       btn.classList.toggle("active", active);
@@ -1468,6 +1561,19 @@
     if (window.location.hash !== `#${viewId}`) {
       history.replaceState(null, "", `#${viewId}`);
     }
+    syncAllGridScrollbars();
+  }
+
+  function switchApiSubtab(subtabId) {
+    state.apiExplorer.subtab = subtabId;
+    document.querySelectorAll("[data-api-subtab]").forEach((btn) => {
+      const active = btn.dataset.apiSubtab === subtabId;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".api-subpanel").forEach((panel) => {
+      panel.hidden = panel.id !== `subpanel-${subtabId}`;
+    });
     syncAllGridScrollbars();
   }
 
@@ -1511,6 +1617,22 @@
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    // Collapsible Rubric / Legend / Transparency Toggle Buttons
+    document.querySelectorAll("[data-toggle-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.toggleTarget);
+        if (!target) return;
+        const willOpen = target.hidden;
+        target.hidden = !willOpen;
+        btn.setAttribute("aria-expanded", String(willOpen));
+      });
+    });
+
+    // View 5 Sub-Tab Switcher
+    document.querySelectorAll("[data-api-subtab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchApiSubtab(btn.dataset.apiSubtab));
     });
 
     document.getElementById("scorecard-sort").addEventListener("change", (e) => {
@@ -1762,6 +1884,17 @@
       </div>`
       )
       .join("");
+
+    const ticker = document.getElementById("spec-transparency-ticker");
+    if (ticker) {
+      ticker.innerHTML = `
+        <span class="transp-tick-item"><span class="transp-tick-dot open"></span>Open Public: <strong class="mono">${groups.open_public_spec.length}</strong></span>
+        <span class="transp-tick-item"><span class="transp-tick-dot partial"></span>Partial: <strong class="mono">${groups.partial_public_spec.length}</strong></span>
+        <span class="transp-tick-item"><span class="transp-tick-dot gated"></span>Partner-Gated: <strong class="mono">${groups.nda_partner_gated.length}</strong></span>
+        <span class="transp-tick-item"><span class="transp-tick-dot closed"></span>Closed: <strong class="mono">${groups.closed_post_acute.length}</strong></span>
+        <span class="hint-text" style="margin-left:auto;"><strong class="mono">${fmt(state.data.summary.total_proprietary_spec_routes)}</strong> primary-source proprietary routes harvested</span>
+      `;
+    }
   }
 
   function renderGapDiff() {
@@ -2343,6 +2476,7 @@
         } else if (fid === "fhir_wall") {
           state.apiExplorer.selectedWfCell = { wfId: "charge_posting", vendorId: "epic" };
           renderWorkflowMatrix();
+          switchApiSubtab("wf_matrix");
           switchView("api-explorer");
           const tbl = document.getElementById("wf-matrix-table");
           if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2370,6 +2504,7 @@
           const rvSel = document.getElementById("route-vendor-select");
           if (rvSel) rvSel.value = "elation";
           renderRouteBrowser();
+          switchApiSubtab("route_browser");
           switchView("api-explorer");
           const rb = document.getElementById("route-browser-meta");
           if (rb) rb.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2414,6 +2549,7 @@
       renderGapDiff();
       renderWorkflowMatrix();
       renderRouteBrowser();
+      switchApiSubtab(state.apiExplorer.subtab);
 
       const initialHash = (window.location.hash || "#scorecard").replace("#", "");
       const valid = ["scorecard", "heatmap", "overlap", "api-matrix", "api-explorer"];
