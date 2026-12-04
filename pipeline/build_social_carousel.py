@@ -53,16 +53,18 @@ def load_verified_stats() -> dict[str, Any]:
         """
     ).fetchone()
 
-    acute = {"epic", "oracle_health", "meditech", "altera", "trubridge"}
-    amb = {"athenahealth", "eclinicalworks", "veradigm", "nextgen", "greenway", "modmed", "advancedmd", "drchrono", "tebra", "cgm"}
-    post = {"pointclickcare", "netsmart", "matrixcare", "wellsky"}
-    bridge_cnt = 0
-    for (ehr_json,) in con.execute(
-        "SELECT ehr_list_json FROM canonical_apps WHERE NOT is_non_api_or_service AND ehr_count >= 3"
-    ).fetchall():
-        s = set(json.loads(ehr_json))
-        if (s & acute) and (s & amb) and (s & post):
-            bridge_cnt += 1
+    # Check top T3 multi-EHR leader dynamically
+    t3_leader = con.execute(
+        """
+        SELECT c.canonical_name, COUNT(DISTINCT o.vendor_id) AS t3_ehrs
+        FROM marketplace_observations o
+        JOIN canonical_apps c ON o.canonical_app_id = c.canonical_app_id
+        WHERE o.depth_tier = 'T3' AND NOT o.is_non_api_or_service
+        GROUP BY c.canonical_name
+        ORDER BY t3_ehrs DESC, c.canonical_name ASC
+        LIMIT 1
+        """
+    ).fetchone()
 
     ai_tot, ai_multi, ai_t3 = con.execute(
         """
@@ -88,7 +90,8 @@ def load_verified_stats() -> dict[str, Any]:
 
     con.close()
 
-    vmap = {v["vendor_id"]: v for v in ds["vendors"]}
+    vendors = ds["vendors"]
+    vmap = {v["vendor_id"]: v for v in vendors}
     mat = ds["overlap_matrix"]
     ae = ds["api_explorer"]
 
@@ -102,6 +105,7 @@ def load_verified_stats() -> dict[str, Any]:
 
     return {
         "summary": ds["summary"],
+        "vendors": vendors,
         "vmap": vmap,
         "mat": mat,
         "ps": ae["proprietary_specs"],
@@ -110,7 +114,7 @@ def load_verified_stats() -> dict[str, Any]:
         "tot_sw": tot_sw,
         "excl_sw": excl_sw,
         "five_plus": five_plus,
-        "bridge_cnt": bridge_cnt,
+        "t3_leader": t3_leader or ("Findhelp", 3),
         "ai_tot": ai_tot,
         "ai_multi": ai_multi,
         "ai_t3": ai_t3,
@@ -122,16 +126,36 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
     cave_light = _img_data_uri(WEB_DIR / "assets" / "cave-hero-light.jpg")
     cave_dark = _img_data_uri(WEB_DIR / "assets" / "cave-hero.jpg")
     summ = s["summary"]
+    vendors = s["vendors"]
+    n_vendors = len(vendors)
     vmap = s["vmap"]
-    mat = s["mat"]
     ps = s["ps"]
     wf = s["wf_counts"]
 
-    excl_pct = 100.0 * s["excl_sw"] / s["tot_sw"]
-    five_pct = 100.0 * s["five_plus"] / s["tot_sw"]
-    bridge_pct = 100.0 * s["bridge_cnt"] / s["tot_sw"]
-    ai_multi_pct = 100.0 * s["ai_multi"] / s["ai_tot"]
-    inf_total_pct = 100.0 * (summ["total_raw_observations"] - summ["total_adjusted_live_apps"]) / summ["total_raw_observations"]
+    excl_pct = 100.0 * s["excl_sw"] / max(1, s["tot_sw"])
+    five_pct = 100.0 * s["five_plus"] / max(1, s["tot_sw"])
+    ai_multi_pct = 100.0 * s["ai_multi"] / max(1, s["ai_tot"])
+    ai_t3_pct = 100.0 * s["ai_t3"] / max(1, s["ai_tot"])
+    avg_multi_pct = 100.0 - excl_pct
+
+    # Ecosystem concentration stats
+    by_ver = sorted(vendors, key=lambda v: -(v["metrics"]["verified_api_live_apps"] or 0))
+    tot_ver = sum(v["metrics"]["verified_api_live_apps"] or 0 for v in by_ver)
+    top3_ver = sum(v["metrics"]["verified_api_live_apps"] or 0 for v in by_ver[:3])
+    top5_ver = sum(v["metrics"]["verified_api_live_apps"] or 0 for v in by_ver[:5])
+    top3_pct = 100.0 * top3_ver / max(1, tot_ver)
+    top5_pct = 100.0 * top5_ver / max(1, tot_ver)
+    rest20_ver = tot_ver - top5_ver
+    rest20_pct = 100.0 - top5_pct
+
+    # Commercial friction stats
+    low_v = [v for v in vendors if v["commercial_terms"]["commercial_friction_level"] == "Low"]
+    mod_v = [v for v in vendors if v["commercial_terms"]["commercial_friction_level"] == "Moderate"]
+    high_v = [v for v in vendors if v["commercial_terms"]["commercial_friction_level"] == "High"]
+
+    # Open spec stats
+    open_or_partial = sum(1 for p in ps.values() if p.get("route_count", 0) > 0)
+    gated_specs = n_vendors - open_or_partial
 
     # Shared editorial CSS
     base_css = """
@@ -205,6 +229,8 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
     .slide.dark h1 .accent { color: #2ec4b6; }
     h1 .amber { color: #b45309; }
     .slide.dark h1 .amber { color: #f59e0b; }
+    h1 .crimson { color: #b91c1c; }
+    .slide.dark h1 .crimson { color: #f87171; }
     .subtitle {
       font-size: 25px;
       line-height: 1.42;
@@ -301,8 +327,34 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
     .slide.dark .bar-fill { background: linear-gradient(90deg, #1b998b, #2ec4b6); }
     .bar-fill.amber, .slide.dark .bar-fill.amber { background: linear-gradient(90deg, #b45309, #f59e0b); }
     .bar-fill.crimson, .slide.dark .bar-fill.crimson { background: linear-gradient(90deg, #b91c1c, #ef4444); }
-    .bar-track.zero-track { border: 1.5px dashed rgba(248, 113, 113, 0.55); background: rgba(239, 68, 68, 0.08); }
-    .bar-fill.muted { background: #b8b0a0; }
+    .bar-fill.muted { background: #9b9384; }
+
+    .tier-box {
+      border-radius: 16px;
+      padding: 20px 26px;
+      border: 1.5px solid #253140;
+      background: #141b23;
+      margin-bottom: 16px;
+    }
+    .tier-box.low { border-left: 6px solid #2ec4b6; }
+    .tier-box.mod { border-left: 6px solid #f59e0b; }
+    .tier-box.high { border-left: 6px solid #f87171; }
+    .tier-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .tier-vendors {
+      font-size: 17px;
+      line-height: 1.45;
+      color: #d6dde6;
+    }
+    .tier-note {
+      font-size: 15px;
+      color: #8c98a6;
+      margin-top: 6px;
+    }
 
     .callout {
       margin-top: auto;
@@ -386,43 +438,47 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
 </body></html>"""
 
     slides: list[tuple[str, str]] = []
+    max_ehrs = s["top_multi"][0][1] if s["top_multi"] else 12
+    webhook_gated = wf["webhooks_events"].get("none_gated", 17)
+    smart_ehr = wf["embedded_ui_cds"].get("fhir_rw", 22)
+    bulk_fhir = wf["bulk_export"].get("fhir_rw", 20)
 
-    # SLIDE 1: COVER
+    # SLIDE 1: COVER (25-VENDOR SURVEY)
     s1 = f"""
-      <div class="kicker"><span class="kicker-dot"></span>20-VENDOR US EHR API &amp; MARKETPLACE SURVEY</div>
+      <div class="kicker"><span class="kicker-dot"></span>{n_vendors}-VENDOR US EHR API &amp; MARKETPLACE SURVEY</div>
       <h1 style="font-size:74px;margin-top:10px;">EHR API Marketplace <span class="accent">Spelunking</span></h1>
       <p class="subtitle" style="font-size:27px;margin-bottom:44px;">
-        We harvested <strong>20 major US EHR app galleries</strong>, live FHIR R4 <code>/metadata</code> endpoints, and <strong>1,404 primary-source API routes</strong> to see what's actually underneath the marketing tiles.
+        We mapped <strong>{n_vendors} major US EHR ecosystems</strong> &mdash; from Epic, Oracle &amp; athenahealth to Healthie, Canvas Medical, Qualifacts, Nextech &amp; HCHB &mdash; across <strong>{summ['total_raw_observations']:,} listings</strong> and <strong>{summ['total_proprietary_spec_routes']:,} primary-source API routes</strong>.
       </p>
       <div class="kpi-grid-2" style="margin-bottom:32px;">
         <div class="card">
-          <div class="kpi-num">{summ['total_raw_observations']:,}</div>
-          <div class="kpi-label">Raw Marketplace Listings</div>
-          <div class="kpi-sub">Drops <strong>{inf_total_pct:.1f}%</strong> to <strong>{summ['total_adjusted_live_apps']:,}</strong> unique live software apps after deduplication &amp; T0 cleanup</div>
-        </div>
-        <div class="card">
-          <div class="kpi-num amber">11 / 20</div>
+          <div class="kpi-num">{max_ehrs} / {n_vendors}</div>
           <div class="kpi-label">Max EHRs Any App Connects To</div>
-          <div class="kpi-sub">Zero vendors reach all 20; <strong>{excl_pct:.1f}%</strong> of all unique apps are single-EHR exclusive</div>
+          <div class="kpi-sub">Phreesia &amp; Redox tie at <strong>{max_ehrs}</strong>; <strong>{excl_pct:.1f}%</strong> of unique software apps are single-EHR exclusive</div>
         </div>
         <div class="card">
-          <div class="kpi-num crimson">0 / 20</div>
-          <div class="kpi-label">FHIR R4 Charge Posting</div>
-          <div class="kpi-sub">18/20 support SMART Launch &mdash; yet <strong>zero</strong> offer open FHIR R4 billing write-back</div>
+          <div class="kpi-num amber">{top3_pct:.1f}%</div>
+          <div class="kpi-label">Top-3 Marketplace Share</div>
+          <div class="kpi-sub">Epic, eClinicalWorks &amp; athenahealth hold <strong>{top3_ver:,}</strong> of <strong>{tot_ver:,}</strong> verified API apps</div>
+        </div>
+        <div class="card">
+          <div class="kpi-num crimson">{len(high_v)} / {n_vendors}</div>
+          <div class="kpi-label">High Commercial Friction</div>
+          <div class="kpi-sub">Gated sandboxes, steep fees, or per-call pricing &mdash; only <strong>{len(low_v)} EHRs</strong> offer Low-friction entry</div>
         </div>
         <div class="card">
           <div class="kpi-num">{summ['total_proprietary_spec_routes']:,}</div>
-          <div class="kpi-label">Primary-Source API Routes</div>
-          <div class="kpi-sub">Harvested across <strong>12</strong> open/partial-spec EHRs vs. <strong>8</strong> NDA-gated portals</div>
+          <div class="kpi-label">Harvested API Routes</div>
+          <div class="kpi-sub">Indexed across <strong>{open_or_partial}</strong> open/partial-spec EHRs vs. <strong>{gated_specs}</strong> partner-gated portals</div>
         </div>
       </div>
       <div class="callout">
-        <strong>6 data-backed takeaways</strong> for Health IT builders, CIOs, RCM leaders, and digital health founders &mdash; all verified against ASTP/ONC CHPL, Lantern &amp; live endpoints.
+        <strong>6 primary-source findings</strong> for Health IT builders, CIOs, RCM leaders, and digital health founders &mdash; verified against ASTP/ONC CHPL, live FHIR <code>/metadata</code> &amp; public specs.
       </div>
     """
     slides.append(("slide_01_cover", wrap_slide(s1, 1, dark=True, bg_img=cave_dark)))
 
-    # SLIDE 2: THE 11-EHR CEILING
+    # SLIDE 2: THE 12-OF-25 MULTI-EHR CEILING
     bars_s2 = []
     cat_labels = {
         "revenue_cycle_billing": "RCM / Billing",
@@ -430,9 +486,10 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
         "patient_engagement_intake": "Patient Intake",
         "labs_diagnostics_imaging": "RPM / Diagnostics",
         "clinical_decision_support": "Genomic CDS",
+        "pharmacy_medication": "eRx / Medication",
     }
     for name, cnt, tier, cat in s["top_multi"]:
-        pct = min(100, cnt / 12.0 * 100)
+        pct = min(100, cnt / 13.0 * 100)
         pill_cls = "pill-t3" if tier == "T3" else "pill-t2"
         bars_s2.append(f"""
         <div class="bar-row">
@@ -443,11 +500,12 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
           <div class="bar-track"><div class="bar-fill" style="width:{pct:.1f}%"></div></div>
         </div>""")
 
+    t3_name, t3_cnt = s["t3_leader"]
     s2 = f"""
       <div class="kicker"><span class="kicker-dot"></span>FINDING 01 &middot; THE MULTI-EHR CEILING</div>
-      <h1>Nobody Is Connected to All <span class="accent">20 EHRs</span></h1>
+      <h1>Nobody Is Connected to All <span class="accent">{n_vendors} EHRs</span></h1>
       <p class="subtitle">
-        Across all 19 publicly observable EHR marketplaces, the ceiling is <strong>11 EHRs</strong> &mdash; reached by just <strong>3 companies</strong> in US Health IT.
+        Across all {n_vendors} US EHR ecosystems, the public integration ceiling is <strong>{max_ehrs} EHRs</strong> &mdash; reached by just <strong>2 companies</strong> (Phreesia &amp; Redox).
       </p>
       <div class="card" style="margin-bottom:24px;">
         <div class="bar-list">{''.join(bars_s2)}</div>
@@ -464,150 +522,173 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
           <div class="kpi-sub" style="font-size:14px;">Only {s['five_plus']} companies nationwide</div>
         </div>
         <div class="card" style="padding:20px 22px;">
-          <div class="kpi-num" style="font-size:40px;">3 EHRs</div>
+          <div class="kpi-num" style="font-size:40px;">{t3_cnt} EHRs</div>
           <div class="kpi-label" style="font-size:17px;">Deepest T3 Leader</div>
-          <div class="kpi-sub" style="font-size:14px;"><strong>Findhelp</strong> is the only vendor with T3 embedded launch on 3 EHRs</div>
+          <div class="kpi-sub" style="font-size:14px;"><strong>{t3_name}</strong> leads in T3 embedded EHR launches</div>
         </div>
       </div>
       <div class="callout">
-        <strong>Takeaway:</strong> "Build once, integrate everywhere" is still a myth. Even the largest middleware and RCM leaders cover ~55% of the top 20 EHR cohort.
+        <strong>Takeaway:</strong> "Build once, integrate everywhere" remains a myth. Even the most prolific Health IT integrators cover under half of the 25-EHR landscape.
       </div>
     """
     slides.append(("slide_02_ceiling", wrap_slide(s2, 2, dark=False, bg_img=cave_light)))
 
-    # SLIDE 3: MARKETPLACE INFLATION
-    inf_vendors = [
-        ("PointClickCare", vmap["pointclickcare"]["metrics"], "828 non-app lab/pharmacy nodes"),
-        ("Netsmart", vmap["netsmart"]["metrics"], "110 state HIEs, registries & services"),
-        ("eClinicalWorks", vmap["eclinicalworks"]["metrics"], "417 dup tiles + 130 dead URLs"),
-        ("Epic", vmap["epic"]["metrics"], "429 multi-SKU dup tiles + 188 T0"),
-        ("athenahealth", vmap["athenahealth"]["metrics"], "Cleanest major gallery (0 dead URLs)"),
-    ]
-    inf_rows = []
-    for label, m, note in inf_vendors:
-        raw = m["raw_count"]
-        live = m["adjusted_live_apps"]
-        pct = m["inflation_pct"]
-        live_w = 100.0 * live / 1450.0
-        raw_w = 100.0 * raw / 1450.0
-        badge_cls = "pill-warn" if pct >= 40 else ("pill-amber" if pct >= 20 else "pill-t3")
-        inf_rows.append(f"""
+    # SLIDE 3: TOP-3 MARKETPLACE CONCENTRATION (Replaces Directory Vanity Inflation)
+    conc_rows = []
+    top6 = by_ver[:6]
+    max_v_apps = top6[0]["metrics"]["verified_api_live_apps"]
+    for idx, v in enumerate(top6):
+        apps = v["metrics"]["verified_api_live_apps"]
+        share = 100.0 * apps / max(1, tot_ver)
+        w = 100.0 * apps / max(1, max_v_apps)
+        seg = v["primary_segment"].split("(")[0].split(",")[0].strip()
+        fill_cls = "" if idx < 3 else "amber"
+        conc_rows.append(f"""
         <div class="bar-row">
           <div class="bar-meta">
-            <div>{label} <span class="bar-sub">{note}</span></div>
-            <div class="mono">{raw:,} &rarr; <strong>{live:,}</strong> &nbsp;<span class="pill {badge_cls}">-{pct:.1f}%</span></div>
+            <div>{v['display_name']} <span class="bar-sub">{seg}</span></div>
+            <div class="mono"><strong>{apps:,}</strong> apps &nbsp;<span class="bar-sub">({share:.1f}%)</span></div>
           </div>
-          <div class="bar-track" style="height:28px;">
-            <div style="position:absolute;left:0;top:0;height:100%;width:{raw_w:.1f}%;background:repeating-linear-gradient(45deg,#d6cfc2,#d6cfc2 6px,#e6e0d4 6px,#e6e0d4 12px);border-radius:10px;"></div>
-            <div class="bar-fill" style="position:relative;z-index:2;width:{live_w:.1f}%;"></div>
-          </div>
+          <div class="bar-track" style="height:24px;"><div class="bar-fill {fill_cls}" style="width:{w:.1f}%"></div></div>
         </div>""")
 
-    s3 = f"""
-      <div class="kicker"><span class="kicker-dot"></span>FINDING 02 &middot; ANTI-INFLATION AUDIT</div>
-      <h1><span class="amber">{inf_total_pct:.1f}%</span> of EHR App Listings Are Vanity Padding</h1>
-      <p class="subtitle">
-        Strip out <strong>{summ['total_non_api_noise']:,} non-app network/service nodes</strong>, <strong>{summ['total_duplicate_tiles']:,} multi-SKU duplicate tiles</strong>, and broken links, and <strong>{summ['total_raw_observations']:,}</strong> raw tiles shrink to <strong>{summ['total_adjusted_live_apps']:,}</strong> unique live apps.
-      </p>
-      <div class="card" style="margin-bottom:26px;">
-        <div style="display:flex;gap:24px;margin-bottom:18px;font-size:15px;font-weight:600;color:#4a453d;">
-          <span><span style="display:inline-block;width:16px;height:12px;background:#0f6b6b;border-radius:3px;vertical-align:middle;margin-right:6px;"></span>Unique Live Software Apps</span>
-          <span><span style="display:inline-block;width:16px;height:12px;background:repeating-linear-gradient(45deg,#d6cfc2,#d6cfc2 4px,#e6e0d4 4px,#e6e0d4 8px);border-radius:3px;vertical-align:middle;margin-right:6px;"></span>Removed Padding (Duplicates, T0 Nodes, Dead Links)</span>
+    # Add "Remaining 19 EHRs combined" row for stark visual contrast
+    rem19_ver = tot_ver - sum(v["metrics"]["verified_api_live_apps"] for v in top6)
+    rem19_pct = 100.0 * rem19_ver / max(1, tot_ver)
+    conc_rows.append(f"""
+      <div class="bar-row">
+        <div class="bar-meta">
+          <div>Other 19 EHRs Combined <span class="bar-sub">Oracle, Altera, NextGen, Healthie, Canvas, ModMed...</span></div>
+          <div class="mono"><strong>{rem19_ver:,}</strong> apps &nbsp;<span class="bar-sub">({rem19_pct:.1f}%)</span></div>
         </div>
-        <div class="bar-list" style="gap:22px;">{''.join(inf_rows)}</div>
+        <div class="bar-track" style="height:24px;"><div class="bar-fill muted" style="width:{100.0 * rem19_ver / max(1, max_v_apps):.1f}%"></div></div>
+      </div>""")
+
+    s3 = f"""
+      <div class="kicker"><span class="kicker-dot"></span>FINDING 02 &middot; ECOSYSTEM CONCENTRATION</div>
+      <h1>Top 3 EHRs Hold <span class="amber">{top3_pct:.1f}%</span> of All Verified Apps</h1>
+      <p class="subtitle">
+        Third-party app distribution is heavily power-law skewed: <strong>Epic, eClinicalWorks, and athenahealth</strong> account for <strong>{top3_ver:,}</strong> of <strong>{tot_ver:,}</strong> verified API apps (T1&ndash;T3).
+      </p>
+      <div class="card" style="margin-bottom:22px;">
+        <div class="bar-list" style="gap:15px;">{''.join(conc_rows)}</div>
+      </div>
+      <div class="kpi-grid-3" style="margin-bottom:20px;">
+        <div class="card" style="padding:18px 20px;">
+          <div class="kpi-num" style="font-size:40px;">{top3_pct:.1f}%</div>
+          <div class="kpi-label" style="font-size:17px;">Top 3 EHRs</div>
+          <div class="kpi-sub" style="font-size:14px;">Epic, eCW, athenahealth</div>
+        </div>
+        <div class="card" style="padding:18px 20px;">
+          <div class="kpi-num amber" style="font-size:40px;">{top5_pct:.1f}%</div>
+          <div class="kpi-label" style="font-size:17px;">Top 5 EHRs</div>
+          <div class="kpi-sub" style="font-size:14px;">+ PointClickCare &amp; Veradigm</div>
+        </div>
+        <div class="card" style="padding:18px 20px;">
+          <div class="kpi-num" style="font-size:40px;color:#665f54;">{rest20_pct:.1f}%</div>
+          <div class="kpi-label" style="font-size:17px;">Other 20 EHRs</div>
+          <div class="kpi-sub" style="font-size:14px;">{rest20_ver:,} verified apps combined</div>
+        </div>
       </div>
       <div class="callout amber">
-        <strong>Zombie Link Alert:</strong> eClinicalWorks OpenDev accounts for <strong>130 dead/broken URLs</strong> alone &mdash; while <strong>athenahealth</strong> (7.4% inflation, 0 dead URLs) maintains the cleanest large marketplace in US Health IT.
+        <strong>Why this matters for GTM:</strong> Outside the top 5 ecosystems, most EHRs operate curated partner lists or undisclosed catalogs &mdash; making distribution a sales motion, not an app-store play.
       </div>
     """
-    slides.append(("slide_03_inflation", wrap_slide(s3, 3, dark=False)))
+    slides.append(("slide_03_concentration", wrap_slide(s3, 3, dark=False)))
 
-    # SLIDE 4: THE 0-FOR-20 CHARGE POSTING WALL
+    # SLIDE 4: THE COMMERCIAL FRICTION WALL (Replaces 0/20 Charge Posting)
+    low_names = ", ".join(v["display_name"].replace(" (Cerner)", "").replace(" (Kareo)", "") for v in low_v)
+    mod_names = ", ".join(v["display_name"].replace(" Healthcare", "").replace(" Health", "") for v in mod_v)
+    high_names = ", ".join(
+        v["display_name"]
+        .replace(" (Cerner)", "")
+        .replace(" (CPSI)", "")
+        .replace(" (Kareo)", "")
+        .replace(" Digital Health", "")
+        .replace("CompuGroup Medical (CGM)", "CGM")
+        for v in high_v
+    )
+
+    s4 = f"""
+      <div class="kicker"><span class="kicker-dot"></span>FINDING 03 &middot; THE COMMERCIAL FRICTION WALL</div>
+      <h1><span class="crimson">{len(high_v)} of {n_vendors}</span> EHRs Impose High Commercial Friction</h1>
+      <p class="subtitle">
+        Synthesizing ASTP/ONC &sect;170.404 fee disclosures and developer portals across all {n_vendors} EHRs: self-serve read/write entry is still the exception, not the rule.
+      </p>
+      <div class="tier-box low">
+        <div class="tier-top">
+          <div style="font-size:23px;font-weight:800;color:#2ec4b6;">LOW FRICTION &mdash; Self-Serve &amp; Open Entry</div>
+          <div class="mono" style="font-size:26px;font-weight:700;color:#2ec4b6;">{len(low_v)} / {n_vendors}</div>
+        </div>
+        <div class="tier-vendors"><strong>{low_names}</strong></div>
+        <div class="tier-note">$0 certified FHIR entry, open public specs/SDKs, low barriers to test &amp; launch read/write integrations.</div>
+      </div>
+      <div class="tier-box mod">
+        <div class="tier-top">
+          <div style="font-size:23px;font-weight:800;color:#f59e0b;">MODERATE FRICTION &mdash; Open Read, Paid/Gated Write</div>
+          <div class="mono" style="font-size:26px;font-weight:700;color:#f59e0b;">{len(mod_v)} / {n_vendors}</div>
+        </div>
+        <div class="tier-vendors"><strong>{mod_names}</strong></div>
+        <div class="tier-note">$0 certified FHIR R4, but private write APIs or Marketplace placement require paid tiers or revenue share (e.g., Epic Vendor Services $1,900/yr).</div>
+      </div>
+      <div class="tier-box high">
+        <div class="tier-top">
+          <div style="font-size:23px;font-weight:800;color:#f87171;">HIGH FRICTION &mdash; Gated Sandboxes, Setup or Per-Call Fees</div>
+          <div class="mono" style="font-size:26px;font-weight:700;color:#f87171;">{len(high_v)} / {n_vendors}</div>
+        </div>
+        <div class="tier-vendors"><strong>{high_names}</strong></div>
+        <div class="tier-note">Partner-gated portals with no public sandbox, steep annual/setup fees (Oracle $8.5k/yr + $10k setup; Veradigm $15k setup), per-facility fees, or exempt post-acute walls.</div>
+      </div>
+      <div class="callout amber">
+        <strong>The unit-economics tax:</strong> Even when an EHR certifies ONC &sect;g(10) FHIR reads for $0, commercial write-back and production onboarding remain gated on <strong>84% of the cohort</strong>.
+      </div>
+    """
+    slides.append(("slide_04_friction", wrap_slide(s4, 4, dark=True)))
+
+    # SLIDE 5: THE PUBLIC WEBHOOK / EVENT-DRIVEN GAP (Replaces Post-Acute Chasm)
+    def _prop_cnt(wf_id: str) -> int:
+        c = wf[wf_id]
+        return c.get("prop_write", 0) + c.get("prop_only", 0)
+
+    def _support_cnt(wf_id: str) -> int:
+        c = wf[wf_id]
+        return c.get("fhir_rw", 0) + _prop_cnt(wf_id)
+
     wf_bars = [
-        ("Embedded SMART EHR Launch", wf["embedded_ui_cds"].get("fhir_rw", 0), "18/20 via ONC §g(10)", ""),
-        ("Bulk Population Export ($export)", wf["bulk_export"].get("fhir_rw", 0), "16/20 via ONC §g(10)", ""),
-        ("Clinical Notes Write (FHIR R/W)", wf["clinical_notes_write"].get("fhir_rw", 0), "6/20 FHIR R/W (+7 prop write)", ""),
-        ("Scheduling Write (FHIR R/W)", wf["scheduling_write"].get("fhir_rw", 0), "3/20 FHIR R/W (+11 prop)", "amber"),
-        ("Charge Posting & Billing (FHIR R/W)", wf["charge_posting"].get("fhir_rw", 0), "0/20 FHIR R/W (12 prop, 8 gated)", "crimson"),
-        ("Open Real-Time Webhooks (FHIR)", wf["webhooks_events"].get("fhir_rw", 0), "0/20 FHIR (14/20 no public webhooks)", "crimson"),
+        ("Embedded SMART EHR Launch", smart_ehr, f"{smart_ehr}/{n_vendors} (ONC §g(10) driven)", ""),
+        ("Bulk Population Export ($export)", bulk_fhir, f"{bulk_fhir}/{n_vendors} (ONC §g(10) driven)", ""),
+        ("Clinical Notes / Ambient Write", _support_cnt("clinical_notes_write"), f"{wf['clinical_notes_write'].get('fhir_rw',0)} FHIR R/W + {_prop_cnt('clinical_notes_write')} Prop", ""),
+        ("Scheduling & Appointment Write", _support_cnt("scheduling_write"), f"{wf['scheduling_write'].get('fhir_rw',0)} FHIR R/W + {_prop_cnt('scheduling_write')} Prop", ""),
+        ("Messaging & Inbox Write", _support_cnt("messaging_inbox"), f"{wf['messaging_inbox'].get('fhir_rw',0)} FHIR R/W + {_prop_cnt('messaging_inbox')} Prop", "amber"),
+        ("Medications & eRx Write", _support_cnt("medications_erx"), f"{wf['medications_erx'].get('fhir_rw',0)} FHIR R/W + {_prop_cnt('medications_erx')} Prop", "amber"),
+        ("Public Webhooks / Event Streams", _support_cnt("webhooks_events"), f"Only {_support_cnt('webhooks_events')}/{n_vendors} ({webhook_gated} lack public webhooks)", "crimson"),
     ]
     wf_rows = []
     for title, cnt, note, color in wf_bars:
-        pct = cnt / 20.0 * 100
-        track_cls = "bar-track zero-track" if cnt == 0 else "bar-track"
-        fill_html = f'<div class="bar-fill {color}" style="width:{pct:.1f}%"></div>' if cnt > 0 else '<div class="mono" style="font-size:13px;font-weight:700;color:#f87171;line-height:24px;padding-left:12px;letter-spacing:0.05em;">0% OPEN STANDARD FHIR R/W</div>'
+        pct = 100.0 * cnt / n_vendors
         wf_rows.append(f"""
         <div class="bar-row">
           <div class="bar-meta">
             <div>{title}</div>
-            <div class="mono" style="font-size:19px;"><strong style="color:{'#f87171' if cnt == 0 else ('#f59e0b' if color == 'amber' else 'inherit')}">{cnt} / 20</strong> <span class="bar-sub">{note}</span></div>
+            <div class="mono" style="font-size:19px;"><strong style="color:{'#b91c1c' if color == 'crimson' else ('#b45309' if color == 'amber' else '#0f6b6b')}">{cnt} / {n_vendors}</strong> <span class="bar-sub">{note}</span></div>
           </div>
-          <div class="{track_cls}">{fill_html}</div>
+          <div class="bar-track" style="height:24px;"><div class="bar-fill {color}" style="width:{pct:.1f}%"></div></div>
         </div>""")
 
-    s4 = f"""
-      <div class="kicker"><span class="kicker-dot"></span>FINDING 03 &middot; THE FHIR WRITE-BACK CLIFF</div>
-      <h1><span class="amber">0 of 20</span> EHRs Offer Open FHIR Charge Posting</h1>
-      <p class="subtitle">
-        Federal ONC §170.315(g)(10) regulation unlocked clinical <strong>reads &amp; bulk export</strong> &mdash; but left commercial billing write-back and real-time webhooks locked behind proprietary APIs or HL7v2.
-      </p>
-      <div class="card" style="margin-bottom:26px;">
-        <div class="bar-list" style="gap:20px;">{''.join(wf_rows)}</div>
-      </div>
-      <div class="callout amber">
-        <strong>Why RCM &amp; workflow startups still struggle:</strong> 12 EHRs force proprietary REST/Unity/SOAP billing APIs, 8 are gated or HL7v2-only, and <strong>14 of 20</strong> offer no public webhook/event stream at all.
-      </div>
-    """
-    slides.append(("slide_04_fhir_wall", wrap_slide(s4, 4, dark=True)))
-
-    # SLIDE 5: POST-ACUTE CHASM
-    ep_ws = (mat.get("epic") or {}).get("wellsky", 0)
-    ep_mc = (mat.get("epic") or {}).get("matrixcare", 0)
-    ep_pcc = (mat.get("epic") or {}).get("pointclickcare", 0)
-    pcc_excl = 100.0 * vmap["pointclickcare"]["metrics"]["exclusive_apps"] / (vmap["pointclickcare"]["metrics"]["exclusive_apps"] + vmap["pointclickcare"]["metrics"]["multi_ehr_apps"])
-    ws_excl = 100.0 * vmap["wellsky"]["metrics"]["exclusive_apps"] / (vmap["wellsky"]["metrics"]["exclusive_apps"] + vmap["wellsky"]["metrics"]["multi_ehr_apps"])
-    alt_ver = (mat.get("altera") or {}).get("veradigm", 0)
-
     s5 = f"""
-      <div class="kicker"><span class="kicker-dot"></span>FINDING 04 &middot; THE POST-ACUTE CHASM</div>
-      <h1>Two Completely Separate <span class="accent">Health IT Universes</span></h1>
+      <div class="kicker"><span class="kicker-dot"></span>FINDING 04 &middot; THE EVENT-DRIVEN GAP</div>
+      <h1><span class="crimson">{webhook_gated} of {n_vendors}</span> EHRs Still Lack Public Webhooks</h1>
       <p class="subtitle">
-        Acute-to-post-acute transitions drive massive readmissions &mdash; yet third-party apps on hospital EHRs and SNF/home-health EHRs barely overlap.
+        Regulation standardized batch &amp; patient reads ({smart_ehr}/{n_vendors} SMART Launch, {bulk_fhir}/{n_vendors} Bulk FHIR) &mdash; yet <strong>real-time event notifications</strong> remain rare, forcing apps to poll.
       </p>
-      <div class="kpi-grid-3" style="margin-bottom:24px;">
-        <div class="card" style="text-align:center;padding:28px 20px;">
-          <div class="kpi-num crimson" style="font-size:64px;">{ep_ws}</div>
-          <div class="kpi-label">Epic &cap; WellSky</div>
-          <div class="kpi-sub">822 Epic apps vs. 18 WellSky partners &mdash; zero shared apps</div>
-        </div>
-        <div class="card" style="text-align:center;padding:28px 20px;">
-          <div class="kpi-num amber" style="font-size:64px;">{ep_mc}</div>
-          <div class="kpi-label">Epic &cap; MatrixCare</div>
-          <div class="kpi-sub">Only 8 shared apps across 822 Epic &amp; 92 MatrixCare apps</div>
-        </div>
-        <div class="card" style="text-align:center;padding:28px 20px;">
-          <div class="kpi-num" style="font-size:64px;">{ep_pcc}</div>
-          <div class="kpi-label">Epic &cap; PointClickCare</div>
-          <div class="kpi-sub">Only 32 shared across the #1 Acute &amp; #1 SNF marketplaces</div>
-        </div>
-      </div>
-      <div class="kpi-grid-2" style="margin-bottom:24px;">
-        <div class="card">
-          <div class="kpi-num">{s['bridge_cnt']} <span style="font-size:26px;color:#665f54;">({bridge_pct:.1f}%)</span></div>
-          <div class="kpi-label">Bridge All 3 Care Settings</div>
-          <div class="kpi-sub">Only 36 of {s['tot_sw']:,} software companies span Acute + Ambulatory + Post-Acute/BH</div>
-        </div>
-        <div class="card">
-          <div class="kpi-num amber">{pcc_excl:.0f}% / {ws_excl:.0f}%</div>
-          <div class="kpi-label">Post-Acute Exclusivity</div>
-          <div class="kpi-sub">80% of PointClickCare &amp; 94% of WellSky apps exist nowhere else (vs. 11% on Oracle)</div>
-        </div>
+      <div class="card" style="margin-bottom:24px;">
+        <div class="bar-list" style="gap:18px;">{''.join(wf_rows)}</div>
       </div>
       <div class="callout">
-        <strong>Meanwhile, inside the Allscripts spinout:</strong> Altera shares <strong>{alt_ver} apps (76.5% of its entire catalog)</strong> with Veradigm &mdash; nearly 3&times; higher overlap than any two independent EHRs.
+        <strong>Modern API-first proof points:</strong> <strong>Healthie</strong>, <strong>Canvas Medical</strong>, and <strong>athenahealth</strong> ship native webhooks/event handlers in production &mdash; proving event-driven EHR workflows work when vendors prioritize them.
       </div>
     """
-    slides.append(("slide_05_post_acute", wrap_slide(s5, 5, dark=False, bg_img=cave_light)))
+    slides.append(("slide_05_webhooks", wrap_slide(s5, 5, dark=False, bg_img=cave_light)))
 
     # SLIDE 6: AMBIENT AI DISTRIBUTION RACE
     ai_bars = []
@@ -627,23 +708,23 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
       <div class="kicker"><span class="kicker-dot"></span>FINDING 05 &middot; AMBIENT AI DISTRIBUTION RACE</div>
       <h1>Ambient AI Has the <span class="accent">Fastest Multi-EHR Velocity</span></h1>
       <p class="subtitle">
-        Clinical Documentation &amp; Ambient AI only has <strong>{s['ai_tot']} unique apps</strong> (vs. 687 in RCM), yet <strong>{ai_multi_pct:.1f}%</strong> span 2+ EHRs &mdash; nearly <strong>2&times;</strong> the industry average.
+        Clinical Documentation &amp; Ambient AI only has <strong>{s['ai_tot']} unique apps</strong> (vs. 701 in RCM), yet <strong>{ai_multi_pct:.1f}%</strong> span 2+ EHRs &mdash; the #1 multi-EHR software category.
       </p>
       <div class="kpi-grid-3" style="margin-bottom:22px;">
         <div class="card" style="padding:20px 22px;">
           <div class="kpi-num" style="font-size:44px;">{ai_multi_pct:.1f}%</div>
           <div class="kpi-label" style="font-size:17px;">Multi-EHR Rate</div>
-          <div class="kpi-sub" style="font-size:14px;">#1 software category (vs. 23.8% avg)</div>
+          <div class="kpi-sub" style="font-size:14px;">#1 software category (vs. {avg_multi_pct:.1f}% avg)</div>
         </div>
         <div class="card" style="padding:20px 22px;">
           <div class="kpi-num amber" style="font-size:44px;">{s['ai_t3']} / {s['ai_tot']}</div>
           <div class="kpi-label" style="font-size:17px;">Reach T3 Embedded</div>
-          <div class="kpi-sub" style="font-size:14px;">49% hit deep EHR workflow depth</div>
+          <div class="kpi-sub" style="font-size:14px;">{ai_t3_pct:.0f}% hit deep EHR workflow depth</div>
         </div>
         <div class="card" style="padding:20px 22px;">
-          <div class="kpi-num" style="font-size:44px;">7 EHRs</div>
+          <div class="kpi-num" style="font-size:44px;">{s['ai_leaders'][0][1]} EHRs</div>
           <div class="kpi-label" style="font-size:17px;">Category Leader</div>
-          <div class="kpi-sub" style="font-size:14px;">DeepScribe leads public EHR galleries</div>
+          <div class="kpi-sub" style="font-size:14px;">{s['ai_leaders'][0][0]} leads public EHR galleries</div>
         </div>
       </div>
       <div class="card" style="margin-bottom:20px;padding:24px 30px;">
@@ -654,43 +735,44 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
     slides.append(("slide_06_ambient_ai", wrap_slide(s6, 6, dark=False)))
 
     # SLIDE 7: OPEN-SPEC PARADOX + CTA
+    he_routes = ps["healthie"]["route_count"]
+    cv_writes = vmap["canvas_medical"]["api_capabilities"]["fhir_write_resource_count"]
+    cv_tot = vmap["canvas_medical"]["api_capabilities"]["fhir_total_resources"]
+    cv_routes = ps["canvas_medical"]["route_count"]
     el_routes = ps["elation"]["route_count"]
-    mm_routes = ps["modmed"]["route_count"]
-    ns_writes = vmap["netsmart"]["api_capabilities"]["fhir_write_resource_count"]
-    ep_routes = ps["epic"]["route_count"]
-    at_routes = ps["athenahealth"]["route_count"]
+    nt_routes = ps["nextech"]["route_count"]
 
     s7 = f"""
       <div class="kicker"><span class="kicker-dot"></span>FINDING 06 &middot; THE OPEN-SPEC PARADOX</div>
-      <h1>Upstarts Are <span class="accent">Out-Documenting</span> Legacy Giants</h1>
+      <h1>API-First Challengers <span class="accent">Out-Document</span> Legacy Giants</h1>
       <p class="subtitle">
-        API transparency no longer tracks EHR market share. We indexed <strong>{summ['total_proprietary_spec_routes']:,} primary-source routes</strong> across 12 public/partial-spec EHRs while 8 incumbents stay NDA-gated.
+        API transparency no longer tracks EHR market share. We indexed <strong>{summ['total_proprietary_spec_routes']:,} primary-source routes</strong> across {open_or_partial} open/partial-spec EHRs while {gated_specs} stay partner-gated.
       </p>
       <div class="kpi-grid-2" style="margin-bottom:26px;">
         <div class="card">
-          <div class="kpi-num">{el_routes} paths</div>
-          <div class="kpi-label">Elation Health OpenAPI YAML</div>
-          <div class="kpi-sub">422 HTTP operations + Webhooks + MCP Server + Snowflake Hosted DB &mdash; rivaling Epic ({ep_routes}) &amp; athenahealth ({at_routes})</div>
+          <div class="kpi-num">{he_routes} ops</div>
+          <div class="kpi-label">Healthie Public GraphQL</div>
+          <div class="kpi-sub">460 mutations + 390 queries + native webhooks openly documented without login &mdash; #1 in the 25-EHR cohort</div>
         </div>
         <div class="card">
-          <div class="kpi-num">{ns_writes} / 32</div>
-          <div class="kpi-label">Netsmart Live FHIR R4 Writes</div>
-          <div class="kpi-sub">Surprise FHIR write leader: behavioral/post-acute EHR exposes 30 live write resources on <code>/v4/metadata</code></div>
+          <div class="kpi-num">{cv_writes} / {cv_tot}</div>
+          <div class="kpi-label">Canvas Live FHIR R4 Writes</div>
+          <div class="kpi-sub">Live write support for Appointment, Claim, Coverage, Communication &amp; Task + {cv_routes} FHIR/Python SDK modules</div>
         </div>
         <div class="card">
-          <div class="kpi-num amber">{mm_routes} routes</div>
-          <div class="kpi-label">ModMed EMA Commercial API</div>
-          <div class="kpi-sub">Open public ReadMe portal covering ChargeItem, Appointment, Patient, Coverage &amp; Clinical Notes write-back</div>
+          <div class="kpi-num amber">{el_routes} / {nt_routes}</div>
+          <div class="kpi-label">Elation &amp; Nextech Public Specs</div>
+          <div class="kpi-sub">Elation publishes {el_routes} OpenAPI paths + webhooks; Nextech publishes {nt_routes} R4 routes openly on GitHub Pages</div>
         </div>
         <div class="card">
-          <div class="kpi-num crimson">0 public</div>
-          <div class="kpi-label">NDA-Gated Incumbents</div>
-          <div class="kpi-sub">eClinicalWorks, NextGen, Greenway &amp; AdvancedMD keep proprietary write specs behind partner agreements</div>
+          <div class="kpi-num crimson">{gated_specs} gated</div>
+          <div class="kpi-label">Partner-Gated Incumbents</div>
+          <div class="kpi-sub">eCW, NextGen, Greenway, AdvancedMD, Altera, CGM, TruBridge, MatrixCare &amp; HCHB keep write specs behind partner gates</div>
         </div>
       </div>
       <div class="card" style="background:linear-gradient(135deg,#0f6b6b,#134e4a);border-color:#2ec4b6;color:#ffffff;padding:30px 34px;margin-top:auto;">
         <div class="mono" style="font-size:16px;letter-spacing:0.08em;text-transform:uppercase;color:#99f6e4;margin-bottom:8px;">EXPLORE THE FREE INTERACTIVE DATASET (CC BY 4.0)</div>
-        <div style="font-family:'Newsreader',Georgia,serif;font-size:34px;font-weight:700;margin-bottom:10px;">Compare 1&ndash;5 EHRs Side by Side, Drill Down 20&times;20 Overlap &amp; Search 1,404 API Routes</div>
+        <div style="font-family:'Newsreader',Georgia,serif;font-size:34px;font-weight:700;margin-bottom:10px;">Compare 1&ndash;5 EHRs Side by Side, Drill Down {n_vendors}&times;{n_vendors} Overlap &amp; Search {summ['total_proprietary_spec_routes']:,} API Routes</div>
         <div class="mono" style="font-size:22px;font-weight:700;color:#fde68a;">https://muhammadc.github.io/ehr-marketplace-depth/</div>
       </div>
     """
