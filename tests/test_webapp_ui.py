@@ -205,7 +205,7 @@ async def verify_ui() -> None:
             # 7. Verify [about] Modal (Author/X, GitHub, CC BY 4.0, Google Antigravity, Spelunking title)
             await page.click("#about-trigger-btn")
             assert await page.locator("#about-modal-backdrop").is_visible(), "About modal did not open"
-            about_text = await page.locator(".about-modal").inner_text()
+            about_text = await page.locator("#about-modal-backdrop .about-modal").inner_text()
             for token in ("Spelunking", "Muhammad C", "x.com/muhammadc", "CC BY 4.0", "Google Antigravity"):
                 assert token in about_text, f"Missing expected token in About modal: {token}"
             await page.screenshot(path=str(AUDITS_DIR / "ui_06_about_modal.png"), full_page=False)
@@ -269,6 +269,17 @@ async def verify_ui() -> None:
             await page.click("#wf-compare-bar [data-compare-reset]")
             wf_all_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").count()
             assert wf_all_cols == 25, f"Expected 25 columns after Show All 25 reset, got {wf_all_cols}"
+
+            # 6. Verify clickable footer Methodology & Provenance modal
+            await page.click("#methodology-trigger-btn")
+            await page.wait_for_selector("#methodology-modal-backdrop:not([hidden])")
+            meth_text = await page.locator("#methodology-modal-backdrop").inner_text()
+            assert "PMC8510286" in meth_text and "Google Gemini Neon 4 High" in meth_text, (
+                f"Methodology modal missing expected citation or build tag: {meth_text[:200]}"
+            )
+            await page.screenshot(path=str(AUDITS_DIR / "ui_09_methodology_modal.png"), full_page=False)
+            await page.click("#methodology-close-btn")
+            assert not await page.locator("#methodology-modal-backdrop").is_visible(), "Methodology modal did not close"
 
             await browser.close()
 

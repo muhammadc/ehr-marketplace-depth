@@ -1751,6 +1751,16 @@
     if (backdrop) backdrop.hidden = true;
   }
 
+  function openMethodologyModal() {
+    const backdrop = document.getElementById("methodology-modal-backdrop");
+    if (backdrop) backdrop.hidden = false;
+  }
+
+  function closeMethodologyModal() {
+    const backdrop = document.getElementById("methodology-modal-backdrop");
+    if (backdrop) backdrop.hidden = true;
+  }
+
   // ---------------- NAVIGATION & EVENTS ----------------
   function switchView(viewId) {
     state.activeView = viewId;
@@ -1804,6 +1814,17 @@
     if (aboutBackdrop) {
       aboutBackdrop.addEventListener("click", (e) => {
         if (e.target === aboutBackdrop) closeAboutModal();
+      });
+    }
+
+    const methTrigger = document.getElementById("methodology-trigger-btn");
+    const methClose = document.getElementById("methodology-close-btn");
+    const methBackdrop = document.getElementById("methodology-modal-backdrop");
+    if (methTrigger) methTrigger.addEventListener("click", openMethodologyModal);
+    if (methClose) methClose.addEventListener("click", closeMethodologyModal);
+    if (methBackdrop) {
+      methBackdrop.addEventListener("click", (e) => {
+        if (e.target === methBackdrop) closeMethodologyModal();
       });
     }
 
@@ -1949,6 +1970,7 @@
       if (e.key === "Escape") {
         backdrop.hidden = true;
         closeAboutModal();
+        closeMethodologyModal();
       }
     });
 
@@ -2810,6 +2832,8 @@
       const params = new URLSearchParams(window.location.search);
       if (params.get("about") === "1") {
         openAboutModal(params.get("prompt") === "1");
+      } else if (params.get("methodology") === "1") {
+        openMethodologyModal();
       }
     } catch (err) {
       document.getElementById("loading-banner").textContent = `Failed to load verified dataset: ${err.message}`;
