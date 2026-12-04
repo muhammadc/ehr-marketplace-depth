@@ -744,7 +744,7 @@ def build_slides_html(s: dict[str, Any]) -> list[tuple[str, str]]:
 
     s7 = f"""
       <div class="kicker"><span class="kicker-dot"></span>FINDING 06 &middot; THE OPEN-SPEC PARADOX</div>
-      <h1>API-First Challengers <span class="accent">Out-Document</span> Legacy Giants</h1>
+      <h1>API-First Challengers <span class="accent">Out-Document</span> Incumbents</h1>
       <p class="subtitle">
         API transparency no longer tracks EHR market share: <strong>{open_or_partial} EHRs</strong> expose <strong>{summ['total_proprietary_spec_routes']:,} primary-source routes</strong> publicly, while <strong>{gated_specs} incumbents</strong> keep write specs behind partner gates.
       </p>
