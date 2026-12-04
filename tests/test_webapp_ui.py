@@ -277,6 +277,15 @@ async def verify_ui() -> None:
             assert "PMC8510286" in meth_text and "Google Gemini Neon 4 High" in meth_text, (
                 f"Methodology modal missing expected citation or build tag: {meth_text[:200]}"
             )
+            assert "Marketplace listings ≠ live production footprint" in meth_text, (
+                "Methodology modal missing JAMIA footprint caveat"
+            )
+            assert "Data does not include:" in meth_text and "1 Billion Mirth Connect message exchanges / day*" in meth_text, (
+                "Methodology modal missing exclusions section"
+            )
+            assert "*I work at NextGen Healthcare and we build Mirth Connect." in meth_text, (
+                "Methodology modal missing NextGen Healthcare / Mirth Connect footnote"
+            )
             await page.screenshot(path=str(AUDITS_DIR / "ui_09_methodology_modal.png"), full_page=False)
             await page.click("#methodology-close-btn")
             assert not await page.locator("#methodology-modal-backdrop").is_visible(), "Methodology modal did not close"

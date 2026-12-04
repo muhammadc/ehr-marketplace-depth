@@ -2740,6 +2740,47 @@ html[data-theme="dark"] .ticker-val {
   color: var(--ink-secondary);
 }
 
+.meth-caveat-box {
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.meth-caveat-box strong {
+  color: var(--ink);
+}
+
+.meth-exclude-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 13px;
+}
+
+.meth-exclude-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 12.8px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.meth-footnote {
+  margin: 9px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
 .meth-cite-list {
   margin: 0;
   padding-left: 18px;
