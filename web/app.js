@@ -1824,6 +1824,8 @@
     const label = document.getElementById("theme-toggle-label");
     if (icon) icon.textContent = dark ? "\u2600" : "\u263E";
     if (label) label.textContent = dark ? "Light" : "Dark";
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", dark ? "#0e1318" : "#f4f0e6");
   }
 
   function setTheme(theme) {
