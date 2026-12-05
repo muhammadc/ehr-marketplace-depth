@@ -6,7 +6,7 @@
   <title>EHR API Marketplace Spelunking — 35-Vendor Primary-Source EHR API Survey</title>
   <meta name="description" content="Primary-source EHR API survey of marketplace depth, cross-EHR apps, and route-level API gaps across 35 major US acute, ambulatory, specialty, oncology, digital health, behavioral health, and post-acute EHR vendors." />
   <meta name="author" content="Muhammad Chebli" />
-  <meta name="theme-color" content="#0e1318" />
+  <meta name="theme-color" content="#f4f0e6" />
   <link rel="canonical" href="https://muhammadc.github.io/ehr-marketplace-depth/" />
 
   <!-- Icons (Desktop, Mobile, iOS, Android) -->
@@ -38,9 +38,10 @@
         var params = new URLSearchParams(window.location.search);
         var q = params.get("theme");
         var stored = localStorage.getItem("ehr-depth-theme");
-        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var theme = q === "dark" || q === "light" ? q : stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
+        var theme = q === "dark" || q === "light" ? q : stored === "dark" || stored === "light" ? stored : "light";
         document.documentElement.setAttribute("data-theme", theme);
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0e1318" : "#f4f0e6");
       } catch (e) {}
     })();
   </script>
