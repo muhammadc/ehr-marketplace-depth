@@ -13,7 +13,7 @@
   <title>EHR API Marketplace Spelunking — 35-Vendor Primary-Source EHR API Survey</title>
   <meta name="description" content="Primary-source EHR API survey of marketplace depth, cross-EHR apps, and route-level API gaps across 35 major US acute, ambulatory, specialty, oncology, digital health, behavioral health, and post-acute EHR vendors." />
   <meta name="author" content="Muhammad Chebli" />
-  <meta name="theme-color" content="#f4f0e6" />
+  <meta name="theme-color" content="#f8f7f4" />
   <link rel="canonical" href="https://muhammadc.github.io/ehr-marketplace-depth/" />
 
   <!-- Icons (Desktop, Mobile, iOS, Android) -->
@@ -48,14 +48,14 @@
         var theme = q === "dark" || q === "light" ? q : stored === "dark" || stored === "light" ? stored : "light";
         document.documentElement.setAttribute("data-theme", theme);
         var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0e1318" : "#f4f0e6");
+        if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#111315" : "#f8f7f4");
       } catch (e) {}
     })();
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -64,17 +64,21 @@
       <div class="container hero-inner">
         <div class="brand-block">
           <div class="eyebrow">
-            <img src="favicon.svg" alt="" class="brand-emblem" width="20" height="20" />
-            Primary-Source EHR API Survey &middot; 35-Vendor US EHR Cohort
+            <span class="brand-emblem" aria-hidden="true">
+              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 20V12a9 9 0 0 1 18 0v8"/><path d="M7 20v-6a5 5 0 0 1 10 0v6"/><path d="M2 20h20"/></svg>
+            </span>
+            Primary-source EHR API survey &middot; 35 US EHRs
           </div>
           <h1>EHR API Marketplace Spelunking</h1>
           <p class="subtitle">
-            Mapping real API integration depth, route-level vendor gaps, and cross-EHR app overlap across 35 major US EHRs.
+            Mapping real API integration depth, route-level vendor gaps, and cross-EHR app overlap across 35 major US EHRs
           </p>
         </div>
         <div class="header-controls">
-          <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Switch light / dark theme">
-            <span class="theme-icon" id="theme-toggle-icon" aria-hidden="true">&#9790;</span>
+          <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Switch light or dark theme">
+            <span class="theme-icon" id="theme-toggle-icon" aria-hidden="true">
+              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </span>
             <span id="theme-toggle-label">Dark</span>
           </button>
         </div>
@@ -110,7 +114,7 @@
   </header>
 
   <main class="container main-content">
-    <div id="loading-banner" class="loading-state">Descending into verified EHR marketplace dataset&hellip;</div>
+    <div id="loading-banner" class="loading-state">Loading verified EHR marketplace dataset&hellip;</div>
 
     <!-- VIEW 1: MARKETPLACE DEPTH SCORECARD -->
     <section class="view-panel active" id="view-scorecard" hidden>
@@ -118,10 +122,10 @@
       <div class="findings-band" id="field-findings-band" aria-label="Key survey findings">
         <div class="findings-head">
           <div class="findings-head-left">
-            <span class="findings-kicker">Executive Briefing &middot; Key Field Findings</span>
-            <span class="hint-text">Click any card to drill into the live data</span>
+            <span class="findings-kicker">Key field findings</span>
+            <span class="hint-text">Select any card to jump to the underlying data</span>
           </div>
-          <button type="button" id="findings-toggle-btn" class="ghost-btn" style="height:26px;font-size:11.5px;" aria-expanded="true">Hide Highlights</button>
+          <button type="button" id="findings-toggle-btn" class="ghost-btn btn-sm" aria-expanded="true">Hide highlights</button>
         </div>
         <div class="findings-grid" id="field-findings-grid"></div>
       </div>
@@ -130,12 +134,15 @@
         <div>
           <h2>Marketplace Depth Scorecard</h2>
           <p class="section-desc">
-            <strong>Top 3 marketplaces (Epic, eCW, athenahealth) hold 59.2% of verified API apps across 35 US EHRs.</strong> Click any row to inspect its audit dossier.
+            <strong>Top 3 marketplaces (Epic, eCW, athenahealth) hold 59.2% of verified API apps across 35 US EHRs</strong> &mdash; select a row to inspect its audit dossier
           </p>
         </div>
         <div class="controls-inline">
-          <button type="button" class="rubric-toggle-btn" data-toggle-target="depth-rubric-bar" aria-expanded="false">? Depth Rubric</button>
-          <button type="button" id="scorecard-cols-toggle" class="ghost-btn" aria-expanded="false">+ Expand Columns</button>
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="depth-rubric-bar" aria-expanded="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Depth rubric</span>
+          </button>
+          <button type="button" id="scorecard-cols-toggle" class="ghost-btn" aria-expanded="false">Expand columns</button>
           <label class="select-label" for="scorecard-sort">Sort by</label>
           <select id="scorecard-sort" class="select-input">
             <option value="verified_api">Verified Apps (T1–T3)</option>
@@ -148,7 +155,7 @@
       </div>
 
       <div class="legend-bar" id="depth-rubric-bar" aria-label="Integration depth tier legend" hidden>
-        <span class="legend-title">Depth Rubric (<span class="mono">T</span> = Tier):</span>
+        <span class="legend-title">Depth rubric (<span class="mono">T</span> = tier):</span>
         <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded Workflow (SMART Launch / CDS Hooks / Native EHR UI)</span>
         <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / Write-Back API</span>
         <span class="legend-item"><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span>
@@ -164,7 +171,7 @@
               <thead>
                 <tr>
                   <th>EHR Vendor &amp; Marketplace</th>
-                  <th style="min-width: 225px;">Depth Tier Mix (Unique vs. Inflation)</th>
+                  <th style="min-width: 256px;">Depth Tier Mix (Unique vs. Inflation)</th>
                   <th class="num">Verified Apps (<span class="mono">T1–T3</span>)</th>
                   <th class="num sc-extra-col">Raw</th>
                   <th class="num sc-extra-col">Unique Live</th>
@@ -191,7 +198,7 @@
         <div>
           <h2>Unified Category Density Heatmap</h2>
           <p class="section-desc">
-            <strong>RCM (735) &amp; Patient Engagement (496) lead volume; Ambient AI leads multi-EHR velocity (36.0%).</strong> Click any cell to inspect its apps, or click an EHR header to pin.
+            <strong>RCM (735) &amp; Patient Engagement (496) lead volume; Ambient AI leads multi-EHR velocity (36.0%)</strong> &mdash; select a cell to inspect its apps, or click an EHR header to pin
           </p>
         </div>
         <div class="segmented" role="group" aria-label="Heatmap metric selector">
@@ -217,11 +224,11 @@
         <div>
           <h2>Cross-EHR Overlap Matrix</h2>
           <p class="section-desc">
-            <strong>75.9% of apps are single-EHR exclusive &mdash; and nobody connects to more than 12 of 35 EHRs.</strong> Click any matrix cell to inspect those exact apps in <strong>06 App Explorer</strong>.
+            <strong>75.9% of apps are single-EHR exclusive and none connect to more than 12 of 35 EHRs</strong> &mdash; select any matrix cell to inspect those apps in <strong>06 App Explorer</strong>
           </p>
         </div>
         <div class="controls-inline">
-          <button type="button" id="overlap-open-explorer-btn" class="ghost-btn">Open Full App Explorer &rarr;</button>
+          <button type="button" id="overlap-open-explorer-btn" class="ghost-btn">Open full App Explorer &rarr;</button>
         </div>
       </div>
 
@@ -243,27 +250,30 @@
         <div>
           <h2>Underlying API Surface &amp; Commercial Friction</h2>
           <p class="section-desc">
-            <strong>29 of 35 EHRs support live SMART EHR Launch, yet 22 of 35 impose high commercial friction.</strong> Click any EHR row to inspect full FHIR write scopes and &sect; 170.404 fees.
+            <strong>29 of 35 EHRs support live SMART EHR Launch, yet 22 of 35 impose high commercial friction</strong> &mdash; select any row for FHIR write scopes and &sect; 170.404 fees
           </p>
         </div>
         <div class="controls-inline">
-          <button type="button" class="rubric-toggle-btn" data-toggle-target="friction-rubric-bar" aria-expanded="false">? Friction Rubric</button>
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="friction-rubric-bar" aria-expanded="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Friction rubric</span>
+          </button>
         </div>
       </div>
 
       <div class="legend-bar friction-legend" id="friction-rubric-bar" aria-label="Commercial friction scoring rubric" hidden>
-        <span class="legend-title">How Commercial Friction Is Defined:</span>
+        <span class="legend-title">Commercial friction tiers:</span>
         <span class="legend-item">
           <span class="badge badge-complete">Low</span>
-          Self-serve sandbox + $0 entry for read/write APIs &amp; low listing barriers
+          Self-serve sandbox + $0 entry for read/write APIs and low listing barriers
         </span>
         <span class="legend-item">
           <span class="badge badge-partial">Moderate</span>
-          Open certified FHIR ($0), but write/proprietary APIs or marketplace listing require paid tier or rev-share
+          Open certified FHIR ($0), while write/proprietary APIs or marketplace listing require a paid tier or rev-share
         </span>
         <span class="legend-item">
           <span class="badge badge-gated">High</span>
-          Partner-gated / no public sandbox, steep annual/setup fees ($5k–$15k+), per-facility/per-call fees, or closed non-CEHRT APIs
+          Partner-gated or no public sandbox, steep annual/setup fees ($5k–$15k+), per-facility/per-call fees, or closed non-CEHRT APIs
         </span>
       </div>
 
@@ -291,9 +301,9 @@
         <aside id="api-detail-drawer" class="vendor-side-panel" aria-label="Selected vendor API & commercial terms"></aside>
       </div>
 
-      <details class="tech-details" style="margin-top:20px;">
+      <details class="tech-details">
         <summary>Regulatory &amp; Canary Verification Audit Summary</summary>
-        <div class="audit-grid" id="audit-verification-block" style="margin-top:12px;"></div>
+        <div class="audit-grid" id="audit-verification-block"></div>
       </details>
     </section>
 
@@ -303,12 +313,18 @@
         <div>
           <h2>API &amp; Route Explorer</h2>
           <p class="section-desc">
-            <strong>26 of 35 EHRs lack public webhooks; 21 EHRs publish 2,943 primary-source API routes.</strong>
+            <strong>26 of 35 EHRs lack public webhooks; 21 EHRs publish 2,943 primary-source API routes</strong>
           </p>
         </div>
         <div class="controls-inline">
-          <button type="button" class="rubric-toggle-btn" data-toggle-target="provenance-rubric-bar" aria-expanded="false">? Provenance &amp; Status Key</button>
-          <button type="button" class="rubric-toggle-btn" data-toggle-target="spec-transparency-strip" aria-expanded="false">Spec Transparency Breakdown</button>
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="provenance-rubric-bar" aria-expanded="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Provenance &amp; status key</span>
+          </button>
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="spec-transparency-strip" aria-expanded="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span>Spec transparency breakdown</span>
+          </button>
         </div>
       </div>
 
@@ -317,7 +333,7 @@
         <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Live FHIR <code>/metadata</code> or SOAP WSDL</span>
         <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed vendor REST/GraphQL/OpenAPI/SDK docs</span>
         <span class="legend-item"><span class="prov-pill prov-nda_triangulated">Partner-Gated</span> Inferred via marketplace app density</span>
-        <span class="legend-title" style="margin-left:8px;">Status:</span>
+        <span class="legend-title">Status:</span>
         <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Read + write</span>
         <span class="legend-item"><span class="wf-pill wf-prop_write">Prop. Write</span> Proprietary write</span>
         <span class="legend-item"><span class="wf-pill wf-prop_only">Prop. Only</span> No FHIR</span>
@@ -347,7 +363,7 @@
         <div class="subhead-row">
           <div>
             <h3>35-EHR Operational Workflow &amp; Route Matrix</h3>
-            <span class="hint-text">Click any cell to inspect exact harvested routes &amp; live FHIR resources &middot; Click any EHR header to pin</span>
+            <span class="hint-text">Select any cell to inspect harvested routes and live FHIR resources &middot; Click any EHR header to pin</span>
           </div>
         </div>
 
@@ -395,10 +411,10 @@
           <table class="data-table gap-diff-table" id="gap-diff-table">
             <thead>
               <tr>
-                <th style="min-width:205px;">Data Category / Workflow</th>
+                <th style="min-width:208px;">Data Category / Workflow</th>
                 <th id="diff-head-a">Vendor A</th>
                 <th id="diff-head-b">Vendor B</th>
-                <th style="min-width:130px;">Gap Signal</th>
+                <th style="min-width:132px;">Gap Signal</th>
               </tr>
             </thead>
             <tbody id="gap-diff-tbody"></tbody>
@@ -425,7 +441,7 @@
           <div class="controls-inline">
             <label class="select-label" for="route-vendor-select">EHR Vendor</label>
             <select id="route-vendor-select" class="select-input"></select>
-            <input type="search" id="route-search" class="text-input" style="min-width:240px;" placeholder="Search routes (e.g., charge, bill, appointment, SaveNote, lab)..." />
+            <input type="search" id="route-search" class="text-input" placeholder="Search routes or operations" />
           </div>
           <label class="checkbox-inline">
             <input type="checkbox" id="route-write-only" />
@@ -449,7 +465,7 @@
         <div>
           <h2>App Explorer</h2>
           <p class="section-desc">
-            <strong>Search and filter all 2,956 unique software apps (4,519 total catalog entities) across 35 US EHR marketplaces</strong> &mdash; tagged by EHR, category, and integration depth. Click any EHR tag to filter, or any row for per-EHR evidence.
+            <strong>2,956 unique software apps (4,519 total catalog entities) across 35 US EHR marketplaces</strong> &mdash; filter by EHR, category, or depth tier
           </p>
         </div>
         <div class="controls-inline">
@@ -459,7 +475,10 @@
             <option value="name_asc">App Name (A&ndash;Z)</option>
             <option value="tier_desc">Deepest Integration (T3 &rarr; T0)</option>
           </select>
-          <button type="button" id="explorer-export-csv" class="ghost-btn" title="Download currently filtered apps as CSV">&darr; Export CSV</button>
+          <button type="button" id="explorer-export-csv" class="ghost-btn" title="Download currently filtered apps as CSV">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Export CSV</span>
+          </button>
         </div>
       </div>
 
@@ -467,7 +486,7 @@
         <div id="overlap-active-filter" class="active-coord-banner" hidden></div>
 
         <div class="filter-bar">
-          <input type="search" id="filter-search" class="text-input explorer-search-input" placeholder="Search app, vendor, alias, or domain (e.g., Phreesia, DeepScribe, Abridge, redoxengine.com)..." />
+          <input type="search" id="filter-search" class="text-input explorer-search-input" placeholder="Search apps, vendors, or domains" />
           <select id="filter-category" class="select-input">
             <option value="">All 14 Categories</option>
           </select>
@@ -495,16 +514,19 @@
         <div class="ehr-tag-strip" id="explorer-ehr-tags-bar" aria-label="Filter apps by EHR marketplace tags">
           <div class="ehr-tag-strip-head">
             <div class="ehr-tag-strip-title">
-              <span>Filter by EHR Tags</span>
-              <span class="hint-text" id="ehr-tag-hint">Click one or more EHRs to filter</span>
+              <span>Filter by EHR</span>
+              <span class="hint-text" id="ehr-tag-hint">Select one or more EHRs to filter</span>
             </div>
-            <div class="controls-inline" id="ehr-tag-mode-wrap" hidden>
-              <span class="hint-text">Match:</span>
-              <div class="segmented segmented-compact" role="group" aria-label="Multi-EHR tag match mode">
-                <button type="button" class="seg-btn active" data-ehr-match="all" id="ehr-match-all">ALL (AND)</button>
-                <button type="button" class="seg-btn" data-ehr-match="any" id="ehr-match-any">ANY (OR)</button>
+            <div class="controls-inline">
+              <div class="controls-inline" id="ehr-tag-mode-wrap" hidden>
+                <span class="hint-text">Match:</span>
+                <div class="segmented segmented-compact" role="group" aria-label="Multi-EHR tag match mode">
+                  <button type="button" class="seg-btn active" data-ehr-match="all" id="ehr-match-all">All (AND)</button>
+                  <button type="button" class="seg-btn" data-ehr-match="any" id="ehr-match-any">Any (OR)</button>
+                </div>
+                <button type="button" id="clear-ehr-tags-btn" class="ghost-btn btn-sm">Clear tags</button>
               </div>
-              <button type="button" id="clear-ehr-tags-btn" class="ghost-btn" style="height:26px;font-size:11.5px;">Clear Tags</button>
+              <button type="button" id="ehr-tags-expand-btn" class="ghost-btn btn-sm" aria-expanded="false">Expand all</button>
             </div>
           </div>
           <div class="ehr-tag-pills" id="explorer-ehr-tag-pills"></div>
@@ -512,9 +534,9 @@
 
         <div class="explorer-kpi-strip" id="explorer-summary-strip" aria-label="Filtered app summary"></div>
 
-        <div class="subhead-row" style="margin-top:4px;">
+        <div class="subhead-row">
           <span class="mono hint-text" id="explorer-count-label"></span>
-          <span class="hint-text">Click any EHR tag chip to filter &middot; Click any row for per-EHR API evidence &amp; listing links</span>
+          <span class="hint-text">Click any EHR tag chip to filter &middot; Click any row for per-EHR evidence</span>
         </div>
 
         <div class="table-wrap grid-scroll" data-grid-enhanced="explorer">
@@ -545,15 +567,12 @@
           <h3 id="modal-title"></h3>
           <div class="modal-sub" id="modal-sub"></div>
         </div>
-        <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+        <button class="modal-close" id="modal-close" aria-label="Close modal">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
-  </div>
-
-  <!-- FLOATING BOTTOM-RIGHT [about] TRIGGER -->
-  <div class="corner-fabs">
-    <button type="button" id="about-trigger-btn" class="corner-fab" aria-label="About this project">[about]</button>
   </div>
 
   <!-- ABOUT MODAL (mimicking Healthcare Interop Explorer) -->
@@ -561,7 +580,9 @@
     <div class="about-modal">
       <div class="about-modal-top">
         <span class="about-kicker">About</span>
-        <button type="button" id="about-close-btn" class="modal-close" aria-label="Close About Modal">&times;</button>
+        <button type="button" id="about-close-btn" class="modal-close" aria-label="Close About Modal">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
       <h2 id="about-modal-title">EHR API Marketplace Spelunking</h2>
@@ -575,7 +596,7 @@
           </p>
         </div>
         <div class="about-credit-row">
-          <span class="about-label">Source Code &amp; Dataset</span>
+          <span class="about-label">Source code &amp; dataset</span>
           <p>
             <a href="https://github.com/muhammadc/ehr-marketplace-depth" target="_blank" rel="noopener noreferrer">github.com/muhammadc/ehr-marketplace-depth &#8599;</a>
           </p>
@@ -587,11 +608,11 @@
           </p>
         </div>
         <div class="about-credit-row">
-          <span class="about-label">Built With</span>
+          <span class="about-label">Built with</span>
           <p><strong>Google Gemini Neon 4 High</strong> in <strong>Google Antigravity</strong></p>
         </div>
         <div class="about-credit-row">
-          <span class="about-label">Companion Project</span>
+          <span class="about-label">Companion project</span>
           <p>
             <a href="https://muhammadc.github.io/healthcare-interop-explorer/" target="_blank" rel="noopener noreferrer">Healthcare Interop Explorer (TEFCA / FHIR / DirectTrust) &#8599;</a>
           </p>
@@ -601,10 +622,12 @@
       <details class="prompt-drawer" id="prompt-drawer">
         <summary class="prompt-summary">
           <span class="prompt-summary-left">
-            <svg viewBox="0 0 20 20" fill="none" width="15" height="15"><path d="M6.8 6 3 10l3.8 4M13.2 6 17 10l-3.8 4M11.2 4.5l-2.4 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>Prompt &amp; Edits Used to Make This</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Prompt &amp; edits used to make this</span>
           </span>
-          <span class="prompt-chevron" aria-hidden="true">&#9662;</span>
+          <span class="prompt-chevron" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
         </summary>
 
         <div class="prompt-body">
@@ -631,8 +654,10 @@ Iterative Refinements Shipped:
   <div id="methodology-modal-backdrop" class="about-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="methodology-modal-title" hidden>
     <div class="about-modal methodology-modal">
       <div class="about-modal-top">
-        <span class="about-kicker">Methodology &amp; Provenance</span>
-        <button type="button" id="methodology-close-btn" class="modal-close" aria-label="Close Methodology Modal">&times;</button>
+        <span class="about-kicker">Methodology &amp; provenance</span>
+        <button type="button" id="methodology-close-btn" class="modal-close" aria-label="Close Methodology Modal">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
       <h2 id="methodology-modal-title">How This Survey Was Collected &amp; Verified</h2>
@@ -772,23 +797,25 @@ Iterative Refinements Shipped:
   <div id="correction-modal-backdrop" class="about-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="correction-modal-title" hidden>
     <div class="about-modal correction-modal">
       <div class="about-modal-top">
-        <span class="about-kicker">Correct the Record &middot; GitHub Triage</span>
-        <button type="button" id="correction-close-btn" class="modal-close" aria-label="Close Correct the Record Modal">&times;</button>
+        <span class="about-kicker">Correct the record &middot; GitHub triage</span>
+        <button type="button" id="correction-close-btn" class="modal-close" aria-label="Close Correct the Record Modal">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
       <h2 id="correction-modal-title">Suggest a Correction or Update</h2>
       <p class="corr-intro">
-        Spot a broken link, outdated API/fee disclosure, missing marketplace app, or misclassified data point? Select the exact element below to open a pre-filled <strong>GitHub Issue</strong> for primary-source review and triage.
+        Spot a broken link, outdated API/fee disclosure, missing marketplace app, or misclassified data point? Select the exact element below to open a pre-filled <strong>GitHub Issue</strong> for primary-source review
       </p>
 
       <form id="correction-form" class="corr-form" novalidate>
         <div class="corr-grid-2">
           <label class="corr-field">
-            <span class="corr-label">Target EHR / Scope</span>
+            <span class="corr-label">Target EHR / scope</span>
             <select id="corr-vendor" class="select-input corr-input"></select>
           </label>
           <label class="corr-field">
-            <span class="corr-label">Correction Type</span>
+            <span class="corr-label">Correction type</span>
             <select id="corr-type" class="select-input corr-input">
               <option value="Incorrect / Outdated Information">Incorrect / Outdated Information</option>
               <option value="Missing or Broken Link">Missing or Broken Link</option>
@@ -801,7 +828,7 @@ Iterative Refinements Shipped:
 
         <div class="corr-grid-2">
           <label class="corr-field">
-            <span class="corr-label">Specific Element / Data Point</span>
+            <span class="corr-label">Specific element / data point</span>
             <select id="corr-element" class="select-input corr-input">
               <option value="general_vendor">General Vendor Record / Overview</option>
               <option value="portal_links">Marketplace / Developer / &sect;170.404 / FHIR Links</option>
@@ -817,14 +844,14 @@ Iterative Refinements Shipped:
             </select>
           </label>
           <label class="corr-field">
-            <span class="corr-label">Element Detail <span class="hint-text">(optional)</span></span>
-            <input type="text" id="corr-element-detail" class="text-input corr-input" placeholder="e.g., App name, specific URL, or workflow..." />
+            <span class="corr-label">Element detail <span class="hint-text">(optional)</span></span>
+            <input type="text" id="corr-element-detail" class="text-input corr-input" placeholder="App name, URL, or workflow" />
           </label>
         </div>
 
         <div class="corr-snapshot-box">
           <div class="corr-snapshot-head">
-            <span class="corr-label">Current Value on Record</span>
+            <span class="corr-label">Current value on record</span>
             <span class="hint-text">Auto-included in the GitHub triage issue</span>
           </div>
           <pre id="corr-current-snapshot" class="corr-snapshot-pre"></pre>
@@ -832,17 +859,17 @@ Iterative Refinements Shipped:
 
         <label class="corr-field">
           <span class="corr-label">What should be updated or corrected? <span class="corr-req">*</span></span>
-          <textarea id="corr-proposed" class="corr-textarea" rows="3" required placeholder="Describe what is missing, inaccurate, or outdated — and what the corrected value should be..."></textarea>
+          <textarea id="corr-proposed" class="corr-textarea" rows="3" required placeholder="Describe what is inaccurate or outdated and the expected value"></textarea>
         </label>
 
         <div class="corr-grid-2">
           <label class="corr-field">
-            <span class="corr-label">Primary-Source Link / Evidence</span>
-            <input type="url" id="corr-source-url" class="text-input corr-input" placeholder="https://official-docs-or-portal..." />
+            <span class="corr-label">Primary-source link / evidence</span>
+            <input type="url" id="corr-source-url" class="text-input corr-input" placeholder="https://docs.vendor.com/..." />
           </label>
           <label class="corr-field">
-            <span class="corr-label">Your Role / Affiliation <span class="hint-text">(optional)</span></span>
-            <input type="text" id="corr-reporter" class="text-input corr-input" placeholder="e.g., EHR vendor team, developer, researcher" />
+            <span class="corr-label">Your role / affiliation <span class="hint-text">(optional)</span></span>
+            <input type="text" id="corr-reporter" class="text-input corr-input" placeholder="Vendor team, developer, researcher" />
           </label>
         </div>
 
@@ -853,11 +880,11 @@ Iterative Refinements Shipped:
             <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
             Open Pre-filled GitHub Issue &nearr;
           </button>
-          <button type="button" id="corr-copy-md-btn" class="ghost-btn">Copy Markdown Report</button>
-          <a href="https://github.com/muhammadc/ehr-marketplace-depth/issues?q=is%3Aissue+label%3Acorrect-the-record" target="_blank" rel="noopener noreferrer" class="corr-queue-link">Browse Open Triage Queue &nearr;</a>
+          <button type="button" id="corr-copy-md-btn" class="ghost-btn">Copy Markdown report</button>
+          <a href="https://github.com/muhammadc/ehr-marketplace-depth/issues?q=is%3Aissue+label%3Acorrect-the-record" target="_blank" rel="noopener noreferrer" class="corr-queue-link">Browse open triage queue &nearr;</a>
         </div>
         <p class="hint-text corr-footnote">
-          Opens a pre-filled <code>correct-the-record</code> issue on <code>muhammadc/ehr-marketplace-depth</code> labeled for triage. No GitHub account? Click <strong>Copy Markdown Report</strong> and share via <a href="https://x.com/muhammadc" target="_blank" rel="noopener noreferrer">x.com/muhammadc &#8599;</a>.
+          Opens a pre-filled <code>correct-the-record</code> issue on <code>muhammadc/ehr-marketplace-depth</code> labeled for triage. No GitHub account? Click <strong>Copy Markdown report</strong> and share via <a href="https://x.com/muhammadc" target="_blank" rel="noopener noreferrer">x.com/muhammadc &#8599;</a>.
         </p>
       </form>
     </div>
@@ -866,9 +893,12 @@ Iterative Refinements Shipped:
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-col-main">
-        <p class="footer-methodology">
+        <div class="footer-actions">
           <button type="button" id="methodology-trigger-btn" class="footer-inline-link">Methodology &amp; Provenance &rarr;</button>
           <button type="button" id="correct-record-footer-btn" class="footer-inline-link footer-correct-btn">Correct the Record &rarr;</button>
+          <button type="button" id="about-trigger-btn" class="footer-inline-link footer-about-btn" aria-label="About this project">[about]</button>
+        </div>
+        <p class="footer-methodology">
           Every count is derived from archived raw JSON/HTML responses with SHA-256 hashes and verified against ASTP/ONC CHPL, Lantern, and a 25-app multi-EHR canary test suite. Gated or undisclosed catalogs are labeled explicitly rather than inferred.
           &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
         </p>
@@ -880,7 +910,7 @@ Iterative Refinements Shipped:
 
       <div class="audit-meta footer-audit-meta" id="footer-audit-meta">
         <div class="meta-row"><span class="meta-label">Snapshot UTC</span><span class="mono" id="meta-generated">—</span></div>
-        <div class="meta-row"><span class="meta-label">Regulatory Baseline</span><span>ASTP/ONC CHPL &amp; Lantern + Live FHIR</span></div>
+        <div class="meta-row"><span class="meta-label">Regulatory baseline</span><span>ASTP/ONC CHPL &amp; Lantern + Live FHIR</span></div>
       </div>
     </div>
   </footer>

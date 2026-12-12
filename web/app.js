@@ -244,7 +244,7 @@
 
         const hideEmptyHtml =
           mode === "heatmap" && active
-            ? `<label class="checkbox-inline" style="font-size:12px;">
+            ? `<label class="checkbox-inline">
                  <input type="checkbox" class="compare-hide-empty"${state.compare.hideEmptyRows ? " checked" : ""} />
                  Hide empty rows
                </label>`
@@ -260,12 +260,12 @@
             <div class="compare-inline-right">
               ${hideEmptyHtml}
               <button type="button" class="compare-cta-btn${active ? " active" : ""}" data-compare-toggle>
-                ${active ? `Comparing ${sel.length} of ${state.data.vendors.length} EHRs` : `Compare Selected (${sel.length})`}
+                ${active ? `Comparing ${sel.length} of ${state.data.vendors.length} EHRs` : `Compare selected (${sel.length})`}
               </button>
-              <button type="button" class="ghost-btn" data-compare-reset style="height:29px;font-size:12px;">Show All ${state.data.vendors.length}</button>
+              <button type="button" class="ghost-btn btn-sm" data-compare-reset>Show all ${state.data.vendors.length}</button>
             </div>
           </div>
-          ${state.compare.notice ? `<div class="hint-text" style="color:var(--crimson);margin-top:4px;">${esc(state.compare.notice)}</div>` : ""}
+          ${state.compare.notice ? `<div class="hint-text" style="color:var(--crimson);">${esc(state.compare.notice)}</div>` : ""}
         `;
       }
 
@@ -464,7 +464,7 @@
     }
     const colsBtn = document.getElementById("scorecard-cols-toggle");
     if (colsBtn) {
-      colsBtn.textContent = state.scorecardExpandedCols ? "− Compact Columns" : "+ Expand Columns";
+      colsBtn.textContent = state.scorecardExpandedCols ? "Compact columns" : "Expand columns";
       colsBtn.setAttribute("aria-expanded", String(state.scorecardExpandedCols));
       colsBtn.classList.toggle("is-active", state.scorecardExpandedCols);
     }
@@ -480,6 +480,16 @@
         const lc = m.inflation && m.inflation.legacy_carryover;
         const pct = (n) => ((100 * (n || 0)) / raw).toFixed(1);
         const isSel = state.selectedVendorId === v.vendor_id;
+        const leftParts = [
+          m.tiers.T3 ? `T3 ${m.tiers.T3}` : "",
+          m.tiers.T2 ? `T2 ${m.tiers.T2}` : "",
+          m.tiers.T1 ? `T1 ${m.tiers.T1}` : "",
+        ].filter(Boolean);
+        const rightParts = [
+          m.tiers.U ? `U ${m.tiers.U}` : "",
+          dup > 0 ? `DUP ${dup}` : "",
+          m.tiers.T0 ? `T0 ${m.tiers.T0}` : "",
+        ].filter(Boolean);
         return `
         <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
           <td>
@@ -502,8 +512,8 @@
                     <div class="seg-T0" style="width:${pct(m.tiers.T0)}%"></div>
                   </div>
                   <div class="bar-caption">
-                    <span>T3:${m.tiers.T3} T2:${m.tiers.T2} T1:${m.tiers.T1}</span>
-                    <span>U:${m.tiers.U}${dup > 0 ? ` DUP:${dup}` : ""} T0:${m.tiers.T0}</span>
+                    <span>${leftParts.join(" · ") || "—"}</span>
+                    <span>${rightParts.join(" · ")}</span>
                   </div>`
             }
           </td>
@@ -557,66 +567,66 @@
         ? "Single-clinic / local practice self-registered FHIR clients on eCW OpenDev"
         : "State HIEs, Immunization Registries & physical labs/pharmacies";
       const label = v.vendor_id === "eclinicalworks"
-        ? 'Single-Clinic Self-Registered Clients (<span class="mono">T0</span>)'
-        : 'Network / Lab / Payer / HIE Nodes (<span class="mono">T0</span>)';
+        ? 'Single-clinic self-registered clients (<span class="mono">T0</span>)'
+        : 'Network / lab / payer / HIE nodes (<span class="mono">T0</span>)';
       inflRows.push(`<li><span>${label}</span><strong class="mono" title="${esc(detail)}">${fmt(tb.network_nodes)}</strong></li>`);
     }
     if (dup > 0) {
-      inflRows.push(`<li><span>Multi-SKU / Dual-Listing Duplicate Tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
+      inflRows.push(`<li><span>Multi-SKU / duplicate tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
     }
     if (tb.test_sandbox_junk > 0) {
-      inflRows.push(`<li><span>Dev / Staging / Sandbox / Test Junk (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.test_sandbox_junk)}</strong></li>`);
+      inflRows.push(`<li><span>Dev / staging / test listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.test_sandbox_junk)}</strong></li>`);
     }
     if (tb.first_party > 0) {
-      inflRows.push(`<li><span>First-Party / Affiliate Self-Listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.first_party)}</strong></li>`);
+      inflRows.push(`<li><span>First-party / affiliate self-listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.first_party)}</strong></li>`);
     }
     if (tb.services_supply_hardware > 0) {
-      inflRows.push(`<li><span>Services / Supply / Hardware (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.services_supply_hardware)}</strong></li>`);
+      inflRows.push(`<li><span>Services / supply / hardware (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.services_supply_hardware)}</strong></li>`);
     }
     if ((m.liveness.dead || 0) > 0) {
-      inflRows.push(`<li><span>Dead / Unreachable External URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
+      inflRows.push(`<li><span>Dead / unreachable external URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
     }
 
     drawer.innerHTML = `
       <div class="side-panel-kicker">
-        <span>Vendor Survey Dossier</span>
-        <span class="hint-text">Click any row</span>
+        <span>Vendor survey dossier</span>
+        <span class="hint-text">Select a row</span>
       </div>
       <h3 class="side-panel-title">${esc(v.display_name)}</h3>
       <div class="vendor-cell-sub">${esc(v.marketplace_name)} &middot; ${esc(v.primary_segment)}</div>
 
       <div class="side-panel-actions">
-        <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Open Marketplace &nearr;</a>
+        <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Open marketplace &nearr;</a>
         ${
           isGated
             ? ""
-            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.adjusted_live_apps)} Unique Apps &rarr;</button>`
+            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.adjusted_live_apps)} apps &rarr;</button>`
         }
       </div>
 
       <div class="side-metrics-grid">
         <div class="side-metric-tile">
-          <div class="side-metric-label">Raw Tiles</div>
+          <div class="side-metric-label">Raw tiles</div>
           <div class="side-metric-val">${isGated ? "—" : fmt(m.raw_count)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">Unique Live</div>
+          <div class="side-metric-label">Unique live</div>
           <div class="side-metric-val">${isGated ? "—" : fmt(m.adjusted_live_apps)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">Verified Apps</div>
+          <div class="side-metric-label">Verified apps</div>
           <div class="side-metric-val">${isGated ? "—" : fmt(m.verified_api_live_apps)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">Dup Tiles</div>
+          <div class="side-metric-label">Dup tiles</div>
           <div class="side-metric-val">${isGated ? "—" : fmt(dup)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label"><span class="mono">T0</span> Noise</div>
+          <div class="side-metric-label"><span class="mono">T0</span> noise</div>
           <div class="side-metric-val">${isGated ? "—" : fmt(m.non_api_noise)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">Multi / Excl</div>
+          <div class="side-metric-label">Multi / excl</div>
           <div class="side-metric-val">${isGated ? "—" : `${fmt(m.multi_ehr_apps)}/${fmt(m.exclusive_apps)}`}</div>
         </div>
       </div>
@@ -627,16 +637,16 @@
           : `<div class="side-section">
               <div class="side-section-head">
                 <h4>Inflation &amp; Overcounting Audit</h4>
-                <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="counts_inflation" data-corr-type="Incorrect / Outdated Information" title="Suggest a correction for this vendor's app counts or inflation audit">Correct &#9998;</button>
+                <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="counts_inflation" data-corr-type="Incorrect / Outdated Information" title="Suggest a correction for this vendor's app counts or inflation audit">Suggest edit</button>
               </div>
-              <p style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <p class="inflation-summary-row">
                 <span><strong>Headline → Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} → ${fmt(m.adjusted_live_apps)}</span></span>
                 <span class="inflation-summary-pill mono">${inflPct > 0 ? `−${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
               </p>
               ${
                 inflRows.length > 0
                   ? `<ul class="inflation-list">${inflRows.join("")}</ul>`
-                  : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected in public listings.</p>`
+                  : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected in public listings</p>`
               }
               ${
                 lc
@@ -648,34 +658,34 @@
 
       <div class="side-section">
         <div class="side-section-head">
-          <h4>Blind-Spot &amp; Gate Disclosures</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="coverage_gates" data-corr-type="Incorrect / Outdated Information" title="Suggest an update to coverage status, gate notes, or benchmark">Correct &#9998;</button>
+          <h4>Blind-spot &amp; gate disclosures</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="coverage_gates" data-corr-type="Incorrect / Outdated Information" title="Suggest an update to coverage status, gate notes, or benchmark">Suggest edit</button>
         </div>
         <p>${coverageBadge(v.coverage.coverage_status)}</p>
         <p>${esc(v.coverage.gate_notes)}</p>
-        <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (<em>${esc(v.commercial_terms.published_benchmark_source)}</em>)</p>
+        <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (${esc(v.commercial_terms.published_benchmark_source)})</p>
       </div>
 
       <details class="tech-details">
-        <summary>Technical Provenance &amp; Crawl Manifest</summary>
+        <summary>Technical provenance &amp; crawl manifest</summary>
         <div class="tech-details-body">
-          <p><strong>Capture Method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
+          <p><strong>Capture method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
           <p><strong>Reconciled:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
           <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
           <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
-          <p style="margin-top:8px;"><strong>Developer Portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
-          <p><strong>&sect; 170.404 Disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API Terms &amp; Fees &nearr;</a></p>
-          <p><strong>Live FHIR Probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
-          <p><strong>URL Liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No Public URL ${fmt(m.liveness.no_url)}</p>
-          <p style="margin-top:8px;">
-            <button type="button" class="inline-flag-btn" style="padding-left:0;" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Spot a broken or missing link? Suggest link update &rarr;</button>
+          <p><strong>Developer portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
+          <p><strong>&sect; 170.404 disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API terms &amp; fees &nearr;</a></p>
+          <p><strong>Live FHIR probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
+          <p><strong>URL liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No public URL ${fmt(m.liveness.no_url)}</p>
+          <p>
+            <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Spot a broken or missing link? Suggest update &rarr;</button>
           </p>
         </div>
       </details>
 
       <div class="dossier-correct-bar">
-        <span class="dossier-correct-copy">Missing link, updated counts, or outdated note for <strong>${esc(v.display_name)}</strong>?</span>
-        <button type="button" class="ghost-btn" id="drawer-correct-btn" style="height:28px;font-size:11.5px;">Correct the Record &rarr;</button>
+        <span class="dossier-correct-copy">Outdated counts or links for <strong>${esc(v.display_name)}</strong>?</span>
+        <button type="button" class="ghost-btn btn-sm" id="drawer-correct-btn">Correct the record &rarr;</button>
       </div>
     `;
 
@@ -793,20 +803,20 @@
             const bg =
               val === 0
                 ? dark
-                  ? "#11161c"
-                  : "#f8f5ee"
+                  ? "#171a1d"
+                  : "#f6f5f2"
                 : dark
-                ? `rgba(46, 196, 182, ${(0.15 + intensity * 0.72).toFixed(2)})`
-                : `rgba(15, 107, 107, ${(0.1 + intensity * 0.78).toFixed(2)})`;
+                ? `rgba(50, 197, 184, ${(0.14 + intensity * 0.72).toFixed(2)})`
+                : `rgba(14, 107, 107, ${(0.08 + intensity * 0.78).toFixed(2)})`;
             const fg = dark
               ? val === 0
-                ? "#5b6775"
+                ? "#59616a"
                 : intensity > 0.62
-                ? "#091014"
-                : "#eeeae1"
+                ? "#0b1213"
+                : "#eceae4"
               : intensity > 0.55
               ? "#ffffff"
-              : "#191714";
+              : "#1a1816";
             const isSel = sel && sel.vendorId === v.vendor_id && sel.catId === cat.id;
             return `<td class="hm-cell${isSel ? " hm-selected" : ""}" data-vendor="${esc(v.vendor_id)}" data-cat="${esc(cat.id)}" style="background:${bg};color:${fg}" title="${esc(v.display_name)} · ${esc(cat.label)}: ${val} (${metricLabel(metric)}) — Click to inspect listings">${val}</td>`;
           })
@@ -814,7 +824,7 @@
         return `
           <tr>
             <td title="${esc(cat.description)}">
-              <div class="hm-cat-name"><span>${esc(cat.label)}</span><span class="hm-info-dot" aria-hidden="true">&#9432;</span></div>
+              <div class="hm-cat-name"><span>${esc(cat.label)}</span><span class="hm-info-dot" aria-hidden="true"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span></div>
             </td>
             ${rowCells}
             <td class="num"><strong>${fmt(rowSum)}</strong></td>
@@ -895,12 +905,12 @@
             <span class="badge badge-neutral">${esc(metricLabel(metric))}</span>
           </div>
           <div class="hint-text" style="margin-top:4px;">
-            ${catObj ? `${esc(catObj.description)} &mdash; ` : ""}Click any row to open its full audit provenance modal.
+            ${catObj ? `${esc(catObj.description)} &mdash; ` : ""}Select any row to open its full audit provenance modal
           </div>
         </div>
         <div class="controls-inline">
-          <input type="search" id="hm-dd-search" class="text-input" style="min-width:200px;height:32px;" placeholder="Filter these ${fmt(allMatching.length)} entries..." value="${esc(sel.search)}" />
-          <button type="button" id="hm-dd-close" class="ghost-btn" style="height:32px;">Close &times;</button>
+          <input type="search" id="hm-dd-search" class="text-input" style="min-width:200px;height:32px;" placeholder="Filter ${fmt(allMatching.length)} entries" value="${esc(sel.search)}" />
+          <button type="button" id="hm-dd-close" class="ghost-btn btn-sm">Close</button>
         </div>
       </div>
 
@@ -1041,22 +1051,22 @@
             if (a.vendor_id === b.vendor_id) {
               return `<td class="overlap-diag mono${isSel ? " overlap-selected" : ""}" data-va="${esc(a.vendor_id)}" data-vb="${esc(b.vendor_id)}" title="${esc(a.display_name)}: ${val} unique canonical software entities — Click to filter below">${fmt(val)}</td>`;
             }
-            const alpha = val === 0 ? 0 : (0.1 + (val / maxOff) * 0.65).toFixed(2);
+            const alpha = val === 0 ? 0 : (0.08 + (val / maxOff) * 0.68).toFixed(2);
             const bg =
               val === 0
                 ? "transparent"
                 : dark
-                ? `rgba(46, 196, 182, ${alpha})`
-                : `rgba(15, 107, 107, ${alpha})`;
+                ? `rgba(50, 197, 184, ${alpha})`
+                : `rgba(14, 107, 107, ${alpha})`;
             const fg = dark
               ? val === 0
-                ? "#5b6775"
+                ? "#59616a"
                 : val / maxOff > 0.62
-                ? "#091014"
-                : "#eeeae1"
+                ? "#0b1213"
+                : "#eceae4"
               : val / maxOff > 0.6
-              ? "#fff"
-              : "#191714";
+              ? "#ffffff"
+              : "#1a1816";
             return `<td class="overlap-pair${isSel ? " overlap-selected" : ""}" data-va="${esc(a.vendor_id)}" data-vb="${esc(b.vendor_id)}" style="background:${bg};color:${fg}" title="${esc(a.display_name)} ∩ ${esc(b.display_name)}: ${val} shared apps — Click to filter directory">${val}</td>`;
           })
           .join("");
@@ -1163,7 +1173,7 @@
     for (const v of state.data.vendors) {
       const cnt = ehrCounts.get(v.vendor_id) || 0;
       const isAct = selectedSet.has(v.vendor_id);
-      html += `<button type="button" class="ehr-tag-btn ${isAct ? "active" : ""}" data-ehr-tag="${esc(v.vendor_id)}" title="${esc(v.display_name)} (${fmt(cnt)} canonical apps)">${esc(shortVendorLabel(v.display_name))} <span class="ehr-tag-cnt">${fmt(cnt)}</span></button>`;
+      html += `<button type="button" class="ehr-tag-btn ${isAct ? "active" : ""} ${cnt === 0 ? "is-zero" : ""}" data-ehr-tag="${esc(v.vendor_id)}" title="${esc(v.display_name)} (${fmt(cnt)} canonical apps)">${esc(shortVendorLabel(v.display_name))} <span class="ehr-tag-cnt">${fmt(cnt)}</span></button>`;
     }
     pillsWrap.innerHTML = html;
 
@@ -1197,14 +1207,14 @@
 
     if (hint) {
       if (f.ehrs.length === 0) {
-        hint.textContent = "Click one or more EHRs to filter";
+        hint.textContent = "Select one or more EHRs to filter";
       } else if (f.ehrs.length === 1) {
         const vmap = vendorNameMap();
-        hint.textContent = `Showing apps on ${vmap[f.ehrs[0]] || f.ehrs[0]} — click another EHR to intersect`;
+        hint.textContent = `Showing apps on ${vmap[f.ehrs[0]] || f.ehrs[0]} — select another EHR to intersect`;
       } else {
         hint.textContent = f.ehrMatchMode === "all"
-          ? `Showing apps listed on ALL ${f.ehrs.length} selected EHRs`
-          : `Showing apps listed on ANY of the ${f.ehrs.length} selected EHRs`;
+          ? `Showing apps listed on all ${f.ehrs.length} selected EHRs`
+          : `Showing apps listed on any of the ${f.ehrs.length} selected EHRs`;
       }
     }
   }
@@ -1319,8 +1329,8 @@
             &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> ${isPair ? "canonical software apps listed on both EHRs" : "unique canonical software entities"}
           </div>
           <div class="controls-inline">
-            <button type="button" class="ghost-btn" id="back-to-overlap-btn" style="height:30px;">&larr; Back to Overlap Matrix</button>
-            <button type="button" class="ghost-btn" id="clear-pair-btn" style="height:30px;">Clear Filter &times;</button>
+            <button type="button" class="ghost-btn btn-sm" id="back-to-overlap-btn">&larr; Back to Overlap Matrix</button>
+            <button type="button" class="ghost-btn btn-sm" id="clear-pair-btn">Clear filter</button>
           </div>
         `;
         document.getElementById("back-to-overlap-btn").onclick = () => {
@@ -1352,10 +1362,10 @@
         for (const e of app.ehrs) coveredEhrs.add(e);
       }
       sumStrip.innerHTML = `
-        <div class="explorer-kpi-card"><span class="explorer-kpi-label">Matching Apps</span><span class="explorer-kpi-val accent">${fmt(total)}</span></div>
+        <div class="explorer-kpi-card"><span class="explorer-kpi-label">Matching apps</span><span class="explorer-kpi-val accent">${fmt(total)}</span></div>
         <div class="explorer-kpi-card"><span class="explorer-kpi-label">Multi-EHR (&ge; 2)</span><span class="explorer-kpi-val">${fmt(multiCnt)}</span></div>
-        <div class="explorer-kpi-card"><span class="explorer-kpi-label">T3 Embedded</span><span class="explorer-kpi-val">${fmt(t3Cnt)}</span></div>
-        <div class="explorer-kpi-card"><span class="explorer-kpi-label">EHRs Covered</span><span class="explorer-kpi-val">${coveredEhrs.size} / ${state.data.vendors.length}</span></div>
+        <div class="explorer-kpi-card"><span class="explorer-kpi-label">T3 embedded</span><span class="explorer-kpi-val">${fmt(t3Cnt)}</span></div>
+        <div class="explorer-kpi-card"><span class="explorer-kpi-label">EHRs covered</span><span class="explorer-kpi-val">${coveredEhrs.size} / ${state.data.vendors.length}</span></div>
       `;
     }
 
@@ -1370,7 +1380,7 @@
 
     const tbody = document.getElementById("explorer-tbody");
     if (slice.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--ink-muted);">No apps match the current filter combination. Try clearing an EHR tag or switching Match mode to <strong>ANY (OR)</strong>.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--ink-muted);">No apps match the current filter combination. Try clearing an EHR tag or switching Match mode to <strong>Any (OR)</strong>.</td></tr>`;
     } else {
       tbody.innerHTML = slice
         .map((app) => {
@@ -1430,9 +1440,9 @@
     pag.innerHTML = `
       <div>Showing ${total === 0 ? 0 : start + 1}&ndash;${Math.min(total, start + f.pageSize)} of ${fmt(total)}</div>
       <div class="controls-inline">
-        <button class="ghost-btn" id="pg-prev" ${f.page <= 1 ? "disabled" : ""}>&larr; Prev</button>
+        <button class="ghost-btn btn-sm" id="pg-prev" ${f.page <= 1 ? "disabled" : ""}>&larr; Prev</button>
         <span class="mono">Page ${f.page} / ${totalPages}</span>
-        <button class="ghost-btn" id="pg-next" ${f.page >= totalPages ? "disabled" : ""}>Next &rarr;</button>
+        <button class="ghost-btn btn-sm" id="pg-next" ${f.page >= totalPages ? "disabled" : ""}>Next &rarr;</button>
       </div>
     `;
     document.getElementById("pg-prev").onclick = () => {
@@ -1468,8 +1478,8 @@
 
     const suppNotice =
       app.ds === "supplemented"
-        ? `<div class="obs-item" style="border-color:var(--amber);background:var(--amber-soft);color:var(--ink);">
-             <strong>Domain Provenance Note:</strong> ${esc(app.dsn)}
+        ? `<div class="obs-item obs-item-warn">
+             <strong>Domain provenance note:</strong> ${esc(app.dsn)}
            </div>`
         : "";
     const body = document.getElementById("modal-body");
@@ -1486,9 +1496,9 @@
             ${livenessBadge(o.liv)}
           </div>
         </div>
-        <div class="obs-evidence"><strong>Depth Evidence:</strong> ${esc(o.ev)}</div>
+        <div class="obs-evidence"><strong>Depth evidence:</strong> ${esc(o.ev)}</div>
         <div class="obs-meta">
-          ${o.lu ? `<a href="${esc(o.lu)}" target="_blank" rel="noopener">Marketplace Listing &nearr;</a>` : ""}
+          ${o.lu ? `<a href="${esc(o.lu)}" target="_blank" rel="noopener">Marketplace listing &nearr;</a>` : ""}
           ${o.fu ? `<a href="${esc(o.fu)}" target="_blank" rel="noopener">External URL &nearr;</a>` : ""}
         </div>
         <details class="tech-details">
@@ -1497,7 +1507,7 @@
             <span>Resolution: <code>${esc(o.rm)}</code> (${o.rc})</span> &middot;
             <span>SHA-256: <code>${esc(o.sha)}&hellip;</code></span> &middot;
             <span>Fetched: <span class="mono">${esc(o.ts)}</span></span> &middot;
-            <a href="${esc(o.su)}" target="_blank" rel="noopener">Raw Source &nearr;</a>
+            <a href="${esc(o.su)}" target="_blank" rel="noopener">Raw source &nearr;</a>
           </div>
         </details>
       </div>`
@@ -1505,7 +1515,7 @@
       .join("") +
       `<div class="modal-correct-bar">
          <span class="dossier-correct-copy">Spot a missing EHR, wrong depth tier, or broken link for <strong>${esc(app.name)}</strong>?</span>
-         <button type="button" id="app-modal-correct-btn" class="ghost-btn" style="height:28px;font-size:11.5px;">Correct this listing &rarr;</button>
+         <button type="button" id="app-modal-correct-btn" class="ghost-btn btn-sm">Correct this listing &rarr;</button>
        </div>`;
 
     const appCorrBtn = document.getElementById("app-modal-correct-btn");
@@ -1720,80 +1730,80 @@
 
     drawer.innerHTML = `
       <div class="side-panel-kicker">
-        <span>API &amp; Commercial Dossier</span>
+        <span>API &amp; commercial dossier</span>
         ${frictionBadge(t.commercial_friction_level)}
       </div>
       <h3 class="side-panel-title">${esc(v.display_name)}</h3>
       <div class="vendor-cell-sub">${esc(v.primary_segment)} &middot; ${esc(v.marketplace_name)}</div>
 
       <div class="side-panel-actions">
-        <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer Portal &nearr;</a>
-        <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener" class="ghost-btn">&sect; 170.404 Fees &nearr;</a>
+        <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer portal &nearr;</a>
+        <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener" class="ghost-btn">&sect; 170.404 fees &nearr;</a>
       </div>
 
-      <div class="side-metrics-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <div class="side-metrics-grid side-metrics-grid-2">
         <div class="side-metric-tile">
           <div class="side-metric-label">CHPL &sect;g(10)</div>
           <div class="side-metric-val">${isExempt ? "Exempt" : fmt(a.chpl_active_g10_count)}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">Lantern Live</div>
-          <div class="side-metric-val">${fmt(a.lantern_total_endpoints)} <span style="font-size:11px;font-weight:500;color:var(--ink-muted);">(${uptime})</span></div>
+          <div class="side-metric-label">Lantern live</div>
+          <div class="side-metric-val">${fmt(a.lantern_total_endpoints)} <span class="side-metric-sub">(${uptime})</span></div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">FHIR Read / Write</div>
+          <div class="side-metric-label">FHIR read / write</div>
           <div class="side-metric-val">${a.fhir_total_resources ? `${fmt(a.fhir_read_resource_count)} / ${fmt(a.fhir_write_resource_count)}` : "—"}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">SMART Write Scopes</div>
+          <div class="side-metric-label">SMART write scopes</div>
           <div class="side-metric-val">${fmt(a.smart_write_scopes_count)} / ${fmt(a.smart_scopes_count)}</div>
         </div>
       </div>
 
       <div class="side-section">
         <div class="side-section-head">
-          <h4>Commercial Terms (&sect; 170.404)</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="commercial_terms" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated fees, sandbox access, or commercial friction">Correct &#9998;</button>
+          <h4>Commercial terms (&sect; 170.404)</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="commercial_terms" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated fees, sandbox access, or commercial friction">Suggest edit</button>
         </div>
         <p><strong>Sandbox:</strong> ${esc(t.sandbox_access)}</p>
-        <p><strong>Dev Fee:</strong> ${esc(t.developer_membership_fee)}</p>
+        <p><strong>Dev fee:</strong> ${esc(t.developer_membership_fee)}</p>
         <p><strong>Listing:</strong> ${esc(t.marketplace_listing_fee)}</p>
         <p><strong>Provider:</strong> ${esc(t.provider_api_fee_note)}</p>
       </div>
 
       <div class="side-section">
         <div class="side-section-head">
-          <h4>Proprietary &amp; Partner API Surface</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="proprietary_api" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated proprietary API docs or routes">Correct &#9998;</button>
+          <h4>Proprietary &amp; partner API surface</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="proprietary_api" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated proprietary API docs or routes">Suggest edit</button>
         </div>
         <p>${esc(v.proprietary_api_summary)}</p>
       </div>
 
       <div class="side-section">
         <div class="side-section-head">
-          <h4>Live FHIR R4 Write Resources (${fmt(writeRes.length)})</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="fhir_smart" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated FHIR R4 read/write or SMART launch capabilities">Correct &#9998;</button>
+          <h4>Live FHIR R4 write resources (${fmt(writeRes.length)})</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="fhir_smart" data-corr-type="API / FHIR / Commercial Fee Update" title="Report updated FHIR R4 read/write or SMART launch capabilities">Suggest edit</button>
         </div>
         ${
           writeTags
-            ? `<div class="api-res-list" style="max-width:none;">${writeTags}${moreWrite}</div>`
-            : `<p class="hint-text">${isExempt ? "Exempt post-acute EHR (proprietary REST / HL7v2)." : a.fhir_total_resources ? "Read-only public FHIR /metadata (no write interactions advertised)." : "No publicly reachable FHIR /metadata endpoint."}</p>`
+            ? `<div class="api-res-list">${writeTags}${moreWrite}</div>`
+            : `<p class="hint-text">${isExempt ? "Exempt post-acute EHR (proprietary REST / HL7v2)" : a.fhir_total_resources ? "Read-only public FHIR /metadata (no write interactions advertised)" : "No publicly reachable FHIR /metadata endpoint"}</p>`
         }
       </div>
 
       <details class="tech-details">
-        <summary>SMART Capabilities &amp; Technical Endpoints</summary>
+        <summary>SMART capabilities &amp; technical endpoints</summary>
         <div class="tech-details-body">
-          <p><strong>EHR Launch:</strong> ${a.smart_supports_ehr_launch ? "Yes" : "No"} &middot; <strong>Standalone:</strong> ${a.smart_supports_standalone_launch ? "Yes" : "No"} &middot; <strong>SMART v2:</strong> ${a.smart_supports_v2 ? "Yes" : "No"}</p>
-          <p><strong>Lantern Median Latency:</strong> ${a.lantern_median_response_sec ? `${a.lantern_median_response_sec}s` : "—"}</p>
-          <p><strong>CHPL Certified Products:</strong> ${esc((a.chpl_products || []).join(", ") || "None / Exempt")}</p>
-          <p><strong>Probed FHIR Base URL:</strong> <span class="mono" style="word-break:break-all;">${esc(a.probed_fhir_base_url || "—")}</span></p>
+          <p><strong>EHR launch:</strong> ${a.smart_supports_ehr_launch ? "Yes" : "No"} &middot; <strong>Standalone:</strong> ${a.smart_supports_standalone_launch ? "Yes" : "No"} &middot; <strong>SMART v2:</strong> ${a.smart_supports_v2 ? "Yes" : "No"}</p>
+          <p><strong>Lantern median latency:</strong> ${a.lantern_median_response_sec ? `${a.lantern_median_response_sec}s` : "—"}</p>
+          <p><strong>CHPL certified products:</strong> ${esc((a.chpl_products || []).join(", ") || "None / Exempt")}</p>
+          <p><strong>Probed FHIR base URL:</strong> <span class="mono" style="word-break:break-all;">${esc(a.probed_fhir_base_url || "—")}</span></p>
         </div>
       </details>
 
       <div class="dossier-correct-bar">
-        <span class="dossier-correct-copy">Outdated fees, FHIR endpoint, or API spec for <strong>${esc(v.display_name)}</strong>?</span>
-        <button type="button" class="ghost-btn" id="api-drawer-correct-btn" style="height:28px;font-size:11.5px;">Correct the Record &rarr;</button>
+        <span class="dossier-correct-copy">Outdated fees or FHIR endpoint for <strong>${esc(v.display_name)}</strong>?</span>
+        <button type="button" class="ghost-btn btn-sm" id="api-drawer-correct-btn">Correct the record &rarr;</button>
       </div>
     `;
 
@@ -1818,14 +1828,17 @@
   }
 
   // ---------------- THEME, ABOUT, METHODOLOGY & CORRECT THE RECORD MODALS ----------------
+  const ICON_SUN = '<svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+  const ICON_MOON = '<svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
   function syncThemeUi() {
     const dark = isDarkTheme();
     const icon = document.getElementById("theme-toggle-icon");
     const label = document.getElementById("theme-toggle-label");
-    if (icon) icon.textContent = dark ? "\u2600" : "\u263E";
+    if (icon) icon.innerHTML = dark ? ICON_SUN : ICON_MOON;
     if (label) label.textContent = dark ? "Light" : "Dark";
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", dark ? "#0e1318" : "#f4f0e6");
+    if (metaTheme) metaTheme.setAttribute("content", dark ? "#111315" : "#f8f7f4");
   }
 
   function setTheme(theme) {
@@ -2205,11 +2218,11 @@
         const md = buildMarkdownCorrectionReport(collectCorrectionPayload());
         try {
           await navigator.clipboard.writeText(md);
-          corrCopyBtn.textContent = "Copied Markdown!";
-          setTimeout(() => (corrCopyBtn.textContent = "Copy Markdown Report"), 1800);
+          corrCopyBtn.textContent = "Copied Markdown";
+          setTimeout(() => (corrCopyBtn.textContent = "Copy Markdown report"), 1800);
         } catch (err) {
           corrCopyBtn.textContent = "Copy failed";
-          setTimeout(() => (corrCopyBtn.textContent = "Copy Markdown Report"), 1800);
+          setTimeout(() => (corrCopyBtn.textContent = "Copy Markdown report"), 1800);
         }
       });
     }
@@ -2221,7 +2234,7 @@
         if (!block) return;
         try {
           await navigator.clipboard.writeText(block.textContent || "");
-          copyBtn.textContent = "Copied!";
+          copyBtn.textContent = "Copied";
           setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
         } catch (e) {
           copyBtn.textContent = "Copy failed";
@@ -2308,6 +2321,16 @@
         state.explorer.page = 1;
         renderOverlapMatrix();
         renderExplorer();
+      });
+    }
+
+    const expandTagsBtn = document.getElementById("ehr-tags-expand-btn");
+    const tagsBar = document.getElementById("explorer-ehr-tags-bar");
+    if (expandTagsBtn && tagsBar) {
+      expandTagsBtn.addEventListener("click", () => {
+        const expanded = tagsBar.classList.toggle("is-expanded");
+        expandTagsBtn.setAttribute("aria-expanded", String(expanded));
+        expandTagsBtn.textContent = expanded ? "Collapse" : "Expand all";
       });
     }
 
@@ -2788,9 +2811,9 @@
           ${provPill(c.spec_provenance)}
         </div>
         <div class="controls-inline">
-          <a href="${esc(c.doc_url)}" target="_blank" rel="noopener" class="ghost-btn" style="height:28px;display:inline-flex;align-items:center;">Official API Docs &nearr;</a>
-          <button type="button" id="wf-insp-correct" class="ghost-btn" style="height:28px;">Correct this cell &#9998;</button>
-          <button type="button" id="wf-insp-close" class="ghost-btn" style="height:28px;">Close &times;</button>
+          <a href="${esc(c.doc_url)}" target="_blank" rel="noopener" class="ghost-btn btn-sm">Official API docs &nearr;</a>
+          <button type="button" id="wf-insp-correct" class="ghost-btn btn-sm">Correct this cell</button>
+          <button type="button" id="wf-insp-close" class="ghost-btn btn-sm">Close</button>
         </div>
       </div>
       <p style="margin:0 0 6px;font-size:13px;"><strong>Route &amp; Mechanism:</strong> ${esc(c.route)}</p>
@@ -3069,49 +3092,49 @@
         id: "ceiling",
         tone: "",
         stat: `${maxEhrs} / ${nVendors}`,
-        title: "Max EHRs Any App Connects To",
-        desc: `Zero vendors connect to all ${nVendors} EHRs; ${ceilingNames.join(" & ")} tie at ${maxEhrs}. ${exclPct}% of unique apps are single-EHR exclusive.`,
-        cta: "Explore Multi-EHR →",
+        title: "Max EHRs any app connects to",
+        desc: `${ceilingNames.join(" & ")} tie at ${maxEhrs}; ${exclPct}% of unique apps are single-EHR exclusive`,
+        cta: "Explore multi-EHR →",
       },
       {
         id: "concentration",
         tone: "tone-amber",
         stat: `${top3Pct}%`,
-        title: "Top-3 Marketplace Concentration",
-        desc: `${top3Names} hold ${fmt(top3Ver)} of ${fmt(totVer)} verified API apps (${top3Pct}%); the top 5 marketplaces account for ${top5Pct}%.`,
-        cta: "Inspect Scorecard →",
+        title: "Top-3 marketplace concentration",
+        desc: `${top3Names} hold ${fmt(top3Ver)} of ${fmt(totVer)} verified apps; top 5 hold ${top5Pct}%`,
+        cta: "Inspect scorecard →",
       },
       {
         id: "friction_wall",
         tone: "tone-crimson",
         stat: `${highFric} / ${nVendors}`,
-        title: "High Commercial Friction Wall",
-        desc: `${highFric} of ${nVendors} EHRs impose gated sandboxes, setup/annual fees, or per-call pricing; only ${lowFricVendors.length} (${lowFricVendors.join(", ")}) offer Low-friction entry.`,
-        cta: "View Friction Matrix →",
+        title: "High commercial friction wall",
+        desc: `${highFric} EHRs require gated sandboxes or steep fees; only ${lowFricVendors.length} (${lowFricVendors.join(", ")}) are Low`,
+        cta: "View friction →",
       },
       {
         id: "webhook_gap",
         tone: "tone-amber",
         stat: `${webhookGated} / ${nVendors}`,
-        title: "Public Webhook / Event Gap",
-        desc: `${webhookGated} of ${nVendors} EHRs lack public webhooks or event subscriptions (forcing polling), while ${smartFhir}/${nVendors} support SMART Launch & ${bulkFhir}/${nVendors} Bulk FHIR.`,
-        cta: "Open Workflow Matrix →",
+        title: "Public webhook / event gap",
+        desc: `${webhookGated} EHRs lack public webhooks, vs. ${smartFhir}/${nVendors} SMART Launch & ${bulkFhir}/${nVendors} Bulk FHIR`,
+        cta: "Workflow matrix →",
       },
       {
         id: "ambient_ai",
         tone: "",
         stat: `${aiMultiPct}%`,
-        title: "Ambient AI Multi-EHR Velocity",
-        desc: `Highest multi-EHR rate of any software category (${aiMulti}/${aiApps.length} apps). ${aiTop ? `${aiTop.name} leads public galleries (${aiTop.ec} EHRs).` : ""}`,
-        cta: "View AI Scribes →",
+        title: "Ambient AI multi-EHR velocity",
+        desc: `Highest multi-EHR rate (${aiMulti}/${aiApps.length} apps); ${aiTop ? `${aiTop.name} leads at ${aiTop.ec} EHRs` : ""}`,
+        cta: "View AI scribes →",
       },
       {
         id: "open_spec",
         tone: "",
         stat: `${fmt(summ.total_proprietary_spec_routes)} routes`,
-        title: "The Open-Spec Paradox",
-        desc: `${openOrPartial}/${nVendors} EHRs publish open/partial specs: Healthie (${healthieRoutes} GraphQL ops), Medplum (${medplumWrites} FHIR writes) & Canvas (${canvasWrites}), while ${gatedSpecs} EHRs stay gated.`,
-        cta: "Search Routes →",
+        title: "Open-spec paradox",
+        desc: `${openOrPartial}/${nVendors} publish specs: Healthie (${healthieRoutes} GraphQL), Medplum (${medplumWrites} FHIR writes), Canvas (${canvasWrites})`,
+        cta: "Search routes →",
       },
     ];
 
@@ -3196,7 +3219,7 @@
       toggleBtn.addEventListener("click", () => {
         const collapsed = band.classList.toggle("is-collapsed");
         toggleBtn.setAttribute("aria-expanded", String(!collapsed));
-        toggleBtn.textContent = collapsed ? "Show Highlights" : "Hide Highlights";
+        toggleBtn.textContent = collapsed ? "Show highlights" : "Hide highlights";
       });
     }
   }
