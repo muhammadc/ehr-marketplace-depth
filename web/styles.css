@@ -1744,6 +1744,8 @@ html[data-theme="dark"] .tier-pill.T2 {
   border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .tech-details-body p {
