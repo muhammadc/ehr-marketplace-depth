@@ -3666,3 +3666,10 @@ html[data-theme="dark"] .wf-fhir_rw {
     grid-template-columns: 1fr;
   }
 }
+
+/* Remove vertical scroll on Scorecard (desktop + mobile) */
+.table-wrap.grid-scroll[data-grid-enhanced="scorecard"] {
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: visible;
+}
