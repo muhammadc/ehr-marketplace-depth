@@ -5,13 +5,64 @@
   const DEAD_STATUSES = new Set(["dead_4xx", "dead_5xx", "dns_or_conn_error"]);
   const VERIFIED_TIERS = new Set(["T1", "T2", "T3"]);
 
+  const VENDOR_SEGMENT_GROUP = {
+    epic: "acute",
+    oracle_health: "acute",
+    meditech: "acute",
+    altera: "acute",
+    trubridge: "acute",
+    medhost: "acute",
+    azalea_health: "acute",
+    athenahealth: "ambulatory",
+    eclinicalworks: "ambulatory",
+    nextgen: "ambulatory",
+    veradigm: "ambulatory",
+    greenway: "ambulatory",
+    advancedmd: "ambulatory",
+    carecloud: "ambulatory",
+    practice_fusion: "ambulatory",
+    charmhealth: "ambulatory",
+    curemd: "ambulatory",
+    drchrono: "ambulatory",
+    tebra: "ambulatory",
+    cgm: "ambulatory",
+    modmed: "specialty",
+    nextech: "specialty",
+    flatiron: "specialty",
+    ontada: "specialty",
+    healthie: "modern",
+    canvas_medical: "modern",
+    elation: "modern",
+    medplum: "modern",
+    netsmart: "behavioral",
+    qualifacts: "behavioral",
+    simplepractice: "behavioral",
+    pointclickcare: "post_acute",
+    matrixcare: "post_acute",
+    wellsky: "post_acute",
+    homecare_homebase: "post_acute",
+  };
+
+  const SEGMENT_LABELS = {
+    all: "All",
+    acute: "Acute",
+    ambulatory: "Ambulatory",
+    specialty: "Specialty",
+    modern: "Modern API",
+    behavioral: "Behavioral",
+    post_acute: "Post-acute",
+  };
+
   const state = {
     data: null,
     allObservations: [],
     activeView: "scorecard",
     scorecardSort: "verified_api",
+    scorecardSearch: "",
+    scorecardSegment: "all",
     scorecardExpandedCols: false,
     selectedVendorId: null,
+    dossierTab: "marketplace", // "marketplace" | "api"
     selectedApiVendorId: null,
     heatmapMetric: "verified_api",
     heatmapSelection: null,
@@ -20,6 +71,7 @@
       search: "",
       ehrs: [],
       ehrMatchMode: "all", // "all" (AND) | "any" (OR)
+      ehrDrawerOpen: false,
       category: "",
       scope: "all",
       tier: "",
@@ -30,7 +82,7 @@
       pageSize: 50,
     },
     apiExplorer: {
-      subtab: "wf_matrix", // "wf_matrix" | "gap_diff" | "route_browser"
+      subtab: "api_friction", // "api_friction" | "wf_matrix" | "gap_diff" | "route_browser"
       vendorA: "epic",
       vendorB: "nextgen",
       onlyGaps: false,
@@ -243,10 +295,10 @@
           .join("");
 
         const hideEmptyHtml =
-          mode === "heatmap" && active
+          (mode === "ecosystem" || mode === "heatmap") && active
             ? `<label class="checkbox-inline">
                  <input type="checkbox" class="compare-hide-empty"${state.compare.hideEmptyRows ? " checked" : ""} />
-                 Hide empty rows
+                 Hide empty categories
                </label>`
             : "";
 
@@ -410,31 +462,19 @@
     return "Raw Listings";
   }
 
-  // ---------------- HEADER & KPI STRIP ----------------
+  // ---------------- HEADER & FOOTER META ----------------
   function renderHeader() {
     const s = state.data.summary;
     const metaGen = document.getElementById("meta-generated");
     if (metaGen) metaGen.textContent = state.data.generated_at;
-    document.getElementById("footer-stats").textContent =
-      `${fmt(s.total_raw_observations)} observations · ${fmt(s.total_canonical_entities)} canonical entities (${fmt(s.primary_domains_supplemented)} domains supplemented via public search) · ${s.vendor_count} EHRs`;
-
-    const tickerItems = [
-      { value: fmt(s.vendor_count), label: "EHRs Audited" },
-      { value: fmt(s.total_raw_observations), label: "Raw Listings" },
-      { value: fmt(s.total_adjusted_live_apps), label: "Unique Live SW" },
-      { value: fmt(s.total_verified_api_live_apps), label: "Verified API Apps" },
-      { value: fmt(s.multi_ehr_canonical_entities), label: "Multi-EHR Apps" },
-      { value: fmt(s.total_proprietary_spec_routes), label: "Harvested API Routes" },
-    ];
-    document.getElementById("kpi-strip").innerHTML = tickerItems
-      .map(
-        (k) =>
-          `<span class="ticker-item"><span class="ticker-val">${esc(k.value)}</span><span>${esc(k.label)}</span></span>`
-      )
-      .join('<span class="ticker-sep" aria-hidden="true">&middot;</span>');
+    const footerStats = document.getElementById("footer-stats");
+    if (footerStats) {
+      footerStats.textContent =
+        `${fmt(s.total_raw_observations)} observations · ${fmt(s.total_canonical_entities)} canonical entities (${fmt(s.primary_domains_supplemented)} domains supplemented via public search) · ${s.vendor_count} EHRs`;
+    }
   }
 
-  // ---------------- VIEW 1: SCORECARD (SPLIT LAYOUT + COLLAPSIBLE COLUMNS) ----------------
+  // ---------------- VIEW 1: SCORECARD (FIND YOUR EHR + SPLIT UNIFIED DOSSIER) ----------------
   function getSortedVendors() {
     const vendors = [...state.data.vendors];
     const sortKey = state.scorecardSort;
@@ -453,9 +493,35 @@
   }
 
   function renderScorecard() {
-    const vendors = getSortedVendors();
-    if (!state.selectedVendorId && vendors.length > 0) {
-      state.selectedVendorId = vendors[0].vendor_id;
+    const allSorted = getSortedVendors();
+    const q = (state.scorecardSearch || "").trim().toLowerCase();
+    const seg = state.scorecardSegment || "all";
+
+    const ranked = allSorted.map((v, idx) => ({ v, rank: idx + 1 }));
+    const filtered = ranked.filter(({ v }) => {
+      const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
+      if (seg !== "all" && grp !== seg) return false;
+      if (q) {
+        const grpLbl = SEGMENT_LABELS[grp] || grp;
+        const hay = `${v.display_name} ${v.marketplace_name} ${v.primary_segment} ${v.vendor_id} ${grpLbl}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const matchCountEl = document.getElementById("scorecard-match-count");
+    if (matchCountEl) {
+      if (q || seg !== "all") {
+        matchCountEl.textContent = `${filtered.length} of ${allSorted.length}`;
+      } else {
+        matchCountEl.textContent = "";
+      }
+    }
+
+    if (filtered.length > 0 && !filtered.some(({ v }) => v.vendor_id === state.selectedVendorId)) {
+      state.selectedVendorId = filtered[0].v.vendor_id;
+    } else if (!state.selectedVendorId && allSorted.length > 0) {
+      state.selectedVendorId = allSorted[0].vendor_id;
     }
 
     const table = document.getElementById("scorecard-table");
@@ -470,8 +536,33 @@
     }
 
     const tbody = document.getElementById("scorecard-tbody");
-    tbody.innerHTML = vendors
-      .map((v) => {
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="12" style="text-align:center;padding:32px;color:var(--ink-muted);">
+            No EHR matches <strong>${esc(state.scorecardSearch)}</strong>${seg !== "all" ? ` in ${esc(SEGMENT_LABELS[seg] || seg)}` : ""}.
+            <button type="button" class="ghost-btn btn-sm" id="scorecard-clear-search" style="margin-left:8px;">Clear filter</button>
+          </td>
+        </tr>`;
+      const clearBtn = document.getElementById("scorecard-clear-search");
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          state.scorecardSearch = "";
+          state.scorecardSegment = "all";
+          const sIn = document.getElementById("scorecard-search");
+          if (sIn) sIn.value = "";
+          document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
+            b.classList.toggle("active", b.dataset.segment === "all");
+          });
+          renderScorecard();
+        };
+      }
+      renderVendorDrawer();
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map(({ v, rank }) => {
         const m = v.metrics;
         const isGated = v.coverage.coverage_status === "gated_unavailable";
         const raw = Math.max(1, m.raw_count || 1);
@@ -493,10 +584,15 @@
         return `
         <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
           <td>
-            <div class="vendor-cell-name">${esc(v.display_name)}</div>
-            <div class="vendor-cell-sub">
-              ${esc(v.marketplace_name)}
-              ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy Veradigm</span>` : ""}
+            <div class="vendor-rank-cell">
+              <span class="mono vendor-rank-num">${rank}</span>
+              <div>
+                <div class="vendor-cell-name">${esc(v.display_name)}</div>
+                <div class="vendor-cell-sub">
+                  ${esc(v.marketplace_name)}
+                  ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy Veradigm</span>` : ""}
+                </div>
+              </div>
             </div>
           </td>
           <td>
@@ -525,12 +621,13 @@
           <td class="num sc-extra-col">${isGated ? "—" : (inflPct > 0 ? `−${inflPct.toFixed(1)}%` : "0.0%")}</td>
           <td class="num sc-extra-col">${isGated ? "—" : fmt(m.liveness.dead)}</td>
           <td class="num sc-extra-col">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
+          <td class="sc-extra-col">${frictionBadge(v.commercial_terms.commercial_friction_level)}</td>
           <td>${coverageBadge(v.coverage.coverage_status)}</td>
         </tr>`;
       })
       .join("");
 
-    tbody.querySelectorAll("tr").forEach((tr) => {
+    tbody.querySelectorAll("tr[data-vendor]").forEach((tr) => {
       tr.addEventListener("click", () => {
         state.selectedVendorId = tr.dataset.vendor;
         renderScorecard();
@@ -550,12 +647,17 @@
     const v = state.data.vendors.find((x) => x.vendor_id === state.selectedVendorId) || state.data.vendors[0];
     if (!v) return;
     const m = v.metrics;
+    const a = v.api_capabilities;
+    const t = v.commercial_terms;
     const isGated = v.coverage.coverage_status === "gated_unavailable";
+    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase", "simplepractice"]);
+    const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
     const dup = m.duplicate_tiles || 0;
     const inflPct = m.inflation_pct || 0;
     const infl = m.inflation || {};
     const tb = infl.t0_breakdown || {};
     const lc = infl.legacy_carryover || null;
+    const activeTab = state.dossierTab || "marketplace";
 
     const inflRows = [];
     if (tb.network_nodes > 0) {
@@ -587,23 +689,19 @@
       inflRows.push(`<li><span>Dead / unreachable external URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
     }
 
-    drawer.innerHTML = `
-      <div class="side-panel-kicker">
-        <span>Vendor survey dossier</span>
-        <span class="hint-text">Select a row</span>
-      </div>
-      <h3 class="side-panel-title">${esc(v.display_name)}</h3>
-      <div class="vendor-cell-sub">${esc(v.marketplace_name)} &middot; ${esc(v.primary_segment)}</div>
+    const uptime =
+      a.lantern_total_endpoints > 0
+        ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
+        : "—";
+    const writeRes = a.fhir_write_resources || [];
+    const writeTags = writeRes
+      .slice(0, 14)
+      .map((r) => `<span class="res-tag">${esc(r)}</span>`)
+      .join("");
+    const moreWrite =
+      writeRes.length > 14 ? `<span class="res-tag">+${writeRes.length - 14} more</span>` : "";
 
-      <div class="side-panel-actions">
-        <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Open marketplace &nearr;</a>
-        ${
-          isGated
-            ? ""
-            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.adjusted_live_apps)} apps &rarr;</button>`
-        }
-      </div>
-
+    const marketplaceTabHtml = `
       <div class="side-metrics-grid">
         <div class="side-metric-tile">
           <div class="side-metric-label">Raw tiles</div>
@@ -661,7 +759,6 @@
           <h4>Blind-spot &amp; gate disclosures</h4>
           <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="coverage_gates" data-corr-type="Incorrect / Outdated Information" title="Suggest an update to coverage status, gate notes, or benchmark">Suggest edit</button>
         </div>
-        <p>${coverageBadge(v.coverage.coverage_status)}</p>
         <p>${esc(v.coverage.gate_notes)}</p>
         <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (${esc(v.commercial_terms.published_benchmark_source)})</p>
       </div>
@@ -682,12 +779,104 @@
           </p>
         </div>
       </details>
+    `;
+
+    const apiTabHtml = `
+      <div class="side-metrics-grid side-metrics-grid-2">
+        <div class="side-metric-tile">
+          <div class="side-metric-label">CHPL &sect;g(10)</div>
+          <div class="side-metric-val">${isExempt ? "Exempt" : fmt(a.chpl_active_g10_count)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Lantern live</div>
+          <div class="side-metric-val">${fmt(a.lantern_total_endpoints)} <span class="side-metric-sub">(${uptime})</span></div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">FHIR read / write</div>
+          <div class="side-metric-val">${a.fhir_total_resources ? `${fmt(a.fhir_read_resource_count)} / ${fmt(a.fhir_write_resource_count)}` : "—"}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">SMART launch</div>
+          <div class="side-metric-val">${a.smart_supports_ehr_launch ? "EHR" : a.smart_supports_standalone_launch ? "Standalone" : "None"}${a.smart_supports_v2 ? " · v2" : ""}</div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-section-head">
+          <h4>Commercial terms (&sect; 170.404)</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="commercial_terms" data-corr-type="API / FHIR / Commercial Fee Update">Suggest edit</button>
+        </div>
+        <p><strong>Sandbox:</strong> ${esc(t.sandbox_access)}</p>
+        <p><strong>Dev fee:</strong> ${esc(t.developer_membership_fee)}</p>
+        <p><strong>Listing:</strong> ${esc(t.marketplace_listing_fee)}</p>
+        <p><strong>Provider:</strong> ${esc(t.provider_api_fee_note)}</p>
+      </div>
+
+      <div class="side-section">
+        <div class="side-section-head">
+          <h4>Proprietary &amp; partner APIs</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="proprietary_api" data-corr-type="API / FHIR / Commercial Fee Update">Suggest edit</button>
+        </div>
+        <p>${esc(v.proprietary_api_summary)}</p>
+      </div>
+
+      <div class="side-section">
+        <div class="side-section-head">
+          <h4>Live FHIR R4 writes (${fmt(writeRes.length)})</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="fhir_smart" data-corr-type="API / FHIR / Commercial Fee Update">Suggest edit</button>
+        </div>
+        ${
+          writeTags
+            ? `<div class="api-res-list">${writeTags}${moreWrite}</div>`
+            : `<p class="hint-text">${isExempt ? "Exempt post-acute EHR (proprietary REST / HL7v2)" : a.fhir_total_resources ? "Read-only public FHIR /metadata" : "No publicly reachable FHIR /metadata endpoint"}</p>`
+        }
+      </div>
+
+      <div class="side-panel-actions" style="margin-bottom:0;">
+        <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer portal &nearr;</a>
+        <button type="button" class="ghost-btn" id="drawer-routes-btn">Inspect routes &rarr;</button>
+      </div>
+    `;
+
+    drawer.innerHTML = `
+      <div class="side-panel-kicker">
+        <span>EHR dossier</span>
+        <div class="controls-inline" style="gap:6px;">
+          ${coverageBadge(v.coverage.coverage_status)}
+          ${frictionBadge(t.commercial_friction_level)}
+        </div>
+      </div>
+      <h3 class="side-panel-title">${esc(v.display_name)}</h3>
+      <div class="vendor-cell-sub">${esc(v.marketplace_name)} &middot; ${esc(v.primary_segment)}</div>
+
+      <div class="side-panel-actions">
+        <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Marketplace &nearr;</a>
+        ${
+          isGated
+            ? `<a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer portal &nearr;</a>`
+            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.adjusted_live_apps)} apps &rarr;</button>`
+        }
+      </div>
+
+      <div class="segmented dossier-tabs" role="tablist" aria-label="Dossier section">
+        <button type="button" class="seg-btn ${activeTab === "marketplace" ? "active" : ""}" role="tab" aria-selected="${activeTab === "marketplace"}" data-dossier-tab="marketplace">Marketplace</button>
+        <button type="button" class="seg-btn ${activeTab === "api" ? "active" : ""}" role="tab" aria-selected="${activeTab === "api"}" data-dossier-tab="api">API &amp; Fees</button>
+      </div>
+
+      ${activeTab === "api" ? apiTabHtml : marketplaceTabHtml}
 
       <div class="dossier-correct-bar">
-        <span class="dossier-correct-copy">Outdated counts or links for <strong>${esc(v.display_name)}</strong>?</span>
+        <span class="dossier-correct-copy">Outdated counts or terms for <strong>${esc(v.display_name)}</strong>?</span>
         <button type="button" class="ghost-btn btn-sm" id="drawer-correct-btn">Correct the record &rarr;</button>
       </div>
     `;
+
+    drawer.querySelectorAll("[data-dossier-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.dossierTab = btn.dataset.dossierTab;
+        renderVendorDrawer();
+      });
+    });
 
     const exploreBtn = document.getElementById("drawer-explore-btn");
     if (exploreBtn) {
@@ -696,6 +885,7 @@
         state.explorer.search = "";
         state.explorer.ehrs = [v.vendor_id];
         state.explorer.ehrMatchMode = "all";
+        state.explorer.ehrDrawerOpen = true;
         state.explorer.category = "";
         state.explorer.scope = "all";
         state.explorer.tier = "";
@@ -710,9 +900,29 @@
       };
     }
 
+    const routesBtn = document.getElementById("drawer-routes-btn");
+    if (routesBtn) {
+      routesBtn.onclick = () => {
+        state.selectedApiVendorId = v.vendor_id;
+        state.apiExplorer.routeMode = "proprietary";
+        state.apiExplorer.routeVendor = v.vendor_id;
+        state.apiExplorer.routeSearch = "";
+        populateRouteVendorSelect();
+        renderApiMatrix();
+        renderRouteBrowser();
+        switchApiSubtab("route_browser");
+        switchView("api-routes");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    }
+
     const corrBtn = document.getElementById("drawer-correct-btn");
     if (corrBtn) {
-      corrBtn.onclick = () => openCorrectionModal({ vendorId: v.vendor_id, element: "general_vendor" });
+      corrBtn.onclick = () =>
+        openCorrectionModal({
+          vendorId: v.vendor_id,
+          element: activeTab === "api" ? "commercial_terms" : "general_vendor",
+        });
     }
     drawer.querySelectorAll("[data-corr-el]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1094,6 +1304,7 @@
         state.explorer.hideNoise = true;
         state.explorer.ehrs = va === vb ? [va] : [va, vb];
         state.explorer.ehrMatchMode = "all";
+        state.explorer.ehrDrawerOpen = true;
         state.explorer.fromOverlap = true;
         state.explorer.page = 1;
         syncExplorerInputs();
@@ -1108,7 +1319,7 @@
   function populateExplorerSelects() {
     const csel = document.getElementById("filter-category");
     if (!csel) return;
-    csel.innerHTML = '<option value="">All 14 Categories</option>';
+    csel.innerHTML = '<option value="">All 14 categories</option>';
     for (const c of state.data.taxonomy) {
       const opt = document.createElement("option");
       opt.value = c.id;
@@ -1142,6 +1353,7 @@
       state.explorer.ehrs.splice(idx, 1);
     } else {
       state.explorer.ehrs.push(vendorId);
+      state.explorer.ehrDrawerOpen = true;
     }
     state.explorer.fromOverlap = false;
     state.overlapSelection = null;
@@ -1152,9 +1364,23 @@
 
   function renderExplorerEhrTags() {
     const pillsWrap = document.getElementById("explorer-ehr-tag-pills");
+    const tagsBar = document.getElementById("explorer-ehr-tags-bar");
+    const toggleBtn = document.getElementById("ehr-filter-toggle-btn");
+    const badge = document.getElementById("ehr-filter-badge");
     if (!pillsWrap) return;
     const f = state.explorer;
     const selectedSet = new Set(f.ehrs);
+
+    const isOpen = Boolean(f.ehrDrawerOpen);
+    if (tagsBar) tagsBar.hidden = !isOpen;
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      toggleBtn.classList.toggle("is-active", isOpen || f.ehrs.length > 0);
+    }
+    if (badge) {
+      badge.hidden = f.ehrs.length === 0;
+      badge.textContent = String(f.ehrs.length);
+    }
 
     // Count canonical apps per EHR under current non-EHR filters (respecting hideNoise)
     const ehrCounts = new Map();
@@ -1168,7 +1394,7 @@
 
     const totalBase = state.data.canonical_apps.reduce((acc, a) => acc + (f.hideNoise && a.svc ? 0 : 1), 0);
     const allActive = f.ehrs.length === 0;
-    let html = `<button type="button" class="ehr-tag-btn ${allActive ? "active" : ""}" data-ehr-tag="__all__">All ${state.data.vendors.length} EHRs <span class="ehr-tag-cnt">${fmt(totalBase)}</span></button>`;
+    let html = `<button type="button" class="ehr-tag-btn ${allActive ? "active" : ""}" data-ehr-tag="__all__">All EHRs <span class="ehr-tag-cnt">${fmt(totalBase)}</span></button>`;
 
     for (const v of state.data.vendors) {
       const cnt = ehrCounts.get(v.vendor_id) || 0;
@@ -1315,7 +1541,7 @@
     const filtered = getFilteredExplorerApps();
     const total = filtered.length;
 
-    // Seamless handoff banner when coming from View 03 Overlap Matrix
+    // Seamless handoff banner when coming from Ecosystem Overlap Matrix
     const banner = document.getElementById("overlap-active-filter");
     if (banner) {
       if (f.fromOverlap && state.overlapSelection) {
@@ -1324,21 +1550,24 @@
         banner.hidden = false;
         banner.innerHTML = `
           <div>
-            <strong>${isPair ? "Overlap Matrix Intersection:" : "Overlap Matrix Diagonal:"}</strong>
+            <strong>${isPair ? "Overlap intersection:" : "Overlap diagonal:"}</strong>
             ${isPair ? `${esc(vmap[va] || va)} &cap; ${esc(vmap[vb] || vb)}` : esc(vmap[va] || va)}
-            &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> ${isPair ? "canonical software apps listed on both EHRs" : "unique canonical software entities"}
+            &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> ${isPair ? "apps listed on both EHRs" : "unique software apps"}
           </div>
           <div class="controls-inline">
-            <button type="button" class="ghost-btn btn-sm" id="back-to-overlap-btn">&larr; Back to Overlap Matrix</button>
+            <button type="button" class="ghost-btn btn-sm" id="back-to-overlap-btn">&larr; Back to Ecosystem</button>
             <button type="button" class="ghost-btn btn-sm" id="clear-pair-btn">Clear filter</button>
           </div>
         `;
         document.getElementById("back-to-overlap-btn").onclick = () => {
-          switchView("overlap");
+          switchView("ecosystem");
+          const ov = document.getElementById("ecosystem-overlap-section");
+          if (ov) ov.scrollIntoView({ behavior: "smooth", block: "start" });
         };
         document.getElementById("clear-pair-btn").onclick = () => {
           state.overlapSelection = null;
           state.explorer.ehrs = [];
+          state.explorer.ehrDrawerOpen = false;
           state.explorer.fromOverlap = false;
           state.explorer.page = 1;
           syncExplorerInputs();
@@ -1350,7 +1579,13 @@
       }
     }
 
-    // Live 4-stat summary strip
+    const totalPages = Math.max(1, Math.ceil(total / f.pageSize));
+    if (f.page > totalPages) f.page = totalPages;
+    const start = (f.page - 1) * f.pageSize;
+    const slice = filtered.slice(start, start + f.pageSize);
+    const activeEhrSet = new Set(f.ehrs);
+
+    // Quiet single-line inline summary stats
     const sumStrip = document.getElementById("explorer-summary-strip");
     if (sumStrip) {
       let multiCnt = 0;
@@ -1362,21 +1597,15 @@
         for (const e of app.ehrs) coveredEhrs.add(e);
       }
       sumStrip.innerHTML = `
-        <div class="explorer-kpi-card"><span class="explorer-kpi-label">Matching apps</span><span class="explorer-kpi-val accent">${fmt(total)}</span></div>
-        <div class="explorer-kpi-card"><span class="explorer-kpi-label">Multi-EHR (&ge; 2)</span><span class="explorer-kpi-val">${fmt(multiCnt)}</span></div>
-        <div class="explorer-kpi-card"><span class="explorer-kpi-label">T3 embedded</span><span class="explorer-kpi-val">${fmt(t3Cnt)}</span></div>
-        <div class="explorer-kpi-card"><span class="explorer-kpi-label">EHRs covered</span><span class="explorer-kpi-val">${coveredEhrs.size} / ${state.data.vendors.length}</span></div>
+        <span id="explorer-count-label" class="mono"><strong class="accent-num">${fmt(total)}</strong> apps</span>
+        <span class="meta-sep" aria-hidden="true">&middot;</span>
+        <span class="mono"><strong>${fmt(multiCnt)}</strong> multi-EHR</span>
+        <span class="meta-sep" aria-hidden="true">&middot;</span>
+        <span class="mono"><strong>${fmt(t3Cnt)}</strong> T3 embedded</span>
+        <span class="meta-sep" aria-hidden="true">&middot;</span>
+        <span class="mono"><strong>${coveredEhrs.size}</strong> / ${state.data.vendors.length} EHRs</span>
       `;
     }
-
-    const totalPages = Math.max(1, Math.ceil(total / f.pageSize));
-    if (f.page > totalPages) f.page = totalPages;
-    const start = (f.page - 1) * f.pageSize;
-    const slice = filtered.slice(start, start + f.pageSize);
-    const activeEhrSet = new Set(f.ehrs);
-
-    document.getElementById("explorer-count-label").textContent =
-      `Showing ${fmt(slice.length)} of ${fmt(total)} canonical entities (page ${f.page}/${totalPages})`;
 
     const tbody = document.getElementById("explorer-tbody");
     if (slice.length === 0) {
@@ -2247,6 +2476,15 @@
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
+    // Smooth jump links inside Ecosystem page (Category heatmap / Cross-EHR overlap)
+    document.querySelectorAll(".eco-jump-link[data-jump-target]").forEach((lnk) => {
+      lnk.addEventListener("click", (e) => {
+        e.preventDefault();
+        const tgt = document.getElementById(lnk.dataset.jumpTarget);
+        if (tgt) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
     // Collapsible Rubric / Legend / Transparency Toggle Buttons
     document.querySelectorAll("[data-toggle-target]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2258,9 +2496,28 @@
       });
     });
 
-    // View 5 Sub-Tab Switcher
+    // APIs & Routes Sub-Tab Switcher
     document.querySelectorAll("[data-api-subtab]").forEach((btn) => {
       btn.addEventListener("click", () => switchApiSubtab(btn.dataset.apiSubtab));
+    });
+
+    // Page 1: Find your EHR search + care-setting chips + sort + expand columns
+    const scSearch = document.getElementById("scorecard-search");
+    if (scSearch) {
+      scSearch.addEventListener("input", (e) => {
+        state.scorecardSearch = e.target.value;
+        renderScorecard();
+      });
+    }
+
+    document.querySelectorAll("#scorecard-segments .seg-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.scorecardSegment = btn.dataset.segment || "all";
+        document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderScorecard();
+      });
     });
 
     document.getElementById("scorecard-sort").addEventListener("change", (e) => {
@@ -2302,6 +2559,14 @@
       if (el) el.addEventListener(id === "filter-search" ? "input" : "change", onFilterChange);
     });
 
+    const ehrFilterToggle = document.getElementById("ehr-filter-toggle-btn");
+    if (ehrFilterToggle) {
+      ehrFilterToggle.addEventListener("click", () => {
+        state.explorer.ehrDrawerOpen = !state.explorer.ehrDrawerOpen;
+        renderExplorerEhrTags();
+      });
+    }
+
     document.querySelectorAll("[data-ehr-match]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.explorer.ehrMatchMode = btn.dataset.ehrMatch;
@@ -2321,16 +2586,6 @@
         state.explorer.page = 1;
         renderOverlapMatrix();
         renderExplorer();
-      });
-    }
-
-    const expandTagsBtn = document.getElementById("ehr-tags-expand-btn");
-    const tagsBar = document.getElementById("explorer-ehr-tags-bar");
-    if (expandTagsBtn && tagsBar) {
-      expandTagsBtn.addEventListener("click", () => {
-        const expanded = tagsBar.classList.toggle("is-expanded");
-        expandTagsBtn.setAttribute("aria-expanded", String(expanded));
-        expandTagsBtn.textContent = expanded ? "Collapse" : "Expand all";
       });
     }
 
@@ -2355,6 +2610,7 @@
           search: "",
           ehrs: [],
           ehrMatchMode: "all",
+          ehrDrawerOpen: false,
           category: "",
           scope: "all",
           tier: "",
@@ -3138,6 +3394,11 @@
       },
     ];
 
+    const teaser = document.getElementById("findings-summary-teaser");
+    if (teaser) {
+      teaser.textContent = `Top 3 hold ${top3Pct}% of verified apps · ${highFric} require high commercial friction · ${fmt(summ.total_proprietary_spec_routes)} harvested API routes`;
+    }
+
     grid.innerHTML = cards
       .map(
         (c) => `
@@ -3159,6 +3420,7 @@
           state.overlapSelection = null;
           state.explorer.search = "";
           state.explorer.ehrs = [];
+          state.explorer.ehrDrawerOpen = false;
           state.explorer.scope = "multi";
           state.explorer.category = "";
           state.explorer.tier = "";
@@ -3171,24 +3433,34 @@
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (fid === "concentration") {
           state.selectedVendorId = "epic";
+          state.scorecardSearch = "";
+          state.scorecardSegment = "all";
+          const sIn = document.getElementById("scorecard-search");
+          if (sIn) sIn.value = "";
+          document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
+            b.classList.toggle("active", b.dataset.segment === "all");
+          });
           renderScorecard();
           const tbl = document.getElementById("scorecard-table");
           if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } else if (fid === "friction_wall") {
           state.selectedApiVendorId = "canvas_medical";
           renderApiMatrix();
-          switchView("api-matrix");
+          switchApiSubtab("api_friction");
+          switchView("api-routes");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (fid === "webhook_gap") {
           state.apiExplorer.selectedWfCell = { wfId: "webhooks_events", vendorId: "healthie" };
           renderWorkflowMatrix();
           switchApiSubtab("wf_matrix");
-          switchView("api-explorer");
+          switchView("api-routes");
           const tbl = document.getElementById("wf-matrix-table");
           if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "center" });
         } else if (fid === "ambient_ai") {
           state.overlapSelection = null;
           state.explorer.search = "";
           state.explorer.ehrs = [];
+          state.explorer.ehrDrawerOpen = false;
           state.explorer.category = "clinical_ai_documentation";
           state.explorer.scope = "all";
           state.explorer.tier = "";
@@ -3207,7 +3479,7 @@
           if (rvSel) rvSel.value = "healthie";
           renderRouteBrowser();
           switchApiSubtab("route_browser");
-          switchView("api-explorer");
+          switchView("api-routes");
           const rb = document.getElementById("route-browser-meta");
           if (rb) rb.scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -3219,7 +3491,7 @@
       toggleBtn.addEventListener("click", () => {
         const collapsed = band.classList.toggle("is-collapsed");
         toggleBtn.setAttribute("aria-expanded", String(!collapsed));
-        toggleBtn.textContent = collapsed ? "Show highlights" : "Hide highlights";
+        toggleBtn.textContent = collapsed ? "Show findings" : "Hide findings";
       });
     }
   }
@@ -3255,8 +3527,22 @@
       switchApiSubtab(state.apiExplorer.subtab);
 
       const initialHash = (window.location.hash || "#scorecard").replace("#", "");
-      const valid = ["scorecard", "heatmap", "overlap", "api-matrix", "api-explorer", "app-explorer"];
-      switchView(valid.includes(initialHash) ? initialHash : "scorecard");
+      if (initialHash === "heatmap") {
+        switchView("ecosystem");
+      } else if (initialHash === "overlap") {
+        switchView("ecosystem");
+        const ov = document.getElementById("ecosystem-overlap-section");
+        if (ov) setTimeout(() => ov.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      } else if (initialHash === "api-matrix") {
+        switchApiSubtab("api_friction");
+        switchView("api-routes");
+      } else if (initialHash === "api-explorer") {
+        switchApiSubtab("wf_matrix");
+        switchView("api-routes");
+      } else {
+        const valid = ["scorecard", "ecosystem", "api-routes", "app-explorer"];
+        switchView(valid.includes(initialHash) ? initialHash : "scorecard");
+      }
 
       const params = new URLSearchParams(window.location.search);
       if (params.get("about") === "1") {

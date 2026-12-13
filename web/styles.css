@@ -220,8 +220,8 @@ code {
   padding: 20px 0 16px;
   background-color: var(--bg);
   background-image:
-    linear-gradient(96deg, #f8f7f4 0%, rgba(248, 247, 244, 0.96) 44%, rgba(248, 247, 244, 0.52) 72%, rgba(248, 247, 244, 0.16) 100%),
-    linear-gradient(180deg, rgba(248, 247, 244, 0.18) 0%, rgba(248, 247, 244, 0.88) 100%),
+    linear-gradient(96deg, #f8f7f4 0%, rgba(248, 247, 244, 0.96) 46%, rgba(248, 247, 244, 0.56) 74%, rgba(248, 247, 244, 0.2) 100%),
+    linear-gradient(180deg, rgba(248, 247, 244, 0.16) 0%, rgba(248, 247, 244, 0.88) 100%),
     url("assets/cave-hero-light.jpg");
   background-size: cover;
   background-position: right 44%;
@@ -232,7 +232,7 @@ code {
 html[data-theme="dark"] .hero-band {
   background-color: var(--bg);
   background-image:
-    linear-gradient(96deg, #111315 0%, rgba(17, 19, 21, 0.94) 44%, rgba(17, 19, 21, 0.62) 74%, rgba(17, 19, 21, 0.36) 100%),
+    linear-gradient(96deg, #111315 0%, rgba(17, 19, 21, 0.95) 46%, rgba(17, 19, 21, 0.64) 74%, rgba(17, 19, 21, 0.36) 100%),
     linear-gradient(180deg, rgba(17, 19, 21, 0.24) 0%, rgba(17, 19, 21, 0.9) 100%),
     url("assets/cave-hero.jpg");
   background-position: right 48%;
@@ -243,44 +243,39 @@ html[data-theme="dark"] .hero-band {
 .hero-inner {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 24px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
 }
 
 .brand-block {
-  max-width: 680px;
+  max-width: 780px;
 }
 
-.eyebrow {
-  display: inline-flex;
+.brand-title-row {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: var(--accent);
-  margin-bottom: 6px;
+  gap: 10px;
+  margin-bottom: 4px;
 }
 
 .brand-emblem {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   color: var(--accent);
+  flex: 0 0 auto;
 }
 
 .hero-band h1 {
   font-family: var(--font-serif);
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.02em;
-  margin: 0 0 6px 0;
+  margin: 0;
   color: var(--ink);
 }
 
@@ -289,7 +284,7 @@ html[data-theme="dark"] .hero-band {
   color: var(--ink-secondary);
   font-size: 14px;
   line-height: 1.45;
-  max-width: 620px;
+  max-width: 760px;
 }
 
 .header-controls {
@@ -331,58 +326,21 @@ html[data-theme="dark"] .hero-band {
   color: var(--ink-muted);
 }
 
-/* Single-line cohort metric ticker */
-.metric-ticker {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--ink-secondary);
-  box-shadow: var(--shadow-sm);
-}
-
-.ticker-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.ticker-val {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.ticker-sep {
-  color: var(--border-strong);
-  user-select: none;
-}
-
-/* Compact masthead on secondary views (Views 2–6) */
+/* Compact masthead on secondary views */
 .hero-band.is-compact-hero {
   padding: 12px 0;
 }
 
-.hero-band.is-compact-hero .hero-inner {
+.hero-band.is-compact-hero .brand-title-row {
   margin-bottom: 0;
-  align-items: center;
 }
 
-.hero-band.is-compact-hero .eyebrow,
-.hero-band.is-compact-hero .subtitle,
-.hero-band.is-compact-hero .metric-ticker {
+.hero-band.is-compact-hero .subtitle {
   display: none;
 }
 
 .hero-band.is-compact-hero h1 {
   font-size: 20px;
-  margin: 0;
 }
 
 /* Primary Tab Bar */
@@ -403,12 +361,12 @@ html[data-theme="dark"] .hero-band {
   border: none;
   border-bottom: 2px solid transparent;
   height: 44px;
-  padding: 0 12px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink-secondary);
   cursor: pointer;
@@ -425,16 +383,6 @@ html[data-theme="dark"] .hero-band {
   color: var(--accent);
   font-weight: 600;
   border-bottom-color: var(--accent);
-}
-
-.tab-num {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--ink-muted);
-}
-
-.tab-btn.active .tab-num {
-  color: var(--accent);
 }
 
 /* =========================================================================
@@ -660,11 +608,104 @@ html[data-theme="dark"] .select-input option {
 }
 
 /* =========================================================================
-   VIEW 1: COMPACT KEY FIELD FINDINGS STRIP
+   VIEW 1: FIND YOUR EHR BAR & COLLAPSIBLE KEY FINDINGS
    ========================================================================= */
 
-.findings-band {
+.finder-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.finder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.finder-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 320px;
+  min-width: 240px;
+}
+
+.finder-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.finder-search-input {
+  width: 100%;
+  height: 40px;
+  padding-left: 36px;
+  padding-right: 76px;
+  font-size: 14px;
+  border-radius: var(--radius-md);
+}
+
+.finder-count {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.finder-controls {
+  flex: 0 0 auto;
+}
+
+.segment-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.seg-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.seg-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.findings-band {
+  margin-top: 24px;
   padding: 12px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -796,6 +837,19 @@ html[data-theme="dark"] .select-input option {
   margin-bottom: 16px;
   font-size: 12px;
   color: var(--ink-secondary);
+}
+
+.api-key-legend {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
 }
 
 .legend-title {
@@ -1354,6 +1408,20 @@ html[data-theme="dark"] .tier-pill.T2 {
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
+.vendor-rank-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.vendor-rank-num {
+  width: 20px;
+  flex: 0 0 20px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
 .vendor-cell-name {
   font-weight: 600;
   color: var(--ink);
@@ -1438,13 +1506,25 @@ html[data-theme="dark"] .tier-pill.T2 {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 12px 0 16px;
+  margin: 12px 0;
 }
 
 .side-panel-actions .ghost-btn {
   height: 32px;
   padding: 0 12px;
   font-size: 12px;
+}
+
+.dossier-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.dossier-tabs .seg-btn {
+  width: 100%;
+  text-align: center;
 }
 
 .side-metrics-grid {
@@ -1790,11 +1870,25 @@ html[data-theme="dark"] .tier-pill.T2 {
 }
 
 /* =========================================================================
-   VIEW 3: PAIRWISE OVERLAP MATRIX
+   VIEW 2: ECOSYSTEM STACKED SECTIONS & OVERLAP MATRIX
    ========================================================================= */
 
-.overlap-section {
-  margin-bottom: 24px;
+.eco-section {
+  margin-top: 24px;
+  scroll-margin-top: 20px;
+}
+
+.eco-section:first-of-type {
+  margin-top: 16px;
+}
+
+.eco-subhead {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.table-wrap.grid-scroll.eco-grid-scroll {
+  max-height: min(58vh, 540px);
 }
 
 .overlap-table th,
@@ -2313,33 +2407,50 @@ html[data-theme="dark"] .wf-fhir_rw {
 .verb-op    { background: var(--amber-soft); color: var(--amber); }
 
 /* =========================================================================
-   VIEW 6: APP EXPLORER (COMPACT FILTER STACK + SINGLE-ROW EHR RAIL)
+   VIEW 4: APP EXPLORER (UNIFIED FILTER PANEL + QUIET INLINE SUMMARY)
    ========================================================================= */
+
+.filter-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
 
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
   padding: 12px;
 }
 
 .explorer-search-input {
-  flex: 1 1 260px;
-  min-width: 220px;
+  flex: 1 1 240px;
+  min-width: 200px;
 }
 
-/* Single-row scrollable EHR pill rail by default (expandable on demand) */
+.ehr-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Collapsible EHR filter drawer inside the filter panel */
 .ehr-tag-strip {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 8px 12px;
-  margin-bottom: 8px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: 12px;
 }
 
 .ehr-tag-strip-head {
@@ -2348,33 +2459,13 @@ html[data-theme="dark"] .wf-fhir_rw {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.ehr-tag-strip-title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
+  margin-bottom: 10px;
 }
 
 .ehr-tag-pills {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-
-.ehr-tag-strip.is-expanded .ehr-tag-pills {
   flex-wrap: wrap;
-  overflow-x: visible;
-  padding-bottom: 0;
+  gap: 6px;
 }
 
 .ehr-tag-btn {
@@ -2386,7 +2477,7 @@ html[data-theme="dark"] .wf-fhir_rw {
   padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--surface-subtle);
+  background: var(--surface);
   color: var(--ink-secondary);
   font-family: var(--font-sans);
   font-size: 12px;
@@ -2425,44 +2516,32 @@ html[data-theme="dark"] .wf-fhir_rw {
   color: var(--accent-fg);
 }
 
-/* Unified 4-metric inline summary strip (replaces 4 heavy cards) */
-.explorer-kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  margin-bottom: 12px;
-  overflow: hidden;
-}
-
-.explorer-kpi-card {
-  padding: 8px 16px;
+/* Quiet single-line summary bar above the apps table */
+.explorer-meta-bar {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  border-right: 1px solid var(--border);
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
 }
 
-.explorer-kpi-card:last-child {
-  border-right: none;
+.explorer-inline-stats {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 13px;
+  color: var(--ink-secondary);
 }
 
-.explorer-kpi-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-
-.explorer-kpi-val {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.explorer-kpi-val.accent {
+.explorer-inline-stats .accent-num {
   color: var(--accent);
+}
+
+.meta-sep {
+  color: var(--border-strong);
+  user-select: none;
 }
 
 .explorer-table {
@@ -3243,18 +3322,6 @@ html[data-theme="dark"] .wf-fhir_rw {
   .findings-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .explorer-kpi-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .explorer-kpi-card {
-    border-bottom: 1px solid var(--border);
-  }
-  .explorer-kpi-card:nth-child(2n) {
-    border-right: none;
-  }
-  .explorer-kpi-card:nth-last-child(-n+2) {
-    border-bottom: none;
-  }
   .scorecard-layout,
   .api-matrix-layout {
     grid-template-columns: 1fr;
@@ -3292,7 +3359,6 @@ html[data-theme="dark"] .wf-fhir_rw {
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 12px;
   }
 
   .hero-band.is-compact-hero .hero-inner {
@@ -3315,8 +3381,8 @@ html[data-theme="dark"] .wf-fhir_rw {
   }
 
   .hero-band h1 {
-    font-size: 24px;
-    line-height: 1.16;
+    font-size: 22px;
+    line-height: 1.18;
   }
 
   .hero-band.is-compact-hero h1 {
@@ -3324,28 +3390,6 @@ html[data-theme="dark"] .wf-fhir_rw {
   }
 
   .hero-band .subtitle {
-    font-size: 13px;
-  }
-
-  .metric-ticker {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-    padding: 10px 12px;
-    font-size: 12px;
-  }
-
-  .ticker-item {
-    white-space: normal;
-    line-height: 1.3;
-    gap: 4px;
-  }
-
-  .ticker-sep {
-    display: none;
-  }
-
-  .ticker-val {
     font-size: 13px;
   }
 
@@ -3357,7 +3401,8 @@ html[data-theme="dark"] .wf-fhir_rw {
   }
 
   .tab-list {
-    gap: 2px;
+    gap: 0;
+    justify-content: space-between;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
@@ -3367,7 +3412,7 @@ html[data-theme="dark"] .wf-fhir_rw {
   }
 
   .tab-btn {
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 13px;
     min-height: 44px;
     scroll-snap-align: start;
@@ -3376,6 +3421,35 @@ html[data-theme="dark"] .wf-fhir_rw {
   .main-content {
     padding-top: 16px;
     padding-bottom: 36px;
+  }
+
+  .finder-bar {
+    padding: 12px;
+  }
+
+  .finder-search-wrap {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .finder-search-input {
+    font-size: 13px;
+    padding-right: 12px;
+  }
+
+  .finder-controls {
+    width: 100%;
+  }
+
+  .segment-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .segment-strip::-webkit-scrollbar {
+    display: none;
   }
 
   .section-header {
@@ -3436,7 +3510,6 @@ html[data-theme="dark"] .wf-fhir_rw {
   }
 
   .filter-bar .ghost-btn {
-    grid-column: 1 / -1;
     width: 100%;
   }
 
@@ -3463,13 +3536,6 @@ html[data-theme="dark"] .wf-fhir_rw {
   .gap-summary-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .explorer-kpi-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    padding: 10px 12px;
   }
 
   .subtab-bar {
@@ -3502,8 +3568,8 @@ html[data-theme="dark"] .wf-fhir_rw {
 
   .table-wrap.grid-scroll .data-table th:first-child,
   .table-wrap.grid-scroll .data-table td:first-child {
-    min-width: 128px;
-    max-width: 152px;
+    min-width: 136px;
+    max-width: 164px;
     white-space: normal;
     hyphens: auto;
   }
@@ -3529,10 +3595,12 @@ html[data-theme="dark"] .wf-fhir_rw {
     min-width: 620px;
   }
 
-  .subhead-row {
+  .subhead-row,
+  .eco-subhead,
+  .explorer-meta-bar {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 8px;
   }
 
   .pagination-bar {
@@ -3594,8 +3662,6 @@ html[data-theme="dark"] .wf-fhir_rw {
 }
 
 @media (max-width: 340px) {
-  .metric-ticker,
-  .explorer-kpi-strip,
   .gap-summary-strip {
     grid-template-columns: 1fr;
   }
