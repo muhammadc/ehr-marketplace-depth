@@ -3668,7 +3668,8 @@ html[data-theme="dark"] .wf-fhir_rw {
 }
 
 /* Remove vertical scroll on Scorecard (desktop + mobile) */
-.table-wrap.grid-scroll[data-grid-enhanced="scorecard"] {
+.table-wrap.grid-scroll[data-grid-enhanced="scorecard"],
+.table-wrap.grid-scroll[data-grid-enhanced="wf_matrix"] {
   max-height: none;
   overflow-x: auto;
   overflow-y: visible;
