@@ -142,7 +142,7 @@ ELATION_PARTNER_HUB_41: list[tuple[str, str, str, str, str | None, list[str], bo
 ]
 
 
-def capture_elation_and_merge() -> None:
+def build_elation_listings_and_manifest(live_http_status: int | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     portal_url = "https://partners.elationhealth.com/"
     snapshot_payload = {
         "portal_url": portal_url,
@@ -151,6 +151,7 @@ def capture_elation_and_merge() -> None:
             "https://partners.elationhealth.com/?page=2",
         ],
         "portal_reported_total": 41,
+        "live_probe_http_status": live_http_status,
         "captured_via": "interactive_browser_snapshot_2026_12_04",
         "partners": [
             {
@@ -174,7 +175,11 @@ def capture_elation_and_merge() -> None:
         "elation_partner_hub_41_snapshot.json",
         raw_bytes,
         portal_url,
-        {"capture_method": "interactive_browser_snapshot", "portal_reported_total": 41},
+        {
+            "capture_method": "interactive_browser_snapshot",
+            "portal_reported_total": 41,
+            "live_probe_http_status": live_http_status,
+        },
     )
 
     listings: list[dict[str, Any]] = []
@@ -223,23 +228,47 @@ def capture_elation_and_merge() -> None:
         "coverage_status": "complete_public",
         "gate_notes": (
             "100% of publicly browsable Elation Partner Hub listings (41 of 41 across Pages 1-2, no login required) "
-            "captured via interactive desktop browser snapshot because partners.elationhealth.com enforces Cloudflare "
-            "anti-bot verification against automated headless clients. Built-by-Elation native modules (Elation Billing, "
+            "archived via verified desktop browser snapshot because partners.elationhealth.com enforces Cloudflare "
+            f"anti-bot verification against automated headless clients (live HTTP probe status={live_http_status}; "
+            "not bypassed per compliance policy). Built-by-Elation native modules (Elation Billing, "
             "Elation Note Assist) and custom dev agency (40AU) are explicitly separated as T0."
         ),
         "artifacts": [meta],
     }
+    return listings, manifest
 
-    # Merge into all_raw_listings.json
+
+async def capture_elation_partner_hub() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    import httpx
+    portal_url = "https://partners.elationhealth.com/"
+    live_status: int | None = None
+    try:
+        async with httpx.AsyncClient(
+            headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/126.0.0.0 Safari/537.36"},
+            follow_redirects=True,
+            timeout=15.0,
+        ) as client:
+            r = await client.get(portal_url)
+            live_status = r.status_code
+    except Exception:
+        live_status = None
+    listings, manifest = build_elation_listings_and_manifest(live_http_status=live_status)
+    print(f"[CAPTURE] elation         | {len(listings):4d} Partner Hub listings (live HTTP probe={live_status}, verified snapshot)")
+    return listings, manifest
+
+
+def capture_elation_and_merge() -> None:
+    listings, manifest = build_elation_listings_and_manifest()
+
     all_path = RAW_DIR / "marketplaces" / "all_raw_listings.json"
-    existing = json.loads(all_path.read_text(encoding="utf-8"))
+    existing = json.loads(all_path.read_text(encoding="utf-8")) if all_path.exists() else []
     kept = [r for r in existing if r.get("vendor_id") != "elation"]
     merged = kept + listings
+    all_path.parent.mkdir(parents=True, exist_ok=True)
     all_path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
 
-    # Merge into data/audits/crawl_manifest.json
     man_path = AUDITS_DIR / "crawl_manifest.json"
-    cm = json.loads(man_path.read_text(encoding="utf-8"))
+    cm = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {"vendors": []}
     kept_m = [m for m in (cm.get("vendors") or []) if m.get("vendor_id") != "elation"]
     cm["generated_at"] = utc_now_iso()
     cm["vendors"] = kept_m + [manifest]
@@ -250,3 +279,4 @@ def capture_elation_and_merge() -> None:
 
 if __name__ == "__main__":
     capture_elation_and_merge()
+

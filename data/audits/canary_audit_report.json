@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-12-04T12:49:08Z",
+  "audited_at": "2026-12-17T12:33:42Z",
   "results": [
     {
       "canary": "Phreesia",
@@ -17,7 +17,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_phreesia-com_2127"
+        "app_phreesia-com_188"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -37,7 +37,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_lumahealth-io_719"
+        "app_lumahealth-io_812"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -55,7 +55,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_artera-io_418"
+        "app_artera-io_1075"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -69,7 +69,7 @@
         "epic"
       ],
       "distinct_canonical_ids": [
-        "app_abridge-ai_250"
+        "app_abridge-ai_1296"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -85,7 +85,7 @@
         "oracle_health"
       ],
       "distinct_canonical_ids": [
-        "app_suki-ai_1043"
+        "app_suki-ai_964"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -101,7 +101,7 @@
         "epic"
       ],
       "distinct_canonical_ids": [
-        "app_nabla-com_1046"
+        "app_nabla-com_1305"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -122,7 +122,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_deepscribe-ai_6866"
+        "app_deepscribe-ai_6947"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -140,11 +140,12 @@
         "nextech"
       ],
       "distinct_canonical_ids": [
-        "app_dragon-one_4603",
-        "app_nda_5618",
-        "app_nuance-com_1106",
-        "app_nuance-communications_1360",
-        "app_nuancepowershare-com_422"
+        "app_dragon-one_6106",
+        "app_microsoft_417",
+        "app_nda_2858",
+        "app_nuance-com_6766",
+        "app_nuance-communications_1403",
+        "app_nuancepowershare-com_185"
       ],
       "single_canonical_resolved": false,
       "max_depth_tier": "T3",
@@ -154,15 +155,14 @@
     {
       "canary": "Waystar",
       "matched_ehrs": [
-        "eclinicalworks",
         "epic",
         "meditech",
         "pointclickcare",
         "wellsky"
       ],
       "distinct_canonical_ids": [
-        "app_partners-18-waystar_4820",
-        "app_waystar-com_734"
+        "app_partners-18-waystar_6364",
+        "app_waystar-com_462"
       ],
       "single_canonical_resolved": false,
       "max_depth_tier": "T2",
@@ -186,7 +186,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_revspringinc-com_1403"
+        "app_revspringinc-com_1433"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -202,7 +202,7 @@
         "oracle_health"
       ],
       "distinct_canonical_ids": [
-        "app_yosi-health_1450"
+        "app_yosi-health_1467"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -221,7 +221,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_relatient-com_1491"
+        "app_relatient-com_1507"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -242,7 +242,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_zocdoc-com_428"
+        "app_zocdoc-com_190"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -258,7 +258,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_revspringinc-com_1403"
+        "app_revspringinc-com_1433"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -273,7 +273,7 @@
         "wellsky"
       ],
       "distinct_canonical_ids": [
-        "app_kno2_2727"
+        "app_kno2_4199"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -293,7 +293,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_ellkay-com_592"
+        "app_ellkay-com_855"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -310,16 +310,16 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_cozeva-vatica-redox-uscdi-fhir_5101",
-        "app_eblu_4888",
-        "app_elevateht-com_3080",
-        "app_flow-ai-backend_5793",
-        "app_iqvia-com_1144",
-        "app_nephrolytics-backend-app_5854",
-        "app_nephrolytics-backend_5918",
-        "app_redoxengine-com_2658",
-        "app_revelaihealth-com_4476",
-        "app_vector-remote-care_4916"
+        "app_cozeva-vatica-redox-uscdi-fhir_2324",
+        "app_eblu_2107",
+        "app_elevateht-com_4553",
+        "app_flow-ai-backend_3043",
+        "app_iqvia-com_207",
+        "app_nephrolytics-backend-app_3107",
+        "app_nephrolytics-backend_3172",
+        "app_redoxengine-com_3880",
+        "app_revelaihealth-com_5979",
+        "app_vector-remote-care_2135"
       ],
       "single_canonical_resolved": false,
       "max_depth_tier": "T1",
@@ -337,7 +337,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_arcadia-io_337"
+        "app_arcadia-io_328"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -356,7 +356,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_innovaccer-com_271"
+        "app_innovaccer-com_502"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",
@@ -371,7 +371,7 @@
         "nextgen"
       ],
       "distinct_canonical_ids": [
-        "app_brevium-com_1547"
+        "app_brevium-com_1562"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -390,7 +390,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_assorthealth-com_230"
+        "app_assorthealth-com_1194"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -406,7 +406,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_prosperai-com_1700"
+        "app_prosperai-com_1712"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -425,9 +425,9 @@
         "wellsky"
       ],
       "distinct_canonical_ids": [
-        "app_findhelp-com_785",
-        "app_health-care-solutions_790",
-        "app_partners-findhelp_4814"
+        "app_findhelp-com_204",
+        "app_health-care-solutions_700",
+        "app_partners-findhelp_6358"
       ],
       "single_canonical_resolved": false,
       "max_depth_tier": "T3",
@@ -445,7 +445,7 @@
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_rectanglehealth-com_1676"
+        "app_rectanglehealth-com_1693"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T2",
@@ -457,13 +457,12 @@
       "matched_ehrs": [
         "altera",
         "athenahealth",
-        "eclinicalworks",
         "epic",
         "oracle_health",
         "veradigm"
       ],
       "distinct_canonical_ids": [
-        "app_actx-com_974"
+        "app_actx-com_484"
       ],
       "single_canonical_resolved": true,
       "max_depth_tier": "T3",

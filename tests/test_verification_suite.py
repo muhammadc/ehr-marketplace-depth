@@ -23,6 +23,8 @@ REQUIRED_TABLES = {
     "api_capabilities",
     "commercial_terms",
     "coverage_audits",
+    "vendor_mcp_ai",
+    "vendor_public_claims",
 }
 EXPECTED_VENDORS = {
     v["vendor_id"]
@@ -49,7 +51,7 @@ def test_required_tables_and_thirty_five_vendor_cohort(con: duckdb.DuckDBPyConne
     assert not missing, f"Missing required DuckDB tables: {missing}"
     assert len(EXPECTED_VENDORS) == 35, f"Expected 35 vendors in config/vendors.json, got {len(EXPECTED_VENDORS)}"
 
-    for tbl in ("ehr_vendors", "api_capabilities", "commercial_terms", "coverage_audits"):
+    for tbl in ("ehr_vendors", "api_capabilities", "commercial_terms", "coverage_audits", "vendor_mcp_ai"):
         vids = {r[0] for r in con.execute(f"SELECT vendor_id FROM {tbl}").fetchall()}
         assert vids == EXPECTED_VENDORS, f"{tbl} vendor mismatch: {vids ^ EXPECTED_VENDORS}"
 
@@ -254,16 +256,13 @@ def test_regulatory_and_benchmark_triangulation(con: duckdb.DuckDBPyConnection) 
             onc_latest_counts[src] = {"total_historical_rows": len(recs), "sample_row": recs[-1]}
 
     report_vendors: list[dict[str, Any]] = []
-    # CGM publishes CHPL g(10) modules on port 7443 which is currently unindexed in Lantern
-    unindexed_in_lantern = {"cgm"}
 
     for vid, g10_cnt, lan_tot, lan_200, f_tot, f_rd, f_wr, ehr_launch, cap_cnt, cov_status in rows:
         if vid not in ONC_G10_EXEMPT_VENDORS:
             assert g10_cnt is not None and g10_cnt > 0, f"{vid} missing active CHPL §170.315(g)(10) certified modules"
-            if vid not in unindexed_in_lantern:
-                assert lan_tot is not None and lan_tot > 0, f"{vid} missing Lantern endpoints"
-                assert f_tot is not None and f_tot > 0, f"{vid} missing live parsed FHIR CapabilityStatement"
-                assert f_rd is not None and f_rd > 0, f"{vid} has 0 readable FHIR resources"
+            assert lan_tot is not None and lan_tot > 0, f"{vid} missing Lantern / SBUL endpoints"
+            assert f_tot is not None and f_tot > 0, f"{vid} missing live parsed FHIR CapabilityStatement"
+            assert f_rd is not None and f_rd > 0, f"{vid} has 0 readable FHIR resources"
 
         report_vendors.append({
             "vendor_id": vid,
@@ -311,3 +310,112 @@ def test_stratified_audit_sample_csv(con: duckdb.DuckDBPyConnection) -> None:
     assert vendors_in_sample == active_vendors, f"Audit CSV missing active vendors: {active_vendors - vendors_in_sample}"
     multi_in_sample = sum(1 for r in rows if int(r["canonical_ehr_count"]) >= 2)
     assert multi_in_sample >= 12, f"Expected >=12 multi-EHR merged records in audit CSV, got {multi_in_sample}"
+
+
+# ---------------------------------------------------------------------------
+# 6. EQUAL-FOOTING & DATA INTEGRITY INVARIANTS (DEC 2026 RE-AUDIT)
+# ---------------------------------------------------------------------------
+def test_veradigm_practice_fusion_non_overlap(con: duckdb.DuckDBPyConnection) -> None:
+    vendors_cfg = json.loads((CONFIG_DIR / "vendors.json").read_text(encoding="utf-8"))["vendors"]
+    by_id = {v["vendor_id"]: v for v in vendors_cfg}
+    ver_names = [n.lower() for n in by_id["veradigm"].get("lantern_developer_names", [])]
+    assert not any("practice fusion" in n for n in ver_names), (
+        f"Veradigm lantern_developer_names must not double-count Practice Fusion: {ver_names}"
+    )
+    ver_ep, pf_ep = con.execute(
+        """
+        SELECT
+            MAX(CASE WHEN vendor_id = 'veradigm' THEN lantern_total_endpoints END),
+            MAX(CASE WHEN vendor_id = 'practice_fusion' THEN lantern_total_endpoints END)
+        FROM api_capabilities
+        """
+    ).fetchone()
+    assert ver_ep and ver_ep < 6000, f"Veradigm endpoints appear double-counted: {ver_ep}"
+    assert pf_ep and pf_ep > 5000, f"Practice Fusion endpoints unexpectedly low: {pf_ep}"
+    assert ver_ep != pf_ep, "Veradigm and Practice Fusion endpoints must be distinct"
+
+
+def test_fhir_facade_deinflation_and_medplum_preservation(con: duckdb.DuckDBPyConnection) -> None:
+    rows = {
+        r[0]: {"write": r[1], "tier": r[2], "facade": bool(r[3])}
+        for r in con.execute(
+            """
+            SELECT vendor_id, fhir_write_resource_count, fhir_write_access_tier, is_fhir_engine_facade
+            FROM api_capabilities
+            """
+        ).fetchall()
+    }
+    # Medplum & Canvas Medical must retain verified public self-serve FHIR writes
+    assert rows["medplum"]["write"] == 146, f"Medplum must preserve 146 real FHIR writes, got {rows['medplum']}"
+    assert rows["medplum"]["tier"] == "public_self_serve"
+    assert rows["medplum"]["facade"] is False
+    assert rows["canvas_medical"]["write"] >= 20, f"Canvas Medical must preserve real FHIR writes, got {rows['canvas_medical']}"
+    assert rows["canvas_medical"]["tier"] == "public_self_serve"
+    assert rows["canvas_medical"]["facade"] is False
+
+    # Generic FHIR engine facades / policy-read-only servers must be reconciled to 0 verified writes
+    expected_facades = {
+        "elation", "tebra", "trubridge", "healthie",
+        "veradigm", "altera", "pointclickcare", "practice_fusion",
+    }
+    for vid in expected_facades:
+        assert rows[vid]["facade"] is True, f"{vid} should be flagged is_fhir_engine_facade=True"
+        assert rows[vid]["write"] == 0, f"{vid} facade should reconcile verified FHIR writes to 0, got {rows[vid]['write']}"
+
+
+def test_registration_pricing_mcp_claims_and_two_axis_coverage(con: duckdb.DuckDBPyConnection) -> None:
+    valid_reg = {
+        "instant_self_serve", "click_through_review", "email_or_pdf_packet",
+        "partner_application_gate", "closed_no_registration",
+    }
+    valid_price = {
+        "verified_zero", "published_dollar_schedule", "plan_gated_published",
+        "opaque_nda_quote", "exempt_closed",
+    }
+    valid_mcp = {"runtime_data_mcp", "outbound_mcp_client", "docs_mcp_only", "none"}
+    valid_byom = {"open_byom_rw", "partner_gated_3p_ai", "internal_ai_walled_garden"}
+
+    reg_rows = con.execute("SELECT vendor_id, registration_mechanism FROM ehr_vendors").fetchall()
+    assert len(reg_rows) == 35
+    for vid, rm in reg_rows:
+        assert rm in valid_reg, f"Invalid registration_mechanism {rm!r} for {vid}"
+
+    price_rows = con.execute("SELECT vendor_id, pricing_transparency FROM commercial_terms").fetchall()
+    assert len(price_rows) == 35
+    for vid, pt in price_rows:
+        assert pt in valid_price, f"Invalid pricing_transparency {pt!r} for {vid}"
+
+    mcp_rows = con.execute("SELECT vendor_id, mcp_classification, byom_posture FROM vendor_mcp_ai").fetchall()
+    assert len(mcp_rows) == 35
+    for vid, mc, bp in mcp_rows:
+        assert mc in valid_mcp, f"Invalid mcp_classification {mc!r} for {vid}"
+        assert bp in valid_byom, f"Invalid byom_posture {bp!r} for {vid}"
+
+    claims_cnt = dict(
+        con.execute("SELECT vendor_id, COUNT(*) FROM vendor_public_claims GROUP BY vendor_id").fetchall()
+    )
+    assert set(claims_cnt.keys()) == EXPECTED_VENDORS, "Every vendor must have verified public claims"
+    for vid, cnt in claims_cnt.items():
+        assert cnt >= 2, f"{vid} has only {cnt} public claims (expected >= 2)"
+
+    # Verify 420 2-axis workflow cells
+    wf_cfg = json.loads((CONFIG_DIR / "api_workflows.json").read_text(encoding="utf-8"))
+    vp_map = wf_cfg["vendor_proprietary"]
+    cell_cnt = 0
+    for wf in wf_cfg["workflows"]:
+        for vid in EXPECTED_VENDORS:
+            cell = vp_map[vid][wf["id"]]
+            assert cell.get("protocol_direction"), f"Missing protocol_direction on {wf['id']} × {vid}"
+            assert cell.get("access_tier"), f"Missing access_tier on {wf['id']} × {vid}"
+            assert cell.get("write_access_tier"), f"Missing write_access_tier on {wf['id']} × {vid}"
+            cell_cnt += 1
+    assert cell_cnt == 420
+
+    # Verify vendor_portals_audit.json exists and has 0 dead primary URLs
+    pa_path = AUDITS_DIR / "vendor_portals_audit.json"
+    assert pa_path.exists(), f"Missing {pa_path}"
+    pa = json.loads(pa_path.read_text(encoding="utf-8"))
+    assert pa.get("unique_urls_checked", 0) >= 250
+    reach = pa.get("reachability_summary", {})
+    dead_cnt = reach.get("dead_4xx", 0) + reach.get("dead_5xx", 0) + reach.get("dns_or_conn_error", 0)
+    assert dead_cnt == 0, f"Found {dead_cnt} dead primary vendor URLs in vendor_portals_audit.json: {reach}"

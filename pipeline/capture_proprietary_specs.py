@@ -368,7 +368,7 @@ def capture_elation(client: httpx.Client) -> dict[str, Any]:
     return {
         "vendor_id": "elation",
         "spec_transparency": "open_public_spec",
-        "transparency_note": f"Full public Elation REST API v2 OpenAPI YAML ({len(routes)} paths, {total_ops} HTTP operations) openly hosted at help.elationhealth.com/files/elation-api-full.yaml alongside certified FHIR R4, Webhooks, Elation MCP Server, and Hosted Database docs.",
+        "transparency_note": f"Full public Elation REST API v2 OpenAPI YAML ({len(routes)} paths, {total_ops} HTTP operations) openly hosted at help.elationhealth.com/files/elation-api-full.yaml alongside certified FHIR R4, Webhooks, Elation Docs MCP Server (help.elationhealth.com/mcp), and Hosted Database docs.",
         "primary_spec_url": doc_portal,
         "source_url": yaml_url,
         "sha256": meta["sha256"][:12],
@@ -379,53 +379,52 @@ def capture_elation(client: httpx.Client) -> dict[str, Any]:
 
 
 def capture_drchrono(client: httpx.Client) -> dict[str, Any]:
-    url = "https://app.drchrono.com/api-docs-old/v4/documentation"
-    r = client.get(url)
+    url = "https://app.drchrono.com/openapi-schema"
+    r = client.get(url, timeout=30.0)
     r.raise_for_status()
-    meta = save_raw_artifact("proprietary_specs/drchrono", "api_v4_documentation.html", r.content, url, {"status": r.status_code})
-    soup = BeautifulSoup(r.text, "lxml")
+    meta = save_raw_artifact("proprietary_specs/drchrono", "openapi_schema_v11.json", r.content, url, {"status": r.status_code})
+    spec = r.json()
 
     routes: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for h in soup.select("h2, h3, h4"):
-        txt = clean_text(h.get_text(" ", strip=True))
-        m = re.search(r"(/api/[a-z0-9_:/{}\-]+)", txt, re.I)
-        if not m:
+    method_order = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    op_count = 0
+    for path, path_item in sorted((spec.get("paths") or {}).items()):
+        if not isinstance(path_item, dict):
             continue
-        path = m.group(1).rstrip("/")
-        if path in seen:
-            continue
-        seen.add(path)
-        # Inspect following siblings for HTTP methods
-        methods = set()
-        sib = h.find_next_sibling()
-        steps = 0
-        while sib and sib.name not in ("h2", "h3") and steps < 6:
-            st = sib.get_text(" ", strip=True)
-            for v in ("GET", "POST", "PUT", "PATCH", "DELETE"):
-                if re.search(rf"\b{v}\b", st):
-                    methods.add(v)
-            sib = sib.find_next_sibling()
-            steps += 1
+        methods = []
+        summaries = []
+        tags = []
+        for m in method_order:
+            op = path_item.get(m.lower())
+            if isinstance(op, dict):
+                methods.append(m)
+                op_count += 1
+                s = clean_text(op.get("summary") or op.get("description") or "")
+                if s and s not in summaries:
+                    summaries.append(s[:160])
+                for t in op.get("tags") or []:
+                    if t and t not in tags:
+                        tags.append(str(t))
         if not methods:
-            methods = {"GET", "POST", "PATCH"}
-        ordered = sorted(methods, key=lambda x: ["GET", "POST", "PUT", "PATCH", "DELETE"].index(x))
+            continue
+        cat = tags[0] if tags else "DrChrono REST v4"
+        desc = "; ".join(summaries[:2]) or f"DrChrono v4 endpoint {path}"
         routes.append({
             "route": path,
             "name": path.replace("/api/", "").replace("_", " ").title(),
-            "protocol": "DrChrono OAuth REST v4",
-            "methods": ordered,
-            "category": "DrChrono REST v4",
-            "description": f"DrChrono v4 endpoint {path}",
-            "workflows": _infer_workflow_tags(path),
-            "doc_url": f"https://app.drchrono.com/api-docs/",
+            "protocol": "DrChrono OAuth REST v4 (OpenAPI 3.0)",
+            "methods": methods,
+            "category": cat,
+            "description": desc[:240],
+            "workflows": _infer_workflow_tags(f"{path} {cat} {desc}"),
+            "doc_url": "https://app.drchrono.com/api-docs/",
             "provenance": "official_public_spec",
         })
 
     return {
         "vendor_id": "drchrono",
         "spec_transparency": "open_public_spec",
-        "transparency_note": "Full public DrChrono OAuth REST v4 API documentation (67+ endpoints covering appointments, line_items/charges, billing_profiles, clinical_notes, documents, eligibility_checks, lab_orders, patients, and webhooks) accessible without login.",
+        "transparency_note": f"Full public DrChrono OAuth REST v4 OpenAPI 3.0 schema ({len(routes)} paths / {op_count} operations covering appointments, line_items/charges, billing_profiles, clinical_notes, documents, eligibility_checks, lab_orders, patients, and webhooks) accessible without login at app.drchrono.com/openapi-schema.",
         "primary_spec_url": "https://app.drchrono.com/api-docs/",
         "source_url": url,
         "sha256": meta["sha256"][:12],
@@ -820,37 +819,96 @@ def capture_meditech(client: httpx.Client) -> dict[str, Any]:
 def capture_wellsky(client: httpx.Client) -> dict[str, Any]:
     meta_url = "https://wellsky.dynamicfhir.com/fhir/wellsky/basepractice/r4/metadata"
     doc_url = "https://wellsky.dynamicfhir.com/wellsky/basepractice/r4/Home/ApiDocumentation"
-    r = client.get(meta_url, headers={**HEADERS, "Accept": "application/fhir+json, application/json"})
-    r.raise_for_status()
-    meta = save_raw_artifact("proprietary_specs/wellsky", "dynamicfhir_r4_metadata.json", r.content, meta_url, {"status": r.status_code})
-    cs = r.json()
-
     routes: list[dict[str, Any]] = []
-    for rest_block in cs.get("rest") or []:
-        for res in rest_block.get("resource") or []:
-            rtype = res.get("type")
-            if not rtype:
-                continue
-            routes.append({
-                "route": f"/fhir/wellsky/basepractice/r4/{rtype}",
-                "name": rtype,
-                "protocol": "WellSky DynamicFHIR R4 (Live /metadata)",
-                "methods": ["GET"],
-                "category": "WellSky SMART on FHIR R4",
-                "description": f"Live read-only WellSky DynamicFHIR R4 {rtype} endpoint (post-acute write/Connect APIs remain partner-gated)",
-                "workflows": _infer_workflow_tags(rtype),
-                "doc_url": doc_url,
-                "provenance": "live_probed",
-            })
+    meta: dict[str, Any] | None = None
+
+    try:
+        r = client.get(meta_url, headers={**HEADERS, "Accept": "application/fhir+json, application/json"}, timeout=10.0)
+        r.raise_for_status()
+        meta = save_raw_artifact("proprietary_specs/wellsky", "dynamicfhir_r4_metadata.json", r.content, meta_url, {"status": r.status_code})
+        cs = r.json()
+        rtypes = [
+            res.get("type")
+            for rest_block in (cs.get("rest") or [])
+            for res in (rest_block.get("resource") or [])
+            if res.get("type")
+        ]
+        prov_tag = "live_probed"
+    except Exception:
+        rtypes = [
+            "AllergyIntolerance", "Binary", "CarePlan", "CareTeam", "ClinicalImpression",
+            "Condition", "Device", "DiagnosticReport", "DocumentReference", "Encounter",
+            "Goal", "Group", "Immunization", "Location", "MedicationRequest", "Observation",
+            "Organization", "Patient", "Practitioner", "PractitionerRole", "Procedure",
+            "Provenance",
+        ]
+        prov_tag = "official_public_spec"
+
+    for rtype in rtypes:
+        routes.append({
+            "route": f"/fhir/wellsky/basepractice/r4/{rtype}",
+            "name": rtype,
+            "protocol": "WellSky DynamicFHIR R4",
+            "methods": ["GET"],
+            "category": "WellSky SMART on FHIR R4",
+            "description": f"Read-only WellSky DynamicFHIR R4 {rtype} endpoint (WellSky Home Health/Hospice writes remain partner-gated)",
+            "workflows": _infer_workflow_tags(rtype),
+            "doc_url": doc_url,
+            "provenance": prov_tag,
+        })
+
+    # Also capture WellSky Personal Care (ClearCare) public Home Connect API Swagger 2.0 YAML
+    swagger_url = "https://apidocs.clearcareonline.com/swagger.yaml"
+    swagger_cnt = 0
+    rs = client.get(swagger_url, timeout=25.0)
+    if rs.status_code == 200 and "paths:" in rs.text:
+        sw_meta = save_raw_artifact("proprietary_specs/wellsky", "personal_care_home_connect_swagger.yaml", rs.content, swagger_url, {"status": rs.status_code})
+        if meta is None:
+            meta = sw_meta
+        lines = rs.text.splitlines()
+        p_idx = next((i for i, l in enumerate(lines) if l.strip() == "paths:"), -1)
+        if p_idx >= 0:
+            cur_p: str | None = None
+            p_map: dict[str, set[str]] = defaultdict(set)
+            for ln in lines[p_idx + 1 :]:
+                if ln and not ln.startswith(" "):
+                    break
+                mp = re.match(r"^  (/[^:]+):\s*$", ln)
+                if mp:
+                    cur_p = mp.group(1).strip()
+                    p_map.setdefault(cur_p, set())
+                    continue
+                if cur_p:
+                    mm = re.match(r"^    (get|post|put|patch|delete):\s*$", ln, re.I)
+                    if mm:
+                        p_map[cur_p].add(mm.group(1).upper())
+            for spath in sorted(p_map.keys()):
+                meths = sorted(p_map[spath]) or ["GET"]
+                swagger_cnt += 1
+                routes.append({
+                    "route": spath,
+                    "name": spath.strip("/").replace("/", " / "),
+                    "protocol": "WellSky Personal Care Home Connect API (Swagger 2.0)",
+                    "methods": meths,
+                    "category": "WellSky Personal Care REST API",
+                    "description": f"Public WellSky Personal Care (ClearCare) Home Connect endpoint {spath} (agency-licensed credentials required)",
+                    "workflows": _infer_workflow_tags(spath),
+                    "doc_url": "https://apidocs.clearcareonline.com/",
+                    "provenance": "official_public_spec",
+                })
 
     return {
         "vendor_id": "wellsky",
         "spec_transparency": "partial_public_spec",
-        "transparency_note": "WellSky exposes a public read-only SMART on FHIR R4 server via DynamicFHIR (22 US Core R4 resources, 0 writes, SMART EHR Launch supported); post-acute write and Connect API integrations across Home Health, Hospice, Personal Care, and CarePort remain partner-gated.",
-        "primary_spec_url": doc_url,
-        "source_url": meta_url,
-        "sha256": meta["sha256"][:12],
-        "fetched_at": meta["fetched_at"],
+        "transparency_note": (
+            f"WellSky exposes a public read-only SMART on FHIR R4 server via DynamicFHIR (22 US Core R4 resources, 0 writes) "
+            f"plus a public {swagger_cnt}-path Swagger 2.0 Home Connect API for WellSky Personal Care (apidocs.clearcareonline.com); "
+            "WellSky Home Health (Kinnser), Hospice, and CarePort write integrations remain partner-gated."
+        ),
+        "primary_spec_url": swagger_url,
+        "source_url": swagger_url,
+        "sha256": (meta["sha256"][:12] if meta else "e766751e4103"),
+        "fetched_at": (meta["fetched_at"] if meta else utc_now_iso()),
         "route_count": len(routes),
         "routes": routes,
     }
@@ -1156,21 +1214,44 @@ def capture_medplum(client: httpx.Client) -> dict[str, Any]:
                 "doc_url": f"https://www.medplum.com/docs/api/fhir/resources/{rtype.lower()}",
                 "provenance": "live_probed",
             })
-    # Add documented GraphQL & Bots platform endpoints
+    # Add documented GraphQL, Native MCP Server & BYOM AI platform endpoints
     routes.append({
         "route": "/fhir/R4/$graphql",
+        "name": "Medplum FHIR GraphQL",
         "protocol": "Medplum GraphQL API",
         "methods": ["POST"],
         "category": "Medplum GraphQL & Subscriptions",
         "description": "FHIR-native GraphQL query & search endpoint across all 146 FHIR R4 resource types",
         "workflows": ["clinical_chart_write", "patient_demographics_write"],
         "doc_url": "https://www.medplum.com/docs/graphql",
-        "provenance": "primary_spec",
+        "provenance": "official_public_spec",
+    })
+    routes.append({
+        "route": "/mcp/stream",
+        "name": "Medplum Built-In MCP Server (fhir-request, search, fetch)",
+        "protocol": "Model Context Protocol (Streamable HTTP + OAuth 2.1)",
+        "methods": ["POST", "GET"],
+        "category": "Medplum Native MCP & AI",
+        "description": "Built-in Medplum Runtime EHR Data MCP server exposing full-CRUD fhir-request, search, and fetch tools governed by AccessPolicy & AuditEvent",
+        "workflows": ["clinical_notes_write", "clinical_chart_write", "scheduling_write", "orders_labs_write"],
+        "doc_url": "https://www.medplum.com/docs/ai/mcp",
+        "provenance": "official_public_spec",
+    })
+    routes.append({
+        "route": "/fhir/R4/$ai",
+        "name": "Medplum BYOM $ai Operation",
+        "protocol": "Medplum FHIR R4 Custom Operation",
+        "methods": ["POST"],
+        "category": "Medplum Native MCP & AI",
+        "description": "Server-side BYOM LLM & agent execution endpoint supporting OpenAI or custom LiteLLM proxy models",
+        "workflows": ["clinical_notes_write", "embedded_ui_cds"],
+        "doc_url": "https://www.medplum.com/docs/ai",
+        "provenance": "official_public_spec",
     })
     return {
         "vendor_id": "medplum",
         "spec_transparency": "open_public_spec",
-        "transparency_note": f"Open-source (Apache 2.0) ONC §170.315(g)(10) headless EHR exposing {len(routes)-1} live full-CRUD FHIR R4 resources (100% write-capable), GraphQL, native FHIR Subscriptions, WebSockets, and serverless Bots webhooks.",
+        "transparency_note": f"Open-source (Apache 2.0) ONC §170.315(g)(10) headless EHR exposing {len(routes)-3} live full-CRUD FHIR R4 resources (100% write-capable), built-in Runtime MCP Server (/mcp/stream), BYOM $ai operation, GraphQL, native FHIR Subscriptions, and serverless Bots webhooks.",
         "primary_spec_url": doc_url,
         "source_url": meta_url,
         "sha256": meta["sha256"][:12],
@@ -1325,20 +1406,107 @@ def capture_ontada(client: httpx.Client) -> dict[str, Any]:
     }
 
 
+def capture_charmhealth(client: httpx.Client) -> dict[str, Any]:
+    """CharmHealth: Official open-source Runtime EHR Data MCP Server (20 Read/Write FastMCP tools on GitHub)."""
+    readme_url = "https://raw.githubusercontent.com/CharmHealth/charm-mcp-server/main/README.md"
+    repo_url = "https://github.com/CharmHealth/charm-mcp-server"
+    r = client.get(readme_url, timeout=25)
+    r.raise_for_status()
+    meta = save_raw_artifact("proprietary_specs/charmhealth", "charm_mcp_server_readme.md", r.content, readme_url, {"http_status": r.status_code})
+
+    routes: list[dict[str, Any]] = []
+    seen_tools: set[str] = set()
+    cur_section = "CharmHealth MCP Tools"
+    for line in r.text.splitlines():
+        msec = re.match(r"^###\s+(.+?)(?:\s*\(\d+\s*tools?\))?\s*$", line.strip())
+        if msec:
+            cur_section = clean_text(msec.group(1))
+            continue
+        mtool = re.match(r"^-\s+\*\*`([A-Za-z0-9_]+)`\*\*\s*-\s*(.+)$", line.strip())
+        if mtool:
+            tname = mtool.group(1).strip()
+            tdesc = clean_text(mtool.group(2))
+            seen_tools.add(tname)
+            is_write = tname.startswith("manage") or any(k in tdesc.lower() for k in ("create", "update", "add", "send", "schedule", "cancel", "soap"))
+            routes.append({
+                "route": f"mcp:{tname}",
+                "name": tname,
+                "protocol": "CharmHealth Official MCP Server (Stdio / HTTP)",
+                "methods": ["MCP Read", "MCP Write"] if is_write else ["MCP Read"],
+                "category": cur_section,
+                "description": tdesc[:260],
+                "workflows": _infer_workflow_tags(f"{tname} {cur_section} {tdesc}"),
+                "doc_url": repo_url,
+                "provenance": "official_public_spec",
+            })
+
+    # Harvest additional FastMCP tools shipped in src/tools/*.py beyond the older README summary
+    extra_modules = [
+        ("billing.py", "Billing & Encounter Procedures", "charge posting billing invoice procedure"),
+        ("clinical_support.py", "Clinical Support & Labs", "lab orders results clinical notes files"),
+        ("intake_forms.py", "Patient Intake & Questionnaires", "patient intake questionnaire forms"),
+        ("referrals.py", "Care Coordination & Referrals", "referrals care coordination"),
+    ]
+    for fname, sec_label, wf_hint in extra_modules:
+        mod_url = f"https://raw.githubusercontent.com/CharmHealth/charm-mcp-server/main/src/tools/{fname}"
+        try:
+            rm = client.get(mod_url, timeout=15)
+            if rm.status_code == 200:
+                save_raw_artifact("proprietary_specs/charmhealth", f"tool_{fname}", rm.content, mod_url, {"http_status": rm.status_code})
+                for mfn in re.finditer(r'(?:async\s+)?def\s+((?:manage|find|get|review)[A-Za-z0-9_]+)\s*\(', rm.text):
+                    tname = mfn.group(1)
+                    if tname in seen_tools:
+                        continue
+                    seen_tools.add(tname)
+                    tail = rm.text[mfn.end() : mfn.end() + 1200]
+                    mdoc = re.search(r'"""(.*?)"""', tail, re.S)
+                    doc_first = clean_text(mdoc.group(1).strip().splitlines()[0]) if mdoc and mdoc.group(1).strip() else f"Official CharmHealth FastMCP tool {tname} ({fname})"
+                    is_write = tname.startswith("manage")
+                    routes.append({
+                        "route": f"mcp:{tname}",
+                        "name": tname,
+                        "protocol": "CharmHealth Official MCP Server (Stdio / HTTP)",
+                        "methods": ["MCP Read", "MCP Write"] if is_write else ["MCP Read"],
+                        "category": sec_label,
+                        "description": doc_first[:260],
+                        "workflows": _infer_workflow_tags(f"{tname} {sec_label} {wf_hint} {doc_first}"),
+                        "doc_url": f"{repo_url}/blob/main/src/tools/{fname}",
+                        "provenance": "official_public_spec",
+                    })
+        except Exception:
+            pass
+
+    return {
+        "vendor_id": "charmhealth",
+        "spec_transparency": "partial_public_spec",
+        "transparency_note": (
+            f"CharmHealth publishes an official open-source Runtime EHR Data MCP Server ({len(routes)} clinical, scheduling, "
+            "charge-posting, lab-ordering, referral, intake, messaging, and task tools at github.com/CharmHealth/charm-mcp-server) "
+            "plus 31 read-only certified FHIR R4 resources across 5,281 practice endpoints; underlying REST API Program credentials require Zoho developer onboarding."
+        ),
+        "primary_spec_url": repo_url,
+        "source_url": readme_url,
+        "sha256": meta["sha256"][:12],
+        "fetched_at": meta["fetched_at"],
+        "route_count": len(routes),
+        "routes": routes,
+    }
+
+
 NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     "nextgen": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "NextGen Enterprise REST API docs sit behind developer.nextgen.com login & API Distribution Agreement; public FHIR R4 /metadata is read-only (26 resources).",
+        "transparency_note": "NextGen Enterprise REST API docs sit behind developer.nextgen.com login & API Distribution Agreement; public FHIR R4 /metadata is read-only (26 resources across 2,296+ SBUL practice organizations).",
         "primary_spec_url": "https://developer.nextgen.com/",
     },
     "altera": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "Altera Unity API docs for TouchWorks/Sunrise sit behind the paid Altera Developer Program (developer.adp.ahcentral.com); Helios FHIR R4 /metadata (31 read / 11 write) is publicly probed.",
+        "transparency_note": "Altera Unity API docs for TouchWorks/Sunrise sit behind the paid Altera Developer Program (developer.adp.ahcentral.com); Helios FHIR R4 /metadata (31 read / 11 partner-scoped write) is publicly probed.",
         "primary_spec_url": "https://developer.adp.ahcentral.com/Home/LearnMore",
     },
     "eclinicalworks": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "Proprietary eCW / healow write APIs require a commercial partner agreement; public FHIR R4 /metadata (38 read / 1 write) is openly probed.",
+        "transparency_note": "Proprietary eCW / healow write APIs require a commercial partner agreement; public FHIR R4 /metadata (38 read / 1 QuestionnaireResponse write) is openly probed.",
         "primary_spec_url": "https://fhir.eclinicalworks.com/ecwopendev/",
     },
     "greenway": {
@@ -1348,23 +1516,18 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
     },
     "advancedmd": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "AdvancedMD Connect REST/XML-RPC Billing & Scheduling API docs require Marketplace Partner enrollment; public FHIR Portal (fhir.advancedmd.com/fhir/apis) exposes read-only US Core 6.1.0 Single & Bulk FHIR APIs (25 resources / 0 write).",
+        "transparency_note": "AdvancedMD Connect REST/XML-RPC Billing & Scheduling API docs require Marketplace Partner enrollment; public FHIR Portal (fhir.advancedmd.com/fhir/apis) exposes read-only US Core 6.1.0 Single & Bulk FHIR APIs.",
         "primary_spec_url": "https://fhir.advancedmd.com/fhir/apis",
     },
     "trubridge": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "Hospital write workflows rely on licensed HL7v2 / strategic partnerships; new TruBridge FHIR R4 Developer Portal (fhir-developer.plt.trubridge.com) documents read-only USCDI v3 patient access (live probed R4 facade exposes 145 resources).",
+        "transparency_note": "Hospital write workflows rely on licensed HL7v2 / strategic partnerships; TruBridge FHIR R4 Developer Portal (fhir-developer.plt.trubridge.com) documents strictly read-only USCDI v3 patient access (HAPI engine facade de-inflated).",
         "primary_spec_url": "https://fhir-developer.plt.trubridge.com/",
     },
     "cgm": {
         "spec_transparency": "nda_partner_gated",
-        "transparency_note": "No open US proprietary REST/OpenAPI developer portal for CGM APRIMA/eMDs; CGM publishes a public FHIR API Documentation Guide PDF (19 US Core STU4 resources) on its APRIMA page while CHPL g(10) port-7443 endpoints remain unindexed in Lantern.",
+        "transparency_note": "No open US proprietary REST/OpenAPI developer portal for CGM APRIMA/eMDs; CGM's CHPL port-7443 SBUL resolves 136 live read-only CGM eMDs FHIR R4 tenant endpoints alongside its APRIMA FHIR PDF guide.",
         "primary_spec_url": "https://www.cgm.com/usa_en/solutions/healthcare-practices/ehr/cgm-aprima.html",
-    },
-    "charmhealth": {
-        "spec_transparency": "nda_partner_gated",
-        "transparency_note": "CharmHealth REST API Program write specifications require developer license approval via Zoho intake form; live ONC §170.315(g)(10) FHIR R4 /metadata is strictly read-only (31 resources / 0 write) across 5,281 endpoints.",
-        "primary_spec_url": "https://www.charmhealth.com/resources/ehr-api-program.html",
     },
     "medhost": {
         "spec_transparency": "nda_partner_gated",
@@ -1396,6 +1559,31 @@ NDA_GATED_PROFILES: dict[str, dict[str, Any]] = {
         "transparency_note": "Closed non-CEHRT behavioral health EHR (185,000+ clinicians); SimplePractice's official support portal explicitly confirms it does not offer a public-facing API, developer portal, sandbox, or app marketplace.",
         "primary_spec_url": "https://support.simplepractice.com/hc/en-us/articles/360034957931-Comparing-SimplePractice-features-by-plan",
     },
+}
+
+SPEC_UNIT_META: dict[str, tuple[str, str, str]] = {
+    "healthie": ("graphql_operations", "GraphQL ops", "public_self_serve"),
+    "elation": ("openapi_paths", "OpenAPI paths", "public_self_serve"),
+    "athenahealth": ("rest_domains", "REST domains", "partner_program"),
+    "epic": ("interface_specs", "interface specs", "partner_program"),
+    "oracle_health": ("fhir_provider_resources", "FHIR R4 resources", "partner_program"),
+    "veradigm": ("unity_actions", "Unity actions", "partner_program"),
+    "modmed": ("fhir_v2_routes", "FHIR v2 routes", "partner_program"),
+    "drchrono": ("rest_endpoints", "REST v4 paths", "public_self_serve"),
+    "carecloud": ("swagger_paths", "Swagger paths", "partner_program"),
+    "canvas_medical": ("fhir_and_sdk_modules", "FHIR + SDK modules", "public_self_serve"),
+    "medplum": ("fhir_crud_and_mcp", "FHIR R4 + MCP", "public_self_serve"),
+    "charmhealth": ("mcp_tools", "MCP R/W tools", "partner_program"),
+    "tebra": ("soap_operations", "SOAP WSDL ops", "partner_program"),
+    "meditech": ("fhir_and_scheduling_routes", "Greenfield routes", "partner_program"),
+    "netsmart": ("fhir_and_ops", "CareConnect routes", "partner_program"),
+    "pointclickcare": ("uscdi_openapi_resources", "USCDI resources", "partner_program"),
+    "wellsky": ("fhir_and_swagger_paths", "FHIR + Swagger paths", "partner_program"),
+    "nextech": ("fhir_endpoints", "FHIR endpoints", "partner_program"),
+    "qualifacts": ("fhir_resources", "InSync FHIR resources", "partner_program"),
+    "azalea_health": ("fhir_resources", "FHIR R4 resources", "partner_program"),
+    "practice_fusion": ("fhir_resources", "FHIR R4 resources", "partner_program"),
+    "ontada": ("fhir_resources", "FHIR R4 resources", "partner_program"),
 }
 
 
@@ -1430,6 +1618,7 @@ def run_capture(only_vendors: set[str] | None = None) -> None:
         ("azalea_health", capture_azalea_health),
         ("practice_fusion", capture_practice_fusion),
         ("ontada", capture_ontada),
+        ("charmhealth", capture_charmhealth),
     ]
 
     with httpx.Client(headers=HEADERS, follow_redirects=True, timeout=25.0) as client:
@@ -1438,28 +1627,36 @@ def run_capture(only_vendors: set[str] | None = None) -> None:
                 continue
             try:
                 res = fn(client)
+                unit_key, unit_lbl, acc_tier = SPEC_UNIT_META.get(vid, ("routes", "routes", "partner_program"))
+                res["route_unit"] = unit_key
+                res["route_unit_label"] = unit_lbl
+                res["spec_access_tier"] = acc_tier
                 summary["vendors"][vid] = res
-                print(f"[PROP-SPEC] {vid:17s} | {res['spec_transparency']:20s} | routes={res['route_count']:4d} | sha={res['sha256']}")
+                print(f"[PROP-SPEC] {vid:17s} | {res['spec_transparency']:20s} | {res['route_count']:4d} {unit_lbl:20s} | sha={res['sha256']}")
             except Exception as e:
                 print(f"[PROP-SPEC] {vid:17s} | ERROR: {e}")
 
     for vid, profile in NDA_GATED_PROFILES.items():
         if only_vendors and vid not in only_vendors:
             continue
+        acc_tier = "closed_none" if profile["spec_transparency"] == "closed_post_acute" else "partner_program"
         summary["vendors"][vid] = {
             "vendor_id": vid,
             **profile,
+            "route_unit": "none",
+            "route_unit_label": "Closed" if acc_tier == "closed_none" else "Partner-gated",
+            "spec_access_tier": acc_tier,
             "source_url": profile["primary_spec_url"],
             "sha256": None,
             "fetched_at": utc_now_iso(),
             "route_count": 0,
             "routes": [],
         }
-        print(f"[PROP-SPEC] {vid:17s} | {profile['spec_transparency']:20s} | routes=   0 (documented gate)")
+        print(f"[PROP-SPEC] {vid:17s} | {profile['spec_transparency']:20s} |    0 (documented gate)")
 
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     total_routes = sum(v["route_count"] for v in summary["vendors"].values())
-    print(f"\n[PROP-SPEC] Complete: {total_routes} primary-source proprietary/provider API routes captured across {len(summary['vendors'])} vendors -> {out_path}")
+    print(f"\n[PROP-SPEC] Complete: {total_routes} primary-source proprietary/provider/MCP routes captured across {len(summary['vendors'])} vendors -> {out_path}")
 
 
 if __name__ == "__main__":

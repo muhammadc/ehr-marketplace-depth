@@ -848,7 +848,11 @@ def build_warehouse() -> None:
             developer_portal_url VARCHAR,
             section_170_404_url VARCHAR,
             proprietary_api_docs_url VARCHAR,
-            proprietary_api_summary VARCHAR
+            proprietary_api_summary VARCHAR,
+            developer_registration_url VARCHAR,
+            registration_mechanism VARCHAR,
+            registration_notes VARCHAR,
+            product_scope_note VARCHAR
         );
 
         CREATE TABLE raw_listings (
@@ -934,7 +938,15 @@ def build_warehouse() -> None:
             smart_capabilities_json VARCHAR,
             fhir_artifact_sha256 VARCHAR,
             smart_artifact_sha256 VARCHAR,
-            captured_at VARCHAR
+            captured_at VARCHAR,
+            fhir_raw_metadata_write_count INTEGER,
+            fhir_public_write_count INTEGER,
+            fhir_partner_write_count INTEGER,
+            fhir_write_access_tier VARCHAR,
+            is_fhir_engine_facade BOOLEAN,
+            fhir_facade_note VARCHAR,
+            open_consumer_read_count INTEGER,
+            open_consumer_write_count INTEGER
         );
 
         CREATE TABLE commercial_terms (
@@ -947,7 +959,37 @@ def build_warehouse() -> None:
             section_170_404_url VARCHAR,
             proprietary_api_summary VARCHAR,
             published_benchmark_source VARCHAR,
-            published_benchmark_note VARCHAR
+            published_benchmark_note VARCHAR,
+            pricing_transparency VARCHAR,
+            write_fee_model VARCHAR,
+            pricing_json VARCHAR
+        );
+
+        CREATE TABLE vendor_mcp_ai (
+            vendor_id VARCHAR PRIMARY KEY,
+            mcp_classification VARCHAR NOT NULL,
+            mcp_stage VARCHAR NOT NULL,
+            mcp_direction VARCHAR NOT NULL,
+            mcp_access_tier VARCHAR NOT NULL,
+            mcp_url VARCHAR,
+            mcp_summary VARCHAR NOT NULL,
+            third_party_mcp_wrappers_json VARCHAR NOT NULL,
+            native_ai_products_json VARCHAR NOT NULL,
+            byom_posture VARCHAR NOT NULL,
+            byom_summary VARCHAR NOT NULL,
+            citations_json VARCHAR NOT NULL
+        );
+
+        CREATE TABLE vendor_public_claims (
+            vendor_id VARCHAR NOT NULL,
+            claim_index INTEGER NOT NULL,
+            category VARCHAR NOT NULL,
+            claim_summary VARCHAR NOT NULL,
+            source_title VARCHAR NOT NULL,
+            source_date VARCHAR NOT NULL,
+            source_url VARCHAR NOT NULL,
+            empirical_verification_note VARCHAR NOT NULL,
+            PRIMARY KEY (vendor_id, claim_index)
         );
 
         CREATE TABLE coverage_audits (
@@ -965,26 +1007,67 @@ def build_warehouse() -> None:
         );
     """)
 
-    # Populate ehr_vendors & commercial_terms
+    # Populate ehr_vendors, commercial_terms, vendor_mcp_ai & vendor_public_claims
     for v in vendors_cfg:
         con.execute(
-            "INSERT INTO ehr_vendors VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO ehr_vendors VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 v["vendor_id"], v["display_name"], v["legal_name"], v["primary_segment"],
                 v["marketplace_name"], v["portal_url"], v["developer_portal_url"],
                 v["section_170_404_url"], v["proprietary_api_docs_url"], v["proprietary_api_summary"],
+                v.get("developer_registration_url"),
+                v.get("registration_mechanism"),
+                v.get("registration_notes"),
+                v.get("product_scope_note"),
             ],
         )
         bm = v.get("published_benchmark") or {}
+        pr = v.get("pricing") or {}
+        wp = pr.get("write_and_partner_apis") or {}
         con.execute(
-            "INSERT INTO commercial_terms VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO commercial_terms VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 v["vendor_id"], v["sandbox_access"], v["developer_membership_fee"],
                 v["marketplace_listing_fee"], v["provider_api_fee_note"], v["commercial_friction_level"],
                 v["section_170_404_url"], v["proprietary_api_summary"],
                 bm.get("source"), bm.get("reported_note"),
+                pr.get("pricing_transparency"),
+                wp.get("fee_model"),
+                json.dumps(pr),
             ],
         )
+        ma = v.get("mcp_and_ai") or {}
+        con.execute(
+            "INSERT INTO vendor_mcp_ai VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                v["vendor_id"],
+                ma.get("mcp_classification", "none"),
+                ma.get("mcp_stage", "n_a"),
+                ma.get("mcp_direction", "none"),
+                ma.get("mcp_access_tier", "n_a"),
+                ma.get("mcp_url"),
+                ma.get("mcp_summary", ""),
+                json.dumps(ma.get("third_party_mcp_wrappers") or []),
+                json.dumps(ma.get("native_ai_products") or []),
+                ma.get("byom_posture", "partner_gated_3p_ai"),
+                ma.get("byom_summary", ""),
+                json.dumps(ma.get("citations") or []),
+            ],
+        )
+        for c_idx, clm in enumerate(v.get("public_claims") or []):
+            con.execute(
+                "INSERT INTO vendor_public_claims VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    v["vendor_id"],
+                    c_idx,
+                    clm.get("category", "ecosystem"),
+                    clm.get("claim_summary", ""),
+                    clm.get("source_title", ""),
+                    clm.get("source_date", ""),
+                    clm.get("source_url", ""),
+                    clm.get("empirical_verification_note", ""),
+                ],
+            )
 
     # Populate raw_listings & marketplace_observations inside a single transaction
     con.begin()
@@ -1039,7 +1122,7 @@ def build_warehouse() -> None:
         sconf = rdata.get("smart_configuration") or {}
         ch = chpl_vendors.get(vid) or {}
         con.execute(
-            "INSERT INTO api_capabilities VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO api_capabilities VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 vid,
                 ch.get("active_g10_listings_count"),
@@ -1065,6 +1148,14 @@ def build_warehouse() -> None:
                 (fcap.get("artifact") or {}).get("sha256"),
                 (sconf.get("artifact") or {}).get("sha256"),
                 rdata.get("captured_at"),
+                fcap.get("raw_metadata_write_count", fcap.get("write_resource_count", 0)),
+                fcap.get("public_write_resource_count", 0),
+                fcap.get("partner_write_resource_count", 0),
+                fcap.get("write_access_tier", "no_write"),
+                bool(fcap.get("is_engine_facade", False)),
+                fcap.get("facade_or_policy_note"),
+                fcap.get("open_consumer_read_count"),
+                fcap.get("open_consumer_write_count"),
             ],
         )
 

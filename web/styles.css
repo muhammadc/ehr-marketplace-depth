@@ -4431,3 +4431,169 @@ html[data-theme="dark"] .wf-fhir_rw {
     min-width: 0;
   }
 }
+
+/* =========================================================================
+   EQUAL-FOOTING CAPABILITY PARITY, MCP/BYOM, PRICING & PUBLIC CLAIMS STYLES
+   ========================================================================= */
+
+.ef-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+}
+
+.num .ef-cell-stack {
+  align-items: flex-end;
+}
+
+.ef-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.ef-pill-teal {
+  background: var(--cap-rw-bg);
+  color: var(--cap-rw-fg);
+  border-color: var(--cap-rw-bd);
+}
+
+.ef-pill-amber {
+  background: var(--fric-mod-bg);
+  color: var(--fric-mod-fg);
+  border-color: var(--fric-mod-bd);
+}
+
+.ef-pill-slate {
+  background: var(--cap-r-bg);
+  color: var(--cap-r-fg);
+  border-color: var(--cap-r-bd);
+}
+
+.ef-pill-crimson {
+  background: var(--fric-high-bg);
+  color: var(--fric-high-fg);
+  border-color: var(--fric-high-bd);
+}
+
+.ef-pill-muted {
+  background: var(--cap-none-bg);
+  color: var(--cap-none-fg);
+  border-color: var(--cap-none-bd);
+}
+
+.ef-sub {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.wf-parity-bar {
+  display: flex;
+  width: 78px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.wf-seg-pub { background: var(--tier-t3); }
+.wf-seg-part { background: var(--tier-t2); }
+.wf-seg-read { background: var(--tier-t1); }
+
+.tier-access-tag {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  vertical-align: middle;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+
+.tier-access-pub {
+  background: var(--cap-rw-bg);
+  color: var(--cap-rw-fg);
+  border-color: var(--cap-rw-bd);
+}
+
+.tier-access-part {
+  background: var(--fric-mod-bg);
+  color: var(--fric-mod-fg);
+  border-color: var(--fric-mod-bd);
+}
+
+.pricing-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+
+.pricing-mini-table th,
+.pricing-mini-table td {
+  padding: 6px 7px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  text-align: left;
+  line-height: 1.38;
+}
+
+.pricing-mini-table th {
+  background: var(--surface-subtle);
+  font-weight: 600;
+  color: var(--ink-secondary);
+  font-size: 10.5px;
+}
+
+.claim-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  background: var(--bg);
+  margin-top: 7px;
+  font-size: 11.5px;
+  line-height: 1.42;
+}
+
+.claim-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.claim-verify-note {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+.dossier-scope-note {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+}
+

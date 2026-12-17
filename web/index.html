@@ -143,7 +143,7 @@
             Cross-EHR Overlap
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-view="api-matrix" id="tab-api-matrix">
-            API &amp; Friction
+            API, Fees &amp; MCP
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-view="api-explorer" id="tab-api-explorer">
             API &amp; Route Explorer
@@ -166,30 +166,30 @@
     <div id="loading-banner" class="loading-state">Loading verified EHR marketplace dataset&hellip;</div>
 
     <!-- =================================================================
-         VIEW 1: SCORECARD — KPI STRIP + COHORT FILTER & LEGEND + 66/34 SPLIT
+         VIEW 1: SCORECARD — EQUAL-FOOTING CAPABILITY KPI STRIP + 66/34 SPLIT
          ================================================================= -->
     <section class="view-panel active" id="view-scorecard" hidden>
-      <!-- 4-CARD KPI STRIP (dynamically populated from dataset.json) -->
+      <!-- 4-CARD EQUAL-FOOTING CAPABILITY KPI STRIP -->
       <div class="kpi-strip" id="kpi-strip" aria-label="Survey headline metrics">
         <div class="kpi-card">
           <div class="kpi-value mono" id="kpi-vendors">—</div>
-          <div class="kpi-label">US EHR Ecosystems</div>
-          <div class="kpi-sub">Primary-source audited</div>
+          <div class="kpi-label">US EHR Platforms</div>
+          <div class="kpi-sub">Equal-footing capability audit</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-value mono" id="kpi-verified-apps">—</div>
-          <div class="kpi-label">Verified API Apps</div>
-          <div class="kpi-sub">Across tiers T1&ndash;T3</div>
+          <div class="kpi-value mono" id="kpi-fhir-write">—</div>
+          <div class="kpi-label">FHIR R4 Write Support</div>
+          <div class="kpi-sub" id="kpi-fhir-write-sub">Public self-serve vs. partner</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-value mono" id="kpi-public-routes">—</div>
-          <div class="kpi-label">Public API Routes</div>
-          <div class="kpi-sub">FHIR &amp; proprietary</div>
+          <div class="kpi-value mono" id="kpi-self-serve">—</div>
+          <div class="kpi-label">Open Signup &amp; Published Fees</div>
+          <div class="kpi-sub" id="kpi-self-serve-sub">Self-serve/click-review &amp; transparent $</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-value mono" id="kpi-public-webhooks">—</div>
-          <div class="kpi-label">Public Webhooks</div>
-          <div class="kpi-sub">Real-time event streams</div>
+          <div class="kpi-value mono" id="kpi-mcp-byom">—</div>
+          <div class="kpi-label">Official Runtime MCP &amp; BYOM</div>
+          <div class="kpi-sub" id="kpi-mcp-byom-sub">Vendor EHR MCP &middot; open BYOM R/W</div>
         </div>
       </div>
 
@@ -212,10 +212,12 @@
           <div class="toolbar-sort">
             <label class="select-label" for="scorecard-sort">Sort</label>
             <select id="scorecard-sort" class="select-input select-compact">
+              <option value="name_asc" selected>Name (A&ndash;Z)</option>
+              <option value="workflow_parity">Workflow parity (/12)</option>
+              <option value="fhir_write">Verified FHIR R4 writes</option>
+              <option value="mcp_byom">MCP &amp; BYOM openness</option>
+              <option value="public_routes">Unit-typed public specs</option>
               <option value="verified_api">Verified apps (T1&ndash;T3)</option>
-              <option value="name_asc">Name (A&ndash;Z)</option>
-              <option value="public_routes">Public API routes</option>
-              <option value="fhir_write">Live FHIR writes</option>
               <option value="adjusted_live">Unique live apps</option>
               <option value="raw_count">Raw catalog count</option>
               <option value="t3_count">Embedded workflow (T3)</option>
@@ -230,13 +232,14 @@
       </div>
 
       <div class="legend-bar" id="depth-rubric-bar" aria-label="Integration depth tier legend" hidden>
-        <span class="legend-title">Depth tiers:</span>
-        <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded workflow (SMART Launch / CDS Hooks / native UI)</span>
-        <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / write API</span>
-        <span class="legend-item"><span class="tier-pill T1">T1</span> Read-only FHIR / exchange</span>
-        <span class="legend-item"><span class="tier-pill U">U</span> Undisclosed API scope</span>
-        <span class="legend-item"><span class="tier-pill DUP">DUP</span> Multi-SKU / duplicate tiles</span>
-        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API / network node / service</span>
+        <span class="legend-title">Equal-footing key:</span>
+        <span class="legend-item"><span class="ef-pill ef-pill-teal">Public R/W</span> Self-serve read/write</span>
+        <span class="legend-item"><span class="ef-pill ef-pill-amber">Partner R/W</span> Contract / partner-gated write</span>
+        <span class="legend-item"><span class="ef-pill ef-pill-slate">Read-Only</span> Certified USCDI read</span>
+        <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded app</span>
+        <span class="legend-item"><span class="tier-pill T2">T2</span> Write app</span>
+        <span class="legend-item"><span class="tier-pill T1">T1</span> Read app</span>
+        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API / node</span>
       </div>
 
       <!-- SPLIT EHR DIRECTORY TABLE & VENDOR INSPECTOR DOSSIER -->
@@ -246,11 +249,13 @@
             <table class="data-table scorecard-table is-compact" id="scorecard-table">
               <thead>
                 <tr>
-                  <th>EHR &amp; Marketplace</th>
-                  <th>Care Setting</th>
+                  <th>EHR &amp; Care Setting</th>
                   <th class="num">FHIR R4 (R / W)</th>
-                  <th class="num">Public Routes</th>
-                  <th class="num">Verified Apps</th>
+                  <th class="num">Workflow Parity</th>
+                  <th>Signup &amp; Pricing</th>
+                  <th>MCP &amp; AI Posture</th>
+                  <th class="num sc-extra-col">Public Specs</th>
+                  <th class="num sc-extra-col">Verified Apps</th>
                   <th class="num sc-extra-col">Raw</th>
                   <th class="num sc-extra-col">Unique live</th>
                   <th class="num sc-extra-col">Dup tiles</th>
@@ -259,7 +264,7 @@
                   <th class="num sc-extra-col">Dead URLs</th>
                   <th class="num sc-extra-col">Multi / excl</th>
                   <th class="sc-extra-col">Friction</th>
-                  <th>Coverage</th>
+                  <th class="sc-extra-col">Coverage</th>
                 </tr>
               </thead>
               <tbody id="scorecard-tbody"></tbody>
@@ -336,14 +341,14 @@
     </section>
 
     <!-- =================================================================
-         VIEW 4: API & FRICTION MATRIX
+         VIEW 4: API ACCESS, REGISTRATION, PRICING & MCP/AI POSTURE
          ================================================================= -->
     <section class="view-panel" id="view-api-matrix" hidden>
       <div class="section-header">
         <div>
-          <h2>API Surface &amp; Commercial Friction</h2>
+          <h2>API Access, Registration, Pricing &amp; MCP/AI Posture</h2>
           <p class="section-desc">
-            ASTP/ONC CHPL &sect; 170.315(g)(10) certifications, Lantern live endpoints, probed FHIR R4 read/write resources, SMART launch, and &sect; 170.404 commercial fee disclosures
+            ASTP/ONC CHPL &sect; 170.315(g)(10) certifications, Lantern/SBUL live endpoints, verified FHIR R4 read/write access tiers, developer signup gates, &sect; 170.404 fee transparency, and official MCP &amp; BYOM AI posture
           </p>
         </div>
         <div class="controls-inline">
@@ -374,9 +379,10 @@
                 <tr>
                   <th>EHR Vendor</th>
                   <th class="num" style="white-space:nowrap;">CHPL &sect;g(10)</th>
-                  <th class="num" style="white-space:nowrap;">Lantern live</th>
+                  <th class="num" style="white-space:nowrap;">Lantern / SBUL</th>
                   <th class="num" style="white-space:nowrap;">FHIR (R / W)</th>
-                  <th style="white-space:nowrap;">SMART launch</th>
+                  <th style="white-space:nowrap;">Signup &amp; Fees</th>
+                  <th style="white-space:nowrap;">MCP &amp; BYOM</th>
                   <th>Friction</th>
                 </tr>
               </thead>
@@ -402,31 +408,32 @@
         <div>
           <h2>API &amp; Route Explorer</h2>
           <p class="section-desc" id="api-explorer-desc">
-            12 operational clinical &amp; billing workflows, head-to-head vendor diff, and primary-source proprietary &amp; live FHIR R4 routes
+            Two-axis comparison (Protocol &times; Public vs. Partner Access Tier) across 12 standardized clinical &amp; billing workflows, head-to-head vendor diff, and unit-typed API specs
           </p>
         </div>
         <div class="controls-inline">
           <button type="button" class="rubric-toggle-btn" data-toggle-target="api-key-bar" aria-expanded="false">
             <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-            <span>Status &amp; provenance key</span>
+            <span>Two-axis &amp; provenance key</span>
           </button>
         </div>
       </div>
 
       <div class="legend-bar api-key-legend" id="api-key-bar" aria-label="Workflow status and provenance legend" hidden>
         <div class="legend-row">
-          <span class="legend-title">Workflow status:</span>
-          <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Read + write</span>
-          <span class="legend-item"><span class="wf-pill wf-prop_write">Prop. Write</span> Proprietary write</span>
+          <span class="legend-title">Axis 1 (Protocol):</span>
+          <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Standards R/W</span>
+          <span class="legend-item"><span class="wf-pill wf-prop_write">Prop. Write</span> REST / GraphQL / MCP / SOAP</span>
           <span class="legend-item"><span class="wf-pill wf-prop_only">Prop. Only</span> No FHIR</span>
           <span class="legend-item"><span class="wf-pill wf-fhir_read">FHIR Read</span> Read-only</span>
-          <span class="legend-item"><span class="wf-pill wf-none_gated">Gap</span> HL7v2 / gated</span>
+          <span class="legend-item"><span class="wf-pill wf-none_gated">Gap</span> HL7v2 / closed</span>
         </div>
         <div class="legend-row">
-          <span class="legend-title">Provenance:</span>
-          <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Live FHIR <code>/metadata</code> or WSDL</span>
-          <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed vendor docs</span>
-          <span class="legend-item"><span class="prov-pill prov-nda_triangulated">Partner-Gated</span> Inferred via app density</span>
+          <span class="legend-title">Axis 2 (Access):</span>
+          <span class="legend-item"><span class="tier-access-tag tier-access-pub">PUB</span> Public self-serve</span>
+          <span class="legend-item"><span class="tier-access-tag tier-access-part">PART</span> Partner / contract-gated</span>
+          <span class="legend-item"><span class="prov-pill prov-live_probed">Live Probed</span> Live <code>/metadata</code> or WSDL</span>
+          <span class="legend-item"><span class="prov-pill prov-official_public_spec">Official Public Spec</span> Parsed docs</span>
         </div>
       </div>
 
@@ -763,13 +770,13 @@ Iterative Refinements Shipped:
         <h3>1. How the Data Was Collected</h3>
         <ol class="meth-steps">
           <li>
-            <strong>Primary-Source Marketplace Capture (35 US EHRs):</strong> Rather than relying on secondary vendor lists, automated collectors query each EHR's backing public marketplace JSON, GraphQL, Coveo, Impartner, Salesforce Aura, or paginated HTML endpoints directly &mdash; capturing <strong>6,924 raw observations</strong> and archiving immutable payloads with <code>.meta.json</code> SHA-256 sidecars.
+            <strong>Primary-Source Marketplace Capture (35 US EHRs):</strong> Automated collectors query each EHR's backing public marketplace JSON, GraphQL, Coveo, Impartner, Salesforce Aura, or paginated HTML endpoints directly &mdash; capturing <strong>6,964 raw observations</strong> and archiving immutable payloads with <code>.meta.json</code> SHA-256 sidecars.
           </li>
           <li>
-            <strong>Regulatory &amp; Live FHIR Probing:</strong> Cross-references ASTP/ONC CHPL <code>&sect;170.315(g)(10)</code> certified modules and official CHPL Service Base URL Lists / Lantern registries, then probes live FHIR R4 <code>/metadata</code> CapabilityStatements and <code>/.well-known/smart-configuration</code> endpoints to measure real read/write resource support and SMART launch capabilities.
+            <strong>Regulatory, Live FHIR &amp; Engine-Facade Reconciliation:</strong> Cross-references ASTP/ONC CHPL <code>&sect;170.315(g)(10)</code> certified modules and official CHPL Service Base URL Lists / Lantern registries (including CGM's port-7443 SBUL and Veradigm/Practice Fusion de-duplication), then probes live FHIR R4 <code>/metadata</code> and <code>/.well-known/smart-configuration</code> endpoints &mdash; explicitly separating genuine FHIR R4 writes (Public Self-Serve vs. Partner-Gated) from generic HAPI/SmileCDR/Kodjin/Aidbox engine facades.
           </li>
           <li>
-            <strong>Open API &amp; Proprietary Spec Harvesting:</strong> Parses publicly accessible OpenAPI/Swagger specs, GraphQL schemas, FHIR R4 docs, and developer portals to index <strong>2,943 primary-source API routes</strong> across 21 open/partial-spec EHRs, while explicitly marking the 14 partner-gated or closed portals.
+            <strong>Registration, Pricing, MCP/BYOM &amp; Unit-Typed Spec Harvesting:</strong> Audits actual developer registration URLs and gates across all 35 EHRs (309 verified primary vendor links), parses <code>&sect;170.404</code> certified read vs. partner write pricing schedules, classifies official MCP servers vs. docs-only MCP vs. 3rd-party wrappers and BYOM AI posture, and harvests <strong>3,148 unit-labeled API specs &amp; MCP tools</strong> across 22 open/partial-spec EHRs.
           </li>
           <li>
             <strong>Cross-EHR Entity Resolution, Domain Enrichment &amp; Liveness:</strong> Deduplicates multi-SKU tiles per EHR and resolves canonical software entities across all 35 marketplaces using post-redirect root domains, version-controlled manual adjudications (<code>config/entity_adjudication.json</code>), and RapidFuzz blocked clustering &mdash; supplemented by exact-match public domain lookup (explicitly tagged <em>Public search</em> in the UI) and async HTTP liveness checks.
@@ -785,16 +792,16 @@ Iterative Refinements Shipped:
             <p>Click any app row in <strong>App Explorer</strong> (e.g., <em>Phreesia</em>, <em>RevSpring</em>, or <em>DeepScribe</em>) and expand <strong>Audit Trail &amp; SHA-256</strong> to inspect the exact source API URL, UTC capture timestamp, and SHA-256 payload hash.</p>
           </div>
           <div class="meth-verify-card">
-            <div class="meth-verify-title">Automated 7-Invariant pytest + DuckDB Suite</div>
-            <p><code>tests/test_verification_suite.py</code> enforces completeness reconciliation (<code>unique_retrieved_count == portal_reported_total</code> on public galleries), zero duplicate keys, referential integrity, CHPL/Lantern triangulation, and a <strong>25-app multi-EHR canary suite</strong>.</p>
+            <div class="meth-verify-title">Automated pytest + DuckDB Invariant Suite</div>
+            <p><code>tests/test_verification_suite.py</code> enforces completeness reconciliation (<code>unique_retrieved_count == portal_reported_total</code> on public galleries), zero duplicate keys, Veradigm/Practice Fusion non-overlap, facade de-inflation, 100% registration/pricing/MCP/claims coverage, and a <strong>25-app multi-EHR canary suite</strong>.</p>
           </div>
           <div class="meth-verify-card">
             <div class="meth-verify-title">50-Record Stratified Audit Sample &amp; Explicit Blind Spots</div>
-            <p>Every build emits <code>data/audits/stratified_audit_sample_50.csv</code> for manual spot-checking. Non-API services/hardware/templates are separated into <code>T0</code>, and partner-gated catalogs are labeled explicitly rather than silently displayed as <code>0</code>.</p>
+            <p>Every build emits <code>data/audits/stratified_audit_sample_50.csv</code> and <code>data/audits/vendor_portals_audit.json</code> for spot-checking. Non-API services/hardware/templates are separated into <code>T0</code>, and partner-gated catalogs are labeled explicitly rather than silently displayed as <code>0</code>.</p>
           </div>
           <div class="meth-verify-card">
             <div class="meth-verify-title">Open DuckDB Warehouse &amp; Reproducible Pipeline</div>
-            <p>Inspect the 7-table DuckDB database (<code>data/db/ehr_marketplaces.duckdb</code>) or re-run the full pipeline locally via <code>python -m pipeline.run_all</code> from <a href="https://github.com/muhammadc/ehr-marketplace-depth" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>.</p>
+            <p>Inspect the 9-table DuckDB database (<code>data/db/ehr_marketplaces.duckdb</code>) or re-run the full 35-vendor pipeline locally via <code>python -m pipeline.run_all</code> from <a href="https://github.com/muhammadc/ehr-marketplace-depth" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>.</p>
           </div>
         </div>
       </section>

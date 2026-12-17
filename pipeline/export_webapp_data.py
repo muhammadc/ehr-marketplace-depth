@@ -15,7 +15,7 @@ def export_dataset() -> None:
     con = duckdb.connect(str(db_path), read_only=True)
     taxonomy_cfg = json.loads((CONFIG_DIR / "taxonomy.json").read_text(encoding="utf-8"))["categories"]
 
-    # 1. Vendors scorecard combining ehr_vendors, coverage_audits, api_capabilities, commercial_terms & observation aggregates
+    # 1. Vendors scorecard combining ehr_vendors, coverage_audits, api_capabilities, commercial_terms, MCP/AI & public claims
     vendor_rows = con.execute("""
         SELECT
             v.vendor_id, v.display_name, v.legal_name, v.primary_segment,
@@ -33,12 +33,65 @@ def export_dataset() -> None:
             a.smart_scopes_count, a.smart_write_scopes_count, a.smart_capabilities_json,
             t.sandbox_access, t.developer_membership_fee, t.marketplace_listing_fee,
             t.provider_api_fee_note, t.commercial_friction_level,
-            t.published_benchmark_source, t.published_benchmark_note
+            t.published_benchmark_source, t.published_benchmark_note,
+            v.developer_registration_url, v.registration_mechanism, v.registration_notes, v.product_scope_note,
+            a.fhir_raw_metadata_write_count, a.fhir_public_write_count, a.fhir_partner_write_count,
+            a.fhir_write_access_tier, a.is_fhir_engine_facade, a.fhir_facade_note,
+            a.open_consumer_read_count, a.open_consumer_write_count,
+            t.pricing_transparency, t.write_fee_model, t.pricing_json
         FROM ehr_vendors v
         JOIN coverage_audits c ON v.vendor_id = c.vendor_id
         JOIN api_capabilities a ON v.vendor_id = a.vendor_id
         JOIN commercial_terms t ON v.vendor_id = t.vendor_id
     """).fetchall()
+
+    mcp_by_vid: dict[str, dict[str, Any]] = {}
+    for mrow in con.execute("""
+        SELECT
+            vendor_id, mcp_classification, mcp_stage, mcp_direction, mcp_access_tier,
+            mcp_url, mcp_summary, third_party_mcp_wrappers_json, native_ai_products_json,
+            byom_posture, byom_summary, citations_json
+        FROM vendor_mcp_ai
+    """).fetchall():
+        mcp_by_vid[mrow[0]] = {
+            "mcp_classification": mrow[1],
+            "mcp_stage": mrow[2],
+            "mcp_direction": mrow[3],
+            "mcp_access_tier": mrow[4],
+            "mcp_url": mrow[5],
+            "mcp_summary": mrow[6],
+            "third_party_mcp_wrappers": json.loads(mrow[7] or "[]"),
+            "native_ai_products": json.loads(mrow[8] or "[]"),
+            "byom_posture": mrow[9],
+            "byom_summary": mrow[10],
+            "citations": json.loads(mrow[11] or "[]"),
+        }
+
+    claims_by_vid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for crow in con.execute("""
+        SELECT
+            vendor_id, claim_index, category, claim_summary, source_title,
+            source_date, source_url, empirical_verification_note
+        FROM vendor_public_claims
+        ORDER BY vendor_id ASC, claim_index ASC
+    """).fetchall():
+        claims_by_vid[crow[0]].append({
+            "category": crow[2],
+            "claim_summary": crow[3],
+            "source_title": crow[4],
+            "source_date": crow[5],
+            "source_url": crow[6],
+            "empirical_verification_note": crow[7],
+        })
+
+    portal_audit_raw: dict[str, Any] = {}
+    portal_audit_path = AUDITS_DIR / "vendor_portals_audit.json"
+    if portal_audit_path.exists():
+        try:
+            portal_audit_raw = json.loads(portal_audit_path.read_text(encoding="utf-8"))
+        except Exception:
+            portal_audit_raw = {}
+    portal_audit_vendors = portal_audit_raw.get("vendors") or {}
 
     # Observation & canonical-deduplicated aggregates per vendor
     # Guarantees: unique(T3+T2+T1+U) + duplicate_tiles + non_api_noise == raw_count
@@ -200,6 +253,7 @@ def export_dataset() -> None:
             "inflation": {"duplicate_tiles": 0, "t0_breakdown": {"network_nodes": 0, "test_sandbox_junk": 0, "first_party": 0, "services_supply_hardware": 0}, "legacy_carryover": None},
         })
         ea = excl_agg.get(vid, {"exclusive_apps": 0, "multi_ehr_apps": 0})
+        pricing_obj = json.loads(r[57] or "{}")
         vendors_out.append({
             "vendor_id": vid,
             "display_name": r[1],
@@ -208,9 +262,19 @@ def export_dataset() -> None:
             "marketplace_name": r[4],
             "portal_url": r[5],
             "developer_portal_url": r[6],
+            "developer_registration_url": r[43],
+            "registration_mechanism": r[44],
+            "registration_notes": r[45],
+            "product_scope_note": r[46],
             "section_170_404_url": r[7],
             "proprietary_api_docs_url": r[8],
             "proprietary_api_summary": r[9],
+            "registration": {
+                "developer_portal_url": r[6],
+                "developer_registration_url": r[43],
+                "registration_mechanism": r[44],
+                "registration_notes": r[45],
+            },
             "coverage": {
                 "capture_method": r[10],
                 "portal_reported_total": r[11],
@@ -234,6 +298,14 @@ def export_dataset() -> None:
                 "fhir_read_resource_count": r[27],
                 "fhir_write_resource_count": r[28],
                 "fhir_write_resources": json.loads(r[29] or "[]"),
+                "fhir_raw_metadata_write_count": r[47],
+                "fhir_public_write_count": r[48],
+                "fhir_partner_write_count": r[49],
+                "fhir_write_access_tier": r[50],
+                "is_fhir_engine_facade": bool(r[51]),
+                "fhir_facade_note": r[52],
+                "open_consumer_read_count": r[53],
+                "open_consumer_write_count": r[54],
                 "smart_supports_ehr_launch": r[30],
                 "smart_supports_standalone_launch": r[31],
                 "smart_supports_v2": r[32],
@@ -249,12 +321,30 @@ def export_dataset() -> None:
                 "commercial_friction_level": r[40],
                 "published_benchmark_source": r[41],
                 "published_benchmark_note": r[42],
+                "pricing_transparency": r[55],
+                "write_fee_model": r[56],
             },
+            "pricing": pricing_obj,
+            "mcp_and_ai": mcp_by_vid.get(vid, {
+                "mcp_classification": "none",
+                "mcp_stage": "n_a",
+                "mcp_direction": "none",
+                "mcp_access_tier": "n_a",
+                "mcp_url": None,
+                "mcp_summary": "",
+                "third_party_mcp_wrappers": [],
+                "native_ai_products": [],
+                "byom_posture": "partner_gated_3p_ai",
+                "byom_summary": "",
+                "citations": [],
+            }),
+            "public_claims": claims_by_vid.get(vid, []),
+            "portal_audit": (portal_audit_vendors.get(vid) or {}).get("links") or {},
             "metrics": {**oa, **ea},
         })
 
-    # Sort vendors by verified_api_live_apps descending, then adjusted_live_apps descending
-    vendors_out.sort(key=lambda x: (x["metrics"].get("verified_api_live_apps", 0), x["metrics"].get("adjusted_live_apps", 0)), reverse=True)
+    # Equal-footing non-footrace default order: alphabetical by display_name (A–Z)
+    vendors_out.sort(key=lambda x: x["display_name"].lower())
 
     # 2. Unified Category Heatmap:
     # - verified_api & adjusted_live are deduplicated to unique canonical apps per EHR (1 primary category per canonical app per EHR, matching Scorecard totals 1:1)
@@ -399,12 +489,15 @@ def export_dataset() -> None:
     fhir_routes: dict[str, dict[str, Any]] = {}
     for v in vendors_out:
         vid = v["vendor_id"]
+        ac = v["api_capabilities"]
+        is_facade = bool(ac.get("is_fhir_engine_facade", False))
+        verified_writes_set = set(ac.get("fhir_write_resources") or [])
         cs_path = fhir_dir / f"capability_statement_{vid}.json"
         meta_path = fhir_dir / f"capability_statement_{vid}.json.meta.json"
         resources_out: list[dict[str, Any]] = []
         sha_short = None
         fetched_ts = None
-        source_url = v["api_capabilities"].get("probed_fhir_base_url")
+        source_url = ac.get("probed_fhir_base_url")
         if meta_path.exists():
             try:
                 m = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -413,6 +506,8 @@ def export_dataset() -> None:
                 source_url = m.get("source_url") or source_url
             except Exception:
                 pass
+        raw_write_cnt = 0
+        seen_rtypes: set[str] = set()
         if cs_path.exists():
             try:
                 cs = json.loads(cs_path.read_text(encoding="utf-8"))
@@ -422,26 +517,52 @@ def export_dataset() -> None:
                     rt = r.get("type")
                     if not rt:
                         continue
+                    seen_rtypes.add(rt)
                     codes = sorted({i.get("code") for i in (r.get("interaction") or []) if i.get("code")})
                     ops = sorted({f"${o.get('name').lstrip('$')}" for o in (r.get("operation") or []) if o.get("name")})
                     params = sorted({sp.get("name") for sp in (r.get("searchParam") or []) if sp.get("name")})
+                    raw_wr = bool(set(codes) & {"create", "update", "patch", "delete"})
+                    if raw_wr:
+                        raw_write_cnt += 1
+                    ver_wr = rt in verified_writes_set
+                    clean_codes = (
+                        [c for c in codes if c not in {"create", "update", "patch", "delete"}]
+                        if (raw_wr and not ver_wr)
+                        else (sorted(set(codes) | {"create", "update"}) if (ver_wr and not raw_wr) else codes)
+                    )
                     resources_out.append({
                         "type": rt,
-                        "methods": codes,
+                        "methods": clean_codes,
                         "read": bool(set(codes) & {"read", "vread", "search-type"}),
-                        "write": bool(set(codes) & {"create", "update", "patch", "delete"}),
+                        "write": ver_wr,
+                        "raw_metadata_write": raw_wr,
                         "ops": ops,
                         "params": params[:16],
                     })
             except Exception:
                 pass
+        # Include documented partner-tier FHIR write resources absent from ONC consumer /metadata (e.g. ModMed EMA FHIR v2 ChargeItem/Composition)
+        for wrt in sorted(verified_writes_set - seen_rtypes):
+            resources_out.append({
+                "type": wrt,
+                "methods": ["read", "search-type", "create", "update"],
+                "read": True,
+                "write": True,
+                "raw_metadata_write": False,
+                "ops": [],
+                "params": [],
+            })
+        resources_out.sort(key=lambda x: x["type"])
         write_cnt = sum(1 for r in resources_out if r["write"])
         fhir_routes[vid] = {
             "source_url": source_url,
-            "fhir_version": v["api_capabilities"].get("fhir_version"),
+            "fhir_version": ac.get("fhir_version"),
             "sha256": sha_short,
             "fetched_at": fetched_ts,
-            "generic_r4_facade": write_cnt >= 100,
+            "generic_r4_facade": is_facade,
+            "facade_note": ac.get("fhir_facade_note"),
+            "write_access_tier": ac.get("fhir_write_access_tier") or "no_write",
+            "raw_metadata_write_count": ac.get("fhir_raw_metadata_write_count") if ac.get("fhir_raw_metadata_write_count") is not None else raw_write_cnt,
             "resource_count": len(resources_out),
             "write_count": write_cnt,
             "resources": resources_out,
@@ -463,8 +584,51 @@ def export_dataset() -> None:
         "embedded_ui_cds": ("clinical_decision_support", "Clinical Decision Support & Genomics"),
     }
 
+    def _derive_two_axis(vid: str, wid: str, pinfo: dict[str, Any], vendor_obj: dict[str, Any]) -> tuple[str, str, str, str]:
+        """Return (protocol_direction, fhir_support, access_tier, write_access_tier)."""
+        if all(k in pinfo for k in ("protocol_direction", "fhir_support", "access_tier", "write_access_tier")):
+            return (
+                pinfo["protocol_direction"],
+                pinfo["fhir_support"],
+                pinfo["access_tier"],
+                pinfo["write_access_tier"],
+            )
+        st = pinfo.get("status", "none_gated")
+        rt_low = (pinfo.get("route") or "").lower()
+        reg_mech = vendor_obj.get("registration_mechanism") or "partner_application_gate"
+        v_f_tier = vendor_obj["api_capabilities"].get("fhir_write_access_tier") or "no_write"
+        is_self_serve_vendor = vid in ("medplum", "canvas_medical", "healthie") or reg_mech == "instant_self_serve"
+
+        if st == "fhir_rw":
+            if wid in ("bulk_export", "embedded_ui_cds"):
+                a_tier = "public_self_serve" if reg_mech in ("instant_self_serve", "click_through_review") else "partner_program"
+                return ("fhir_rw", "read_only" if wid == "bulk_export" else "read_write", a_tier, "no_write")
+            w_tier = "public_self_serve" if v_f_tier == "public_self_serve" else "partner_program"
+            return ("fhir_rw", "read_write", w_tier, w_tier)
+        if st in ("prop_write", "prop_only"):
+            has_f_read = bool(vendor_obj["api_capabilities"].get("fhir_read_resource_count"))
+            f_sup = "read_only" if has_f_read and wid not in ("webhooks_events", "charge_posting") else "none"
+            if "hl7v2" in rt_low and not any(k in rt_low for k in ("rest", "graphql", "unity", "fhir", "mcp", "soap")):
+                return ("hl7v2_or_batch", f_sup, "customer_bilateral", "customer_bilateral")
+            w_tier = "public_self_serve" if vid in ("healthie", "medplum", "canvas_medical") else "partner_program"
+            return ("prop_rw", f_sup, w_tier, w_tier)
+        if st == "fhir_read":
+            a_tier = "public_self_serve" if reg_mech in ("instant_self_serve", "click_through_review") or is_self_serve_vendor else "partner_program"
+            return ("fhir_read", "read_only", a_tier, "no_write")
+        return ("none", "none", "closed_none", "no_write")
+
     wf_matrix: dict[str, dict[str, dict[str, Any]]] = {}
     vendor_prop = wf_cfg.get("vendor_proprietary", {})
+    vendor_wf_tally: dict[str, dict[str, int]] = defaultdict(lambda: {
+        "workflows_public_rw_count": 0,
+        "workflows_partner_rw_count": 0,
+        "workflows_total_rw_count": 0,
+        "workflows_read_only_count": 0,
+        "workflows_none_count": 0,
+        "fhir_workflows_rw_count": 0,
+        "fhir_workflows_read_count": 0,
+    })
+
     for wf in wf_cfg["workflows"]:
         wid = wf["id"]
         wf_matrix[wid] = {}
@@ -478,6 +642,8 @@ def export_dataset() -> None:
                 "route": "Not documented publicly",
                 "doc_url": v["developer_portal_url"],
             }
+            proto_dir, f_sup, acc_tier, w_acc_tier = _derive_two_axis(vid, wid, pinfo, v)
+
             fr = fhir_routes[vid]
             pspec = prop_specs_raw.get(vid) or {}
             live_read = []
@@ -505,7 +671,7 @@ def export_dataset() -> None:
 
             # 3-tier Spec Provenance classification
             transp = pspec.get("spec_transparency") or "nda_partner_gated"
-            if live_write and not fr["generic_r4_facade"]:
+            if live_write:
                 spec_prov = "live_probed"
             elif matched_prop:
                 spec_prov = "live_probed" if vid == "tebra" else "official_public_spec"
@@ -518,12 +684,36 @@ def export_dataset() -> None:
             else:
                 spec_prov = "nda_triangulated"
 
+            # Tally standardized 12-workflow parity per vendor (Public Full vs Partner Full vs Read-Only vs Gap = 12)
+            tally = vendor_wf_tally[vid]
+            if f_sup == "read_write":
+                tally["fhir_workflows_rw_count"] += 1
+            elif f_sup == "read_only":
+                tally["fhir_workflows_read_count"] += 1
+
+            is_full_wf = pinfo["status"] in ("fhir_rw", "prop_write", "prop_only") or proto_dir in ("fhir_rw", "prop_rw", "hl7v2_or_batch")
+            eff_tier = acc_tier if wid in ("bulk_export", "embedded_ui_cds", "webhooks_events") else w_acc_tier
+            if is_full_wf and eff_tier == "public_self_serve":
+                tally["workflows_public_rw_count"] += 1
+                tally["workflows_total_rw_count"] += 1
+            elif is_full_wf:
+                tally["workflows_partner_rw_count"] += 1
+                tally["workflows_total_rw_count"] += 1
+            elif pinfo["status"] == "fhir_read" or proto_dir in ("fhir_read", "prop_read"):
+                tally["workflows_read_only_count"] += 1
+            else:
+                tally["workflows_none_count"] += 1
+
             wf_matrix[wid][vid] = {
                 "status": pinfo["status"],
+                "protocol_direction": proto_dir,
+                "fhir_support": f_sup,
+                "access_tier": acc_tier,
+                "write_access_tier": w_acc_tier,
                 "route": pinfo["route"],
                 "doc_url": pinfo.get("doc_url") or v["developer_portal_url"],
                 "fhir_read": live_read,
-                "fhir_write": [] if fr["generic_r4_facade"] else live_write,
+                "fhir_write": live_write,
                 "fhir_ops": live_ops,
                 "generic_r4_facade": fr["generic_r4_facade"],
                 "spec_provenance": spec_prov,
@@ -534,7 +724,7 @@ def export_dataset() -> None:
                 "mkt_app_evidence_category": tax_label,
             }
 
-    # Build compact proprietary_specs summary for View 05 unified route browser
+    # Build compact unit-typed proprietary_specs summary & attach equal_footing rollup onto every vendor
     proprietary_specs_out: dict[str, dict[str, Any]] = {}
     total_prop_routes = 0
     for v in vendors_out:
@@ -554,14 +744,44 @@ def export_dataset() -> None:
             for r in (ps.get("routes") or [])
         ]
         total_prop_routes += len(routes_clean)
+        route_unit = ps.get("route_unit") or "routes"
+        route_unit_label = ps.get("route_unit_label") or "routes"
+        spec_access_tier = ps.get("spec_access_tier") or "partner_program"
+        spec_transp = ps.get("spec_transparency") or "nda_partner_gated"
         proprietary_specs_out[vid] = {
-            "spec_transparency": ps.get("spec_transparency") or "nda_partner_gated",
+            "spec_transparency": spec_transp,
+            "route_unit": route_unit,
+            "route_unit_label": route_unit_label,
+            "spec_access_tier": spec_access_tier,
             "transparency_note": ps.get("transparency_note") or "",
             "primary_spec_url": ps.get("primary_spec_url") or v["developer_portal_url"],
             "sha256": ps.get("sha256"),
             "fetched_at": ps.get("fetched_at"),
             "route_count": len(routes_clean),
             "routes": routes_clean,
+        }
+        v["proprietary_spec_meta"] = {
+            "route_count": len(routes_clean),
+            "route_unit": route_unit,
+            "route_unit_label": route_unit_label,
+            "spec_transparency": spec_transp,
+            "spec_access_tier": spec_access_tier,
+        }
+        ac = v["api_capabilities"]
+        f_rd = int(ac.get("fhir_read_resource_count") or 0)
+        f_wr = int(ac.get("fhir_write_resource_count") or 0)
+        f_tier = ac.get("fhir_write_access_tier") or "no_write"
+        if f_wr > 0 and f_tier == "public_self_serve":
+            f_posture = "public_fhir_rw"
+        elif f_wr > 0:
+            f_posture = "partner_fhir_rw"
+        elif f_rd > 0:
+            f_posture = "fhir_read_only"
+        else:
+            f_posture = "no_public_fhir"
+        v["equal_footing"] = {
+            "fhir_posture": f_posture,
+            **vendor_wf_tally[vid],
         }
 
     # Include audit verification summary
@@ -574,6 +794,10 @@ def export_dataset() -> None:
     tri_path = AUDITS_DIR / "triangulation_report.json"
     if tri_path.exists():
         tri_report = json.loads(tri_path.read_text(encoding="utf-8"))
+
+    portal_reach = portal_audit_raw.get("reachability_summary") or {}
+    portal_urls_checked = int(portal_audit_raw.get("unique_urls_checked") or 0)
+    portal_urls_dead = int(portal_reach.get("dead_4xx", 0)) + int(portal_reach.get("dead_5xx", 0)) + int(portal_reach.get("dns_or_conn_error", 0))
 
     dataset = {
         "generated_at": utc_now_iso(),
@@ -590,6 +814,19 @@ def export_dataset() -> None:
             "primary_domains_supplemented": supp_dom_count,
             "primary_domains_total": primary_dom_count + supp_dom_count,
             "total_proprietary_spec_routes": total_prop_routes,
+            "portal_urls_checked": portal_urls_checked,
+            "portal_urls_dead": portal_urls_dead,
+            "fhir_public_write_vendors": sum(1 for v in vendors_out if v["equal_footing"]["fhir_posture"] == "public_fhir_rw"),
+            "fhir_partner_write_vendors": sum(1 for v in vendors_out if v["equal_footing"]["fhir_posture"] == "partner_fhir_rw"),
+            "fhir_read_only_vendors": sum(1 for v in vendors_out if v["equal_footing"]["fhir_posture"] == "fhir_read_only"),
+            "fhir_none_vendors": sum(1 for v in vendors_out if v["equal_footing"]["fhir_posture"] == "no_public_fhir"),
+            "self_serve_or_clickthrough_vendors": sum(1 for v in vendors_out if v.get("registration_mechanism") in ("instant_self_serve", "click_through_review")),
+            "instant_self_serve_vendors": sum(1 for v in vendors_out if v.get("registration_mechanism") == "instant_self_serve"),
+            "transparent_pricing_vendors": sum(1 for v in vendors_out if (v.get("pricing") or {}).get("pricing_transparency") in ("verified_zero", "published_dollar_schedule", "plan_gated_published")),
+            "official_runtime_mcp_vendors": sum(1 for v in vendors_out if (v.get("mcp_and_ai") or {}).get("mcp_classification") == "runtime_data_mcp"),
+            "official_outbound_mcp_vendors": sum(1 for v in vendors_out if (v.get("mcp_and_ai") or {}).get("mcp_classification") == "outbound_mcp_client"),
+            "docs_only_mcp_vendors": sum(1 for v in vendors_out if (v.get("mcp_and_ai") or {}).get("mcp_classification") == "docs_mcp_only"),
+            "open_byom_rw_vendors": sum(1 for v in vendors_out if (v.get("mcp_and_ai") or {}).get("byom_posture") == "open_byom_rw"),
         },
         "taxonomy": [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in taxonomy_cfg],
         "vendors": vendors_out,
@@ -605,6 +842,11 @@ def export_dataset() -> None:
         "audits": {
             "canary": canary_audit,
             "triangulation": tri_report,
+            "vendor_portals": {
+                "audited_at": portal_audit_raw.get("audited_at"),
+                "unique_urls_checked": portal_urls_checked,
+                "reachability_summary": portal_reach,
+            },
         },
     }
 
