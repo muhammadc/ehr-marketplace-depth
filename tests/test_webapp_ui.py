@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import http.server
+import json
 import socketserver
 import threading
 from pathlib import Path
@@ -11,6 +12,7 @@ from playwright.async_api import async_playwright
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 AUDITS_DIR = ROOT_DIR / "data" / "audits"
+DATASET_PATH = ROOT_DIR / "web" / "data" / "dataset.json"
 
 
 def _serve_web(directory: Path) -> tuple[socketserver.TCPServer, int]:
@@ -30,6 +32,15 @@ def _serve_web(directory: Path) -> tuple[socketserver.TCPServer, int]:
 
 async def verify_ui() -> None:
     web_dir = ROOT_DIR / "web"
+    AUDITS_DIR.mkdir(parents=True, exist_ok=True)
+    dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+    summary = dataset["summary"]
+    wh_matrix = dataset["api_explorer"]["matrix"]["webhooks_events"]
+    expected_webhooks = sum(
+        1 for v in dataset["vendors"]
+        if wh_matrix.get(v["vendor_id"], {}).get("status") not in (None, "none_gated")
+    )
+
     httpd, port = _serve_web(web_dir)
     url = f"http://127.0.0.1:{port}/index.html"
     errors: list[str] = []
@@ -44,239 +55,231 @@ async def verify_ui() -> None:
             await page.goto(url, wait_until="networkidle", timeout=20000)
             await page.wait_for_selector("#scorecard-tbody tr")
 
-            # 1. Verify View 1: Calm masthead, 4 top-level tabs, Find your EHR, Scorecard above the fold, Unified Dossier, collapsed-below Key Findings
+            # 1. Compact Topographic Header, 6 Top-Level Tabs, 4-Card Dynamic KPI Strip & Inline Strata Legend
             tab_count = await page.locator(".tab-btn").count()
-            assert tab_count == 4, f"Expected 4 top-level tabs, got {tab_count}"
-            assert await page.locator("#kpi-strip").count() == 0, "Old crowded header KPI ticker should be removed"
+            assert tab_count == 6, f"Expected 6 top-level tabs, got {tab_count}"
+            assert await page.locator("#survey-header .topo-contour-bg").count() == 1, "Topographic contour SVG missing"
+            header_box = await page.locator("#survey-header").bounding_box()
+            assert header_box and header_box["height"] <= 90, f"Compact header too tall: {header_box}"
+
+            # Verify 4-Card KPI Strip binds dynamically to dataset.json
+            assert await page.locator("#kpi-strip .kpi-card").count() == 4, "Expected 4 KPI cards"
+            assert (await page.locator("#kpi-vendors").inner_text()).strip() == f"{summary['vendor_count']:,}"
+            assert (await page.locator("#kpi-verified-apps").inner_text()).strip() == f"{summary['total_verified_api_live_apps']:,}"
+            assert (await page.locator("#kpi-public-routes").inner_text()).strip() == f"{summary['total_proprietary_spec_routes']:,}"
+            assert (await page.locator("#kpi-public-webhooks").inner_text()).strip() == f"{expected_webhooks} / {summary['vendor_count']}"
+
+            # Verify persistent inline strata legend is immediately visible without opening a modal
+            assert await page.locator("#strata-inline-legend").is_visible(), "Inline strata legend should be visible"
+            legend_txt = await page.locator("#strata-inline-legend").inner_text()
+            for tok in ("T3 Embedded", "T2 Write API", "T1 Read-Only"):
+                assert tok in legend_txt, f"Missing strata legend item '{tok}': {legend_txt}"
 
             # Verify Scorecard row 1 is visible above the fold on 1440x960
             first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
-            assert first_row_box and first_row_box["y"] < 460, f"First scorecard row should be well above the fold, got y={first_row_box}"
+            assert first_row_box and first_row_box["y"] < 460, f"First scorecard row should be above the fold, got y={first_row_box}"
 
-            # Screenshot Page 1 default light mode at scroll top
-            await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard.png"), full_page=False)
-
-            # Verify Key Findings starts collapsed below the scorecard and expands cleanly
-            assert await page.locator("#field-findings-band.is-collapsed").count() == 1, "Key findings should start collapsed by default"
-            assert not await page.locator("#field-findings-grid").is_visible(), "Key findings grid should be hidden while collapsed"
-            await page.click("#findings-toggle-btn")
-            assert await page.locator("#field-findings-grid").is_visible(), "Key findings grid should expand on click"
-            ff_cards = await page.locator("#field-findings-grid .finding-card").count()
-            assert ff_cards == 6, f"Expected 6 Key findings cards, got {ff_cards}"
-            ff_text = await page.locator("#field-findings-grid").inner_text()
-            assert "undefined" not in ff_text.lower() and "nan" not in ff_text.lower(), f"Invalid text in findings: {ff_text}"
-            assert "12 / 35" in ff_text and "59.2%" in ff_text and "26 / 35" in ff_text and "DeepScribe" in ff_text, f"Missing expected metrics: {ff_text}"
-            await page.click("#findings-toggle-btn")  # collapse again
-            await page.evaluate("() => window.scrollTo(0, 0)")
-
-            # Verify 35 vendor rows & Epic #1
+            # Verify 4-column Scorecard structure, 35 vendors, Epic #1, capability pills, and clickable Top Apps chips
+            th_count = await page.locator("#scorecard-table thead th").count()
+            assert th_count == 4, f"Expected 4 scorecard columns, got {th_count}"
             sc_rows = await page.locator("#scorecard-tbody tr").count()
             assert sc_rows == 35, f"Expected 35 vendor rows in scorecard, got {sc_rows}"
             first_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
             assert first_vendor == "epic", f"Expected epic #1, got {first_vendor}"
-            assert await page.locator("#vendor-detail-drawer").is_visible(), "Unified EHR dossier should be visible immediately"
 
-            # Verify "Find your EHR" instant search auto-selects matching EHR and updates Unified Dossier
-            await page.fill("#scorecard-search", "Elation")
+            # Verify proportional bar excludes DUP/T0 segments and gated vendors never silently show 0
+            assert await page.locator("#scorecard-tbody .seg-DUP, #scorecard-tbody .seg-T0").count() == 0, (
+                "Primary scorecard bars must exclude DUP and T0 noise"
+            )
+            carecloud_depth = await page.locator("#scorecard-tbody tr[data-vendor='carecloud'] .depth-count").inner_text()
+            assert carecloud_depth.strip() == "Gated", f"Gated vendor should display 'Gated', got '{carecloud_depth}'"
+            assert await page.locator("#scorecard-tbody tr[data-vendor='epic'] .caps-grid .cap-pill").count() == 4
+            assert await page.locator("#scorecard-tbody tr[data-vendor='epic'] .app-mini-chip").count() == 2
+            assert await page.locator("#scorecard-tbody tr[data-vendor='epic'] .app-more-pill").count() == 1
+            no_hscroll_scorecard = await page.evaluate("""() => {
+                const wrap = document.querySelector("[data-grid-enhanced='scorecard']");
+                return wrap.scrollWidth <= wrap.clientWidth + 2;
+            }""")
+            assert no_hscroll_scorecard, "Scorecard table should fit 1440px desktop width without horizontal scrollbar"
+
+            # Verify Vendor Inspector Dossier defaults to Capabilities & Apps with Capability Matrix, Depth, Featured Apps & Primary CTA
+            assert await page.locator("#vendor-detail-drawer").is_visible(), "Vendor Inspector Dossier should be visible"
+            assert await page.locator("#vendor-detail-drawer .dossier-cap-cell").count() == 6, "Expected 6 capability cells in dossier"
+            assert await page.locator("#vendor-detail-drawer .dossier-app-row").count() >= 3, "Expected featured apps in dossier"
+            assert await page.locator("#vendor-detail-drawer #drawer-explore-btn.primary-cta-btn").is_visible(), "Primary CTA button missing"
+
+            # Screenshot Page 1 default Sunlit Limestone light mode
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard.png"), full_page=False)
+
+            # Verify Key Findings starts collapsed below scorecard and expands cleanly
+            assert await page.locator("#field-findings-band.is-collapsed").count() == 1, "Key findings should start collapsed"
+            assert not await page.locator("#field-findings-grid").is_visible()
+            await page.click("#findings-toggle-btn")
+            assert await page.locator("#field-findings-grid").is_visible()
+            assert await page.locator("#field-findings-grid .finding-card").count() == 6
+            ff_text = await page.locator("#field-findings-grid").inner_text()
+            assert "undefined" not in ff_text.lower() and "nan" not in ff_text.lower()
+            await page.click("#findings-toggle-btn")
+            await page.evaluate("() => window.scrollTo(0, 0)")
+
+            # Verify Global Search shortcut (Control+K) & instant search filtering + dropdown
+            await page.keyboard.press("Control+k")
+            focused_id = await page.evaluate("() => document.activeElement && document.activeElement.id")
+            assert focused_id == "global-search", f"Ctrl+K should focus #global-search, got {focused_id}"
+            await page.fill("#global-search", "Elation")
+            assert await page.locator("#global-search-results").is_visible(), "Global search dropdown should appear"
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 1, "Search for 'Elation' should filter to 1 row"
             el_title = await page.locator("#vendor-detail-drawer .side-panel-title").inner_text()
             assert "Elation" in el_title, f"Dossier should auto-select Elation on search, got: {el_title}"
-            # Switch Unified Dossier to API & Fees tab
+            await page.keyboard.press("Escape")
+            assert not await page.locator("#global-search-results").is_visible(), "Escape should close global search dropdown"
+
+            # Switch Vendor Inspector Dossier across all 3 tabs: API & Fees and Audit & Provenance
             await page.click("#vendor-detail-drawer [data-dossier-tab='api']")
             api_tab_txt = await page.locator("#vendor-detail-drawer").inner_text()
-            assert "§ 170.404" in api_tab_txt and "FHIR" in api_tab_txt, f"Dossier API & Fees tab missing content: {api_tab_txt[:220]}"
-            await page.click("#vendor-detail-drawer [data-dossier-tab='marketplace']")
-            await page.fill("#scorecard-search", "")
+            assert "§ 170.404" in api_tab_txt and "FHIR" in api_tab_txt
+            await page.click("#vendor-detail-drawer [data-dossier-tab='audit']")
+            audit_tab_txt = await page.locator("#vendor-detail-drawer").inner_text()
+            assert "Inflation & Overcounting Audit" in audit_tab_txt
+            await page.click("#vendor-detail-drawer [data-dossier-tab='capabilities']")
+            await page.fill("#global-search", "")
 
-            # Verify care-setting segment filter chips
+            # Verify cohort segment filter chips (API-First -> 4 vendors) & Public API routes sort
             await page.click("#scorecard-segments .seg-chip[data-segment='modern']")
-            modern_rows = await page.locator("#scorecard-tbody tr[data-vendor]").count()
-            assert modern_rows == 4, f"Expected 4 Modern API EHRs, got {modern_rows}"
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 4, "Expected 4 API-First EHRs"
             await page.click("#scorecard-segments .seg-chip[data-segment='all']")
+            await page.select_option("#scorecard-sort", "public_routes")
+            top_route_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
+            assert top_route_vendor == "healthie", f"Expected healthie #1 when sorted by public_routes, got {top_route_vendor}"
+            await page.select_option("#scorecard-sort", "verified_api")
 
-            # Verify PCC Inflation Audit in dossier & footer audit-meta
-            assert await page.locator("footer #footer-audit-meta").count() == 1, "Audit metadata should be in footer"
-            assert await page.locator("header .audit-meta").count() == 0, "Audit metadata should not be in header"
+            # Verify PCC Inflation Audit in Audit & Provenance tab & footer audit-meta
+            assert await page.locator("footer #footer-audit-meta").count() == 1
             await page.locator("#scorecard-tbody tr[data-vendor='pointclickcare']").click()
+            await page.click("#vendor-detail-drawer [data-dossier-tab='audit']")
             pcc_drawer = await page.locator("#vendor-detail-drawer").inner_text()
-            assert "inflation & overcounting audit" in pcc_drawer.lower() and "778" in pcc_drawer, (
-                f"Expected PCC Inflation Audit with 778 network nodes: {pcc_drawer[:300]}"
-            )
+            assert "inflation & overcounting audit" in pcc_drawer.lower() and "778" in pcc_drawer
+            await page.click("#vendor-detail-drawer [data-dossier-tab='capabilities']")
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
 
-            # Test column expand toggle
-            await page.click("#scorecard-cols-toggle")
-            is_compact = await page.evaluate("() => document.getElementById('scorecard-table').classList.contains('is-compact')")
-            assert not is_compact, "Expand columns button should remove is-compact"
-            await page.click("#scorecard-cols-toggle")
+            # Verify Top Apps "+N" pill jumps directly to App Explorer filtered to that vendor
+            await page.locator("#scorecard-tbody tr[data-vendor='epic'] .app-more-pill").click()
+            await page.wait_for_selector("#view-app-explorer:not([hidden])")
+            assert await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn[data-ehr-tag='epic'].active").count() == 1
+            await page.click("#filter-reset")
 
-            # 2. Verify View 2: Unified Ecosystem page (Category Heatmap + Cross-EHR Overlap stacked with one shared Compare bar)
-            await page.click("#tab-ecosystem")
+            # 2. Verify View 2: Category Heatmap + exact 1:1 drill-down + Compare 1-5 EHRs
+            await page.click("#tab-heatmap")
             await page.wait_for_selector("#heatmap-table tbody tr")
-            await page.wait_for_selector("#overlap-table tbody tr")
-            is_compact_hero = await page.evaluate("() => document.getElementById('hero-band').classList.contains('is-compact-hero')")
-            assert is_compact_hero, "Hero band should collapse to is-compact-hero on secondary tabs"
+            assert await page.locator("#heatmap-table tbody tr").count() == 14
 
-            hm_rows = await page.locator("#heatmap-table tbody tr").count()
-            assert hm_rows == 14, f"Expected 14 category rows in heatmap, got {hm_rows}"
-            ov_rows = await page.locator("#overlap-table tbody tr").count()
-            assert ov_rows == 35, f"Expected 35x35 overlap matrix rows on same Ecosystem page, got {ov_rows}"
-
-            # Heatmap exact 1:1 inline coordinate drill-down
             for vid_chk, cat_chk in (("athenahealth", "patient_engagement_intake"), ("epic", "revenue_cycle_billing")):
                 cell = page.locator(f".hm-cell[data-vendor='{vid_chk}'][data-cat='{cat_chk}']")
                 cell_num = int((await cell.inner_text()).strip())
-                assert cell_num > 0, f"Expected >0 for {vid_chk} x {cat_chk}, got {cell_num}"
+                assert cell_num > 0
                 await cell.click()
                 await page.wait_for_selector("#heatmap-drilldown:not([hidden])")
                 dd_text = await page.locator("#heatmap-drilldown").inner_text()
-                assert f"{cell_num:,} exact unique apps" in dd_text or f"{cell_num} exact unique apps" in dd_text, (
-                    f"Heatmap drill-down count mismatch for {vid_chk}x{cat_chk} cell {cell_num}: {dd_text[:200]}"
-                )
+                assert f"{cell_num:,} exact unique apps" in dd_text or f"{cell_num} exact unique apps" in dd_text
             await page.click("#hm-dd-close")
-            await page.screenshot(path=str(AUDITS_DIR / "ui_02_ecosystem.png"), full_page=False)
-
-            # Verify sticky headers, synced top range slider, and shared Compare 1-5 EHRs updating BOTH Heatmap & Overlap at once
-            hdr_style = await page.evaluate("""() => {
-                const th = document.querySelector('#heatmap-table thead th.hm-vcol');
-                const cs = getComputedStyle(th);
-                return { textTransform: cs.textTransform, position: cs.position, top: cs.top };
-            }""")
-            assert hdr_style["textTransform"] != "uppercase", f"Headers should not be ALL CAPS: {hdr_style}"
-            assert hdr_style["position"] == "sticky" and hdr_style["top"] == "0px", f"Header not sticky: {hdr_style}"
-
-            scroll_sync = await page.evaluate("""() => {
-                const wrap = document.querySelector("[data-grid-enhanced='heatmap']");
-                const slider = wrap.parentElement.querySelector('.grid-top-slider');
-                slider.value = '220';
-                slider.dispatchEvent(new Event('input'));
-                return { sliderVal: Number(slider.value), wrapLeft: wrap.scrollLeft };
-            }""")
-            assert scroll_sync["wrapLeft"] > 0, f"Top range slider did not sync to table-wrap: {scroll_sync}"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_02_heatmap.png"), full_page=False)
 
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='epic']")
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='athenahealth']")
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='healthie']")
-            await page.click("#ecosystem-compare-bar [data-compare-toggle]")
-            await page.wait_for_timeout(150)
-            assert await page.locator("#heatmap-table thead th.hm-vcol").count() == 3, "Heatmap should shrink to 3 EHRs"
-            assert await page.locator("#overlap-table tbody tr").count() == 3, "Overlap matrix on same page should shrink to 3x3 simultaneously"
-            top_bar_hidden = await page.evaluate("""() => {
-                const wrap = document.querySelector("[data-grid-enhanced='heatmap']");
-                return wrap.parentElement.querySelector('.grid-top-bar').hidden;
-            }""")
-            assert top_bar_hidden, "Top slider bar should auto-hide when 3 columns fit horizontally"
-            await page.screenshot(path=str(AUDITS_DIR / "ui_08_compare_mode.png"), full_page=False)
+            await page.click("#heatmap-compare-bar [data-compare-toggle]")
+            await page.wait_for_timeout(120)
+            assert await page.locator("#heatmap-table thead th.hm-vcol").count() == 3
 
-            # Pairwise overlap click -> seamless handoff to App Explorer + Back to Ecosystem
+            # 3. Verify View 3: Cross-EHR Overlap (inherits 3-vendor Compare mode -> pairwise handoff to App Explorer)
+            await page.click("#tab-overlap")
+            await page.wait_for_selector("#overlap-table tbody tr")
+            assert await page.locator("#overlap-table tbody tr").count() == 3
             pair_cell = page.locator("td.overlap-pair[data-va='epic'][data-vb='athenahealth']")
             pair_num = int((await pair_cell.inner_text()).strip())
             await pair_cell.click()
             await page.wait_for_selector("#view-app-explorer:not([hidden])")
             await page.wait_for_selector("#overlap-active-filter:not([hidden])")
             banner_text = await page.locator("#overlap-active-filter").inner_text()
-            assert f"{pair_num}" in banner_text, f"Overlap coordinate filter mismatch: expected {pair_num} in '{banner_text}'"
-            assert await page.locator("#back-to-overlap-btn").is_visible(), "Back to Ecosystem button missing"
+            assert f"{pair_num}" in banner_text
             await page.locator("#explorer-tbody tr").first.click()
-            assert await page.locator("#app-modal-backdrop").is_visible(), "Provenance modal did not open"
+            assert await page.locator("#app-modal-backdrop").is_visible()
             await page.click("#modal-close")
 
-            # 3. Verify View 4: Streamlined App Explorer (collapsible EHR drawer, inline summary line, multi-select AND/OR, search, zero h-scroll)
+            # 4. Verify View 6: App Explorer (multi-select AND/OR, search, zero h-scroll)
             await page.click("#clear-pair-btn")
             await page.wait_for_timeout(120)
-            assert not await page.locator("#overlap-active-filter").is_visible(), "Overlap banner should hide after Clear"
-            assert not await page.locator("#explorer-ehr-tags-bar").is_visible(), "EHR tag drawer should collapse after Clear"
             no_hscroll_explorer = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='explorer']");
                 return wrap.scrollWidth <= wrap.clientWidth + 2;
             }""")
             assert no_hscroll_explorer, "App Explorer table should fit desktop width without horizontal scrollbar"
-            await page.screenshot(path=str(AUDITS_DIR / "ui_04_app_explorer.png"), full_page=False)
+            await page.screenshot(path=str(AUDITS_DIR / "ui_06_app_explorer.png"), full_page=False)
 
             await page.click("#ehr-filter-toggle-btn")
             await page.wait_for_selector("#explorer-ehr-tags-bar:not([hidden])")
-            tag_pills = await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn").count()
-            assert tag_pills == 36, f"Expected 36 EHR tag buttons (All + 35 EHRs), got {tag_pills}"
+            assert await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn").count() == 36
             await page.click(".ehr-tag-btn[data-ehr-tag='epic']")
             await page.click(".ehr-tag-btn[data-ehr-tag='healthie']")
-            await page.wait_for_timeout(120)
+            await page.wait_for_timeout(100)
             and_lbl = await page.locator("#explorer-count-label").inner_text()
             await page.click("#ehr-match-any")
-            await page.wait_for_timeout(120)
+            await page.wait_for_timeout(100)
             or_lbl = await page.locator("#explorer-count-label").inner_text()
-            assert and_lbl != or_lbl, f"Expected AND vs OR counts to differ: AND='{and_lbl}', OR='{or_lbl}'"
-            await page.click("#filter-reset")
-            await page.fill("#filter-search", "DeepScribe")
-            await page.wait_for_timeout(120)
-            ds_text = await page.locator("#explorer-tbody").inner_text()
-            assert "DeepScribe" in ds_text, f"Expected DeepScribe in search results, got: {ds_text[:120]}"
+            assert and_lbl != or_lbl
             await page.click("#filter-reset")
 
-            # 4. Verify View 3: Unified APIs & Routes (4 sub-tabs: API & Friction, Workflow Matrix, Head-to-Head Diff, Route Browser)
-            await page.click("#tab-api-routes")
+            # 5. Verify View 4: API & Friction Matrix
+            await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
-            # Compare mode persisted from Ecosystem -> 3 rows here
-            assert await page.locator("#api-matrix-tbody tr").count() == 3, "Compare mode should persist into API & Friction"
+            assert await page.locator("#api-matrix-tbody tr").count() == 3, "Compare mode should persist into API Matrix"
             await page.click("#api-compare-bar [data-compare-reset]")
-            assert await page.locator("#api-matrix-tbody tr").count() == 35, "Expected 35 vendor rows after reset"
-            assert await page.locator("#api-detail-drawer").is_visible(), "Right-hand API & Commercial dossier should be visible"
+            assert await page.locator("#api-matrix-tbody tr").count() == 35
             await page.locator("#api-matrix-tbody tr[data-vendor='canvas_medical']").click()
             api_drawer_text = await page.locator("#api-detail-drawer").inner_text()
-            assert "Canvas Medical" in api_drawer_text and "§ 170.404" in api_drawer_text, f"API drawer did not update: {api_drawer_text[:200]}"
-            # Test unified Rubric & key toggle
-            assert not await page.locator("#api-key-bar").is_visible(), "API Rubric & key should start collapsed"
-            await page.click("[data-toggle-target='api-key-bar']")
-            assert await page.locator("#api-key-bar").is_visible(), "API Rubric & key should open on toggle"
-            await page.click("[data-toggle-target='api-key-bar']")
-            await page.screenshot(path=str(AUDITS_DIR / "ui_03_api_routes.png"), full_page=False)
+            assert "Canvas Medical" in api_drawer_text and "§ 170.404" in api_drawer_text
+            await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
 
-            # Sub-tab 2: Workflow Matrix + Modern API-First preset
-            await page.click("#subtab-wf-matrix")
+            # 6. Verify View 5: API & Route Explorer (Workflow Matrix, Head-to-Head Diff, Route Browser)
+            await page.click("#tab-api-explorer")
             await page.wait_for_selector("#wf-matrix-table tbody tr")
-            assert await page.locator("#wf-matrix-table tbody tr").count() == 12, "Expected 12 workflow rows"
+            assert await page.locator("#wf-matrix-table tbody tr").count() == 12
             await page.locator(".wf-cell[data-wf='webhooks_events'][data-vid='healthie']").click()
-            assert await page.locator("#wf-cell-inspector").is_visible(), "Workflow cell inspector did not open"
-            await page.click("#wf-compare-bar [data-compare-preset='modern']")
-            modern_cols = await page.locator("#wf-matrix-table thead th.hm-vcol").evaluate_all("els => els.map(e => e.dataset.pinVid)")
-            assert set(modern_cols) == {"healthie", "canvas_medical", "medplum", "elation", "drchrono"}, f"Unexpected preset: {modern_cols}"
-            await page.click("#wf-compare-bar [data-compare-reset]")
-
-            # Sub-tab 3: Head-to-Head Diff
+            assert await page.locator("#wf-cell-inspector").is_visible()
             await page.click("#subtab-gap-diff")
             await page.wait_for_selector("#subpanel-gap_diff:not([hidden])")
-            assert await page.locator("#gap-diff-tbody tr").count() == 12, "Expected 12 workflow rows in Gap Diff"
-
-            # Sub-tab 4: Route Browser + Spec transparency breakdown
+            assert await page.locator("#gap-diff-tbody tr").count() == 12
             await page.click("#subtab-route-browser")
             await page.wait_for_selector("#subpanel-route_browser:not([hidden])")
-            assert await page.locator("#spec-transparency-ticker").is_visible(), "Transparency ticker should be visible in Route Browser"
-            await page.click("[data-toggle-target='spec-transparency-strip']")
-            assert await page.locator("#spec-transparency-strip .transp-card").count() == 4, "Expected 4 spec transparency cards"
-            await page.click("[data-toggle-target='spec-transparency-strip']")
-            assert await page.locator("#route-browser-tbody tr").count() >= 50, "Expected >=50 proprietary routes"
+            assert await page.locator("#spec-transparency-ticker").is_visible()
+            assert await page.locator("#route-browser-tbody tr").count() >= 50
             await page.fill("#route-search", "appointment")
-            await page.wait_for_timeout(150)
-            assert await page.locator("#route-browser-tbody tr").count() >= 20, "Expected >=20 appointment routes"
+            await page.wait_for_timeout(120)
+            assert await page.locator("#route-browser-tbody tr").count() >= 20
             await page.fill("#route-search", "")
             await page.click("#route-mode-fhir")
-            await page.wait_for_timeout(150)
-            assert await page.locator("#route-browser-tbody tr").count() >= 20, "Expected >=20 live FHIR routes"
-            await page.click("#subtab-api-friction")
+            await page.wait_for_timeout(120)
+            assert await page.locator("#route-browser-tbody tr").count() >= 20
+            await page.screenshot(path=str(AUDITS_DIR / "ui_05_api_explorer.png"), full_page=False)
 
-            # 5. Verify Dark Mode on Page 1 Scorecard
+            # 7. Verify Dark Basalt Theme Toggle + Screenshot
+            await page.click("#tab-scorecard")
+            toggle_before = (await page.locator("#theme-toggle-label").inner_text()).strip()
+            assert toggle_before == "Dark Basalt", f"Expected 'Dark Basalt' label in light mode, got '{toggle_before}'"
             await page.click("#theme-toggle-btn")
             theme = await page.evaluate("() => document.documentElement.getAttribute('data-theme')")
             assert theme == "dark", f"Expected dark theme after toggle, got {theme}"
-            await page.click("#tab-scorecard")
-            await page.wait_for_timeout(200)
-            await page.screenshot(path=str(AUDITS_DIR / "ui_05_dark_mode.png"), full_page=False)
+            toggle_after = (await page.locator("#theme-toggle-label").inner_text()).strip()
+            assert toggle_after == "Sunlit Limestone", f"Expected 'Sunlit Limestone' label in dark mode, got '{toggle_after}'"
+            await page.wait_for_timeout(180)
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard_dark.png"), full_page=False)
 
-            # 6. Verify About, Methodology, and Correct the Record Modals
+            # 8. Verify About, Methodology, and Correct the Record Modals
             await page.click("#about-trigger-btn")
-            assert await page.locator("#about-modal-backdrop").is_visible(), "About modal did not open"
+            assert await page.locator("#about-modal-backdrop").is_visible()
             about_text = await page.locator("#about-modal-backdrop .about-modal").inner_text()
             for token in ("Spelunking", "Muhammad Chebli", "x.com/muhammadc", "CC BY 4.0", "Google Antigravity"):
-                assert token in about_text, f"Missing token in About modal: {token}"
+                assert token in about_text
             await page.click("#about-close-btn")
 
             await page.click("#methodology-trigger-btn")
@@ -286,7 +289,7 @@ async def verify_ui() -> None:
             await page.click("#methodology-close-btn")
 
             await page.locator("#scorecard-tbody tr[data-vendor='elation']").click()
-            await page.wait_for_timeout(100)
+            await page.click("#vendor-detail-drawer [data-dossier-tab='audit']")
             await page.click("#vendor-detail-drawer [data-corr-el='coverage_gates']")
             await page.wait_for_selector("#correction-modal-backdrop:not([hidden])")
             assert await page.locator("#corr-vendor").input_value() == "elation"
@@ -297,7 +300,20 @@ async def verify_ui() -> None:
             assert opened_url and "template=correct-the-record.yml" in opened_url and "Elation+Health" in opened_url
             await page.click("#correction-close-btn")
 
-            # 7. Mobile Viewport Audit (390x844 iPhone): zero horizontal overflow across all 4 views + modals
+            # 9. Verify URL Deep Links (?theme=dark, ?about=1, ?methodology=1, ?correct=elation, #api-explorer)
+            deep_page = await browser.new_page(viewport={"width": 1280, "height": 840})
+            deep_page.on("pageerror", lambda e: errors.append(f"deep pageerror: {e}"))
+            await deep_page.goto(f"{url}?theme=dark&about=1#api-explorer", wait_until="networkidle", timeout=20000)
+            assert await deep_page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark"
+            assert await deep_page.locator("#about-modal-backdrop").is_visible()
+            assert await deep_page.locator("#view-api-explorer").is_visible()
+            await deep_page.goto(f"{url}?theme=light&correct=elation#scorecard", wait_until="networkidle", timeout=20000)
+            assert await deep_page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "light"
+            assert await deep_page.locator("#correction-modal-backdrop").is_visible()
+            assert await deep_page.locator("#corr-vendor").input_value() == "elation"
+            await deep_page.close()
+
+            # 10. Mobile Viewport Audit (390x844 iPhone): zero horizontal overflow across all 6 views
             await page.set_viewport_size({"width": 390, "height": 844})
             await page.click("#theme-toggle-btn")  # back to light mode
             await page.wait_for_timeout(180)
@@ -308,12 +324,14 @@ async def verify_ui() -> None:
 
             for tab_id, shot in (
                 ("#tab-scorecard", "ui_mobile_01_scorecard.png"),
-                ("#tab-ecosystem", "ui_mobile_02_ecosystem.png"),
-                ("#tab-api-routes", "ui_mobile_03_api_routes.png"),
-                ("#tab-app-explorer", "ui_mobile_04_app_explorer.png"),
+                ("#tab-heatmap", "ui_mobile_02_heatmap.png"),
+                ("#tab-overlap", "ui_mobile_03_overlap.png"),
+                ("#tab-api-matrix", "ui_mobile_04_api_matrix.png"),
+                ("#tab-api-explorer", "ui_mobile_05_api_explorer.png"),
+                ("#tab-app-explorer", "ui_mobile_06_app_explorer.png"),
             ):
                 await page.click(tab_id)
-                await page.wait_for_timeout(200)
+                await page.wait_for_timeout(180)
                 await assert_no_mobile_overflow(tab_id)
                 if shot:
                     await page.screenshot(path=str(AUDITS_DIR / shot), full_page=False)
@@ -321,10 +339,15 @@ async def verify_ui() -> None:
             await browser.close()
 
         assert not errors, f"Browser console/page errors detected: {errors}"
-        print("[UI-VERIFY] ALL 4 VIEWS (35 EHRs) + FIND YOUR EHR + DESKTOP & MOBILE (390x844) + MODALS PASSED!")
+        print("[UI-VERIFY] ALL 6 VIEWS (35 EHRs) + KPI STRIP + CAPABILITY MATRIX + GLOBAL SEARCH + LIGHT/DARK + MOBILE PASSED!")
         print(f"[UI-VERIFY] Screenshots saved in {AUDITS_DIR}")
     finally:
         httpd.shutdown()
+
+
+def test_webapp_ui() -> None:
+    """Pytest entrypoint executing the full Playwright desktop & mobile UI audit."""
+    asyncio.run(verify_ui())
 
 
 if __name__ == "__main__":

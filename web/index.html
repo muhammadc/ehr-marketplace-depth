@@ -13,7 +13,7 @@
   <title>EHR API Marketplace Spelunking — 35-Vendor Primary-Source EHR API Survey</title>
   <meta name="description" content="Primary-source EHR API survey of marketplace depth, cross-EHR apps, and route-level API gaps across 35 major US acute, ambulatory, specialty, oncology, digital health, behavioral health, and post-acute EHR vendors." />
   <meta name="author" content="Muhammad Chebli" />
-  <meta name="theme-color" content="#f8f7f4" />
+  <meta name="theme-color" content="#F5F2EB" />
   <link rel="canonical" href="https://muhammadc.github.io/ehr-marketplace-depth/" />
 
   <!-- Icons (Desktop, Mobile, iOS, Android) -->
@@ -48,7 +48,7 @@
         var theme = q === "dark" || q === "light" ? q : stored === "dark" || stored === "light" ? stored : "light";
         document.documentElement.setAttribute("data-theme", theme);
         var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#111315" : "#f8f7f4");
+        if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#121316" : "#F5F2EB");
       } catch (e) {}
     })();
   </script>
@@ -60,44 +60,104 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="hero-band" id="hero-band">
-      <div class="container hero-inner">
-        <div class="brand-block">
-          <div class="brand-title-row">
-            <span class="brand-emblem" aria-hidden="true">
-              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 20V12a9 9 0 0 1 18 0v8"/><path d="M7 20v-6a5 5 0 0 1 10 0v6"/><path d="M2 20h20"/></svg>
+    <!-- SLIM SUBSURFACE TOPOGRAPHIC HEADER BAR -->
+    <div class="survey-header" id="survey-header">
+      <svg class="topo-contour-bg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M-40,95 C140,62 260,114 460,78 C640,46 820,98 1040,64 C1220,36 1340,74 1480,48" />
+          <path d="M-40,76 C120,44 275,92 475,58 C655,28 840,76 1055,44 C1235,18 1355,54 1480,28" />
+          <path d="M-40,56 C135,24 290,72 490,38 C670,8 855,56 1070,24 C1245,-2 1365,34 1480,10" />
+          <path d="M-40,112 C160,82 290,124 495,94 C690,66 865,112 1085,82 C1260,56 1370,92 1480,70" />
+          <path d="M180,122 C240,86 350,82 420,122" />
+          <path d="M890,122 C960,72 1120,68 1210,122" />
+          <path d="M935,122 C990,88 1095,86 1165,122" />
+          <path d="M600,-10 C675,26 760,26 835,-10" />
+        </g>
+      </svg>
+
+      <div class="container survey-header-inner">
+        <div class="brand-lockup">
+          <a href="#scorecard" class="brand-link" id="brand-home-link">
+            <span class="brand-arch-icon" aria-hidden="true">
+              <svg class="ui-icon" viewBox="0 0 24 24">
+                <path d="M3 20V12a9 9 0 0 1 18 0v8" />
+                <path d="M7.5 20v-6.2a4.5 4.5 0 0 1 9 0V20" />
+                <path d="M11 20v-3.2a1 1 0 0 1 2 0V20" />
+                <path d="M2 20h20" />
+              </svg>
             </span>
-            <h1><a href="./" style="color: inherit; text-decoration: none;">EHR API Marketplace Spelunking</a></h1>
-          </div>
-          <p class="subtitle">
-            Primary-source audit of API depth, cross-EHR overlap, and developer friction across 35 US EHRs
-          </p>
+            <span class="brand-text">
+              <h1>EHR API Marketplace Spelunking</h1>
+              <span class="brand-tagline">Primary-source US EHR API &amp; app survey</span>
+            </span>
+          </a>
         </div>
-        <div class="header-controls">
-          <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Switch light or dark theme">
+
+        <div class="header-right">
+          <div class="global-search-shell" id="global-search-shell">
+            <svg class="ui-icon global-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="global-search"
+              class="global-search-input"
+              placeholder="Search 35 EHRs, apps, or FHIR routes..."
+              autocomplete="off"
+              aria-label="Search EHRs, apps, or FHIR routes"
+              aria-controls="global-search-results"
+              aria-expanded="false"
+            />
+            <kbd class="search-kbd" id="global-search-kbd" aria-hidden="true">&#8984;K</kbd>
+            <div class="global-search-dropdown" id="global-search-results" role="listbox" hidden></div>
+          </div>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="theme-toggle-btn"
+            aria-label="Toggle Sunlit Limestone or Dark Basalt theme"
+            title="Switch between Sunlit Limestone and Dark Basalt themes"
+          >
             <span class="theme-icon" id="theme-toggle-icon" aria-hidden="true">
-              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
             </span>
-            <span id="theme-toggle-label">Dark</span>
+            <span id="theme-toggle-label">Dark Basalt</span>
           </button>
         </div>
       </div>
     </div>
 
+    <!-- HORIZONTAL 6-VIEW NAVIGATION TAB BAR -->
     <nav class="tab-bar" aria-label="Primary analytical views">
-      <div class="container tab-list" role="tablist">
-        <button class="tab-btn active" role="tab" aria-selected="true" data-view="scorecard" id="tab-scorecard">
-          Scorecard
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-view="ecosystem" id="tab-ecosystem">
-          Ecosystem
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-view="api-routes" id="tab-api-routes">
-          APIs &amp; Routes
-        </button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-view="app-explorer" id="tab-app-explorer">
-          App Explorer
-        </button>
+      <div class="container tab-bar-inner">
+        <div class="tab-list" role="tablist">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-view="scorecard" id="tab-scorecard">
+            Scorecard
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-view="heatmap" id="tab-heatmap">
+            Category Heatmap
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-view="overlap" id="tab-overlap">
+            Cross-EHR Overlap
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-view="api-matrix" id="tab-api-matrix">
+            API &amp; Friction
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-view="api-explorer" id="tab-api-explorer">
+            API &amp; Route Explorer
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-view="app-explorer" id="tab-app-explorer">
+            App Explorer
+          </button>
+        </div>
+
+        <div class="nav-utility-links" aria-label="Survey documentation and corrections">
+          <button type="button" class="nav-util-btn" data-open-modal="methodology">Methodology</button>
+          <button type="button" class="nav-util-btn" data-open-modal="correct">Suggest edit</button>
+          <button type="button" class="nav-util-btn" data-open-modal="about">About</button>
+        </div>
       </div>
     </nav>
   </header>
@@ -105,70 +165,103 @@
   <main class="container main-content">
     <div id="loading-banner" class="loading-state">Loading verified EHR marketplace dataset&hellip;</div>
 
-    <!-- VIEW 1: SCORECARD — FIND YOUR EHR & SORTED DEPTH TABLE -->
+    <!-- =================================================================
+         VIEW 1: SCORECARD — KPI STRIP + COHORT FILTER & LEGEND + 66/34 SPLIT
+         ================================================================= -->
     <section class="view-panel active" id="view-scorecard" hidden>
-      <div class="finder-bar" aria-label="Find your EHR and sort scorecard">
-        <div class="finder-row">
-          <div class="finder-search-wrap">
-            <svg class="ui-icon finder-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="scorecard-search" class="text-input finder-search-input" placeholder="Find your EHR — name, marketplace, or setting" autocomplete="off" />
-            <span class="mono finder-count" id="scorecard-match-count"></span>
+      <!-- 4-CARD KPI STRIP (dynamically populated from dataset.json) -->
+      <div class="kpi-strip" id="kpi-strip" aria-label="Survey headline metrics">
+        <div class="kpi-card">
+          <div class="kpi-value mono" id="kpi-vendors">—</div>
+          <div class="kpi-label">US EHR Ecosystems</div>
+          <div class="kpi-sub">Primary-source audited</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value mono" id="kpi-verified-apps">—</div>
+          <div class="kpi-label">Verified API Apps</div>
+          <div class="kpi-sub">Across tiers T1&ndash;T3</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value mono" id="kpi-public-routes">—</div>
+          <div class="kpi-label">Public API Routes</div>
+          <div class="kpi-sub">FHIR &amp; proprietary</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value mono" id="kpi-public-webhooks">—</div>
+          <div class="kpi-label">Public Webhooks</div>
+          <div class="kpi-sub">Real-time event streams</div>
+        </div>
+      </div>
+
+      <!-- FILTER & PERSISTENT INLINE STRATA LEGEND ROW -->
+      <div class="scorecard-toolbar" aria-label="Cohort filters, sorting, and strata legend">
+        <div class="toolbar-left">
+          <div class="segment-strip" id="scorecard-segments" role="group" aria-label="Filter by care setting">
+            <button type="button" class="seg-chip active" data-segment="all">All</button>
+            <button type="button" class="seg-chip" data-segment="acute">Acute</button>
+            <button type="button" class="seg-chip" data-segment="ambulatory">Ambulatory</button>
+            <button type="button" class="seg-chip" data-segment="specialty">Specialty</button>
+            <button type="button" class="seg-chip" data-segment="modern">API-First</button>
+            <button type="button" class="seg-chip" data-segment="behavioral">Behavioral</button>
+            <button type="button" class="seg-chip" data-segment="post_acute">Post-Acute</button>
           </div>
-          <div class="controls-inline finder-controls">
+          <span class="mono toolbar-match-count" id="scorecard-match-count"></span>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="strata-legend" id="strata-inline-legend" aria-label="Mineral strata integration depth legend">
+            <span class="strata-legend-item" title="Embedded EHR workflow: SMART EHR Launch, CDS Hooks, native UI">
+              <span class="strata-swatch swatch-t3" aria-hidden="true"></span>
+              <span>T3 Embedded</span>
+            </span>
+            <span class="strata-legend-item" title="Bidirectional or write-capable API integration">
+              <span class="strata-swatch swatch-t2" aria-hidden="true"></span>
+              <span>T2 Write API</span>
+            </span>
+            <span class="strata-legend-item" title="Read-only FHIR R4 or data exchange integration">
+              <span class="strata-swatch swatch-t1" aria-hidden="true"></span>
+              <span>T1 Read-Only</span>
+            </span>
+            <span class="strata-legend-item" title="Partner-gated, login-walled, or partially undisclosed marketplace">
+              <span class="strata-swatch swatch-gated" aria-hidden="true"></span>
+              <span>Gated</span>
+            </span>
+          </div>
+
+          <div class="toolbar-sort">
             <label class="select-label" for="scorecard-sort">Sort</label>
-            <select id="scorecard-sort" class="select-input">
-              <option value="verified_api">Verified apps (T1–T3)</option>
-              <option value="adjusted_live">Unique live apps</option>
-              <option value="raw_count">Raw catalog count</option>
+            <select id="scorecard-sort" class="select-input select-compact">
+              <option value="verified_api">Verified apps (T1&ndash;T3)</option>
+              <option value="public_routes">Public API routes</option>
               <option value="t3_count">Embedded workflow (T3)</option>
               <option value="fhir_write">Live FHIR writes</option>
+              <option value="adjusted_live">Unique live apps</option>
             </select>
-            <button type="button" id="scorecard-cols-toggle" class="ghost-btn" aria-expanded="false">Expand columns</button>
-            <button type="button" class="rubric-toggle-btn" data-toggle-target="depth-rubric-bar" aria-expanded="false">
-              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-              <span>Rubric</span>
-            </button>
           </div>
         </div>
-        <div class="segment-strip" id="scorecard-segments" role="group" aria-label="Filter by care setting">
-          <button type="button" class="seg-chip active" data-segment="all">All</button>
-          <button type="button" class="seg-chip" data-segment="acute">Acute</button>
-          <button type="button" class="seg-chip" data-segment="ambulatory">Ambulatory</button>
-          <button type="button" class="seg-chip" data-segment="specialty">Specialty</button>
-          <button type="button" class="seg-chip" data-segment="modern">Modern API</button>
-          <button type="button" class="seg-chip" data-segment="behavioral">Behavioral</button>
-          <button type="button" class="seg-chip" data-segment="post_acute">Post-acute</button>
-        </div>
       </div>
 
-      <div class="legend-bar" id="depth-rubric-bar" aria-label="Integration depth tier legend" hidden>
-        <span class="legend-title">Depth tiers:</span>
-        <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded workflow (SMART Launch / CDS Hooks / native UI)</span>
-        <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / write API</span>
-        <span class="legend-item"><span class="tier-pill T1">T1</span> Read-only FHIR / exchange</span>
-        <span class="legend-item"><span class="tier-pill U">U</span> Undisclosed API scope</span>
-        <span class="legend-item"><span class="tier-pill DUP">DUP</span> Multi-SKU / duplicate tiles</span>
-        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API / network node / service</span>
-      </div>
-
+      <!-- 66% / 34% SPLIT SCORECARD TABLE & VENDOR INSPECTOR DOSSIER -->
       <div class="scorecard-layout">
         <div class="scorecard-table-pane">
           <div class="table-wrap grid-scroll" data-grid-enhanced="scorecard">
-            <table class="data-table scorecard-table is-compact" id="scorecard-table">
+            <table class="data-table scorecard-table" id="scorecard-table">
               <thead>
                 <tr>
-                  <th>EHR &amp; Marketplace</th>
-                  <th style="min-width: 248px;">Depth tier mix</th>
-                  <th class="num">Verified (<span class="mono">T1–T3</span>)</th>
-                  <th class="num sc-extra-col">Raw</th>
-                  <th class="num sc-extra-col">Unique live</th>
-                  <th class="num sc-extra-col">Dup tiles</th>
-                  <th class="num sc-extra-col"><span class="mono">T0</span> noise</th>
-                  <th class="num sc-extra-col">Inflation</th>
-                  <th class="num sc-extra-col">Dead URLs</th>
-                  <th class="num sc-extra-col">Multi / excl</th>
-                  <th class="sc-extra-col">Friction</th>
-                  <th>Coverage</th>
+                  <th class="col-vendor">EHR Vendor</th>
+                  <th class="col-depth">API Depth &amp; Verified Apps</th>
+                  <th class="col-caps">
+                    <div class="caps-col-head">
+                      <span>Read / Write APIs</span>
+                      <div class="caps-subheaders" aria-hidden="true">
+                        <span>Clin</span>
+                        <span>Sched</span>
+                        <span>Bill</span>
+                        <span>Hook</span>
+                      </div>
+                    </div>
+                  </th>
+                  <th class="col-top-apps">Top Apps</th>
                 </tr>
               </thead>
               <tbody id="scorecard-tbody"></tbody>
@@ -183,8 +276,8 @@
       <div class="findings-band is-collapsed" id="field-findings-band" aria-label="Key survey findings">
         <div class="findings-head">
           <div class="findings-head-left">
-            <span class="findings-kicker">Key findings</span>
-            <span class="hint-text" id="findings-summary-teaser">Top 3 hold 59.2% of verified apps &middot; 22 require high commercial friction &middot; 2,943 harvested API routes</span>
+            <span class="findings-kicker">Survey Field Notes</span>
+            <span class="hint-text" id="findings-summary-teaser"></span>
           </div>
           <button type="button" id="findings-toggle-btn" class="ghost-btn btn-sm" aria-expanded="false">Show findings</button>
         </div>
@@ -192,84 +285,137 @@
       </div>
     </section>
 
-    <!-- VIEW 2: ECOSYSTEM — CATEGORY HEATMAP + CROSS-EHR OVERLAP ON ONE PAGE -->
-    <section class="view-panel" id="view-ecosystem" hidden>
+    <!-- =================================================================
+         VIEW 2: CATEGORY HEATMAP
+         ================================================================= -->
+    <section class="view-panel" id="view-heatmap" hidden>
       <div class="section-header">
         <div>
-          <h2>Ecosystem Matrix</h2>
+          <h2>Category Density Heatmap</h2>
           <p class="section-desc">
-            Category density and pairwise app overlap &mdash; click any EHR column header to pin and compare side by side
+            14 standardized clinical &amp; operational domains across 35 EHRs &mdash; click any EHR column header to pin for side-by-side compare, or select any cell to inspect exact listings
           </p>
         </div>
         <div class="controls-inline">
-          <a href="#ecosystem-heatmap-section" class="ghost-btn btn-sm eco-jump-link" data-jump-target="ecosystem-heatmap-section">Category heatmap</a>
-          <a href="#ecosystem-overlap-section" class="ghost-btn btn-sm eco-jump-link" data-jump-target="ecosystem-overlap-section">Cross-EHR overlap</a>
-        </div>
-      </div>
-
-      <div class="compare-toolbar" data-compare-bar="ecosystem" id="ecosystem-compare-bar"></div>
-
-      <!-- 2A. CATEGORY DENSITY HEATMAP -->
-      <div class="eco-section" id="ecosystem-heatmap-section">
-        <div class="subhead-row eco-subhead">
-          <div>
-            <h3>Category density heatmap</h3>
-            <span class="hint-text">RCM (735) &amp; Patient Engagement (496) lead volume; Ambient AI leads multi-EHR velocity (36.0%) &mdash; select a cell to inspect apps</span>
-          </div>
           <div class="segmented" role="group" aria-label="Heatmap metric selector">
-            <button class="seg-btn active" data-hm-metric="verified_api" id="hm-btn-verified">Verified (<span class="mono">T1–T3</span>)</button>
+            <button class="seg-btn active" data-hm-metric="verified_api" id="hm-btn-verified">Verified (<span class="mono">T1&ndash;T3</span>)</button>
             <button class="seg-btn" data-hm-metric="adjusted_live" id="hm-btn-adjusted">Unique live</button>
             <button class="seg-btn" data-hm-metric="raw" id="hm-btn-raw">Raw</button>
           </div>
         </div>
-
-        <div class="table-wrap grid-scroll eco-grid-scroll" data-grid-enhanced="heatmap">
-          <table class="data-table heatmap-table" id="heatmap-table"></table>
-        </div>
-
-        <div id="heatmap-drilldown" class="drilldown-panel" hidden></div>
       </div>
 
-      <!-- 2B. CROSS-EHR OVERLAP MATRIX -->
-      <div class="eco-section" id="ecosystem-overlap-section">
-        <div class="subhead-row eco-subhead">
-          <div>
-            <h3>Cross-EHR overlap matrix</h3>
-            <span class="hint-text">75.9% of apps are single-EHR exclusive &middot; Diagonal = unique apps per EHR &middot; Off-diagonal = shared apps (click to inspect)</span>
-          </div>
+      <div class="compare-toolbar" data-compare-bar="heatmap" id="heatmap-compare-bar"></div>
+
+      <div class="table-wrap grid-scroll eco-grid-scroll" data-grid-enhanced="heatmap">
+        <table class="data-table heatmap-table" id="heatmap-table"></table>
+      </div>
+
+      <div id="heatmap-drilldown" class="drilldown-panel" hidden></div>
+    </section>
+
+    <!-- =================================================================
+         VIEW 3: CROSS-EHR OVERLAP MATRIX
+         ================================================================= -->
+    <section class="view-panel" id="view-overlap" hidden>
+      <div class="section-header">
+        <div>
+          <h2>Cross-EHR Overlap Matrix</h2>
+          <p class="section-desc">
+            Pairwise shared canonical apps across all 35 EHRs &mdash; diagonal shows unique software per EHR; click any off-diagonal intersection to open those exact apps in App Explorer
+          </p>
+        </div>
+        <div class="controls-inline">
           <button type="button" id="overlap-open-explorer-btn" class="ghost-btn btn-sm">Open App Explorer &rarr;</button>
         </div>
+      </div>
 
-        <div class="table-wrap grid-scroll eco-grid-scroll" data-grid-enhanced="overlap">
-          <table class="data-table overlap-table" id="overlap-table"></table>
-        </div>
+      <div class="compare-toolbar" data-compare-bar="overlap" id="overlap-compare-bar"></div>
+
+      <div class="table-wrap grid-scroll eco-grid-scroll" data-grid-enhanced="overlap">
+        <table class="data-table overlap-table" id="overlap-table"></table>
       </div>
     </section>
 
-    <!-- VIEW 3: APIS & ROUTES — UNIFIED FRICTION, WORKFLOWS, DIFF & ROUTE BROWSER -->
-    <section class="view-panel" id="view-api-routes" hidden>
+    <!-- =================================================================
+         VIEW 4: API & FRICTION MATRIX
+         ================================================================= -->
+    <section class="view-panel" id="view-api-matrix" hidden>
       <div class="section-header">
         <div>
-          <h2>APIs &amp; Routes</h2>
+          <h2>API Surface &amp; Commercial Friction</h2>
           <p class="section-desc">
-            Live FHIR R4 endpoints, &sect; 170.404 commercial terms, 12 operational workflows, and 2,943 primary-source routes
+            ASTP/ONC CHPL &sect; 170.315(g)(10) certifications, Lantern live endpoints, probed FHIR R4 read/write resources, SMART launch, and &sect; 170.404 commercial fee disclosures
+          </p>
+        </div>
+        <div class="controls-inline">
+          <button type="button" class="rubric-toggle-btn" data-toggle-target="api-friction-key-bar" aria-expanded="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Friction rubric</span>
+          </button>
+          <button type="button" id="api-matrix-jump-explorer" class="ghost-btn btn-sm">Workflow &amp; Route Explorer &rarr;</button>
+        </div>
+      </div>
+
+      <div class="legend-bar api-key-legend" id="api-friction-key-bar" aria-label="Commercial friction legend" hidden>
+        <div class="legend-row">
+          <span class="legend-title">Friction:</span>
+          <span class="legend-item"><span class="badge friction-low">Low</span> Self-serve sandbox + $0 read/write entry</span>
+          <span class="legend-item"><span class="badge friction-moderate">Moderate</span> $0 certified FHIR; paid tier for write/listing</span>
+          <span class="legend-item"><span class="badge friction-high">High</span> Gated sandbox, steep fees, or closed APIs</span>
+        </div>
+      </div>
+
+      <div class="compare-toolbar" data-compare-bar="api_matrix" id="api-compare-bar"></div>
+
+      <div class="scorecard-layout api-matrix-layout">
+        <div class="scorecard-table-pane">
+          <div class="table-wrap grid-scroll" data-grid-enhanced="api_matrix">
+            <table class="data-table api-matrix-table" id="api-matrix-table">
+              <thead>
+                <tr>
+                  <th>EHR Vendor</th>
+                  <th class="num" style="white-space:nowrap;">CHPL &sect;g(10)</th>
+                  <th class="num" style="white-space:nowrap;">Lantern live</th>
+                  <th class="num" style="white-space:nowrap;">FHIR (R / W)</th>
+                  <th style="white-space:nowrap;">SMART launch</th>
+                  <th>Friction</th>
+                </tr>
+              </thead>
+              <tbody id="api-matrix-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside id="api-detail-drawer" class="vendor-side-panel" aria-label="Selected vendor API and commercial terms"></aside>
+      </div>
+
+      <details class="tech-details">
+        <summary>Regulatory &amp; canary verification audit summary</summary>
+        <div class="audit-grid" id="audit-verification-block"></div>
+      </details>
+    </section>
+
+    <!-- =================================================================
+         VIEW 5: API & ROUTE EXPLORER (WORKFLOW MATRIX / HEAD-TO-HEAD DIFF / ROUTE BROWSER)
+         ================================================================= -->
+    <section class="view-panel" id="view-api-explorer" hidden>
+      <div class="section-header">
+        <div>
+          <h2>API &amp; Route Explorer</h2>
+          <p class="section-desc" id="api-explorer-desc">
+            12 operational clinical &amp; billing workflows, head-to-head vendor diff, and primary-source proprietary &amp; live FHIR R4 routes
           </p>
         </div>
         <div class="controls-inline">
           <button type="button" class="rubric-toggle-btn" data-toggle-target="api-key-bar" aria-expanded="false">
             <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-            <span>Rubric &amp; key</span>
+            <span>Status &amp; provenance key</span>
           </button>
         </div>
       </div>
 
-      <div class="legend-bar api-key-legend" id="api-key-bar" aria-label="Friction, provenance, and workflow status legend" hidden>
-        <div class="legend-row">
-          <span class="legend-title">Friction:</span>
-          <span class="legend-item"><span class="badge badge-complete">Low</span> Self-serve sandbox + $0 read/write entry</span>
-          <span class="legend-item"><span class="badge badge-partial">Moderate</span> $0 certified FHIR; paid tier for write/listing</span>
-          <span class="legend-item"><span class="badge badge-gated">High</span> Gated sandbox, steep fees, or closed APIs</span>
-        </div>
+      <div class="legend-bar api-key-legend" id="api-key-bar" aria-label="Workflow status and provenance legend" hidden>
         <div class="legend-row">
           <span class="legend-title">Workflow status:</span>
           <span class="legend-item"><span class="wf-pill wf-fhir_rw">FHIR R/W</span> Read + write</span>
@@ -286,59 +432,24 @@
         </div>
       </div>
 
-      <div class="subtab-bar" role="tablist" aria-label="API & Route views" id="api-subtabs">
-        <button type="button" class="subtab-btn active" role="tab" aria-selected="true" data-api-subtab="api_friction" id="subtab-api-friction">
-          API &amp; Friction
-        </button>
-        <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-api-subtab="wf_matrix" id="subtab-wf-matrix">
-          Workflow Matrix <span class="mono subtab-count">12</span>
+      <div class="subtab-bar" role="tablist" aria-label="API Explorer sub-views" id="api-subtabs">
+        <button type="button" class="subtab-btn active" role="tab" aria-selected="true" data-api-subtab="wf_matrix" id="subtab-wf-matrix">
+          Workflow Matrix <span class="mono subtab-count" id="subtab-wf-count">12</span>
         </button>
         <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-api-subtab="gap_diff" id="subtab-gap-diff">
           Head-to-Head Diff
         </button>
         <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-api-subtab="route_browser" id="subtab-route-browser">
-          Route Browser <span class="mono subtab-count">2,943</span>
+          Route Browser <span class="mono subtab-count" id="subtab-route-count">—</span>
         </button>
       </div>
 
-      <!-- 3A. API SURFACE & COMMERCIAL FRICTION -->
-      <div class="api-subpanel" id="subpanel-api_friction">
-        <div class="compare-toolbar" data-compare-bar="api_matrix" id="api-compare-bar"></div>
-
-        <div class="scorecard-layout api-matrix-layout">
-          <div class="scorecard-table-pane">
-            <div class="table-wrap grid-scroll" data-grid-enhanced="api_matrix">
-              <table class="data-table api-matrix-table" id="api-matrix-table">
-                <thead>
-                  <tr>
-                    <th>EHR Vendor</th>
-                    <th class="num" style="white-space:nowrap;">CHPL &sect;g(10)</th>
-                    <th class="num" style="white-space:nowrap;">Lantern live</th>
-                    <th class="num" style="white-space:nowrap;">FHIR (R / W)</th>
-                    <th style="white-space:nowrap;">SMART launch</th>
-                    <th>Friction</th>
-                  </tr>
-                </thead>
-                <tbody id="api-matrix-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <aside id="api-detail-drawer" class="vendor-side-panel" aria-label="Selected vendor API and commercial terms"></aside>
-        </div>
-
-        <details class="tech-details">
-          <summary>Regulatory &amp; canary verification audit summary</summary>
-          <div class="audit-grid" id="audit-verification-block"></div>
-        </details>
-      </div>
-
-      <!-- 3B. OPERATIONAL WORKFLOW MATRIX -->
-      <div class="explorer-card api-subpanel" id="subpanel-wf_matrix" hidden>
+      <!-- 5A. OPERATIONAL WORKFLOW MATRIX -->
+      <div class="explorer-card api-subpanel" id="subpanel-wf_matrix">
         <div class="subhead-row">
           <div>
             <h3>Operational workflow &amp; route matrix</h3>
-            <span class="hint-text">26 EHRs lack public webhooks vs. 31 SMART Launch &amp; 29 Bulk FHIR &mdash; select a cell to inspect routes</span>
+            <span class="hint-text" id="wf-matrix-hint">Select any cell to inspect harvested routes and live FHIR endpoints</span>
           </div>
         </div>
 
@@ -350,7 +461,7 @@
         <div id="wf-cell-inspector" class="wf-inspector" hidden></div>
       </div>
 
-      <!-- 3C. SIDE-BY-SIDE VENDOR A VS B DIFF -->
+      <!-- 5B. SIDE-BY-SIDE VENDOR A VS B DIFF -->
       <div class="explorer-card api-subpanel" id="subpanel-gap_diff" hidden>
         <div class="subhead-row">
           <div>
@@ -399,12 +510,12 @@
         <div class="fhir-diff-block" id="fhir-diff-block"></div>
       </div>
 
-      <!-- 3D. UNIFIED ROUTE BROWSER -->
+      <!-- 5C. UNIFIED ROUTE BROWSER -->
       <div class="explorer-card api-subpanel" id="subpanel-route_browser" hidden>
         <div class="subhead-row">
           <div>
             <h3>Route browser</h3>
-            <span class="hint-text">Search 2,943 harvested proprietary routes or inspect live FHIR R4 <code>/metadata</code> endpoints</span>
+            <span class="hint-text" id="route-browser-hint">Search harvested proprietary routes or inspect live FHIR R4 <code>/metadata</code> endpoints</span>
           </div>
           <div class="controls-inline">
             <button type="button" class="rubric-toggle-btn btn-sm" data-toggle-target="spec-transparency-strip" aria-expanded="false">
@@ -442,7 +553,9 @@
       </div>
     </section>
 
-    <!-- VIEW 4: APP EXPLORER -->
+    <!-- =================================================================
+         VIEW 6: APP EXPLORER
+         ================================================================= -->
     <section class="view-panel" id="view-app-explorer" hidden>
       <div class="section-header">
         <div>
@@ -556,7 +669,7 @@
     </div>
   </div>
 
-  <!-- ABOUT MODAL (mimicking Healthcare Interop Explorer) -->
+  <!-- ABOUT MODAL -->
   <div id="about-modal-backdrop" class="about-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" hidden>
     <div class="about-modal">
       <div class="about-modal-top">
@@ -621,11 +734,11 @@ Build a verifiable, primary-source comparison tool measuring the true depth of U
 
 Iterative Refinements Shipped:
 1. Cohort Expansion (9 → 35 US EHRs): Expanded to 35 major US EHRs spanning Acute &amp; Rural Hospital (Epic, Oracle Health, MEDITECH, Altera, TruBridge, MEDHOST, Azalea Health), Ambulatory &amp; Specialty (athenahealth, eCW, NextGen, Veradigm, Greenway, ModMed, Nextech, AdvancedMD, CareCloud, Practice Fusion, CharmHealth, CureMD, DrChrono, Tebra, CGM), Oncology (Flatiron OncoEMR, Ontada iKnowMed), Modern API-First (Healthie, Canvas Medical, Elation, Medplum), Behavioral Health (Netsmart, Qualifacts, SimplePractice), and Post-Acute (PointClickCare, MatrixCare, WellSky, Homecare Homebase).
-2. Theme, Branding &amp; UX ("EHR API Marketplace Spelunking"): Built sunlit limestone (light) and basalt cavern (dark) themes, mobile-friendly responsive grids &amp; bottom-sheet modals, slashed-zero IBM Plex Mono counters, sticky split Scorecard &amp; API Dossiers, progressive disclosure rubrics, direct click-to-pin 1–5 EHR side-by-side comparison, and exact 1:1 drill-downs across the 14-Category Heatmap and 35×35 Overlap Matrix.
+2. Subsurface Cartography / Geological Survey UI ("Sunlit Limestone" &amp; "Dark Basalt"): Slim topographic header with ⌘K global search, 4-card KPI strip, proportional T1–T3 mineral strata bars (excluding DUP/T0 noise), 4-column scorecard with Read/Write capability matrix and clickable top app chips, capability-first Vendor Inspector Dossier, and consistent theming across all 6 analytical views.
 3. Commercial Friction &amp; Governance: Added a 4-criteria Commercial Friction rubric (Low / Moderate / High), CC BY 4.0 license, [about] modal, and Methodology &amp; Provenance modal.
 4. Public-Search Domain Enrichment: Built a multi-stage domain resolver visibly tagging supplemented domains vs. marketplace-native URLs.
-5. Proprietary + Live FHIR API &amp; Route Explorer (View 05): Harvested 2,943 primary-source API routes across 21 open/partial-spec EHRs (including Healthie's 875 GraphQL ops, Medplum's 146 full-CRUD FHIR R4 resources + GraphQL, CareCloud's 56 Swagger REST paths, Azalea's 13 live FHIR writes, Canvas Medical's FHIR + Python SDK, Nextech's Select/ICP R4 specs, Practice Fusion, Ontada, Epic, athenahealth, Veradigm, Elation, ModMed, MEDITECH, DrChrono, Oracle Health, Netsmart, Tebra, PointClickCare, Qualifacts, and WellSky), organized into a 3-sub-tab Workflow Matrix (35×12), Head-to-Head Diff, and unified Route Browser.
-6. Transparent Taxonomy, Deduplication &amp; App Explorer (View 06): Separated non-app network nodes, services/hardware, and first-party SDK/module templates into T0; deduplicated multi-SKU tiles into unique canonical apps per EHR; and promoted a dedicated App Explorer with multi-select EHR tag pills and CSV export.</pre>
+5. Proprietary + Live FHIR API &amp; Route Explorer: Harvested 2,943 primary-source API routes across 21 open/partial-spec EHRs, organized into a 3-sub-tab Workflow Matrix (35×12), Head-to-Head Diff, and unified Route Browser.
+6. Transparent Taxonomy, Deduplication &amp; App Explorer: Separated non-app network nodes, services/hardware, and first-party SDK/module templates into T0; deduplicated multi-SKU tiles into unique canonical apps per EHR; and promoted a dedicated App Explorer with multi-select EHR tag pills and CSV export.</pre>
         </div>
       </details>
     </div>
@@ -671,7 +784,7 @@ Iterative Refinements Shipped:
         <div class="meth-verify-grid">
           <div class="meth-verify-card">
             <div class="meth-verify-title">Per-Listing SHA-256 Audit Trail</div>
-            <p>Click any app row in <strong>06 App Explorer</strong> (e.g., <em>Phreesia</em>, <em>RevSpring</em>, or <em>DeepScribe</em>) and expand <strong>Audit Trail &amp; SHA-256</strong> to inspect the exact source API URL, UTC capture timestamp, and SHA-256 payload hash.</p>
+            <p>Click any app row in <strong>App Explorer</strong> (e.g., <em>Phreesia</em>, <em>RevSpring</em>, or <em>DeepScribe</em>) and expand <strong>Audit Trail &amp; SHA-256</strong> to inspect the exact source API URL, UTC capture timestamp, and SHA-256 payload hash.</p>
           </div>
           <div class="meth-verify-card">
             <div class="meth-verify-title">Automated 7-Invariant pytest + DuckDB Suite</div>

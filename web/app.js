@@ -48,21 +48,21 @@
     acute: "Acute",
     ambulatory: "Ambulatory",
     specialty: "Specialty",
-    modern: "Modern API",
+    modern: "API-First",
     behavioral: "Behavioral",
-    post_acute: "Post-acute",
+    post_acute: "Post-Acute",
   };
 
   const state = {
     data: null,
     allObservations: [],
+    vendorAppsMap: {},
     activeView: "scorecard",
     scorecardSort: "verified_api",
     scorecardSearch: "",
     scorecardSegment: "all",
-    scorecardExpandedCols: false,
     selectedVendorId: null,
-    dossierTab: "marketplace", // "marketplace" | "api"
+    dossierTab: "capabilities", // "capabilities" | "api" | "audit"
     selectedApiVendorId: null,
     heatmapMetric: "verified_api",
     heatmapSelection: null,
@@ -82,7 +82,7 @@
       pageSize: 50,
     },
     apiExplorer: {
-      subtab: "api_friction", // "api_friction" | "wf_matrix" | "gap_diff" | "route_browser"
+      subtab: "wf_matrix", // "wf_matrix" | "gap_diff" | "route_browser"
       vendorA: "epic",
       vendorB: "nextgen",
       onlyGaps: false,
@@ -434,17 +434,17 @@
   function coverageBadge(status) {
     if (status === "complete_public") return '<span class="badge badge-complete">Complete Public</span>';
     if (status === "partial_gated") return '<span class="badge badge-partial">Partial / Gated</span>';
-    return '<span class="badge badge-gated">Gated Unavailable</span>';
+    return '<span class="badge badge-gated">Gated / Unavailable</span>';
   }
 
   function frictionBadge(level) {
     if (level === "Low") {
-      return '<span class="badge badge-complete" title="Low friction: self-serve sandbox, $0 entry for read/write APIs, and minimal marketplace listing barriers.">Low</span>';
+      return '<span class="badge friction-low" title="Low friction: self-serve sandbox, $0 entry for read/write APIs, and minimal marketplace listing barriers.">Low</span>';
     }
     if (level === "Moderate") {
-      return '<span class="badge badge-partial" title="Moderate friction: $0 certified FHIR entry, but proprietary/write APIs or marketplace listing require paid tiers or commercial revenue-share.">Moderate</span>';
+      return '<span class="badge friction-moderate" title="Moderate friction: $0 certified FHIR entry, but proprietary/write APIs or marketplace listing require paid tiers or commercial revenue-share.">Moderate</span>';
     }
-    return '<span class="badge badge-gated" title="High friction: partner-gated/no public sandbox, steep annual/setup fees ($5k–$15k+), per-facility/per-call fees, or closed post-acute APIs.">High</span>';
+    return '<span class="badge friction-high" title="High friction: partner-gated/no public sandbox, steep annual/setup fees ($5k–$15k+), per-facility/per-call fees, or closed post-acute APIs.">High</span>';
   }
 
   function livenessBadge(status) {
@@ -462,31 +462,269 @@
     return "Raw Listings";
   }
 
-  // ---------------- HEADER & FOOTER META ----------------
+  const TIER_RANK = { T3: 4, T2: 3, T1: 2, U: 1, T0: 0 };
+
+  function shortAppName(name) {
+    return String(name || "")
+      .replace(/,?\s+(Inc\.?|LLC|Ltd\.?|Corp\.?|Corporation|Technologies|Healthcare|Health|Solutions)$/i, "")
+      .trim();
+  }
+
+  function buildVendorTopAppsIndex() {
+    const byVendor = {};
+    for (const v of state.data.vendors) {
+      byVendor[v.vendor_id] = [];
+    }
+    for (const app of state.data.canonical_apps) {
+      if (app.svc) continue;
+      const vObs = {};
+      for (const o of app.obs) {
+        if (o.svc) continue;
+        const vid = o.v;
+        if (!vObs[vid]) {
+          vObs[vid] = { bestTier: o.t, isLive: !DEAD_STATUSES.has(o.liv) };
+        } else {
+          if (!DEAD_STATUSES.has(o.liv)) vObs[vid].isLive = true;
+          if ((TIER_RANK[o.t] || 0) > (TIER_RANK[vObs[vid].bestTier] || 0)) {
+            vObs[vid].bestTier = o.t;
+          }
+        }
+      }
+      for (const [vid, info] of Object.entries(vObs)) {
+        if (!info.isLive || !byVendor[vid]) continue;
+        byVendor[vid].push({
+          app,
+          id: app.id,
+          name: app.name,
+          ec: app.ec || 1,
+          tier: info.bestTier,
+          cat: app.cat,
+        });
+      }
+    }
+    const index = {};
+    for (const v of state.data.vendors) {
+      const list = byVendor[v.vendor_id] || [];
+      list.sort((a, b) => {
+        const av = VERIFIED_TIERS.has(a.tier) ? 1 : 0;
+        const bv = VERIFIED_TIERS.has(b.tier) ? 1 : 0;
+        if (bv !== av) return bv - av;
+        if (b.ec !== a.ec) return b.ec - a.ec;
+        const br = TIER_RANK[b.tier] || 0;
+        const ar = TIER_RANK[a.tier] || 0;
+        if (br !== ar) return br - ar;
+        if (a.name.length !== b.name.length) return a.name.length - b.name.length;
+        return a.name.localeCompare(b.name);
+      });
+      const totalNonNoise = state.data.canonical_apps.reduce(
+        (acc, a) => acc + (!a.svc && a.ehrs.includes(v.vendor_id) ? 1 : 0),
+        0
+      );
+      index[v.vendor_id] = {
+        apps: list,
+        totalExplorerCount: totalNonNoise,
+      };
+    }
+    state.vendorAppsMap = index;
+  }
+
+  function getVendorRouteCount(vendorId) {
+    const pspecs = (state.data && state.data.api_explorer && state.data.api_explorer.proprietary_specs) || {};
+    return (pspecs[vendorId] && pspecs[vendorId].route_count) || 0;
+  }
+
+  function getVendorCapabilities(v) {
+    const vid = v.vendor_id;
+    const matrix = (state.data && state.data.api_explorer && state.data.api_explorer.matrix) || {};
+    const a = v.api_capabilities || {};
+    const cellOf = (wfId) => ((matrix[wfId] || {})[vid]) || { status: "none_gated", route: "Not publicly available" };
+    const statusRank = { fhir_rw: 4, prop_write: 3, prop_only: 2, fhir_read: 1, none_gated: 0 };
+
+    const mapRw = (cell) => {
+      const st = cell.status || "none_gated";
+      if (st === "fhir_rw" || st === "prop_write" || st === "prop_only") {
+        return { tone: "rw", short: "R/W", full: "Read + Write", route: cell.route };
+      }
+      if (st === "fhir_read") {
+        return { tone: "r", short: "R", full: "Read-Only", route: cell.route };
+      }
+      return { tone: "none", short: "—", full: "None", route: cell.route };
+    };
+
+    const clinCell = cellOf("clinical_notes_write");
+    const schedCell = cellOf("scheduling_write");
+    const chargeCell = cellOf("charge_posting");
+    const claimCell = cellOf("claims_eligibility");
+    const billCell =
+      (statusRank[chargeCell.status] || 0) >= (statusRank[claimCell.status] || 0) ? chargeCell : claimCell;
+    const hookCell = cellOf("webhooks_events");
+    const bulkCell = cellOf("bulk_export");
+    const smartCell = cellOf("embedded_ui_cds");
+
+    const hook =
+      hookCell.status && hookCell.status !== "none_gated"
+        ? { tone: "rw", short: "Yes", full: "Yes", route: hookCell.route }
+        : { tone: "none", short: "—", full: "None", route: hookCell.route };
+
+    let smart;
+    if (a.smart_supports_ehr_launch && a.smart_supports_standalone_launch) {
+      smart = { tone: "rw", full: a.smart_supports_v2 ? "EHR + App v2" : "EHR + App", route: smartCell.route };
+    } else if (a.smart_supports_ehr_launch) {
+      smart = { tone: "rw", full: "EHR Launch", route: smartCell.route };
+    } else if (a.smart_supports_standalone_launch) {
+      smart = { tone: "r", full: "Standalone", route: smartCell.route };
+    } else if (smartCell.status === "prop_only") {
+      smart = { tone: "r", full: "Proprietary", route: smartCell.route };
+    } else {
+      smart = { tone: "none", full: "None", route: smartCell.route };
+    }
+
+    let bulk;
+    if (bulkCell.status === "fhir_rw") {
+      bulk = { tone: "rw", full: "Yes ($export)", route: bulkCell.route };
+    } else if (bulkCell.status === "fhir_read") {
+      bulk = { tone: "r", full: "Group Read", route: bulkCell.route };
+    } else {
+      bulk = { tone: "none", full: "None", route: bulkCell.route };
+    }
+
+    return {
+      clin: mapRw(clinCell),
+      sched: mapRw(schedCell),
+      bill: mapRw(billCell),
+      hook,
+      smart,
+      bulk,
+    };
+  }
+
+  function renderCapPill(cap, useShort = true, prefix = "") {
+    const label = useShort ? cap.short : cap.full;
+    const tip = prefix ? `${prefix}: ${cap.full} — ${cap.route}` : `${cap.full} — ${cap.route}`;
+    return `<span class="cap-pill cap-${cap.tone}" title="${esc(tip)}">${esc(label)}</span>`;
+  }
+
+  function openVendorInAppExplorer(vendorId) {
+    state.overlapSelection = null;
+    state.explorer.search = "";
+    state.explorer.ehrs = [vendorId];
+    state.explorer.ehrMatchMode = "all";
+    state.explorer.ehrDrawerOpen = true;
+    state.explorer.category = "";
+    state.explorer.scope = "all";
+    state.explorer.tier = "";
+    state.explorer.hideNoise = true;
+    state.explorer.fromOverlap = false;
+    state.explorer.page = 1;
+    syncExplorerInputs();
+    renderOverlapMatrix();
+    renderExplorer();
+    switchView("app-explorer");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openVendorInRouteBrowser(vendorId, searchTerm = "", mode = "proprietary") {
+    state.selectedApiVendorId = vendorId;
+    state.apiExplorer.routeMode = mode;
+    state.apiExplorer.routeVendor = vendorId;
+    state.apiExplorer.routeSearch = searchTerm;
+    document.querySelectorAll("[data-route-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.routeMode === mode);
+    });
+    const rSearch = document.getElementById("route-search");
+    if (rSearch) rSearch.value = searchTerm;
+    populateRouteVendorSelect();
+    renderApiMatrix();
+    renderRouteBrowser();
+    switchApiSubtab("route_browser");
+    switchView("api-explorer");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ---------------- HEADER, KPI STRIP & FOOTER META ----------------
   function renderHeader() {
     const s = state.data.summary;
+    const nVendors = s.vendor_count || state.data.vendors.length;
+
+    const gSearch = document.getElementById("global-search");
+    if (gSearch) {
+      gSearch.placeholder = `Search ${nVendors} EHRs, apps, or FHIR routes...`;
+    }
+
+    const wfCountEl = document.getElementById("subtab-wf-count");
+    if (wfCountEl && state.data.api_explorer) {
+      wfCountEl.textContent = String((state.data.api_explorer.workflows || []).length);
+    }
+    const rtCountEl = document.getElementById("subtab-route-count");
+    if (rtCountEl) {
+      rtCountEl.textContent = fmt(s.total_proprietary_spec_routes);
+    }
+
     const metaGen = document.getElementById("meta-generated");
     if (metaGen) metaGen.textContent = state.data.generated_at;
     const footerStats = document.getElementById("footer-stats");
     if (footerStats) {
       footerStats.textContent =
-        `${fmt(s.total_raw_observations)} observations · ${fmt(s.total_canonical_entities)} canonical entities (${fmt(s.primary_domains_supplemented)} domains supplemented via public search) · ${s.vendor_count} EHRs`;
+        `${fmt(s.total_raw_observations)} observations · ${fmt(s.total_canonical_entities)} canonical entities (${fmt(s.primary_domains_supplemented)} domains supplemented via public search) · ${nVendors} EHRs`;
     }
   }
 
-  // ---------------- VIEW 1: SCORECARD (FIND YOUR EHR + SPLIT UNIFIED DOSSIER) ----------------
+  function renderKpiStrip() {
+    if (!state.data) return;
+    const s = state.data.summary;
+    const nVendors = s.vendor_count || state.data.vendors.length;
+    const whMatrix = (state.data.api_explorer && state.data.api_explorer.matrix && state.data.api_explorer.matrix.webhooks_events) || {};
+    const publicWebhooksCount = state.data.vendors.filter((v) => {
+      const cell = whMatrix[v.vendor_id];
+      return cell && cell.status && cell.status !== "none_gated";
+    }).length;
+
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setTxt("kpi-vendors", fmt(nVendors));
+    setTxt("kpi-verified-apps", fmt(s.total_verified_api_live_apps));
+    setTxt("kpi-public-routes", fmt(s.total_proprietary_spec_routes));
+    setTxt("kpi-public-webhooks", `${publicWebhooksCount} / ${nVendors}`);
+  }
+
+  // ---------------- VIEW 1: 4-COLUMN SCORECARD & VENDOR INSPECTOR DOSSIER ----------------
   function getSortedVendors() {
     const vendors = [...state.data.vendors];
     const sortKey = state.scorecardSort;
     vendors.sort((a, b) => {
       const aGated = a.coverage.coverage_status === "gated_unavailable";
       const bGated = b.coverage.coverage_status === "gated_unavailable";
-      if (sortKey !== "fhir_write" && aGated !== bGated) return aGated ? 1 : -1;
-      if (sortKey === "verified_api") return (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0);
+      if (sortKey !== "fhir_write" && sortKey !== "public_routes" && aGated !== bGated) {
+        return aGated ? 1 : -1;
+      }
+      if (sortKey === "verified_api") {
+        return (
+          (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0) ||
+          getVendorRouteCount(b.vendor_id) - getVendorRouteCount(a.vendor_id)
+        );
+      }
+      if (sortKey === "public_routes") {
+        return (
+          getVendorRouteCount(b.vendor_id) - getVendorRouteCount(a.vendor_id) ||
+          (b.api_capabilities.fhir_write_resource_count || 0) - (a.api_capabilities.fhir_write_resource_count || 0) ||
+          (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0)
+        );
+      }
       if (sortKey === "adjusted_live") return (b.metrics.adjusted_live_apps || 0) - (a.metrics.adjusted_live_apps || 0);
-      if (sortKey === "raw_count") return (b.metrics.raw_count || 0) - (a.metrics.raw_count || 0);
-      if (sortKey === "t3_count") return (b.metrics.tiers.T3 || 0) - (a.metrics.tiers.T3 || 0);
-      if (sortKey === "fhir_write") return (b.api_capabilities.fhir_write_resource_count || 0) - (a.api_capabilities.fhir_write_resource_count || 0);
+      if (sortKey === "t3_count") {
+        return (
+          (b.metrics.tiers.T3 || 0) - (a.metrics.tiers.T3 || 0) ||
+          (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0)
+        );
+      }
+      if (sortKey === "fhir_write") {
+        return (
+          (b.api_capabilities.fhir_write_resource_count || 0) - (a.api_capabilities.fhir_write_resource_count || 0) ||
+          getVendorRouteCount(b.vendor_id) - getVendorRouteCount(a.vendor_id)
+        );
+      }
       return 0;
     });
     return vendors;
@@ -494,6 +732,10 @@
 
   function renderScorecard() {
     const allSorted = getSortedVendors();
+    const maxVerified = Math.max(
+      1,
+      ...state.data.vendors.map((v) => v.metrics.verified_api_live_apps || 0)
+    );
     const q = (state.scorecardSearch || "").trim().toLowerCase();
     const seg = state.scorecardSegment || "all";
 
@@ -512,7 +754,7 @@
     const matchCountEl = document.getElementById("scorecard-match-count");
     if (matchCountEl) {
       if (q || seg !== "all") {
-        matchCountEl.textContent = `${filtered.length} of ${allSorted.length}`;
+        matchCountEl.textContent = `${filtered.length} of ${allSorted.length} EHRs`;
       } else {
         matchCountEl.textContent = "";
       }
@@ -524,22 +766,11 @@
       state.selectedVendorId = allSorted[0].vendor_id;
     }
 
-    const table = document.getElementById("scorecard-table");
-    if (table) {
-      table.classList.toggle("is-compact", !state.scorecardExpandedCols);
-    }
-    const colsBtn = document.getElementById("scorecard-cols-toggle");
-    if (colsBtn) {
-      colsBtn.textContent = state.scorecardExpandedCols ? "Compact columns" : "Expand columns";
-      colsBtn.setAttribute("aria-expanded", String(state.scorecardExpandedCols));
-      colsBtn.classList.toggle("is-active", state.scorecardExpandedCols);
-    }
-
     const tbody = document.getElementById("scorecard-tbody");
     if (filtered.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="12" style="text-align:center;padding:32px;color:var(--ink-muted);">
+          <td colspan="4" style="text-align:center;padding:32px;color:var(--ink-muted);">
             No EHR matches <strong>${esc(state.scorecardSearch)}</strong>${seg !== "all" ? ` in ${esc(SEGMENT_LABELS[seg] || seg)}` : ""}.
             <button type="button" class="ghost-btn btn-sm" id="scorecard-clear-search" style="margin-left:8px;">Clear filter</button>
           </td>
@@ -549,8 +780,8 @@
         clearBtn.onclick = () => {
           state.scorecardSearch = "";
           state.scorecardSegment = "all";
-          const sIn = document.getElementById("scorecard-search");
-          if (sIn) sIn.value = "";
+          const gIn = document.getElementById("global-search");
+          if (gIn) gIn.value = "";
           document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
             b.classList.toggle("active", b.dataset.segment === "all");
           });
@@ -564,77 +795,176 @@
     tbody.innerHTML = filtered
       .map(({ v, rank }) => {
         const m = v.metrics;
-        const isGated = v.coverage.coverage_status === "gated_unavailable";
-        const raw = Math.max(1, m.raw_count || 1);
-        const dup = m.duplicate_tiles || 0;
-        const inflPct = m.inflation_pct || 0;
+        const a = v.api_capabilities;
+        const covStatus = v.coverage.coverage_status;
+        const isGated = covStatus === "gated_unavailable";
+        const isPartial = covStatus === "partial_gated";
+        const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
+        const grpLabel = SEGMENT_LABELS[grp] || grp;
         const lc = m.inflation && m.inflation.legacy_carryover;
-        const pct = (n) => ((100 * (n || 0)) / raw).toFixed(1);
         const isSel = state.selectedVendorId === v.vendor_id;
-        const leftParts = [
-          m.tiers.T3 ? `T3 ${m.tiers.T3}` : "",
-          m.tiers.T2 ? `T2 ${m.tiers.T2}` : "",
-          m.tiers.T1 ? `T1 ${m.tiers.T1}` : "",
-        ].filter(Boolean);
-        const rightParts = [
-          m.tiers.U ? `U ${m.tiers.U}` : "",
-          dup > 0 ? `DUP ${dup}` : "",
-          m.tiers.T0 ? `T0 ${m.tiers.T0}` : "",
-        ].filter(Boolean);
+
+        const ver = m.verified_api_live_apps || 0;
+        const t3 = m.tiers.T3 || 0;
+        const t2 = m.tiers.T2 || 0;
+        const t1 = m.tiers.T1 || 0;
+        const uCount = m.tiers.U || 0;
+        const tierSum = Math.max(1, t3 + t2 + t1);
+        const propRoutes = getVendorRouteCount(v.vendor_id);
+        const fhirWrites = a.fhir_write_resource_count || 0;
+        const highlightRoutes =
+          state.scorecardSort === "public_routes" ||
+          state.scorecardSort === "fhir_write" ||
+          (propRoutes >= 100 && ver < 60) ||
+          (fhirWrites >= 100 && ver < 60);
+
+        const routeParts = [];
+        if (propRoutes > 0) routeParts.push(`${fmt(propRoutes)} routes`);
+        if (fhirWrites >= 15 && v.vendor_id === "medplum") routeParts.push(`${fmt(fhirWrites)} CRUD`);
+        else if (fhirWrites >= 20 && propRoutes === 0) routeParts.push(`${fmt(fhirWrites)} FHIR W`);
+        const routeBadgeHtml = routeParts.length
+          ? `<span class="route-badge-mini${highlightRoutes ? " is-highlight" : ""}" title="Harvested public API routes / live FHIR write resources">${esc(routeParts.join(" · "))}</span>`
+          : "";
+
+        let depthHtml = "";
+        if (isGated) {
+          depthHtml = `
+            <div class="depth-cell">
+              <div class="depth-bar-row">
+                <div class="depth-track is-gated-track" title="${esc(v.coverage.gate_notes)}"></div>
+                <span class="depth-count is-gated-label">Gated</span>
+              </div>
+              <div class="depth-caption">
+                <span>Catalog login / bot gate</span>
+                ${routeBadgeHtml}
+              </div>
+            </div>`;
+        } else if (isPartial && ver === 0) {
+          depthHtml = `
+            <div class="depth-cell">
+              <div class="depth-bar-row">
+                <div class="depth-track is-partial-empty" title="${esc(v.coverage.gate_notes)}"></div>
+                <span class="depth-count is-gated-label">Partial</span>
+              </div>
+              <div class="depth-caption">
+                <span>${uCount > 0 ? `${fmt(uCount)} undisclosed (U)` : "Partial / gated"}</span>
+                ${routeBadgeHtml}
+              </div>
+            </div>`;
+        } else {
+          const outerPct = ver > 0 ? Math.max(2.5, (ver / maxVerified) * 100).toFixed(2) : "0";
+          const w3 = ((100 * t3) / tierSum).toFixed(2);
+          const w2 = ((100 * t2) / tierSum).toFixed(2);
+          const w1 = ((100 * t1) / tierSum).toFixed(2);
+          const tierCaption = [
+            t3 ? `T3 ${t3}` : "",
+            t2 ? `T2 ${t2}` : "",
+            t1 ? `T1 ${t1}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          const leftCaption =
+            tierCaption || (uCount > 0 ? `${fmt(uCount)} undisclosed (U)` : "0 verified");
+          depthHtml = `
+            <div class="depth-cell">
+              <div class="depth-bar-row">
+                <div class="depth-track" title="Verified API Apps (T1–T3): ${fmt(ver)} of max ${fmt(maxVerified)} | T3: ${t3}, T2: ${t2}, T1: ${t1}${isPartial ? " (Partial / Gated marketplace)" : ""}">
+                  ${
+                    ver > 0
+                      ? `<div class="depth-fill" style="width:${outerPct}%">
+                          ${t3 ? `<div class="seg-T3" style="width:${w3}%"></div>` : ""}
+                          ${t2 ? `<div class="seg-T2" style="width:${w2}%"></div>` : ""}
+                          ${t1 ? `<div class="seg-T1" style="width:${w1}%"></div>` : ""}
+                        </div>`
+                      : ""
+                  }
+                </div>
+                <span class="depth-count">${fmt(ver)}</span>
+              </div>
+              <div class="depth-caption">
+                <span>${esc(leftCaption)}</span>
+                ${routeBadgeHtml}
+              </div>
+            </div>`;
+        }
+
+        const caps = getVendorCapabilities(v);
+        const capsHtml = `
+          <div class="caps-grid">
+            ${renderCapPill(caps.clin, true, "Clinical Docs")}
+            ${renderCapPill(caps.sched, true, "Scheduling")}
+            ${renderCapPill(caps.bill, true, "Billing / RCM")}
+            ${renderCapPill(caps.hook, true, "Public Webhooks")}
+          </div>`;
+
+        const vApps = state.vendorAppsMap[v.vendor_id] || { apps: [], totalExplorerCount: 0 };
+        const topTwo = vApps.apps.slice(0, 2);
+        const remaining = Math.max(0, vApps.totalExplorerCount - topTwo.length);
+        let topAppsHtml = "";
+        if (isGated || topTwo.length === 0) {
+          topAppsHtml = `<span class="hint-text">${isGated ? "Gated catalog" : "No public apps"}</span>`;
+        } else {
+          const chips = topTwo
+            .map(
+              (entry) =>
+                `<button type="button" class="app-mini-chip" data-open-app-id="${esc(entry.id)}" title="${esc(entry.name)} (${entry.tier} · ${entry.ec} EHR${entry.ec === 1 ? "" : "s"}) — Click for audit provenance">${esc(shortAppName(entry.name))}</button>`
+            )
+            .join("");
+          const morePill =
+            remaining > 0
+              ? `<button type="button" class="app-more-pill" data-explore-vendor="${esc(v.vendor_id)}" title="Browse all ${fmt(vApps.totalExplorerCount)} apps on ${esc(v.display_name)} in App Explorer">+${fmt(remaining)}</button>`
+              : "";
+          topAppsHtml = `<div class="top-apps-row">${chips}${morePill}</div>`;
+        }
+
         return `
         <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
           <td>
             <div class="vendor-rank-cell">
               <span class="mono vendor-rank-num">${rank}</span>
-              <div>
+              <div class="vendor-cell-body">
                 <div class="vendor-cell-name">${esc(v.display_name)}</div>
-                <div class="vendor-cell-sub">
-                  ${esc(v.marketplace_name)}
-                  ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy Veradigm</span>` : ""}
+                <div class="vendor-cell-tags">
+                  <span class="setting-tag">${esc(grpLabel)}</span>
+                  ${frictionBadge(v.commercial_terms.commercial_friction_level)}
+                  ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy</span>` : ""}
                 </div>
               </div>
             </div>
           </td>
-          <td>
-            ${
-              isGated
-                ? `<div class="hint-text" title="${esc(v.coverage.gate_notes)}">Unobservable (anti-bot / login gate)</div>`
-                : `<div class="stacked-bar" title="Unique Apps — T3:${m.tiers.T3} | T2:${m.tiers.T2} | T1:${m.tiers.T1} | U:${m.tiers.U} | Dup Tiles:${dup} | T0 Noise:${m.tiers.T0} (Raw: ${m.raw_count})">
-                    <div class="seg-T3" style="width:${pct(m.tiers.T3)}%"></div>
-                    <div class="seg-T2" style="width:${pct(m.tiers.T2)}%"></div>
-                    <div class="seg-T1" style="width:${pct(m.tiers.T1)}%"></div>
-                    <div class="seg-U"  style="width:${pct(m.tiers.U)}%"></div>
-                    <div class="seg-DUP" style="width:${pct(dup)}%"></div>
-                    <div class="seg-T0" style="width:${pct(m.tiers.T0)}%"></div>
-                  </div>
-                  <div class="bar-caption">
-                    <span>${leftParts.join(" · ") || "—"}</span>
-                    <span>${rightParts.join(" · ")}</span>
-                  </div>`
-            }
-          </td>
-          <td class="num"><strong>${isGated ? "—" : fmt(m.verified_api_live_apps)}</strong></td>
-          <td class="num sc-extra-col">${isGated ? "—" : fmt(m.raw_count)}</td>
-          <td class="num sc-extra-col"><strong>${isGated ? "—" : fmt(m.adjusted_live_apps)}</strong></td>
-          <td class="num sc-extra-col">${isGated ? "—" : fmt(dup)}</td>
-          <td class="num sc-extra-col">${isGated ? "—" : fmt(m.non_api_noise)}</td>
-          <td class="num sc-extra-col">${isGated ? "—" : (inflPct > 0 ? `−${inflPct.toFixed(1)}%` : "0.0%")}</td>
-          <td class="num sc-extra-col">${isGated ? "—" : fmt(m.liveness.dead)}</td>
-          <td class="num sc-extra-col">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
-          <td class="sc-extra-col">${frictionBadge(v.commercial_terms.commercial_friction_level)}</td>
-          <td>${coverageBadge(v.coverage.coverage_status)}</td>
+          <td>${depthHtml}</td>
+          <td>${capsHtml}</td>
+          <td>${topAppsHtml}</td>
         </tr>`;
       })
       .join("");
 
     tbody.querySelectorAll("tr[data-vendor]").forEach((tr) => {
-      tr.addEventListener("click", () => {
+      tr.addEventListener("click", (e) => {
+        if (e.target.closest("button[data-open-app-id]") || e.target.closest("button[data-explore-vendor]")) {
+          return;
+        }
         state.selectedVendorId = tr.dataset.vendor;
         renderScorecard();
-        if (window.innerWidth <= 1120) {
+        if (window.innerWidth <= 1180) {
           const drw = document.getElementById("vendor-detail-drawer");
           if (drw) drw.scrollIntoView({ behavior: "smooth", block: "start" });
         }
+      });
+    });
+
+    tbody.querySelectorAll("button[data-open-app-id]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const app = state.data.canonical_apps.find((x) => x.id === btn.dataset.openAppId);
+        if (app) openAppModal(app);
+      });
+    });
+
+    tbody.querySelectorAll("button[data-explore-vendor]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openVendorInAppExplorer(btn.dataset.exploreVendor);
       });
     });
 
@@ -649,7 +979,11 @@
     const m = v.metrics;
     const a = v.api_capabilities;
     const t = v.commercial_terms;
-    const isGated = v.coverage.coverage_status === "gated_unavailable";
+    const covStatus = v.coverage.coverage_status;
+    const isGated = covStatus === "gated_unavailable";
+    const isPartial = covStatus === "partial_gated";
+    const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
+    const grpLabel = SEGMENT_LABELS[grp] || grp;
     const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase", "simplepractice"]);
     const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
     const dup = m.duplicate_tiles || 0;
@@ -657,7 +991,133 @@
     const infl = m.inflation || {};
     const tb = infl.t0_breakdown || {};
     const lc = infl.legacy_carryover || null;
-    const activeTab = state.dossierTab || "marketplace";
+    const activeTab = state.dossierTab || "capabilities";
+    const cmap = categoryNameMap();
+
+    const caps = getVendorCapabilities(v);
+    const propRoutes = getVendorRouteCount(v.vendor_id);
+    const vApps = state.vendorAppsMap[v.vendor_id] || { apps: [], totalExplorerCount: 0 };
+    const featuredApps = vApps.apps.slice(0, 4);
+
+    const t3 = m.tiers.T3 || 0;
+    const t2 = m.tiers.T2 || 0;
+    const t1 = m.tiers.T1 || 0;
+    const ver = m.verified_api_live_apps || 0;
+    const tierSum = Math.max(1, t3 + t2 + t1);
+    const w3 = ((100 * t3) / tierSum).toFixed(2);
+    const w2 = ((100 * t2) / tierSum).toFixed(2);
+    const w1 = ((100 * t1) / tierSum).toFixed(2);
+
+    const capabilitiesTabHtml = `
+      <div class="dossier-block">
+        <div class="dossier-block-head">
+          <h4>Read / Write Capability Matrix</h4>
+          <span class="hint-text">Primary-source verified</span>
+        </div>
+        <div class="dossier-cap-grid">
+          <div class="dossier-cap-cell" title="Clinical Docs: ${esc(caps.clin.route)}">
+            <span class="dossier-cap-label">Clinical Docs</span>
+            ${renderCapPill(caps.clin, false)}
+          </div>
+          <div class="dossier-cap-cell" title="Scheduling: ${esc(caps.sched.route)}">
+            <span class="dossier-cap-label">Scheduling</span>
+            ${renderCapPill(caps.sched, false)}
+          </div>
+          <div class="dossier-cap-cell" title="Billing / RCM: ${esc(caps.bill.route)}">
+            <span class="dossier-cap-label">Billing / RCM</span>
+            ${renderCapPill(caps.bill, false)}
+          </div>
+          <div class="dossier-cap-cell" title="SMART Launch: ${esc(caps.smart.route)}">
+            <span class="dossier-cap-label">SMART Launch</span>
+            ${renderCapPill(caps.smart, false)}
+          </div>
+          <div class="dossier-cap-cell" title="Bulk FHIR: ${esc(caps.bulk.route)}">
+            <span class="dossier-cap-label">Bulk FHIR</span>
+            ${renderCapPill(caps.bulk, false)}
+          </div>
+          <div class="dossier-cap-cell" title="Public Webhooks: ${esc(caps.hook.route)}">
+            <span class="dossier-cap-label">Public Webhooks</span>
+            ${renderCapPill(caps.hook, false)}
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-block">
+        <div class="dossier-block-head">
+          <h4>Verified App Depth</h4>
+          <span class="mono hint-text">${isGated ? "Gated / Blind Spot" : isPartial && ver === 0 ? `Partial · ${fmt(m.tiers.U || 0)} U` : `${fmt(ver)} verified`}</span>
+        </div>
+        <div class="dossier-depth-box">
+          ${
+            isGated || (isPartial && ver === 0)
+              ? `<div class="dossier-strata-bar is-gated-track" title="${esc(v.coverage.gate_notes)}"></div>`
+              : `<div class="dossier-strata-bar">
+                  ${t3 ? `<div class="seg-T3" style="width:${w3}%"></div>` : ""}
+                  ${t2 ? `<div class="seg-T2" style="width:${w2}%"></div>` : ""}
+                  ${t1 ? `<div class="seg-T1" style="width:${w1}%"></div>` : ""}
+                </div>`
+          }
+          <div class="dossier-tier-grid">
+            <div class="dossier-tier-stat">
+              <span class="dossier-tier-lbl"><span class="strata-swatch swatch-t3"></span>T3 Embedded</span>
+              <span class="dossier-tier-val">${isGated ? "—" : fmt(t3)}</span>
+            </div>
+            <div class="dossier-tier-stat">
+              <span class="dossier-tier-lbl"><span class="strata-swatch swatch-t2"></span>T2 Write</span>
+              <span class="dossier-tier-val">${isGated ? "—" : fmt(t2)}</span>
+            </div>
+            <div class="dossier-tier-stat">
+              <span class="dossier-tier-lbl"><span class="strata-swatch swatch-t1"></span>T1 Read</span>
+              <span class="dossier-tier-val">${isGated ? "—" : fmt(t1)}</span>
+            </div>
+          </div>
+          <div class="dossier-routes-strip">
+            <span class="mono">${fmt(propRoutes)} public routes &middot; ${fmt(a.fhir_write_resource_count || 0)} FHIR writes</span>
+            <button type="button" class="dossier-inline-link" id="dossier-inspect-routes-inline">Routes &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-block">
+        <div class="dossier-block-head">
+          <h4>Featured Apps on ${esc(shortVendorLabel(v.display_name))}</h4>
+          ${!isGated && featuredApps.length ? `<span class="hint-text">Top ${featuredApps.length} by reach &amp; tier</span>` : ""}
+        </div>
+        ${
+          isGated
+            ? `<div class="dossier-blindspot-box"><strong>Marketplace Blind Spot:</strong> ${esc(v.coverage.gate_notes)}</div>`
+            : featuredApps.length > 0
+            ? `<div class="dossier-apps-list">
+                ${featuredApps
+                  .map(
+                    (entry) => `
+                  <button type="button" class="dossier-app-row" data-dossier-app-id="${esc(entry.id)}">
+                    <div class="dossier-app-info">
+                      <div class="dossier-app-name">${esc(entry.name)}</div>
+                      <div class="dossier-app-domain">${esc(cmap[entry.cat] || entry.cat)}</div>
+                    </div>
+                    <div class="dossier-app-right">
+                      ${entry.ec >= 2 ? `<span class="mono dossier-app-reach">${entry.ec} EHRs</span>` : ""}
+                      <span class="tier-pill ${esc(entry.tier)}">${esc(entry.tier)}</span>
+                    </div>
+                  </button>`
+                  )
+                  .join("")}
+              </div>`
+            : `<div class="dossier-blindspot-box">No public software listings observable for ${esc(v.display_name)}.</div>`
+        }
+      </div>
+
+      <div class="dossier-cta-wrap">
+        ${
+          !isGated && vApps.totalExplorerCount > 0
+            ? `<button type="button" class="primary-cta-btn" id="drawer-explore-btn">Browse all ${fmt(vApps.totalExplorerCount)} ${esc(shortVendorLabel(v.display_name))} apps &rarr;</button>`
+            : propRoutes > 0
+            ? `<button type="button" class="primary-cta-btn" id="drawer-routes-cta-btn">Inspect ${fmt(propRoutes)} ${esc(shortVendorLabel(v.display_name))} API routes &rarr;</button>`
+            : `<a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="primary-cta-btn">Open ${esc(shortVendorLabel(v.display_name))} Developer Portal &nearr;</a>`
+        }
+      </div>
+    `;
 
     const inflRows = [];
     if (tb.network_nodes > 0) {
@@ -701,86 +1161,6 @@
     const moreWrite =
       writeRes.length > 14 ? `<span class="res-tag">+${writeRes.length - 14} more</span>` : "";
 
-    const marketplaceTabHtml = `
-      <div class="side-metrics-grid">
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Raw tiles</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.raw_count)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Unique live</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.adjusted_live_apps)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Verified apps</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.verified_api_live_apps)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Dup tiles</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(dup)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label"><span class="mono">T0</span> noise</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.non_api_noise)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Multi / excl</div>
-          <div class="side-metric-val">${isGated ? "—" : `${fmt(m.multi_ehr_apps)}/${fmt(m.exclusive_apps)}`}</div>
-        </div>
-      </div>
-
-      ${
-        isGated
-          ? ""
-          : `<div class="side-section">
-              <div class="side-section-head">
-                <h4>Inflation &amp; Overcounting Audit</h4>
-                <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="counts_inflation" data-corr-type="Incorrect / Outdated Information" title="Suggest a correction for this vendor's app counts or inflation audit">Suggest edit</button>
-              </div>
-              <p class="inflation-summary-row">
-                <span><strong>Headline → Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} → ${fmt(m.adjusted_live_apps)}</span></span>
-                <span class="inflation-summary-pill mono">${inflPct > 0 ? `−${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
-              </p>
-              ${
-                inflRows.length > 0
-                  ? `<ul class="inflation-list">${inflRows.join("")}</ul>`
-                  : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected in public listings</p>`
-              }
-              ${
-                lc
-                  ? `<div class="carryover-alert"><strong>Legacy Spinoff Carryover:</strong> ${esc(lc.note)}</div>`
-                  : ""
-              }
-            </div>`
-      }
-
-      <div class="side-section">
-        <div class="side-section-head">
-          <h4>Blind-spot &amp; gate disclosures</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="coverage_gates" data-corr-type="Incorrect / Outdated Information" title="Suggest an update to coverage status, gate notes, or benchmark">Suggest edit</button>
-        </div>
-        <p>${esc(v.coverage.gate_notes)}</p>
-        <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (${esc(v.commercial_terms.published_benchmark_source)})</p>
-      </div>
-
-      <details class="tech-details">
-        <summary>Technical provenance &amp; crawl manifest</summary>
-        <div class="tech-details-body">
-          <p><strong>Capture method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
-          <p><strong>Reconciled:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
-          <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
-          <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
-          <p><strong>Developer portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
-          <p><strong>&sect; 170.404 disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API terms &amp; fees &nearr;</a></p>
-          <p><strong>Live FHIR probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
-          <p><strong>URL liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No public URL ${fmt(m.liveness.no_url)}</p>
-          <p>
-            <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Spot a broken or missing link? Suggest update &rarr;</button>
-          </p>
-        </div>
-      </details>
-    `;
-
     const apiTabHtml = `
       <div class="side-metrics-grid side-metrics-grid-2">
         <div class="side-metric-tile">
@@ -796,8 +1176,8 @@
           <div class="side-metric-val">${a.fhir_total_resources ? `${fmt(a.fhir_read_resource_count)} / ${fmt(a.fhir_write_resource_count)}` : "—"}</div>
         </div>
         <div class="side-metric-tile">
-          <div class="side-metric-label">SMART launch</div>
-          <div class="side-metric-val">${a.smart_supports_ehr_launch ? "EHR" : a.smart_supports_standalone_launch ? "Standalone" : "None"}${a.smart_supports_v2 ? " · v2" : ""}</div>
+          <div class="side-metric-label">Public routes</div>
+          <div class="side-metric-val">${fmt(propRoutes)}</div>
         </div>
       </div>
 
@@ -834,40 +1214,121 @@
 
       <div class="side-panel-actions" style="margin-bottom:0;">
         <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer portal &nearr;</a>
+        <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener" class="ghost-btn">&sect; 170.404 fees &nearr;</a>
         <button type="button" class="ghost-btn" id="drawer-routes-btn">Inspect routes &rarr;</button>
       </div>
     `;
 
-    drawer.innerHTML = `
-      <div class="side-panel-kicker">
-        <span>EHR dossier</span>
-        <div class="controls-inline" style="gap:6px;">
-          ${coverageBadge(v.coverage.coverage_status)}
-          ${frictionBadge(t.commercial_friction_level)}
+    const auditTabHtml = `
+      <div class="side-metrics-grid">
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Raw tiles</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.raw_count)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Unique live</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.adjusted_live_apps)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Verified apps</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.verified_api_live_apps)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Dup tiles</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(dup)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label"><span class="mono">T0</span> noise</div>
+          <div class="side-metric-val">${isGated ? "—" : fmt(m.non_api_noise)}</div>
+        </div>
+        <div class="side-metric-tile">
+          <div class="side-metric-label">Multi / excl</div>
+          <div class="side-metric-val">${isGated ? "—" : `${fmt(m.multi_ehr_apps)}/${fmt(m.exclusive_apps)}`}</div>
         </div>
       </div>
-      <h3 class="side-panel-title">${esc(v.display_name)}</h3>
-      <div class="vendor-cell-sub">${esc(v.marketplace_name)} &middot; ${esc(v.primary_segment)}</div>
 
-      <div class="side-panel-actions">
+      ${
+        isGated
+          ? ""
+          : `<div class="side-section">
+              <div class="side-section-head">
+                <h4>Inflation &amp; Overcounting Audit</h4>
+                <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="counts_inflation" data-corr-type="Incorrect / Outdated Information" title="Suggest a correction for this vendor's app counts or inflation audit">Suggest edit</button>
+              </div>
+              <p class="inflation-summary-row">
+                <span><strong>Headline &rarr; Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} &rarr; ${fmt(m.adjusted_live_apps)}</span></span>
+                <span class="inflation-summary-pill mono">${inflPct > 0 ? `&minus;${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
+              </p>
+              ${
+                inflRows.length > 0
+                  ? `<ul class="inflation-list">${inflRows.join("")}</ul>`
+                  : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected in public listings</p>`
+              }
+              ${
+                lc
+                  ? `<div class="carryover-alert"><strong>Legacy Spinoff Carryover:</strong> ${esc(lc.note)}</div>`
+                  : ""
+              }
+            </div>`
+      }
+
+      <div class="side-section">
+        <div class="side-section-head">
+          <h4>Blind-spot &amp; gate disclosures</h4>
+          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="coverage_gates" data-corr-type="Incorrect / Outdated Information" title="Suggest an update to coverage status, gate notes, or benchmark">Suggest edit</button>
+        </div>
+        <p>${esc(v.coverage.gate_notes)}</p>
+        <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (${esc(v.commercial_terms.published_benchmark_source)})</p>
+      </div>
+
+      <div class="side-panel-actions" style="margin-bottom:8px;">
         <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Marketplace &nearr;</a>
-        ${
-          isGated
-            ? `<a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer portal &nearr;</a>`
-            : `<button type="button" class="ghost-btn" id="drawer-explore-btn">Explore ${fmt(m.adjusted_live_apps)} apps &rarr;</button>`
-        }
+        <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer portal &nearr;</a>
       </div>
 
-      <div class="segmented dossier-tabs" role="tablist" aria-label="Dossier section">
-        <button type="button" class="seg-btn ${activeTab === "marketplace" ? "active" : ""}" role="tab" aria-selected="${activeTab === "marketplace"}" data-dossier-tab="marketplace">Marketplace</button>
+      <details class="tech-details">
+        <summary>Technical provenance &amp; crawl manifest</summary>
+        <div class="tech-details-body">
+          <p><strong>Capture method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
+          <p><strong>Reconciled:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
+          <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
+          <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
+          <p><strong>Developer portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
+          <p><strong>&sect; 170.404 disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API terms &amp; fees &nearr;</a></p>
+          <p><strong>Live FHIR probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
+          <p><strong>URL liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No public URL ${fmt(m.liveness.no_url)}</p>
+          <p>
+            <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Spot a broken or missing link? Suggest update &rarr;</button>
+          </p>
+        </div>
+      </details>
+    `;
+
+    const tabContent =
+      activeTab === "api" ? apiTabHtml : activeTab === "audit" ? auditTabHtml : capabilitiesTabHtml;
+
+    drawer.innerHTML = `
+      <div class="dossier-head">
+        <h3 class="side-panel-title">${esc(v.display_name)}</h3>
+        <div class="dossier-subtitle">${esc(v.marketplace_name)} &middot; ${esc(v.primary_segment)}</div>
+        <div class="dossier-badges-row">
+          <span class="setting-tag">${esc(grpLabel)}</span>
+          ${frictionBadge(t.commercial_friction_level)}
+          ${coverageBadge(covStatus)}
+        </div>
+      </div>
+
+      <div class="segmented dossier-tabs" role="tablist" aria-label="Vendor dossier sections">
+        <button type="button" class="seg-btn ${activeTab === "capabilities" ? "active" : ""}" role="tab" aria-selected="${activeTab === "capabilities"}" data-dossier-tab="capabilities">Capabilities &amp; Apps</button>
         <button type="button" class="seg-btn ${activeTab === "api" ? "active" : ""}" role="tab" aria-selected="${activeTab === "api"}" data-dossier-tab="api">API &amp; Fees</button>
+        <button type="button" class="seg-btn ${activeTab === "audit" ? "active" : ""}" role="tab" aria-selected="${activeTab === "audit"}" data-dossier-tab="audit">Audit &amp; Provenance</button>
       </div>
 
-      ${activeTab === "api" ? apiTabHtml : marketplaceTabHtml}
+      ${tabContent}
 
       <div class="dossier-correct-bar">
-        <span class="dossier-correct-copy">Outdated counts or terms for <strong>${esc(v.display_name)}</strong>?</span>
-        <button type="button" class="ghost-btn btn-sm" id="drawer-correct-btn">Correct the record &rarr;</button>
+        <span class="dossier-correct-copy">Outdated data for <strong>${esc(v.display_name)}</strong>?</span>
+        <button type="button" class="ghost-btn btn-sm" id="drawer-correct-btn">Suggest edit &rarr;</button>
       </div>
     `;
 
@@ -878,42 +1339,31 @@
       });
     });
 
+    drawer.querySelectorAll("[data-dossier-app-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const app = state.data.canonical_apps.find((x) => x.id === btn.dataset.dossierAppId);
+        if (app) openAppModal(app);
+      });
+    });
+
     const exploreBtn = document.getElementById("drawer-explore-btn");
     if (exploreBtn) {
-      exploreBtn.onclick = () => {
-        state.overlapSelection = null;
-        state.explorer.search = "";
-        state.explorer.ehrs = [v.vendor_id];
-        state.explorer.ehrMatchMode = "all";
-        state.explorer.ehrDrawerOpen = true;
-        state.explorer.category = "";
-        state.explorer.scope = "all";
-        state.explorer.tier = "";
-        state.explorer.hideNoise = true;
-        state.explorer.fromOverlap = false;
-        state.explorer.page = 1;
-        syncExplorerInputs();
-        renderOverlapMatrix();
-        renderExplorer();
-        switchView("app-explorer");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
+      exploreBtn.onclick = () => openVendorInAppExplorer(v.vendor_id);
+    }
+
+    const routesInlineBtn = document.getElementById("dossier-inspect-routes-inline");
+    if (routesInlineBtn) {
+      routesInlineBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", propRoutes > 0 ? "proprietary" : "fhir");
+    }
+
+    const routesCtaBtn = document.getElementById("drawer-routes-cta-btn");
+    if (routesCtaBtn) {
+      routesCtaBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", "proprietary");
     }
 
     const routesBtn = document.getElementById("drawer-routes-btn");
     if (routesBtn) {
-      routesBtn.onclick = () => {
-        state.selectedApiVendorId = v.vendor_id;
-        state.apiExplorer.routeMode = "proprietary";
-        state.apiExplorer.routeVendor = v.vendor_id;
-        state.apiExplorer.routeSearch = "";
-        populateRouteVendorSelect();
-        renderApiMatrix();
-        renderRouteBrowser();
-        switchApiSubtab("route_browser");
-        switchView("api-routes");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
+      routesBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", propRoutes > 0 ? "proprietary" : "fhir");
     }
 
     const corrBtn = document.getElementById("drawer-correct-btn");
@@ -921,7 +1371,7 @@
       corrBtn.onclick = () =>
         openCorrectionModal({
           vendorId: v.vendor_id,
-          element: activeTab === "api" ? "commercial_terms" : "general_vendor",
+          element: activeTab === "api" ? "commercial_terms" : activeTab === "audit" ? "counts_inflation" : "general_vendor",
         });
     }
     drawer.querySelectorAll("[data-corr-el]").forEach((btn) => {
@@ -936,7 +1386,6 @@
   }
 
   // ---------------- VIEW 2: UNIFIED CATEGORY HEATMAP + INLINE DRILL-DOWN ----------------
-  const TIER_RANK = { T3: 4, T2: 3, T1: 2, U: 1, T0: 0 };
 
   function getHeatmapCellObservations(vendorId, catId, metric) {
     if (metric === "raw") {
@@ -1013,20 +1462,20 @@
             const bg =
               val === 0
                 ? dark
-                  ? "#171a1d"
-                  : "#f6f5f2"
+                  ? "#1A1C21"
+                  : "#F5F2EB"
                 : dark
-                ? `rgba(50, 197, 184, ${(0.14 + intensity * 0.72).toFixed(2)})`
-                : `rgba(14, 107, 107, ${(0.08 + intensity * 0.78).toFixed(2)})`;
+                ? `rgba(43, 182, 188, ${(0.15 + intensity * 0.72).toFixed(2)})`
+                : `rgba(13, 92, 99, ${(0.08 + intensity * 0.78).toFixed(2)})`;
             const fg = dark
               ? val === 0
-                ? "#59616a"
-                : intensity > 0.62
-                ? "#0b1213"
-                : "#eceae4"
-              : intensity > 0.55
-              ? "#ffffff"
-              : "#1a1816";
+                ? "#65635E"
+                : intensity > 0.6
+                ? "#0D1113"
+                : "#F2EFE9"
+              : intensity > 0.52
+              ? "#FFFFFF"
+              : "#1A1916";
             const isSel = sel && sel.vendorId === v.vendor_id && sel.catId === cat.id;
             return `<td class="hm-cell${isSel ? " hm-selected" : ""}" data-vendor="${esc(v.vendor_id)}" data-cat="${esc(cat.id)}" style="background:${bg};color:${fg}" title="${esc(v.display_name)} · ${esc(cat.label)}: ${val} (${metricLabel(metric)}) — Click to inspect listings">${val}</td>`;
           })
@@ -1266,17 +1715,17 @@
               val === 0
                 ? "transparent"
                 : dark
-                ? `rgba(50, 197, 184, ${alpha})`
-                : `rgba(14, 107, 107, ${alpha})`;
+                ? `rgba(43, 182, 188, ${alpha})`
+                : `rgba(13, 92, 99, ${alpha})`;
             const fg = dark
               ? val === 0
-                ? "#59616a"
-                : val / maxOff > 0.62
-                ? "#0b1213"
-                : "#eceae4"
-              : val / maxOff > 0.6
-              ? "#ffffff"
-              : "#1a1816";
+                ? "#65635E"
+                : val / maxOff > 0.6
+                ? "#0D1113"
+                : "#F2EFE9"
+              : val / maxOff > 0.56
+              ? "#FFFFFF"
+              : "#1A1916";
             return `<td class="overlap-pair${isSel ? " overlap-selected" : ""}" data-va="${esc(a.vendor_id)}" data-vb="${esc(b.vendor_id)}" style="background:${bg};color:${fg}" title="${esc(a.display_name)} ∩ ${esc(b.display_name)}: ${val} shared apps — Click to filter directory">${val}</td>`;
           })
           .join("");
@@ -1555,14 +2004,13 @@
             &mdash; <span class="mono"><strong>${fmt(total)}</strong></span> ${isPair ? "apps listed on both EHRs" : "unique software apps"}
           </div>
           <div class="controls-inline">
-            <button type="button" class="ghost-btn btn-sm" id="back-to-overlap-btn">&larr; Back to Ecosystem</button>
+            <button type="button" class="ghost-btn btn-sm" id="back-to-overlap-btn">&larr; Back to Overlap</button>
             <button type="button" class="ghost-btn btn-sm" id="clear-pair-btn">Clear filter</button>
           </div>
         `;
         document.getElementById("back-to-overlap-btn").onclick = () => {
-          switchView("ecosystem");
-          const ov = document.getElementById("ecosystem-overlap-section");
-          if (ov) ov.scrollIntoView({ behavior: "smooth", block: "start" });
+          switchView("overlap");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         };
         document.getElementById("clear-pair-btn").onclick = () => {
           state.overlapSelection = null;
@@ -1883,7 +2331,7 @@
         </p>
         <div class="friction-grid">
           <div class="friction-tier-box">
-            <div><span class="badge badge-complete">Low Friction</span></div>
+            <div><span class="badge friction-low">Low Friction</span></div>
             <p>Open or straightforward developer registration with self-serve API credentials, $0 developer entry for read and write endpoints, and minimal commercial gating to test or launch integrations.</p>
             <ul>
               <li>Self-serve sandbox / credentials</li>
@@ -1892,7 +2340,7 @@
             </ul>
           </div>
           <div class="friction-tier-box">
-            <div><span class="badge badge-partial">Moderate Friction</span></div>
+            <div><span class="badge friction-moderate">Moderate Friction</span></div>
             <p>Public $0 registration for ONC-certified FHIR R4 and transparent documentation, <em>but</em> production proprietary/write APIs or official Marketplace placement require a paid developer tier or commercial partner contract.</p>
             <ul>
               <li>Open $0 certified FHIR R4 / SMART access</li>
@@ -1901,7 +2349,7 @@
             </ul>
           </div>
           <div class="friction-tier-box">
-            <div><span class="badge badge-gated">High Friction</span></div>
+            <div><span class="badge friction-high">High Friction</span></div>
             <p>One or more major structural barriers that block self-serve development or raise unit economics for third-party apps:</p>
             <ul>
               <li><strong>Partner-gated / no public sandbox</strong> (ModMed, AdvancedMD, Tebra, Netsmart, MEDITECH, MatrixCare, WellSky)</li>
@@ -2065,9 +2513,9 @@
     const icon = document.getElementById("theme-toggle-icon");
     const label = document.getElementById("theme-toggle-label");
     if (icon) icon.innerHTML = dark ? ICON_SUN : ICON_MOON;
-    if (label) label.textContent = dark ? "Light" : "Dark";
+    if (label) label.textContent = dark ? "Sunlit Limestone" : "Dark Basalt";
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", dark ? "#111315" : "#f8f7f4");
+    if (metaTheme) metaTheme.setAttribute("content", dark ? "#121316" : "#F5F2EB");
   }
 
   function setTheme(theme) {
@@ -2313,23 +2761,191 @@
     ].join("\n");
   }
 
+  // ---------------- GLOBAL SEARCH OMNIBOX (35 EHRs, APPS, FHIR & PROPRIETARY ROUTES) ----------------
+  function closeGlobalSearchDropdown() {
+    const dd = document.getElementById("global-search-results");
+    const input = document.getElementById("global-search");
+    if (dd) dd.hidden = true;
+    if (input) input.setAttribute("aria-expanded", "false");
+  }
+
+  function renderGlobalSearchResults(rawQuery) {
+    const dd = document.getElementById("global-search-results");
+    const input = document.getElementById("global-search");
+    if (!dd || !state.data) return;
+
+    const q = (rawQuery || "").trim().toLowerCase();
+    if (!q) {
+      closeGlobalSearchDropdown();
+      return;
+    }
+
+    // 1. Matching EHR vendors
+    const matchingVendors = state.data.vendors.filter((v) => {
+      const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
+      const grpLbl = SEGMENT_LABELS[grp] || grp;
+      const hay = `${v.display_name} ${v.marketplace_name} ${v.primary_segment} ${v.vendor_id} ${grpLbl}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    // 2. Matching Apps (prioritize verified & multi-EHR)
+    const matchingApps = state.data.canonical_apps
+      .filter((a) => !a.svc)
+      .filter((a) => {
+        const hay = `${a.name} ${a.dom || ""}`.toLowerCase();
+        return hay.includes(q);
+      })
+      .sort((a, b) => (b.ec || 0) - (a.ec || 0) || (TIER_RANK[b.tier] || 0) - (TIER_RANK[a.tier] || 0))
+      .slice(0, 5);
+
+    // 3. Matching Routes (Proprietary specs + Live FHIR resources)
+    const exp = state.data.api_explorer || {};
+    const pspecs = exp.proprietary_specs || {};
+    const fhirRoutes = exp.fhir_routes || {};
+    const vmap = vendorNameMap();
+    const matchingRoutes = [];
+
+    for (const v of state.data.vendors) {
+      const ps = pspecs[v.vendor_id];
+      if (ps && ps.routes) {
+        for (const rt of ps.routes) {
+          const hay = `${rt.route} ${rt.name || ""} ${rt.protocol || ""}`.toLowerCase();
+          if (hay.includes(q)) {
+            matchingRoutes.push({
+              mode: "proprietary",
+              vid: v.vendor_id,
+              vname: v.display_name,
+              label: rt.route,
+              sub: `${shortVendorLabel(v.display_name)} · ${rt.protocol || "Proprietary"}`,
+              query: q,
+            });
+            if (matchingRoutes.length >= 5) break;
+          }
+        }
+      }
+      if (matchingRoutes.length >= 5) break;
+    }
+
+    if (matchingRoutes.length < 5) {
+      const seenFhir = new Set();
+      for (const [vid, fr] of Object.entries(fhirRoutes)) {
+        if (!fr || !fr.resources) continue;
+        for (const r of fr.resources) {
+          if (r.type.toLowerCase().includes(q) && !seenFhir.has(`${vid}:${r.type}`)) {
+            seenFhir.add(`${vid}:${r.type}`);
+            matchingRoutes.push({
+              mode: "fhir",
+              vid,
+              vname: vmap[vid] || vid,
+              label: `/${r.type}`,
+              sub: `${shortVendorLabel(vmap[vid] || vid)} · Live FHIR R4${r.write ? " (Write)" : " (Read)"}`,
+              query: r.type,
+            });
+            if (matchingRoutes.length >= 5) break;
+          }
+        }
+        if (matchingRoutes.length >= 5) break;
+      }
+    }
+
+    const parts = [];
+    if (matchingVendors.length > 0) {
+      parts.push(`<div class="gs-group-title"><span>EHR Ecosystems</span><span class="mono">${matchingVendors.length}</span></div>`);
+      for (const v of matchingVendors.slice(0, 5)) {
+        const grp = SEGMENT_LABELS[VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory"] || "";
+        const ver = v.coverage.coverage_status === "gated_unavailable" ? "Gated" : `${fmt(v.metrics.verified_api_live_apps)} apps`;
+        parts.push(`
+          <button type="button" class="gs-item" data-gs-kind="vendor" data-gs-id="${esc(v.vendor_id)}">
+            <div class="gs-item-main">
+              <div class="gs-item-title">${esc(v.display_name)}</div>
+              <div class="gs-item-sub">${esc(grp)} &middot; ${esc(v.marketplace_name)}</div>
+            </div>
+            <span class="mono gs-item-meta">${esc(ver)}</span>
+          </button>`);
+      }
+    }
+
+    if (matchingApps.length > 0) {
+      const cmap = categoryNameMap();
+      parts.push(`<div class="gs-group-title"><span>Apps</span><span class="mono">Top ${matchingApps.length}</span></div>`);
+      for (const app of matchingApps) {
+        parts.push(`
+          <button type="button" class="gs-item" data-gs-kind="app" data-gs-id="${esc(app.id)}">
+            <div class="gs-item-main">
+              <div class="gs-item-title">${esc(app.name)}</div>
+              <div class="gs-item-sub">${esc(cmap[app.cat] || app.cat)}${app.dom ? ` · ${esc(app.dom)}` : ""}</div>
+            </div>
+            <span class="mono gs-item-meta">${app.ec} EHR${app.ec === 1 ? "" : "s"} · ${esc(app.tier)}</span>
+          </button>`);
+      }
+    }
+
+    if (matchingRoutes.length > 0) {
+      parts.push(`<div class="gs-group-title"><span>API &amp; FHIR Routes</span><span class="mono">Top ${matchingRoutes.length}</span></div>`);
+      for (const rt of matchingRoutes) {
+        parts.push(`
+          <button type="button" class="gs-item" data-gs-kind="route" data-gs-mode="${esc(rt.mode)}" data-gs-vid="${esc(rt.vid)}" data-gs-query="${esc(rt.query)}">
+            <div class="gs-item-main">
+              <div class="gs-item-title mono">${esc(rt.label)}</div>
+              <div class="gs-item-sub">${esc(rt.sub)}</div>
+            </div>
+            <span class="mono gs-item-meta">Route &rarr;</span>
+          </button>`);
+      }
+    }
+
+    if (parts.length === 0) {
+      dd.innerHTML = `<div class="gs-empty">No EHR, app, or API route matches <strong>${esc(rawQuery)}</strong>.</div>`;
+    } else {
+      dd.innerHTML = parts.join("");
+    }
+
+    dd.hidden = false;
+    if (input) input.setAttribute("aria-expanded", "true");
+
+    dd.querySelectorAll(".gs-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const kind = btn.dataset.gsKind;
+        closeGlobalSearchDropdown();
+        if (kind === "vendor") {
+          state.selectedVendorId = btn.dataset.gsId;
+          state.scorecardSearch = "";
+          if (input) input.value = "";
+          switchView("scorecard");
+          renderScorecard();
+          const row = document.querySelector(`#scorecard-tbody tr[data-vendor="${CSS.escape(btn.dataset.gsId)}"]`);
+          if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (kind === "app") {
+          const app = state.data.canonical_apps.find((a) => a.id === btn.dataset.gsId);
+          if (app) openAppModal(app);
+        } else if (kind === "route") {
+          openVendorInRouteBrowser(btn.dataset.gsVid, btn.dataset.gsQuery, btn.dataset.gsMode);
+        }
+      });
+    });
+  }
+
   // ---------------- NAVIGATION & EVENTS ----------------
   function switchView(viewId) {
-    state.activeView = viewId;
-    const heroBand = document.getElementById("hero-band");
-    if (heroBand) {
-      heroBand.classList.toggle("is-compact-hero", viewId !== "scorecard");
-    }
+    const aliasMap = {
+      ecosystem: "heatmap",
+      "api-routes": "api-matrix",
+    };
+    const resolved = aliasMap[viewId] || viewId;
+    const valid = ["scorecard", "heatmap", "overlap", "api-matrix", "api-explorer", "app-explorer"];
+    const target = valid.includes(resolved) ? resolved : "scorecard";
+
+    state.activeView = target;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      const active = btn.dataset.view === viewId;
+      const active = btn.dataset.view === target;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", String(active));
     });
     document.querySelectorAll(".view-panel").forEach((sec) => {
-      sec.hidden = sec.id !== `view-${viewId}`;
+      sec.hidden = sec.id !== `view-${target}`;
     });
-    if (window.location.hash !== `#${viewId}`) {
-      history.replaceState(null, "", `#${viewId}`);
+    if (window.location.hash !== `#${target}`) {
+      history.replaceState(null, "", `#${target}`);
     }
     syncAllGridScrollbars();
   }
@@ -2355,6 +2971,103 @@
         setTheme(isDarkTheme() ? "light" : "dark");
       });
     }
+
+    const brandHome = document.getElementById("brand-home-link");
+    if (brandHome) {
+      brandHome.addEventListener("click", (e) => {
+        e.preventDefault();
+        switchView("scorecard");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // Header nav utility modal triggers
+    document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = btn.dataset.openModal;
+        if (m === "methodology") openMethodologyModal();
+        else if (m === "about") openAboutModal(false);
+        else if (m === "correct") openCorrectionModal({});
+      });
+    });
+
+    const apiJumpBtn = document.getElementById("api-matrix-jump-explorer");
+    if (apiJumpBtn) {
+      apiJumpBtn.addEventListener("click", () => {
+        switchView("api-explorer");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // Global Search input + Cmd/Ctrl+K shortcut
+    const globalSearch = document.getElementById("global-search");
+    const globalSearchShell = document.getElementById("global-search-shell");
+    if (globalSearch) {
+      const handleGlobalSearchChange = () => {
+        const val = globalSearch.value;
+        const q = val.trim().toLowerCase();
+        renderGlobalSearchResults(val);
+
+        if (state.data) {
+          if (!q) {
+            state.scorecardSearch = "";
+            renderScorecard();
+          } else {
+            const hasVendorHit = state.data.vendors.some((v) => {
+              const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
+              const grpLbl = SEGMENT_LABELS[grp] || grp;
+              const hay = `${v.display_name} ${v.marketplace_name} ${v.primary_segment} ${v.vendor_id} ${grpLbl}`.toLowerCase();
+              return hay.includes(q);
+            });
+            if (hasVendorHit) {
+              state.scorecardSearch = val;
+              renderScorecard();
+            } else if (state.scorecardSearch) {
+              state.scorecardSearch = "";
+              renderScorecard();
+            }
+          }
+        }
+      };
+
+      globalSearch.addEventListener("input", handleGlobalSearchChange);
+      globalSearch.addEventListener("search", handleGlobalSearchChange);
+
+      globalSearch.addEventListener("focus", () => {
+        if (globalSearch.value.trim()) {
+          renderGlobalSearchResults(globalSearch.value);
+        }
+      });
+
+      globalSearch.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const firstItem = document.querySelector("#global-search-results .gs-item");
+          if (firstItem) {
+            e.preventDefault();
+            firstItem.click();
+          }
+        } else if (e.key === "Escape") {
+          closeGlobalSearchDropdown();
+          globalSearch.blur();
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (globalSearchShell && !globalSearchShell.contains(e.target)) {
+        closeGlobalSearchDropdown();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (globalSearch) {
+          e.preventDefault();
+          globalSearch.focus();
+          globalSearch.select();
+        }
+      }
+    });
 
     const aboutTrigger = document.getElementById("about-trigger-btn");
     const footerAbout = document.getElementById("footer-about-btn");
@@ -2476,15 +3189,6 @@
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
-    // Smooth jump links inside Ecosystem page (Category heatmap / Cross-EHR overlap)
-    document.querySelectorAll(".eco-jump-link[data-jump-target]").forEach((lnk) => {
-      lnk.addEventListener("click", (e) => {
-        e.preventDefault();
-        const tgt = document.getElementById(lnk.dataset.jumpTarget);
-        if (tgt) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
-
     // Collapsible Rubric / Legend / Transparency Toggle Buttons
     document.querySelectorAll("[data-toggle-target]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2496,20 +3200,12 @@
       });
     });
 
-    // APIs & Routes Sub-Tab Switcher
+    // API Explorer Sub-Tab Switcher
     document.querySelectorAll("[data-api-subtab]").forEach((btn) => {
       btn.addEventListener("click", () => switchApiSubtab(btn.dataset.apiSubtab));
     });
 
-    // Page 1: Find your EHR search + care-setting chips + sort + expand columns
-    const scSearch = document.getElementById("scorecard-search");
-    if (scSearch) {
-      scSearch.addEventListener("input", (e) => {
-        state.scorecardSearch = e.target.value;
-        renderScorecard();
-      });
-    }
-
+    // Cohort segment filter chips & sort selector
     document.querySelectorAll("#scorecard-segments .seg-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.scorecardSegment = btn.dataset.segment || "all";
@@ -2520,17 +3216,11 @@
       });
     });
 
-    document.getElementById("scorecard-sort").addEventListener("change", (e) => {
-      state.scorecardSort = e.target.value;
-      renderScorecard();
-    });
-
-    const colsToggle = document.getElementById("scorecard-cols-toggle");
-    if (colsToggle) {
-      colsToggle.addEventListener("click", () => {
-        state.scorecardExpandedCols = !state.scorecardExpandedCols;
+    const sortSel = document.getElementById("scorecard-sort");
+    if (sortSel) {
+      sortSel.addEventListener("change", (e) => {
+        state.scorecardSort = e.target.value;
         renderScorecard();
-        syncAllGridScrollbars();
       });
     }
 
@@ -3435,8 +4125,8 @@
           state.selectedVendorId = "epic";
           state.scorecardSearch = "";
           state.scorecardSegment = "all";
-          const sIn = document.getElementById("scorecard-search");
-          if (sIn) sIn.value = "";
+          const gIn = document.getElementById("global-search");
+          if (gIn) gIn.value = "";
           document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
             b.classList.toggle("active", b.dataset.segment === "all");
           });
@@ -3446,14 +4136,13 @@
         } else if (fid === "friction_wall") {
           state.selectedApiVendorId = "canvas_medical";
           renderApiMatrix();
-          switchApiSubtab("api_friction");
-          switchView("api-routes");
+          switchView("api-matrix");
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (fid === "webhook_gap") {
           state.apiExplorer.selectedWfCell = { wfId: "webhooks_events", vendorId: "healthie" };
           renderWorkflowMatrix();
           switchApiSubtab("wf_matrix");
-          switchView("api-routes");
+          switchView("api-explorer");
           const tbl = document.getElementById("wf-matrix-table");
           if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "center" });
         } else if (fid === "ambient_ai") {
@@ -3472,16 +4161,7 @@
           switchView("app-explorer");
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (fid === "open_spec") {
-          state.apiExplorer.routeMode = "proprietary";
-          state.apiExplorer.routeVendor = "healthie";
-          state.apiExplorer.routeSearch = "";
-          const rvSel = document.getElementById("route-vendor-select");
-          if (rvSel) rvSel.value = "healthie";
-          renderRouteBrowser();
-          switchApiSubtab("route_browser");
-          switchView("api-routes");
-          const rb = document.getElementById("route-browser-meta");
-          if (rb) rb.scrollIntoView({ behavior: "smooth", block: "start" });
+          openVendorInRouteBrowser("healthie", "", "proprietary");
         }
       });
     });
@@ -3507,9 +4187,11 @@
           state.allObservations.push({ app, obs });
         }
       }
+      buildVendorTopAppsIndex();
       document.getElementById("loading-banner").hidden = true;
       initAllGridEnhancements();
       renderHeader();
+      renderKpiStrip();
       renderFieldFindings();
       populateExplorerSelects();
       populateApiExplorerSelects();
@@ -3527,21 +4209,11 @@
       switchApiSubtab(state.apiExplorer.subtab);
 
       const initialHash = (window.location.hash || "#scorecard").replace("#", "");
-      if (initialHash === "heatmap") {
-        switchView("ecosystem");
-      } else if (initialHash === "overlap") {
-        switchView("ecosystem");
-        const ov = document.getElementById("ecosystem-overlap-section");
-        if (ov) setTimeout(() => ov.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-      } else if (initialHash === "api-matrix") {
-        switchApiSubtab("api_friction");
-        switchView("api-routes");
-      } else if (initialHash === "api-explorer") {
+      if (initialHash === "api-explorer") {
         switchApiSubtab("wf_matrix");
-        switchView("api-routes");
+        switchView("api-explorer");
       } else {
-        const valid = ["scorecard", "ecosystem", "api-routes", "app-explorer"];
-        switchView(valid.includes(initialHash) ? initialHash : "scorecard");
+        switchView(initialHash || "scorecard");
       }
 
       const params = new URLSearchParams(window.location.search);
