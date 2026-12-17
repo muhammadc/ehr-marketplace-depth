@@ -55,20 +55,36 @@ async def verify_ui() -> None:
             await page.goto(url, wait_until="networkidle", timeout=20000)
             await page.wait_for_selector("#scorecard-tbody tr")
 
-            # 1. Compact Topographic Header, 6 Top-Level Tabs, 4-Card Dynamic KPI Strip & Inline Strata Legend
+            # 1. Compact Topographic Header, 6 Top-Level Tabs, 40px Audit Pulse Ribbon & Capability Lenses
             tab_count = await page.locator(".tab-btn").count()
             assert tab_count == 6, f"Expected 6 top-level tabs, got {tab_count}"
             assert await page.locator("#survey-header .topo-contour-bg").count() == 1, "Topographic contour SVG missing"
             header_box = await page.locator("#survey-header").bounding_box()
             assert header_box and header_box["height"] <= 90, f"Compact header too tall: {header_box}"
 
-            # Verify 4-Card Equal-Footing KPI Strip binds dynamically to dataset.json
-            assert await page.locator("#kpi-strip .kpi-card").count() == 4, "Expected 4 KPI cards"
+            # Verify 40px Audit Pulse ribbon binds dynamically to dataset.json and toggles lenses
+            assert await page.locator("#audit-pulse .pulse-item").count() == 5, "Expected 5 Audit Pulse items"
             assert (await page.locator("#kpi-vendors").inner_text()).strip() == f"{summary['vendor_count']:,}"
             expected_fhir_w = summary["fhir_public_write_vendors"] + summary["fhir_partner_write_vendors"]
-            assert (await page.locator("#kpi-fhir-write").inner_text()).strip() == f"{expected_fhir_w} / {summary['vendor_count']}"
-            assert (await page.locator("#kpi-self-serve").inner_text()).strip() == f"{summary['self_serve_or_clickthrough_vendors']} · {summary['transparent_pricing_vendors']}"
-            assert (await page.locator("#kpi-mcp-byom").inner_text()).strip() == f"{summary['official_runtime_mcp_vendors']} · {summary['open_byom_rw_vendors']}"
+            assert (await page.locator("#kpi-fhir-write").inner_text()).strip() == f"{expected_fhir_w}"
+            assert (await page.locator("#kpi-self-serve").inner_text()).strip() == f"{summary['self_serve_or_clickthrough_vendors']}"
+            assert (await page.locator("#kpi-published-fees").inner_text()).strip() == f"{summary['transparent_pricing_vendors']}"
+            assert (await page.locator("#kpi-mcp-byom").inner_text()).strip() == f"{summary['official_runtime_mcp_vendors']}"
+
+            # Clicking Audit Pulse item acts as shortcut toggle for matching Capability Lens
+            await page.click("#pulse-fhir-write")
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == expected_fhir_w
+            await page.click("#pulse-fhir-write")
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
+
+            # Verify Capability Lenses (6 pills)
+            assert await page.locator("#scorecard-lenses .seg-chip").count() == 6, "Expected 6 Capability Lens pills"
+            await page.click("#scorecard-lenses .seg-chip[data-lens='public_writes']")
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 2
+            await page.click("#scorecard-lenses .seg-chip[data-lens='facade']")
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 8
+            await page.click("#scorecard-lenses .seg-chip[data-lens='all']")
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
 
             # Verify Rubric toggle opens depth-rubric-bar cleanly
             assert not await page.locator("#depth-rubric-bar").is_visible(), "Rubric bar should start collapsed"
@@ -80,25 +96,29 @@ async def verify_ui() -> None:
             first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
             assert first_row_box and first_row_box["y"] < 460, f"First scorecard row should be above the fold, got y={first_row_box}"
 
-            # Verify EHR Directory defaults to neutral A-Z equal-footing sort (35 vendors, 5 compact columns, zero rank numbers/bars)
+            # Verify full-width EHR Directory defaults to neutral A-Z equal-footing sort (35 vendors, 1-line summary, micro-bar, zero boxed pills)
             tab1_label = (await page.locator("#tab-scorecard").inner_text()).strip()
             assert tab1_label == "EHR Directory", f"Expected 'EHR Directory' tab label, got '{tab1_label}'"
             sc_rows = await page.locator("#scorecard-tbody tr").count()
             assert sc_rows == 35, f"Expected 35 vendor rows in directory, got {sc_rows}"
             first_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
             assert first_vendor == "advancedmd", f"Expected advancedmd first by default A-Z sort, got {first_vendor}"
-            assert await page.locator("#scorecard-tbody .vendor-rank-num").count() == 0, "Rank numbers should be removed"
-            assert await page.locator("#scorecard-tbody .stacked-bar").count() == 0, "Depth tier mix bars should be replaced by neutral profile columns"
-            assert await page.locator("#scorecard-tbody .app-mini-chip").count() == 0, "Top Apps column should not appear"
-            assert await page.locator("#scorecard-tbody .dir-fhir-rw").count() >= 30, "Expected live FHIR R/W profile cells"
-            assert await page.locator("#scorecard-tbody .wf-parity-bar").count() == 35, "Expected 35 workflow parity bars"
+            assert await page.locator("#scorecard-tbody .ef-pill").count() == 0, "Boxed pills should be removed from table cells"
+            assert await page.locator("#scorecard-tbody .vendor-summary").count() == 35, "Expected 35 1-line summaries"
+            assert await page.locator("#scorecard-tbody .wf-microbar").count() == 35, "Expected 35 12-segment workflow micro-bars"
+            assert await page.locator("#scorecard-tbody tr:first-child .wf-seg").count() == 12, "Expected 12 segments in micro-bar"
+            summary_len_ok = await page.evaluate("""() => {
+                return Array.from(document.querySelectorAll('#scorecard-tbody .vendor-summary'))
+                    .every(el => el.textContent.trim().length > 10 && el.textContent.trim().length < 120);
+            }""")
+            assert summary_len_ok, "Every vendor summary must be <120 chars"
             no_hscroll_scorecard = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='scorecard']");
                 return wrap.scrollWidth <= wrap.clientWidth + 2;
             }""")
-            assert no_hscroll_scorecard, "Compact EHR Directory table should fit 1440px desktop width without horizontal scrollbar"
+            assert no_hscroll_scorecard, "Full-width EHR Directory table should fit 1440px desktop width without horizontal scrollbar"
 
-            # Verify sort options: fhir_write -> medplum, mcp_byom -> charmhealth/medplum, verified_api -> epic, then back to name_asc
+            # Verify sort options: fhir_write -> medplum, verified_api -> epic, then back to name_asc
             await page.select_option("#scorecard-sort", "fhir_write")
             assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "medplum"
             await page.select_option("#scorecard-sort", "verified_api")
@@ -111,18 +131,46 @@ async def verify_ui() -> None:
             assert not is_compact, "Expand columns should remove is-compact"
             await page.click("#scorecard-cols-toggle")
 
-            # Click Medplum to inspect Public W + MCP GA R/W + Published $ in Dossier, then Epic for featured apps + CTA
+            # Verify 480px slide-over drawer starts closed, opens on row click, has 4 snapshot tiles, 6 capability cells, and 4 collapsed accordions
+            assert not await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Drawer should start closed"
             await page.locator("#scorecard-tbody tr[data-vendor='medplum']").click()
-            assert await page.locator("#vendor-detail-drawer").is_visible(), "Vendor Inspector Dossier should be visible"
+            await page.wait_for_timeout(120)
+            assert await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Drawer should open on row click"
             medplum_txt = await page.locator("#vendor-detail-drawer").inner_text()
             assert "Medplum" in medplum_txt and "MCP" in medplum_txt and "Open BYOM" in medplum_txt
+            assert await page.locator("#vendor-detail-drawer .dossier-snapshot-tile").count() == 4, "Expected 4 snapshot tiles in drawer"
+            assert await page.locator("#vendor-detail-drawer .dossier-cap-cell").count() == 6, "Expected 6 capability cells in drawer"
+            assert await page.locator("#vendor-detail-drawer details.drawer-accordion").count() == 4, "Expected 4 collapsed accordions"
+            assert await page.locator("#vendor-detail-drawer details.drawer-accordion[open]").count() == 0, "Accordions should start collapsed"
+
+            # Close drawer via Escape, reopen on Epic for screenshot + CTA check
+            await page.keyboard.press("Escape")
+            await page.wait_for_timeout(120)
+            assert not await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Escape should close drawer"
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
-            assert await page.locator("#vendor-detail-drawer .dossier-cap-cell").count() == 6, "Expected 6 capability cells in dossier"
+            await page.wait_for_timeout(150)
             assert await page.locator("#vendor-detail-drawer .dossier-app-row").count() >= 3, "Expected featured apps in Epic dossier"
             assert await page.locator("#vendor-detail-drawer #drawer-explore-btn.primary-cta-btn").is_visible(), "Primary CTA button missing"
 
-            # Screenshot Page 1 default Sunlit Limestone light mode (A-Z directory + Epic dossier)
+            # Screenshot Page 1 default Sunlit Limestone light mode (full-width directory + Epic slide-over drawer)
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard.png"), full_page=False)
+            await page.click("#drawer-close-btn")
+            await page.wait_for_timeout(120)
+
+            # Verify Head-to-Head Compare (2-4 EHRs): checkbox click does NOT open drawer, sticky bar appears, modal opens & closes
+            await page.locator("input.compare-row-cb[data-compare-vid='epic']").click()
+            assert not await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Checkbox click must not open drawer"
+            await page.locator("input.compare-row-cb[data-compare-vid='medplum']").click()
+            assert await page.locator("#scorecard-compare-bar").is_visible(), "Floating compare bar should appear for >=2 selected"
+            assert "Comparing 2 of 4" in await page.locator("#scorecard-compare-bar").inner_text()
+            await page.click("#compare-open-modal-btn")
+            assert await page.locator("#compare-modal-backdrop").is_visible(), "Compare modal should open"
+            cmp_txt = await page.locator("#compare-modal-backdrop").inner_text()
+            assert "Epic" in cmp_txt and "Medplum" in cmp_txt
+            await page.click("#compare-close-btn")
+            assert not await page.locator("#compare-modal-backdrop").is_visible()
+            await page.click("#compare-clear-btn")
+            assert not await page.locator("#scorecard-compare-bar").is_visible()
 
             # Verify Key Findings starts collapsed below scorecard and expands cleanly
             assert await page.locator("#field-findings-band.is-collapsed").count() == 1, "Key findings should start collapsed"
@@ -135,49 +183,39 @@ async def verify_ui() -> None:
             await page.click("#findings-toggle-btn")
             await page.evaluate("() => window.scrollTo(0, 0)")
 
-            # Verify Global Search shortcut (Control+K) & instant search filtering + dropdown
-            await page.keyboard.press("Control+k")
+            # Verify '/' shortcut focuses #global-search & instant search filtering + dropdown
+            await page.keyboard.press("/")
             focused_id = await page.evaluate("() => document.activeElement && document.activeElement.id")
-            assert focused_id == "global-search", f"Ctrl+K should focus #global-search, got {focused_id}"
+            assert focused_id == "global-search", f"'/' should focus #global-search, got {focused_id}"
             await page.fill("#global-search", "Elation")
             assert await page.locator("#global-search-results").is_visible(), "Global search dropdown should appear"
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 1, "Search for 'Elation' should filter to 1 row"
-            el_title = await page.locator("#vendor-detail-drawer .side-panel-title").inner_text()
-            assert "Elation" in el_title, f"Dossier should auto-select Elation on search, got: {el_title}"
             await page.keyboard.press("Escape")
             assert not await page.locator("#global-search-results").is_visible(), "Escape should close global search dropdown"
-
-            # Switch Vendor Inspector Dossier across all 3 tabs: API & Pricing and Claims & Audit
-            await page.click("#vendor-detail-drawer [data-dossier-tab='api']")
-            assert await page.locator("#vendor-detail-drawer .pricing-mini-table").count() == 1, "Expected structured pricing table"
-            api_tab_txt = await page.locator("#vendor-detail-drawer").inner_text()
-            assert "§ 170.404" in api_tab_txt and "FHIR" in api_tab_txt
-            await page.click("#vendor-detail-drawer [data-dossier-tab='audit']")
-            assert await page.locator("#vendor-detail-drawer .claim-card").count() >= 2, "Expected verified public claim cards"
-            audit_tab_txt = await page.locator("#vendor-detail-drawer").inner_text()
-            assert "Inflation & Overcounting Audit" in audit_tab_txt
-            await page.click("#vendor-detail-drawer [data-dossier-tab='capabilities']")
             await page.fill("#global-search", "")
 
-            # Verify cohort segment filter chips (API-First -> 4 vendors) & Public API routes sort
-            await page.click("#scorecard-segments .seg-chip[data-segment='modern']")
+            # Verify Care Setting select dropdown (API-First -> 4 vendors) & Public API routes sort
+            await page.select_option("#scorecard-segment-select", "modern")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 4, "Expected 4 API-First EHRs"
-            await page.click("#scorecard-segments .seg-chip[data-segment='all']")
+            await page.select_option("#scorecard-segment-select", "all")
             await page.select_option("#scorecard-sort", "public_routes")
             top_route_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
             assert top_route_vendor == "healthie", f"Expected healthie #1 when sorted by public_routes, got {top_route_vendor}"
             await page.select_option("#scorecard-sort", "name_asc")
 
-            # Verify PCC Inflation Audit in Claims & Audit tab & footer audit-meta
+            # Verify PCC Inflation Audit in Claims & Evidence accordion & footer audit-meta
             assert await page.locator("footer #footer-audit-meta").count() == 1
             await page.locator("#scorecard-tbody tr[data-vendor='pointclickcare']").click()
-            await page.click("#vendor-detail-drawer [data-dossier-tab='audit']")
+            await page.wait_for_timeout(120)
+            await page.locator("#vendor-detail-drawer details.drawer-accordion", has_text="Public Claims vs. Evidence").locator("summary").click()
             pcc_drawer = await page.locator("#vendor-detail-drawer").inner_text()
             assert "inflation & overcounting audit" in pcc_drawer.lower()
-            await page.click("#vendor-detail-drawer [data-dossier-tab='capabilities']")
-            await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
+            await page.click("#drawer-close-btn")
+            await page.wait_for_timeout(120)
 
-            # Verify Dossier Primary CTA jumps directly to App Explorer filtered to that vendor
+            # Verify Dossier Primary CTA jumps directly to App Explorer filtered to Epic
+            await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
+            await page.wait_for_timeout(120)
             await page.click("#vendor-detail-drawer #drawer-explore-btn")
             await page.wait_for_selector("#view-app-explorer:not([hidden])")
             assert await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn[data-ehr-tag='epic'].active").count() == 1
@@ -315,8 +353,8 @@ async def verify_ui() -> None:
             await page.click("#methodology-close-btn")
 
             await page.locator("#scorecard-tbody tr[data-vendor='elation']").click()
-            await page.click("#vendor-detail-drawer [data-dossier-tab='audit']")
-            await page.click("#vendor-detail-drawer [data-corr-el='coverage_gates']")
+            await page.wait_for_timeout(120)
+            await page.click("#vendor-detail-drawer #drawer-correct-btn")
             await page.wait_for_selector("#correction-modal-backdrop:not([hidden])")
             assert await page.locator("#corr-vendor").input_value() == "elation"
             await page.fill("#corr-proposed", "Update Elation Partner Hub link.")
@@ -325,6 +363,8 @@ async def verify_ui() -> None:
             opened_url = await page.evaluate("() => { const u = window.__openedCorrUrl; window.open = window.__origOpen; return u; }")
             assert opened_url and "template=correct-the-record.yml" in opened_url and "Elation+Health" in opened_url
             await page.click("#correction-close-btn")
+            await page.click("#drawer-close-btn")
+            await page.wait_for_timeout(120)
 
             # 9. Verify URL Deep Links (?theme=dark, ?about=1, ?methodology=1, ?correct=elation, #api-explorer)
             deep_page = await browser.new_page(viewport={"width": 1280, "height": 840})
@@ -361,6 +401,24 @@ async def verify_ui() -> None:
                 await assert_no_mobile_overflow(tab_id)
                 if shot:
                     await page.screenshot(path=str(AUDITS_DIR / shot), full_page=False)
+
+            # Mobile drawer & compare modal check
+            await page.click("#tab-scorecard")
+            await page.wait_for_timeout(120)
+            await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
+            await page.wait_for_timeout(200)
+            assert await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Mobile drawer should open"
+            await assert_no_mobile_overflow("mobile-drawer")
+            await page.click("#drawer-close-btn")
+            await page.wait_for_timeout(150)
+            await page.locator("input.compare-row-cb[data-compare-vid='epic']").click()
+            await page.locator("input.compare-row-cb[data-compare-vid='medplum']").click()
+            assert await page.locator("#scorecard-compare-bar").is_visible(), "Mobile compare bar should be visible"
+            await page.click("#compare-open-modal-btn")
+            assert await page.locator("#compare-modal-backdrop").is_visible(), "Mobile compare modal should open"
+            await assert_no_mobile_overflow("mobile-compare-modal")
+            await page.click("#compare-close-btn")
+            await page.click("#compare-clear-btn")
 
             await browser.close()
 
