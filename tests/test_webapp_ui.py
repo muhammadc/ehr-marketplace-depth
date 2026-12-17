@@ -55,36 +55,38 @@ async def verify_ui() -> None:
             await page.goto(url, wait_until="networkidle", timeout=20000)
             await page.wait_for_selector("#scorecard-tbody tr")
 
-            # 1. Compact Topographic Header, 6 Top-Level Tabs, 40px Audit Pulse Ribbon & Capability Lenses
+            # 1. Compact Topographic Masthead, 6 Top-Level Tabs & Unified Filter-Count Pills
             tab_count = await page.locator(".tab-btn").count()
             assert tab_count == 6, f"Expected 6 top-level tabs, got {tab_count}"
             assert await page.locator("#survey-header .topo-contour-bg").count() == 1, "Topographic contour SVG missing"
             header_box = await page.locator("#survey-header").bounding_box()
             assert header_box and header_box["height"] <= 90, f"Compact header too tall: {header_box}"
+            assert await page.locator("#audit-pulse").count() == 0, "Legacy duplicate Audit Pulse bar should be removed"
 
-            # Verify 40px Audit Pulse ribbon binds dynamically to dataset.json and toggles lenses
-            assert await page.locator("#audit-pulse .pulse-item").count() == 5, "Expected 5 Audit Pulse items"
-            assert (await page.locator("#kpi-vendors").inner_text()).strip() == f"{summary['vendor_count']:,}"
+            # Verify unified filter + count pills bind dynamically to dataset.json
+            assert await page.locator("#scorecard-lenses .seg-chip").count() == 6, "Expected 6 unified filter-count pills"
             expected_fhir_w = summary["fhir_public_write_vendors"] + summary["fhir_partner_write_vendors"]
-            assert (await page.locator("#kpi-fhir-write").inner_text()).strip() == f"{expected_fhir_w}"
-            assert (await page.locator("#kpi-self-serve").inner_text()).strip() == f"{summary['self_serve_or_clickthrough_vendors']}"
-            assert (await page.locator("#kpi-published-fees").inner_text()).strip() == f"{summary['transparent_pricing_vendors']}"
-            assert (await page.locator("#kpi-mcp-byom").inner_text()).strip() == f"{summary['official_runtime_mcp_vendors']}"
+            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='all']").inner_text()).strip() == f"All · {summary['vendor_count']}"
+            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='fhir_write']").inner_text()).strip() == f"FHIR Write · {expected_fhir_w}"
+            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='public_writes']").inner_text()).strip() == f"Public Writes · {summary['fhir_public_write_vendors']}"
+            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='published_fees']").inner_text()).strip() == f"Published Fees · {summary['transparent_pricing_vendors']}"
+            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='mcp_byom']").inner_text()).strip() == "MCP & Open BYOM · 7"
+            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='facade']").inner_text()).strip() == "Metadata-Only Writes · 8"
 
-            # Clicking Audit Pulse item acts as shortcut toggle for matching Capability Lens
-            await page.click("#pulse-fhir-write")
+            # Default All view has no extra facade caption; Metadata-Only Writes shows caption & 8 rows with behavior-first badge
+            assert not await page.locator("#facade-lens-caption").is_visible(), "Facade caption should be hidden on default All view"
+            await page.click("#scorecard-lenses .seg-chip[data-lens='fhir_write']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == expected_fhir_w
-            await page.click("#pulse-fhir-write")
-            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
-
-            # Verify Capability Lenses (6 pills)
-            assert await page.locator("#scorecard-lenses .seg-chip").count() == 6, "Expected 6 Capability Lens pills"
             await page.click("#scorecard-lenses .seg-chip[data-lens='public_writes']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 2
             await page.click("#scorecard-lenses .seg-chip[data-lens='facade']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 8
+            assert await page.locator("#facade-lens-caption").is_visible(), "Metadata-Only Writes filter should display explanation caption"
+            altera_fhir = await page.locator("#scorecard-tbody tr[data-vendor='altera'] td.col-fhir").inner_text()
+            assert "Read-only · W disabled ⓘ" in altera_fhir, f"Expected behavior-first badge on Altera, got '{altera_fhir}'"
             await page.click("#scorecard-lenses .seg-chip[data-lens='all']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
+            assert not await page.locator("#facade-lens-caption").is_visible(), "Facade caption should hide again on All view"
 
             # Verify Rubric toggle opens depth-rubric-bar cleanly
             assert not await page.locator("#depth-rubric-bar").is_visible(), "Rubric bar should start collapsed"
@@ -94,29 +96,36 @@ async def verify_ui() -> None:
 
             # Verify Scorecard row 1 is visible above the fold on 1440x960
             first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
-            assert first_row_box and first_row_box["y"] < 460, f"First scorecard row should be above the fold, got y={first_row_box}"
+            assert first_row_box and first_row_box["y"] < 340, f"First scorecard row should be well above the fold, got y={first_row_box}"
 
-            # Verify full-width EHR Directory defaults to neutral A-Z equal-footing sort (35 vendors, 1-line summary, micro-bar, zero boxed pills)
+            # Verify 6-column equal-footing EHR Directory defaults to A-Z sort, clean single-focus rows, micro-grid, and provenance footer
             tab1_label = (await page.locator("#tab-scorecard").inner_text()).strip()
             assert tab1_label == "EHR Directory", f"Expected 'EHR Directory' tab label, got '{tab1_label}'"
+            visible_cols = await page.evaluate("""() => {
+                return Array.from(document.querySelectorAll('#scorecard-table thead th'))
+                    .filter(th => getComputedStyle(th).display !== 'none').length;
+            }""")
+            assert visible_cols == 6, f"Expected 6 visible columns in default compact view, got {visible_cols}"
             sc_rows = await page.locator("#scorecard-tbody tr").count()
             assert sc_rows == 35, f"Expected 35 vendor rows in directory, got {sc_rows}"
             first_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
             assert first_vendor == "advancedmd", f"Expected advancedmd first by default A-Z sort, got {first_vendor}"
-            assert await page.locator("#scorecard-tbody .ef-pill").count() == 0, "Boxed pills should be removed from table cells"
-            assert await page.locator("#scorecard-tbody .vendor-summary").count() == 35, "Expected 35 1-line summaries"
-            assert await page.locator("#scorecard-tbody .wf-microbar").count() == 35, "Expected 35 12-segment workflow micro-bars"
-            assert await page.locator("#scorecard-tbody tr:first-child .wf-seg").count() == 12, "Expected 12 segments in micro-bar"
-            summary_len_ok = await page.evaluate("""() => {
-                return Array.from(document.querySelectorAll('#scorecard-tbody .vendor-summary'))
-                    .every(el => el.textContent.trim().length > 10 && el.textContent.trim().length < 120);
-            }""")
-            assert summary_len_ok, "Every vendor summary must be <120 chars"
+            assert await page.locator("#scorecard-tbody .ef-pill").count() == 0, "Legacy ef-pills should not be in directory table cells"
+            assert await page.locator("#scorecard-tbody .vendor-summary").count() == 0, "Redundant 2-line row prose summaries should be removed"
+            assert await page.locator("#scorecard-tbody .wf-microbar").count() == 35, "Expected 35 12-segment workflow micro-grids"
+            assert await page.locator("#scorecard-tbody tr:first-child .wf-seg").count() == 12, "Expected 12 segments in micro-grid"
+            azalea_apps = (await page.locator("#scorecard-tbody tr[data-vendor='azalea_health'] td.col-apps").inner_text()).strip()
+            assert azalea_apps == "Catalog Gated", f"Expected 'Catalog Gated' pill on Azalea Health, got '{azalea_apps}'"
+            altera_apps = await page.locator("#scorecard-tbody tr[data-vendor='altera'] td.col-apps").inner_text()
+            assert "133" in altera_apps and "shared legacy" in altera_apps, f"Expected shared legacy context on Altera, got '{altera_apps}'"
+            footer_txt = await page.locator("#scorecard-table-footer").inner_text()
+            assert "Showing 35 of 35 US EHR ecosystems" in footer_txt and "309 primary-source URLs audited · 0 dead links" in footer_txt
             no_hscroll_scorecard = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='scorecard']");
                 return wrap.scrollWidth <= wrap.clientWidth + 2;
             }""")
             assert no_hscroll_scorecard, "Full-width EHR Directory table should fit 1440px desktop width without horizontal scrollbar"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard_clean.png"), full_page=False)
 
             # Verify sort options: fhir_write -> medplum, verified_api -> epic, then back to name_asc
             await page.select_option("#scorecard-sort", "fhir_write")
