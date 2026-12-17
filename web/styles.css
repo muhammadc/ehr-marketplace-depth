@@ -1527,20 +1527,14 @@ html[data-theme="dark"] .tier-pill.T1 {
   min-width: 0;
 }
 
-.scorecard-table {
-  table-layout: fixed;
-  width: 100%;
-}
-
 .scorecard-table th,
 .scorecard-table td {
-  padding: 8px 10px;
+  padding: 9px 12px;
 }
 
-.scorecard-table th.col-vendor   { width: 22.5%; }
-.scorecard-table th.col-depth    { width: 31%; }
-.scorecard-table th.col-caps     { width: 20.5%; }
-.scorecard-table th.col-top-apps { width: 26%; }
+.scorecard-table.is-compact .sc-extra-col {
+  display: none;
+}
 
 .scorecard-table tbody tr,
 .api-matrix-table tbody tr {
@@ -1559,48 +1553,25 @@ html[data-theme="dark"] .tier-pill.T1 {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-/* Remove inner border right shadow on non-scrolling scorecard first column */
-.scorecard-table th:first-child,
-.scorecard-table td:first-child {
-  box-shadow: none;
-}
-
 .vendor-rank-cell {
   display: flex;
-  align-items: flex-start;
-  gap: 7px;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .vendor-rank-num {
-  width: 18px;
-  flex: 0 0 18px;
+  width: 20px;
+  flex: 0 0 20px;
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
-  margin-top: 2px;
-}
-
-.vendor-cell-body {
-  min-width: 0;
-  flex: 1;
 }
 
 .vendor-cell-name {
   font-weight: 600;
   color: var(--ink);
   font-size: 13px;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.vendor-cell-tags {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-top: 3px;
+  line-height: 1.3;
 }
 
 .vendor-cell-sub {
@@ -1610,45 +1581,19 @@ html[data-theme="dark"] .tier-pill.T1 {
   line-height: 1.3;
 }
 
-/* Column 2: Proportional T1-T3 Mineral Strata Bar */
-.depth-cell {
+/* Stacked Depth Strata Bar (using Mineral Strata colors) */
+.stacked-bar {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.depth-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.depth-track {
-  flex: 1;
-  height: 11px;
+  height: 10px;
+  width: 100%;
+  border-radius: 3px;
+  overflow: hidden;
   background: var(--surface-subtle);
-  border-radius: 3px;
-  overflow: hidden;
-  display: flex;
-  align-items: stretch;
 }
 
-.depth-fill {
-  display: flex;
-  height: 100%;
-  border-radius: 3px;
-  overflow: hidden;
-  transition: width var(--dur-med) var(--ease);
-}
-
-.depth-track.is-gated-track {
+.stacked-bar.is-gated-bar {
   background: var(--hatch-stone);
   border: 1px solid var(--hatch-stone-border);
-}
-
-.depth-track.is-partial-empty {
-  background: var(--hatch-stone);
-  border: 1px dashed var(--hatch-stone-border);
 }
 
 .seg-T3 { background: var(--tier-t3); }
@@ -1657,6 +1602,19 @@ html[data-theme="dark"] .tier-pill.T1 {
 .seg-U  { background: var(--tier-u); }
 .seg-T0 { background: var(--tier-t0); }
 .seg-DUP { background: var(--hatch-stone); }
+
+.bar-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
 
 .depth-count {
   min-width: 38px;

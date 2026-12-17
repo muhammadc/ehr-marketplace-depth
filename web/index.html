@@ -193,8 +193,8 @@
         </div>
       </div>
 
-      <!-- FILTER & PERSISTENT INLINE STRATA LEGEND ROW -->
-      <div class="scorecard-toolbar" aria-label="Cohort filters, sorting, and strata legend">
+      <!-- COHORT FILTER, SORT, EXPAND COLUMNS & RUBRIC ROW -->
+      <div class="scorecard-toolbar" aria-label="Cohort filters, sorting, and column controls">
         <div class="toolbar-left">
           <div class="segment-strip" id="scorecard-segments" role="group" aria-label="Filter by care setting">
             <button type="button" class="seg-chip active" data-segment="all">All</button>
@@ -209,59 +209,54 @@
         </div>
 
         <div class="toolbar-right">
-          <div class="strata-legend" id="strata-inline-legend" aria-label="Mineral strata integration depth legend">
-            <span class="strata-legend-item" title="Embedded EHR workflow: SMART EHR Launch, CDS Hooks, native UI">
-              <span class="strata-swatch swatch-t3" aria-hidden="true"></span>
-              <span>T3 Embedded</span>
-            </span>
-            <span class="strata-legend-item" title="Bidirectional or write-capable API integration">
-              <span class="strata-swatch swatch-t2" aria-hidden="true"></span>
-              <span>T2 Write API</span>
-            </span>
-            <span class="strata-legend-item" title="Read-only FHIR R4 or data exchange integration">
-              <span class="strata-swatch swatch-t1" aria-hidden="true"></span>
-              <span>T1 Read-Only</span>
-            </span>
-            <span class="strata-legend-item" title="Partner-gated, login-walled, or partially undisclosed marketplace">
-              <span class="strata-swatch swatch-gated" aria-hidden="true"></span>
-              <span>Gated</span>
-            </span>
-          </div>
-
           <div class="toolbar-sort">
             <label class="select-label" for="scorecard-sort">Sort</label>
             <select id="scorecard-sort" class="select-input select-compact">
               <option value="verified_api">Verified apps (T1&ndash;T3)</option>
-              <option value="public_routes">Public API routes</option>
+              <option value="adjusted_live">Unique live apps</option>
+              <option value="raw_count">Raw catalog count</option>
               <option value="t3_count">Embedded workflow (T3)</option>
               <option value="fhir_write">Live FHIR writes</option>
-              <option value="adjusted_live">Unique live apps</option>
+              <option value="public_routes">Public API routes</option>
             </select>
           </div>
+          <button type="button" id="scorecard-cols-toggle" class="ghost-btn btn-sm" aria-expanded="false">Expand columns</button>
+          <button type="button" class="rubric-toggle-btn btn-sm" data-toggle-target="depth-rubric-bar" aria-expanded="false">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Rubric</span>
+          </button>
         </div>
       </div>
 
-      <!-- 66% / 34% SPLIT SCORECARD TABLE & VENDOR INSPECTOR DOSSIER -->
+      <div class="legend-bar" id="depth-rubric-bar" aria-label="Integration depth tier legend" hidden>
+        <span class="legend-title">Depth tiers:</span>
+        <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded workflow (SMART Launch / CDS Hooks / native UI)</span>
+        <span class="legend-item"><span class="tier-pill T2">T2</span> Bidirectional / write API</span>
+        <span class="legend-item"><span class="tier-pill T1">T1</span> Read-only FHIR / exchange</span>
+        <span class="legend-item"><span class="tier-pill U">U</span> Undisclosed API scope</span>
+        <span class="legend-item"><span class="tier-pill DUP">DUP</span> Multi-SKU / duplicate tiles</span>
+        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API / network node / service</span>
+      </div>
+
+      <!-- SPLIT SCORECARD TABLE & NEW VENDOR INSPECTOR DOSSIER -->
       <div class="scorecard-layout">
         <div class="scorecard-table-pane">
           <div class="table-wrap grid-scroll" data-grid-enhanced="scorecard">
-            <table class="data-table scorecard-table" id="scorecard-table">
+            <table class="data-table scorecard-table is-compact" id="scorecard-table">
               <thead>
                 <tr>
-                  <th class="col-vendor">EHR Vendor</th>
-                  <th class="col-depth">API Depth &amp; Verified Apps</th>
-                  <th class="col-caps">
-                    <div class="caps-col-head">
-                      <span>Read / Write APIs</span>
-                      <div class="caps-subheaders" aria-hidden="true">
-                        <span>Clin</span>
-                        <span>Sched</span>
-                        <span>Bill</span>
-                        <span>Hook</span>
-                      </div>
-                    </div>
-                  </th>
-                  <th class="col-top-apps">Top Apps</th>
+                  <th>EHR &amp; Marketplace</th>
+                  <th style="min-width: 248px;">Depth tier mix</th>
+                  <th class="num">Verified (<span class="mono">T1&ndash;T3</span>)</th>
+                  <th class="num sc-extra-col">Raw</th>
+                  <th class="num sc-extra-col">Unique live</th>
+                  <th class="num sc-extra-col">Dup tiles</th>
+                  <th class="num sc-extra-col"><span class="mono">T0</span> noise</th>
+                  <th class="num sc-extra-col">Inflation</th>
+                  <th class="num sc-extra-col">Dead URLs</th>
+                  <th class="num sc-extra-col">Multi / excl</th>
+                  <th class="sc-extra-col">Friction</th>
+                  <th>Coverage</th>
                 </tr>
               </thead>
               <tbody id="scorecard-tbody"></tbody>

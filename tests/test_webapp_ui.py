@@ -69,38 +69,34 @@ async def verify_ui() -> None:
             assert (await page.locator("#kpi-public-routes").inner_text()).strip() == f"{summary['total_proprietary_spec_routes']:,}"
             assert (await page.locator("#kpi-public-webhooks").inner_text()).strip() == f"{expected_webhooks} / {summary['vendor_count']}"
 
-            # Verify persistent inline strata legend is immediately visible without opening a modal
-            assert await page.locator("#strata-inline-legend").is_visible(), "Inline strata legend should be visible"
-            legend_txt = await page.locator("#strata-inline-legend").inner_text()
-            for tok in ("T3 Embedded", "T2 Write API", "T1 Read-Only"):
-                assert tok in legend_txt, f"Missing strata legend item '{tok}': {legend_txt}"
+            # Verify Rubric toggle opens depth-rubric-bar cleanly
+            assert not await page.locator("#depth-rubric-bar").is_visible(), "Rubric bar should start collapsed"
+            await page.click("[data-toggle-target='depth-rubric-bar']")
+            assert await page.locator("#depth-rubric-bar").is_visible(), "Rubric bar should open on toggle"
+            await page.click("[data-toggle-target='depth-rubric-bar']")
 
             # Verify Scorecard row 1 is visible above the fold on 1440x960
             first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
             assert first_row_box and first_row_box["y"] < 460, f"First scorecard row should be above the fold, got y={first_row_box}"
 
-            # Verify 4-column Scorecard structure, 35 vendors, Epic #1, capability pills, and clickable Top Apps chips
-            th_count = await page.locator("#scorecard-table thead th").count()
-            assert th_count == 4, f"Expected 4 scorecard columns, got {th_count}"
+            # Verify previous Scorecard table logic: 35 vendors, Epic #1, NO Top Apps column, Expand columns toggle
             sc_rows = await page.locator("#scorecard-tbody tr").count()
             assert sc_rows == 35, f"Expected 35 vendor rows in scorecard, got {sc_rows}"
             first_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
             assert first_vendor == "epic", f"Expected epic #1, got {first_vendor}"
-
-            # Verify proportional bar excludes DUP/T0 segments and gated vendors never silently show 0
-            assert await page.locator("#scorecard-tbody .seg-DUP, #scorecard-tbody .seg-T0").count() == 0, (
-                "Primary scorecard bars must exclude DUP and T0 noise"
-            )
-            carecloud_depth = await page.locator("#scorecard-tbody tr[data-vendor='carecloud'] .depth-count").inner_text()
-            assert carecloud_depth.strip() == "Gated", f"Gated vendor should display 'Gated', got '{carecloud_depth}'"
-            assert await page.locator("#scorecard-tbody tr[data-vendor='epic'] .caps-grid .cap-pill").count() == 4
-            assert await page.locator("#scorecard-tbody tr[data-vendor='epic'] .app-mini-chip").count() == 2
-            assert await page.locator("#scorecard-tbody tr[data-vendor='epic'] .app-more-pill").count() == 1
+            assert await page.locator("#scorecard-tbody .app-mini-chip").count() == 0, "Top Apps column should not appear on Scorecard"
+            assert await page.locator("#scorecard-tbody .stacked-bar").count() == 35, "Expected 35 stacked depth bars"
             no_hscroll_scorecard = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='scorecard']");
                 return wrap.scrollWidth <= wrap.clientWidth + 2;
             }""")
-            assert no_hscroll_scorecard, "Scorecard table should fit 1440px desktop width without horizontal scrollbar"
+            assert no_hscroll_scorecard, "Compact Scorecard table should fit 1440px desktop width without horizontal scrollbar"
+
+            # Verify Expand columns toggle works
+            await page.click("#scorecard-cols-toggle")
+            is_compact = await page.evaluate("() => document.getElementById('scorecard-table').classList.contains('is-compact')")
+            assert not is_compact, "Expand columns should remove is-compact"
+            await page.click("#scorecard-cols-toggle")
 
             # Verify Vendor Inspector Dossier defaults to Capabilities & Apps with Capability Matrix, Depth, Featured Apps & Primary CTA
             assert await page.locator("#vendor-detail-drawer").is_visible(), "Vendor Inspector Dossier should be visible"
@@ -162,8 +158,8 @@ async def verify_ui() -> None:
             await page.click("#vendor-detail-drawer [data-dossier-tab='capabilities']")
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
 
-            # Verify Top Apps "+N" pill jumps directly to App Explorer filtered to that vendor
-            await page.locator("#scorecard-tbody tr[data-vendor='epic'] .app-more-pill").click()
+            # Verify Dossier Primary CTA jumps directly to App Explorer filtered to that vendor
+            await page.click("#vendor-detail-drawer #drawer-explore-btn")
             await page.wait_for_selector("#view-app-explorer:not([hidden])")
             assert await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn[data-ehr-tag='epic'].active").count() == 1
             await page.click("#filter-reset")
