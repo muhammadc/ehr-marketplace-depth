@@ -183,10 +183,12 @@ async def verify_ui() -> None:
             assert await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn[data-ehr-tag='epic'].active").count() == 1
             await page.click("#filter-reset")
 
-            # 2. Verify View 2: Category Heatmap + exact 1:1 drill-down + Compare 1-5 EHRs
+            # 2. Verify View 2: Category Heatmap + sorted by most apps (leftmost = epic) + exact 1:1 drill-down + Compare 1-5 EHRs
             await page.click("#tab-heatmap")
             await page.wait_for_selector("#heatmap-table tbody tr")
             assert await page.locator("#heatmap-table tbody tr").count() == 14
+            hm_first_vid = await page.locator("#heatmap-table thead th.hm-vcol").first.get_attribute("data-pin-vid")
+            assert hm_first_vid == "epic", f"Expected epic leftmost in Category Heatmap, got {hm_first_vid}"
 
             for vid_chk, cat_chk in (("athenahealth", "patient_engagement_intake"), ("epic", "revenue_cycle_billing")):
                 cell = page.locator(f".hm-cell[data-vendor='{vid_chk}'][data-cat='{cat_chk}']")

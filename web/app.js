@@ -1614,9 +1614,22 @@
 
   function renderHeatmap() {
     const allVendors = state.data.vendors;
-    const vendors = getVisibleVendors();
-    const isComparing = state.compare.active && state.compare.selected.length > 0;
     const metric = state.heatmapMetric;
+    const metricField =
+      metric === "raw"
+        ? "raw_count"
+        : metric === "adjusted_live"
+        ? "adjusted_live_apps"
+        : "verified_api_live_apps";
+    const vendors = [...getVisibleVendors()].sort((a, b) => {
+      const aGated = a.coverage.coverage_status === "gated_unavailable";
+      const bGated = b.coverage.coverage_status === "gated_unavailable";
+      if (aGated !== bGated) return aGated ? 1 : -1;
+      const diff = (b.metrics[metricField] || 0) - (a.metrics[metricField] || 0);
+      if (diff !== 0) return diff;
+      return a.display_name.localeCompare(b.display_name);
+    });
+    const isComparing = state.compare.active && state.compare.selected.length > 0;
     const hm = state.data.heatmap;
     const sel = state.heatmapSelection;
 
