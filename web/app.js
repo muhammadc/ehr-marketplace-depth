@@ -690,11 +690,14 @@
     setTxt("kpi-public-webhooks", `${publicWebhooksCount} / ${nVendors}`);
   }
 
-  // ---------------- VIEW 1: SCORECARD (PREVIOUS LOGIC + NEW COLORS + NEW VENDOR DOSSIER) ----------------
+  // ---------------- VIEW 1: EHR DIRECTORY (NEUTRAL TECHNICAL API PROFILE + VENDOR DOSSIER) ----------------
   function getSortedVendors() {
     const vendors = [...state.data.vendors];
     const sortKey = state.scorecardSort;
     vendors.sort((a, b) => {
+      if (sortKey === "name_asc") {
+        return a.display_name.localeCompare(b.display_name);
+      }
       const aGated = a.coverage.coverage_status === "gated_unavailable";
       const bGated = b.coverage.coverage_status === "gated_unavailable";
       if (sortKey !== "fhir_write" && sortKey !== "public_routes" && aGated !== bGated) {
@@ -721,8 +724,7 @@
     const q = (state.scorecardSearch || "").trim().toLowerCase();
     const seg = state.scorecardSegment || "all";
 
-    const ranked = allSorted.map((v, idx) => ({ v, rank: idx + 1 }));
-    const filtered = ranked.filter(({ v }) => {
+    const filtered = allSorted.filter((v) => {
       const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
       if (seg !== "all" && grp !== seg) return false;
       if (q) {
@@ -742,8 +744,8 @@
       }
     }
 
-    if (filtered.length > 0 && !filtered.some(({ v }) => v.vendor_id === state.selectedVendorId)) {
-      state.selectedVendorId = filtered[0].v.vendor_id;
+    if (filtered.length > 0 && !filtered.some((v) => v.vendor_id === state.selectedVendorId)) {
+      state.selectedVendorId = filtered[0].vendor_id;
     } else if (!state.selectedVendorId && allSorted.length > 0) {
       state.selectedVendorId = allSorted[0].vendor_id;
     }
@@ -763,7 +765,7 @@
     if (filtered.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="12" style="text-align:center;padding:32px;color:var(--ink-muted);">
+          <td colspan="14" style="text-align:center;padding:32px;color:var(--ink-muted);">
             No EHR matches <strong>${esc(state.scorecardSearch)}</strong>${seg !== "all" ? ` in ${esc(SEGMENT_LABELS[seg] || seg)}` : ""}.
             <button type="button" class="ghost-btn btn-sm" id="scorecard-clear-search" style="margin-left:8px;">Clear filter</button>
           </td>
@@ -785,60 +787,70 @@
       return;
     }
 
+    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase", "simplepractice"]);
+    const pspecs = (state.data.api_explorer && state.data.api_explorer.proprietary_specs) || {};
+
     tbody.innerHTML = filtered
-      .map(({ v, rank }) => {
+      .map((v) => {
         const m = v.metrics;
-        const isGated = v.coverage.coverage_status === "gated_unavailable";
-        const raw = Math.max(1, m.raw_count || 1);
+        const a = v.api_capabilities;
+        const covStatus = v.coverage.coverage_status;
+        const isGated = covStatus === "gated_unavailable";
+        const isPartial = covStatus === "partial_gated";
+        const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
+        const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
+        const grpLabel = SEGMENT_LABELS[grp] || grp;
         const dup = m.duplicate_tiles || 0;
         const inflPct = m.inflation_pct || 0;
         const lc = m.inflation && m.inflation.legacy_carryover;
-        const pct = (n) => ((100 * (n || 0)) / raw).toFixed(1);
         const isSel = state.selectedVendorId === v.vendor_id;
-        const leftParts = [
-          m.tiers.T3 ? `T3 ${m.tiers.T3}` : "",
-          m.tiers.T2 ? `T2 ${m.tiers.T2}` : "",
-          m.tiers.T1 ? `T1 ${m.tiers.T1}` : "",
-        ].filter(Boolean);
-        const rightParts = [
-          m.tiers.U ? `U ${m.tiers.U}` : "",
-          dup > 0 ? `DUP ${dup}` : "",
-          m.tiers.T0 ? `T0 ${m.tiers.T0}` : "",
-        ].filter(Boolean);
+
+        const propRoutes = getVendorRouteCount(v.vendor_id);
+        const specTransp = (pspecs[v.vendor_id] && pspecs[v.vendor_id].spec_transparency) || "";
+
+        let fhirHtml = "";
+        if (a.fhir_total_resources) {
+          const rCnt = a.fhir_read_resource_count || 0;
+          const wCnt = a.fhir_write_resource_count || 0;
+          fhirHtml = `<span class="dir-fhir-rw" title="Live probed FHIR R4 /metadata: ${fmt(rCnt)} read, ${fmt(wCnt)} write (${fmt(a.fhir_total_resources)} total)"><span>${fmt(rCnt)}</span><span class="dir-fhir-sep">/</span><span class="dir-fhir-write${wCnt === 0 ? " is-zero" : ""}">${fmt(wCnt)}</span></span>`;
+        } else {
+          fhirHtml = `<span class="dir-muted-cell" title="${isExempt ? "Exempt from ONC §170.315(g)(10)" : "No publicly reachable FHIR R4 /metadata endpoint"}">${isExempt ? "Exempt" : "—"}</span>`;
+        }
+
+        let routesHtml = "";
+        if (propRoutes > 0) {
+          routesHtml = `<span class="dir-routes-val" title="Harvested public proprietary &amp; FHIR API routes">${fmt(propRoutes)}</span>`;
+        } else if (specTransp === "closed_post_acute") {
+          routesHtml = `<span class="dir-muted-cell" title="No publicly published proprietary API specification">Closed</span>`;
+        } else {
+          routesHtml = `<span class="dir-muted-cell" title="Proprietary API docs require partner registration">Partner</span>`;
+        }
+
+        let verifiedHtml = "";
+        if (isGated) {
+          verifiedHtml = `<span class="dir-muted-cell" title="${esc(v.coverage.gate_notes)}">Gated</span>`;
+        } else if (isPartial && (m.verified_api_live_apps || 0) === 0) {
+          const uCnt = m.tiers.U || 0;
+          verifiedHtml = `<span class="dir-muted-cell" title="${esc(v.coverage.gate_notes)}">${uCnt > 0 ? `${fmt(uCnt)} U` : "Partial"}</span>`;
+        } else {
+          verifiedHtml = `<strong>${fmt(m.verified_api_live_apps)}</strong>`;
+        }
+
         return `
         <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
           <td>
-            <div class="vendor-rank-cell">
-              <span class="mono vendor-rank-num">${rank}</span>
-              <div>
-                <div class="vendor-cell-name">${esc(v.display_name)}</div>
-                <div class="vendor-cell-sub">
-                  ${esc(v.marketplace_name)}
-                  ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy Veradigm</span>` : ""}
-                </div>
+            <div class="vendor-cell-block">
+              <div class="vendor-cell-name">${esc(v.display_name)}</div>
+              <div class="vendor-cell-sub">
+                ${esc(v.marketplace_name)}
+                ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy Veradigm</span>` : ""}
               </div>
             </div>
           </td>
-          <td>
-            ${
-              isGated
-                ? `<div class="stacked-bar is-gated-bar" title="${esc(v.coverage.gate_notes)}"></div>
-                   <div class="bar-caption"><span>Unobservable (anti-bot / login gate)</span></div>`
-                : `<div class="stacked-bar" title="Unique Apps — T3:${m.tiers.T3} | T2:${m.tiers.T2} | T1:${m.tiers.T1} | U:${m.tiers.U} | Dup Tiles:${dup} | T0 Noise:${m.tiers.T0} (Raw: ${m.raw_count})">
-                    <div class="seg-T3" style="width:${pct(m.tiers.T3)}%"></div>
-                    <div class="seg-T2" style="width:${pct(m.tiers.T2)}%"></div>
-                    <div class="seg-T1" style="width:${pct(m.tiers.T1)}%"></div>
-                    <div class="seg-U"  style="width:${pct(m.tiers.U)}%"></div>
-                    <div class="seg-DUP" style="width:${pct(dup)}%"></div>
-                    <div class="seg-T0" style="width:${pct(m.tiers.T0)}%"></div>
-                  </div>
-                  <div class="bar-caption">
-                    <span>${leftParts.join(" · ") || "—"}</span>
-                    <span>${rightParts.join(" · ")}</span>
-                  </div>`
-            }
-          </td>
-          <td class="num"><strong>${isGated ? "—" : fmt(m.verified_api_live_apps)}</strong></td>
+          <td><span class="setting-tag">${esc(grpLabel)}</span></td>
+          <td class="num">${fhirHtml}</td>
+          <td class="num">${routesHtml}</td>
+          <td class="num">${verifiedHtml}</td>
           <td class="num sc-extra-col">${isGated ? "—" : fmt(m.raw_count)}</td>
           <td class="num sc-extra-col"><strong>${isGated ? "—" : fmt(m.adjusted_live_apps)}</strong></td>
           <td class="num sc-extra-col">${isGated ? "—" : fmt(dup)}</td>
@@ -847,7 +859,7 @@
           <td class="num sc-extra-col">${isGated ? "—" : fmt(m.liveness.dead)}</td>
           <td class="num sc-extra-col">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
           <td class="sc-extra-col">${frictionBadge(v.commercial_terms.commercial_friction_level)}</td>
-          <td>${coverageBadge(v.coverage.coverage_status)}</td>
+          <td>${coverageBadge(covStatus)}</td>
         </tr>`;
       })
       .join("");
@@ -2823,6 +2835,7 @@
   // ---------------- NAVIGATION & EVENTS ----------------
   function switchView(viewId) {
     const aliasMap = {
+      directory: "scorecard",
       ecosystem: "heatmap",
       "api-routes": "api-matrix",
     };
@@ -3952,7 +3965,7 @@
         stat: `${top3Pct}%`,
         title: "Top-3 marketplace concentration",
         desc: `${top3Names} hold ${fmt(top3Ver)} of ${fmt(totVer)} verified apps; top 5 hold ${top5Pct}%`,
-        cta: "Inspect scorecard →",
+        cta: "Inspect directory →",
       },
       {
         id: "friction_wall",

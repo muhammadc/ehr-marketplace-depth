@@ -79,18 +79,28 @@ async def verify_ui() -> None:
             first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
             assert first_row_box and first_row_box["y"] < 460, f"First scorecard row should be above the fold, got y={first_row_box}"
 
-            # Verify previous Scorecard table logic: 35 vendors, Epic #1, NO Top Apps column, Expand columns toggle
+            # Verify EHR Directory tab label, 35 vendors, zero rank numbers, zero bars, no Top Apps column, Expand columns & A-Z sort
+            tab1_label = (await page.locator("#tab-scorecard").inner_text()).strip()
+            assert tab1_label == "EHR Directory", f"Expected 'EHR Directory' tab label, got '{tab1_label}'"
             sc_rows = await page.locator("#scorecard-tbody tr").count()
-            assert sc_rows == 35, f"Expected 35 vendor rows in scorecard, got {sc_rows}"
+            assert sc_rows == 35, f"Expected 35 vendor rows in directory, got {sc_rows}"
             first_vendor = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
-            assert first_vendor == "epic", f"Expected epic #1, got {first_vendor}"
-            assert await page.locator("#scorecard-tbody .app-mini-chip").count() == 0, "Top Apps column should not appear on Scorecard"
-            assert await page.locator("#scorecard-tbody .stacked-bar").count() == 35, "Expected 35 stacked depth bars"
+            assert first_vendor == "epic", f"Expected epic first by default verified_api sort, got {first_vendor}"
+            assert await page.locator("#scorecard-tbody .vendor-rank-num").count() == 0, "Rank numbers should be removed"
+            assert await page.locator("#scorecard-tbody .stacked-bar").count() == 0, "Depth tier mix bars should be replaced by neutral profile columns"
+            assert await page.locator("#scorecard-tbody .app-mini-chip").count() == 0, "Top Apps column should not appear"
+            assert await page.locator("#scorecard-tbody .dir-fhir-rw").count() >= 25, "Expected live FHIR R/W profile cells"
             no_hscroll_scorecard = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='scorecard']");
                 return wrap.scrollWidth <= wrap.clientWidth + 2;
             }""")
-            assert no_hscroll_scorecard, "Compact Scorecard table should fit 1440px desktop width without horizontal scrollbar"
+            assert no_hscroll_scorecard, "Compact EHR Directory table should fit 1440px desktop width without horizontal scrollbar"
+
+            # Verify Name (A-Z) sort option works
+            await page.select_option("#scorecard-sort", "name_asc")
+            az_first = await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor")
+            assert az_first == "advancedmd", f"Expected advancedmd first under A-Z sort, got {az_first}"
+            await page.select_option("#scorecard-sort", "verified_api")
 
             # Verify Expand columns toggle works
             await page.click("#scorecard-cols-toggle")

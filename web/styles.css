@@ -1567,6 +1567,10 @@ html[data-theme="dark"] .tier-pill.T1 {
   color: var(--ink-muted);
 }
 
+.vendor-cell-block {
+  min-width: 0;
+}
+
 .vendor-cell-name {
   font-weight: 600;
   color: var(--ink);
@@ -1579,6 +1583,45 @@ html[data-theme="dark"] .tier-pill.T1 {
   color: var(--ink-muted);
   margin-top: 2px;
   line-height: 1.3;
+}
+
+.dir-fhir-rw {
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.dir-fhir-sep {
+  color: var(--ink-muted);
+  margin: 0 2px;
+}
+
+.dir-fhir-write {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dir-fhir-write.is-zero {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.dir-routes-val {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dir-muted-cell {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.dir-ver-sub {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-top: 1px;
 }
 
 /* Stacked Depth Strata Bar (using Mineral Strata colors) */
