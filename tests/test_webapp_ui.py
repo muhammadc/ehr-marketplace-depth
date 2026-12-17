@@ -208,10 +208,12 @@ async def verify_ui() -> None:
             await page.wait_for_timeout(120)
             assert await page.locator("#heatmap-table thead th.hm-vcol").count() == 3
 
-            # 3. Verify View 3: Cross-EHR Overlap (inherits 3-vendor Compare mode -> pairwise handoff to App Explorer)
+            # 3. Verify View 3: Cross-EHR Overlap (inherits 3-vendor Compare mode, sorted by most apps -> pairwise handoff to App Explorer)
             await page.click("#tab-overlap")
             await page.wait_for_selector("#overlap-table tbody tr")
             assert await page.locator("#overlap-table tbody tr").count() == 3
+            ov_first_vid = await page.locator("#overlap-table thead th.col-pinnable").first.get_attribute("data-pin-vid")
+            assert ov_first_vid == "epic", f"Expected epic leftmost in Cross-EHR Overlap, got {ov_first_vid}"
             pair_cell = page.locator("td.overlap-pair[data-va='epic'][data-vb='athenahealth']")
             pair_num = int((await pair_cell.inner_text()).strip())
             await pair_cell.click()

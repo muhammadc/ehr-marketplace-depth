@@ -1875,9 +1875,19 @@
   // ---------------- VIEW 3: OVERLAP & CANONICAL EXPLORER ----------------
   function renderOverlapMatrix() {
     const allVendors = state.data.vendors;
-    const vendors = getVisibleVendors();
-    const isComparing = state.compare.active && state.compare.selected.length > 0;
     const mat = state.data.overlap_matrix;
+    const vendors = [...getVisibleVendors()].sort((a, b) => {
+      const aGated = a.coverage.coverage_status === "gated_unavailable";
+      const bGated = b.coverage.coverage_status === "gated_unavailable";
+      if (aGated !== bGated) return aGated ? 1 : -1;
+      const aDiag = ((mat[a.vendor_id] || {})[a.vendor_id]) || 0;
+      const bDiag = ((mat[b.vendor_id] || {})[b.vendor_id]) || 0;
+      if (bDiag !== aDiag) return bDiag - aDiag;
+      const diff = (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0);
+      if (diff !== 0) return diff;
+      return a.display_name.localeCompare(b.display_name);
+    });
+    const isComparing = state.compare.active && state.compare.selected.length > 0;
     const dark = isDarkTheme();
     const osel = state.overlapSelection;
 
