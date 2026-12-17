@@ -29,6 +29,11 @@
   --crimson: #9A3B26;
   --crimson-soft: #F6E9E6;
   --slate-soft: #EFECE4;
+  --teal: #0f766e;
+  --warn: #9a3412;
+  --track: #e5e1d8;
+  --text: #1A1916;
+  --text-muted: #5f6864;
 
   /* Mineral Strata Semantic Colors */
   --tier-t3: #0D5C63;
@@ -118,6 +123,11 @@ html[data-theme="dark"] {
   --crimson: #EE8C79;
   --crimson-soft: rgba(219, 108, 86, 0.16);
   --slate-soft: rgba(172, 168, 160, 0.1);
+  --teal: #2dd4bf;
+  --warn: #fb923c;
+  --track: #2b353d;
+  --text: #F2EFE9;
+  --text-muted: #93a1ab;
 
   /* Luminous Mineral Strata for Dark Basalt */
   --tier-t3: #22A8AF;
@@ -4596,4 +4606,462 @@ html[data-theme="dark"] .wf-fhir_rw {
   line-height: 1.38;
   color: var(--ink-secondary);
 }
+
+/* =========================================================================
+   SCORECARD REDESIGN: AUDIT PULSE, FULL-WIDTH TABLE, DRAWER & COMPARE
+   ========================================================================= */
+
+/* Slim Audit Pulse Ribbon (replaces 4 KPI cards) */
+.audit-pulse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.84rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.pulse-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  background: none;
+  border: 1px solid transparent;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.pulse-item:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.pulse-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft-strong);
+  color: var(--text);
+}
+
+.pulse-item strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-sep {
+  color: var(--border-strong);
+  user-select: none;
+}
+
+/* Full-width directory table */
+.scorecard-full-pane {
+  width: 100%;
+  min-width: 0;
+}
+
+.dir-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.dir-table th.col-check,
+.dir-table td.col-check {
+  width: 36px;
+  min-width: 36px;
+  padding-left: 10px;
+  padding-right: 4px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.compare-row-cb {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.vendor-cell-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vendor-setting-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.vendor-summary {
+  margin-top: 0.25rem;
+  font-size: 0.81rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  max-width: 62ch;
+}
+
+/* De-cluttered status dots (no pill borders inside table cells) */
+.status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-size: 0.84rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+  display: inline-block;
+}
+
+.dot-pub { background: var(--teal); }
+.dot-part { background: var(--amber); }
+.dot-ro { background: transparent; border: 1.5px solid var(--text-muted); }
+.dot-warn {
+  color: var(--warn);
+  width: auto;
+  height: auto;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+/* 12-segment workflow micro-bar */
+.wf-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.wf-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wf-microbar {
+  display: grid;
+  grid-template-columns: repeat(12, 6px);
+  gap: 2px;
+}
+
+.wf-seg {
+  height: 10px;
+  border-radius: 2px;
+}
+
+.seg-pub { background: var(--teal); }
+.seg-part { background: var(--amber); }
+.seg-none { background: var(--track); }
+
+.wf-ratio {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.cell-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+  white-space: nowrap;
+}
+
+/* 480px Slide-Over Dossier Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 16, 20, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+  z-index: 40;
+}
+
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dossier-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: min(480px, 100vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  transform: translateX(100%);
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+  overflow-y: auto;
+  z-index: 50;
+  padding: 0 1.35rem 2rem;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dossier-drawer.open {
+  transform: translateX(0);
+}
+
+.dossier-sticky-head {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  padding: 1.15rem 0 0.85rem;
+  border-bottom: 1px solid var(--border);
+  z-index: 2;
+}
+
+.dossier-head-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dossier-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.dossier-summary-copy {
+  margin: 0.65rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.dossier-snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dossier-snapshot-tile {
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.dossier-snapshot-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.dossier-snapshot-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dossier-snapshot-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.dossier-cap-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Accordion sections inside drawer */
+.drawer-accordion {
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0 0.25rem;
+}
+
+.drawer-accordion summary {
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text);
+}
+
+.drawer-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawer-accordion summary::after {
+  content: "+";
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.drawer-accordion[open] summary::after {
+  content: "\2212";
+}
+
+.drawer-accordion-body {
+  padding-top: 0.65rem;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.drawer-accordion-body p {
+  margin: 0 0 0.5rem;
+}
+
+/* Floating Head-to-Head Compare Bar */
+.compare-bar {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  z-index: 35;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+.compare-bar[hidden] {
+  display: none;
+}
+
+.compare-bar-names {
+  font-weight: 500;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-bar-btn {
+  background: var(--teal);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compare-bar-btn:hover {
+  filter: brightness(1.1);
+}
+
+.compare-bar-clear {
+  background: transparent;
+  color: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] .compare-bar-clear {
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Head-to-Head Compare Modal */
+.compare-modal {
+  max-width: 980px;
+  width: min(980px, calc(100vw - 24px));
+}
+
+.compare-modal-body {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare-table th {
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+.compare-table td.compare-row-label {
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 150px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .audit-pulse {
+    gap: 0.25rem 0.4rem;
+    padding: 0.45rem 0.65rem;
+  }
+  .pulse-item {
+    font-size: 0.76rem;
+    padding: 0.15rem 0.35rem;
+  }
+  .dossier-drawer {
+    padding: 0 1rem 1.75rem;
+  }
+  .dossier-cap-strip {
+    grid-template-columns: 1fr;
+  }
+  .compare-bar {
+    border-radius: 14px;
+    justify-content: center;
+  }
+  .compare-bar-names {
+    max-width: 100%;
+  }
+}
+
 

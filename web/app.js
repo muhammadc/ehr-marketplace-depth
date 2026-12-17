@@ -61,8 +61,12 @@
     scorecardSort: "name_asc",
     scorecardSearch: "",
     scorecardSegment: "all",
+    scorecardLens: "all",
     scorecardExpandedCols: false,
     selectedVendorId: null,
+    drawerOpen: false,
+    compareModalOpen: false,
+    scorecardCompare: [], // up to 4 vendor_ids for head-to-head compare
     dossierTab: "capabilities", // "capabilities" | "api" | "audit"
     selectedApiVendorId: null,
     heatmapMetric: "verified_api",
@@ -729,6 +733,162 @@
     return "";
   }
 
+  const FEE_SNIPPET_MAP = {
+    canvas_medical: "$4k/mo",
+    cgm: "$1.2k–$3.6k/yr",
+    elation: "$150/prov/mo",
+    epic: "$4.5k–$47k/yr",
+    flatiron: "$5k setup / $3k SSO",
+    healthie: "$49.99+/mo",
+    medplum: "$0–$2k/mo",
+    netsmart: "$495–$715/mo",
+    ontada: "$13k–$325k/yr",
+    oracle_health: "$10k + $1.5k–$30k/yr",
+    pointclickcare: "$65/fac/mo",
+    tebra: "$3k/yr + usage",
+    veradigm: "$49–$499/mo",
+  };
+
+  function extractFeeSnippet(v) {
+    const pr = v.pricing || {};
+    const pt = pr.pricing_transparency;
+    if (pt !== "published_dollar_schedule" && pt !== "plan_gated_published") return null;
+    if (FEE_SNIPPET_MAP[v.vendor_id]) return FEE_SNIPPET_MAP[v.vendor_id];
+    const txt = `${(pr.write_and_partner_apis || {}).provider_fee || ""} ${(pr.write_and_partner_apis || {}).developer_fee || ""} ${(pr.certified_fhir_read || {}).provider_fee || ""}`;
+    const m = txt.match(/\$[0-9,.]+(?:\s*[–-]\s*\$?[0-9,.]+)?(?:\/(?:mo|yr|year))?/i);
+    return m ? m[0] : null;
+  }
+
+  function generateVendorSummary(v) {
+    const a = v.api_capabilities || {};
+    const ef = v.equal_footing || {};
+    const pr = v.pricing || {};
+    const ma = v.mcp_and_ai || {};
+    const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase", "simplepractice"]);
+    const isExempt = postAcuteExempt.has(v.vendor_id) && !a.chpl_active_g10_count;
+    const fhirRead = a.fhir_read_resource_count || 0;
+    const fhirWrite = a.fhir_write_resource_count || 0;
+
+    // 1. FHIR Write Reality
+    let fhirPart;
+    if (isExempt || (fhirRead === 0 && fhirWrite === 0)) {
+      fhirPart = isExempt ? "No FHIR API (exempt)" : "No public FHIR API";
+    } else if (a.is_fhir_engine_facade) {
+      fhirPart = "Read-only FHIR (facade reconciled to 0 W)";
+    } else if (a.fhir_write_access_tier === "public_self_serve" && fhirWrite > 0) {
+      fhirPart = `Public FHIR writes (${fhirWrite})`;
+    } else if (fhirWrite > 0) {
+      fhirPart = `Partner-gated FHIR writes (${fhirWrite})`;
+    } else {
+      fhirPart = `Read-only FHIR (${fhirRead} R)`;
+    }
+
+    // 2. 12-Workflow Coverage
+    const wfPub = ef.workflows_public_rw_count || 0;
+    const wfPart = ef.workflows_partner_rw_count || 0;
+    const totalWf = wfPub + wfPart;
+    let wfPartStr;
+    if (wfPub === 12) {
+      wfPartStr = "full 12/12 public workflows";
+    } else if (totalWf >= 10) {
+      wfPartStr = wfPub > 0
+        ? `${totalWf}/12 workflows (${wfPub} pub)`
+        : `${totalWf}/12 partner workflows`;
+    } else if (totalWf > 0) {
+      wfPartStr = `${totalWf}/12 workflows`;
+    } else {
+      wfPartStr = "0/12 API workflows";
+    }
+
+    // 3. Commercial Gate (Signup + Pricing)
+    const signupMap = {
+      instant_self_serve: "instant signup",
+      click_through_review: "click-review",
+      partner_application_gate: "partner gate",
+      email_or_pdf_packet: "email/PDF signup",
+      closed_no_registration: "closed signup",
+    };
+    const signupText = signupMap[v.registration_mechanism] || "partner gate";
+    const pt = pr.pricing_transparency;
+    const feeSnippet = extractFeeSnippet(v);
+    const priceText =
+      pt === "published_dollar_schedule" || pt === "plan_gated_published"
+        ? (feeSnippet ? `fees ${feeSnippet}` : "published fees")
+        : pt === "exempt_closed"
+        ? null
+        : "NDA pricing";
+    const commercialPart = [signupText, priceText].filter(Boolean).join(", ");
+
+    // 4. AI / MCP Differentiator (omit baseline "No MCP + Partner 3P AI")
+    let aiPart = null;
+    const mcpCls = ma.mcp_classification || "none";
+    const mcpStage = ma.mcp_stage || "n_a";
+    const byom = ma.byom_posture || "partner_gated_3p_ai";
+    if (mcpCls === "runtime_data_mcp" && mcpStage === "ga" && byom === "open_byom_rw") {
+      aiPart = "GA R/W MCP + open BYOM";
+    } else if (mcpCls === "runtime_data_mcp" && mcpStage === "ga") {
+      aiPart = "GA runtime MCP";
+    } else if (mcpCls === "runtime_data_mcp" && mcpStage === "pilot_beta") {
+      aiPart = "pilot RO MCP";
+    } else if (mcpCls === "runtime_data_mcp" && mcpStage === "announced_2027") {
+      aiPart = "planned 2027 RO MCP";
+    } else if (mcpCls === "outbound_mcp_client") {
+      aiPart = "outbound MCP client";
+    } else if (mcpCls === "docs_mcp_only" && byom === "open_byom_rw") {
+      aiPart = "docs MCP + open BYOM";
+    } else if (byom === "open_byom_rw") {
+      aiPart = "open BYOM AI";
+    } else if (byom === "internal_ai_walled_garden") {
+      aiPart = "walled internal AI";
+    }
+
+    const left = `${fhirPart} & ${wfPartStr}`;
+    const right = [commercialPart, aiPart].filter(Boolean).join(", ");
+    let summary = `${left}; ${right}.`;
+    if (summary.length >= 120) {
+      summary = `${left}; ${commercialPart}.`;
+    }
+    return summary;
+  }
+
+  function renderWorkflowMicroBar(pubCount, partCount) {
+    const total = pubCount + partCount;
+    let segments = "";
+    for (let i = 0; i < 12; i++) {
+      const cls = i < pubCount ? "seg-pub" : i < total ? "seg-part" : "seg-none";
+      segments += `<span class="wf-seg ${cls}"></span>`;
+    }
+    const sub = total === 0
+      ? "None"
+      : pubCount === 12
+      ? "12 public"
+      : `${pubCount} pub · ${partCount} part`;
+
+    return `
+      <div class="wf-cell" title="${pubCount} public self-serve, ${partCount} partner-gated of 12 workflows">
+        <div class="wf-bar-row">
+          <div class="wf-microbar" aria-hidden="true">${segments}</div>
+          <span class="wf-ratio">${total}/12</span>
+        </div>
+        <div class="cell-sub">${sub}</div>
+      </div>
+    `;
+  }
+
+  function matchesScorecardLens(v, lens) {
+    const a = v.api_capabilities || {};
+    const pr = v.pricing || {};
+    const ma = v.mcp_and_ai || {};
+    if (!lens || lens === "all") return true;
+    if (lens === "fhir_write") return (a.fhir_write_resource_count || 0) > 0;
+    if (lens === "public_writes") return a.fhir_write_access_tier === "public_self_serve" && (a.fhir_write_resource_count || 0) > 0;
+    if (lens === "published_fees") return pr.pricing_transparency === "published_dollar_schedule" || pr.pricing_transparency === "plan_gated_published";
+    if (lens === "mcp_byom") return Boolean(ma.mcp_classification && ma.mcp_classification !== "none");
+    if (lens === "facade") return Boolean(a.is_fhir_engine_facade);
+    if (lens === "open_signup") return v.registration_mechanism === "instant_self_serve" || v.registration_mechanism === "click_through_review";
+    return true;
+  }
+
   function renderKpiStrip() {
     if (!state.data) return;
     const s = state.data.summary;
@@ -738,19 +898,17 @@
     const openReg = s.self_serve_or_clickthrough_vendors || 0;
     const transpPrice = s.transparent_pricing_vendors || 0;
     const rtMcp = s.official_runtime_mcp_vendors || 0;
-    const openByom = s.open_byom_rw_vendors || 0;
 
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
     setTxt("kpi-vendors", fmt(nVendors));
-    setTxt("kpi-fhir-write", `${pubFhir + partFhir} / ${nVendors}`);
-    setTxt("kpi-fhir-write-sub", `${pubFhir} public self-serve · ${partFhir} partner-gated`);
-    setTxt("kpi-self-serve", `${openReg} · ${transpPrice}`);
-    setTxt("kpi-self-serve-sub", `${openReg} open signup · ${transpPrice} published $ fees`);
-    setTxt("kpi-mcp-byom", `${rtMcp} · ${openByom}`);
-    setTxt("kpi-mcp-byom-sub", `${rtMcp} runtime EHR MCP · ${openByom} open BYOM R/W`);
+    setTxt("kpi-fhir-write", fmt(pubFhir + partFhir));
+    setTxt("kpi-fhir-write-sub", `FHIR Write (${pubFhir} pub)`);
+    setTxt("kpi-self-serve", fmt(openReg));
+    setTxt("kpi-published-fees", fmt(transpPrice));
+    setTxt("kpi-mcp-byom", fmt(rtMcp));
   }
 
   // ---------------- VIEW 1: EHR DIRECTORY (EQUAL-FOOTING CAPABILITY PROFILE + VENDOR DOSSIER) ----------------
@@ -804,12 +962,190 @@
     return vendors;
   }
 
+  function openVendorDrawer(vendorId) {
+    if (!vendorId) return;
+    state.selectedVendorId = vendorId;
+    state.drawerOpen = true;
+    renderScorecard();
+    renderVendorDrawer();
+    const backdrop = document.getElementById("drawer-backdrop");
+    const drawer = document.getElementById("vendor-detail-drawer");
+    if (backdrop) {
+      backdrop.hidden = false;
+      requestAnimationFrame(() => backdrop.classList.add("open"));
+    }
+    if (drawer) {
+      drawer.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => drawer.classList.add("open"));
+    }
+  }
+
+  function closeVendorDrawer() {
+    state.drawerOpen = false;
+    const backdrop = document.getElementById("drawer-backdrop");
+    const drawer = document.getElementById("vendor-detail-drawer");
+    if (backdrop) {
+      backdrop.classList.remove("open");
+      setTimeout(() => {
+        if (!state.drawerOpen) backdrop.hidden = true;
+      }, 200);
+    }
+    if (drawer) {
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function toggleScorecardCompare(vendorId) {
+    const idx = state.scorecardCompare.indexOf(vendorId);
+    if (idx >= 0) {
+      state.scorecardCompare.splice(idx, 1);
+    } else if (state.scorecardCompare.length < 4) {
+      state.scorecardCompare.push(vendorId);
+    }
+    renderScorecard();
+    renderScorecardCompareBar();
+  }
+
+  function renderScorecardCompareBar() {
+    const bar = document.getElementById("scorecard-compare-bar");
+    if (!bar) return;
+    const sel = state.scorecardCompare;
+    if (sel.length < 2) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    const vMap = vendorNameMap();
+    const names = sel.map((id) => shortVendorLabel(vMap[id] || id)).join(", ");
+    bar.hidden = false;
+    bar.innerHTML = `
+      <span class="compare-bar-names">Comparing ${sel.length} of 4: <strong>${esc(names)}</strong></span>
+      <button type="button" class="compare-bar-btn" id="compare-open-modal-btn">Compare Side-by-Side</button>
+      <button type="button" class="compare-bar-clear" id="compare-clear-btn">Clear</button>
+    `;
+    const openBtn = document.getElementById("compare-open-modal-btn");
+    if (openBtn) openBtn.onclick = openCompareModal;
+    const clearBtn = document.getElementById("compare-clear-btn");
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        state.scorecardCompare = [];
+        closeCompareModal();
+        renderScorecard();
+        renderScorecardCompareBar();
+      };
+    }
+  }
+
+  function openCompareModal() {
+    const backdrop = document.getElementById("compare-modal-backdrop");
+    const body = document.getElementById("compare-modal-body");
+    if (!backdrop || !body || state.scorecardCompare.length < 2) return;
+    const vendors = state.scorecardCompare
+      .map((id) => state.data.vendors.find((v) => v.vendor_id === id))
+      .filter(Boolean);
+    if (vendors.length < 2) return;
+
+    const regLabels = {
+      instant_self_serve: "Instant Self-Serve",
+      click_through_review: "Click-Through Review",
+      partner_application_gate: "Partner Gate",
+      email_or_pdf_packet: "Email / PDF Packet",
+      closed_no_registration: "Closed",
+    };
+
+    const rowSpec = (label, fn) =>
+      `<tr><td class="compare-row-label">${esc(label)}</td>${vendors.map((v) => `<td>${fn(v)}</td>`).join("")}</tr>`;
+
+    body.innerHTML = `
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            ${vendors.map((v) => `<th>${esc(v.display_name)}<div class="cell-sub">${esc(SEGMENT_LABELS[VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory"])}</div></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${rowSpec("FHIR R4 (R / W)", (v) => {
+            const a = v.api_capabilities || {};
+            const r = a.fhir_read_resource_count || 0;
+            const w = a.fhir_write_resource_count || 0;
+            if (!r && !w) return "None / Exempt";
+            const mode = a.is_fhir_engine_facade ? "Facade (0 W)" : w > 0 ? (a.fhir_write_access_tier === "public_self_serve" ? "Public W" : "Partner W") : "Read-only";
+            return `<strong>${fmt(r)} R / ${fmt(w)} W</strong><div class="cell-sub">${esc(mode)}</div>`;
+          })}
+          ${rowSpec("12-Workflow Parity", (v) => {
+            const ef = v.equal_footing || {};
+            return renderWorkflowMicroBar(ef.workflows_public_rw_count || 0, ef.workflows_partner_rw_count || 0);
+          })}
+          ${rowSpec("Signup Gate", (v) => esc(regLabels[v.registration_mechanism] || "Partner Gate"))}
+          ${rowSpec("Pricing / §170.404", (v) => {
+            const snip = extractFeeSnippet(v);
+            const pr = v.pricing || {};
+            const pm = PRICE_TRANSP_META[pr.pricing_transparency] || PRICE_TRANSP_META.opaque_nda_quote;
+            return snip ? `<strong>${esc(snip)}</strong><div class="cell-sub">${esc(pm.short)}</div>` : esc(pm.label);
+          })}
+          ${rowSpec("SMART / Bulk / Hooks", (v) => {
+            const caps = getVendorCapabilities(v);
+            return `<div>SMART: <strong>${esc(caps.smart.label)}</strong></div><div>Bulk: <strong>${esc(caps.bulk.label)}</strong></div><div>Webhooks: <strong>${esc(caps.hook.label)}</strong></div>`;
+          })}
+          ${rowSpec("MCP & BYOM AI", (v) => {
+            const ma = v.mcp_and_ai || {};
+            const bm = BYOM_META[ma.byom_posture] || BYOM_META.partner_gated_3p_ai;
+            const mc = MCP_CLASS_META[ma.mcp_classification || "none"] || MCP_CLASS_META.none;
+            return `<strong>${esc(mc.label)}</strong><div class="cell-sub">${esc(bm.label)}</div>`;
+          })}
+          ${rowSpec("Verified Apps", (v) => {
+            const m = v.metrics || {};
+            if (v.coverage?.coverage_status === "gated_unavailable") return "Gated / Blind Spot";
+            return `<strong>${fmt(m.verified_api_live_apps)}</strong> verified<div class="cell-sub">${fmt(m.adjusted_live_apps)} unique · ${fmt(m.raw_count)} raw</div>`;
+          })}
+        </tbody>
+      </table>
+    `;
+
+    state.compareModalOpen = true;
+    backdrop.hidden = false;
+  }
+
+  function closeCompareModal() {
+    state.compareModalOpen = false;
+    const backdrop = document.getElementById("compare-modal-backdrop");
+    if (backdrop) backdrop.hidden = true;
+  }
+
   function renderScorecard() {
     const allSorted = getSortedVendors();
     const q = (state.scorecardSearch || "").trim().toLowerCase();
     const seg = state.scorecardSegment || "all";
+    const lens = state.scorecardLens || "all";
+
+    // Update dynamic counts on Capability Lens pills
+    const lensDefs = [
+      { id: "all", label: "All" },
+      { id: "fhir_write", label: "FHIR Write" },
+      { id: "public_writes", label: "Public Writes" },
+      { id: "published_fees", label: "Published Fees" },
+      { id: "mcp_byom", label: "MCP / Open BYOM" },
+      { id: "facade", label: "Facade Reconciled" },
+    ];
+    document.querySelectorAll("#scorecard-lenses .seg-chip").forEach((btn) => {
+      const lid = btn.dataset.lens;
+      const def = lensDefs.find((d) => d.id === lid);
+      if (def) {
+        const cnt = allSorted.filter((v) => matchesScorecardLens(v, lid)).length;
+        btn.textContent = `${def.label} (${cnt})`;
+      }
+      btn.classList.toggle("active", lid === lens);
+    });
+
+    // Sync Audit Pulse active highlight
+    document.querySelectorAll("#audit-pulse .pulse-item").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.pulseLens === lens);
+    });
 
     const filtered = allSorted.filter((v) => {
+      if (!matchesScorecardLens(v, lens)) return false;
       const grp = VENDOR_SEGMENT_GROUP[v.vendor_id] || "ambulatory";
       if (seg !== "all" && grp !== seg) return false;
       if (q) {
@@ -823,7 +1159,7 @@
 
     const matchCountEl = document.getElementById("scorecard-match-count");
     if (matchCountEl) {
-      if (q || seg !== "all") {
+      if (q || seg !== "all" || lens !== "all") {
         matchCountEl.textContent = `${filtered.length} of ${allSorted.length}`;
       } else {
         matchCountEl.textContent = "";
@@ -851,8 +1187,8 @@
     if (filtered.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="16" style="text-align:center;padding:32px;color:var(--ink-muted);">
-            No EHR matches <strong>${esc(state.scorecardSearch)}</strong>${seg !== "all" ? ` in ${esc(SEGMENT_LABELS[seg] || seg)}` : ""}.
+          <td colspan="17" style="text-align:center;padding:32px;color:var(--ink-muted);">
+            No EHR matches the active filters.
             <button type="button" class="ghost-btn btn-sm" id="scorecard-clear-search" style="margin-left:8px;">Clear filter</button>
           </td>
         </tr>`;
@@ -861,15 +1197,16 @@
         clearBtn.onclick = () => {
           state.scorecardSearch = "";
           state.scorecardSegment = "all";
+          state.scorecardLens = "all";
           const gIn = document.getElementById("global-search");
           if (gIn) gIn.value = "";
-          document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
-            b.classList.toggle("active", b.dataset.segment === "all");
-          });
+          const segSel = document.getElementById("scorecard-segment-select");
+          if (segSel) segSel.value = "all";
           renderScorecard();
         };
       }
-      renderVendorDrawer();
+      if (state.drawerOpen) renderVendorDrawer();
+      renderScorecardCompareBar();
       return;
     }
 
@@ -892,67 +1229,92 @@
         const dup = m.duplicate_tiles || 0;
         const inflPct = m.inflation_pct || 0;
         const lc = m.inflation && m.inflation.legacy_carryover;
-        const isSel = state.selectedVendorId === v.vendor_id;
+        const isSel = state.drawerOpen && state.selectedVendorId === v.vendor_id;
+        const isChecked = state.scorecardCompare.includes(v.vendor_id);
+        const disableCb = !isChecked && state.scorecardCompare.length >= 4;
 
         const pMeta = v.proprietary_spec_meta || pspecs[v.vendor_id] || {};
         const propRoutes = pMeta.route_count || 0;
         const unitLbl = pMeta.route_unit_label || "routes";
 
-        // Column 2: FHIR R4 (R / W) with Public vs Partner vs Facade distinction
+        // Column 2: FHIR R4 (R / W) — clean text + semantic dot (no boxed pill)
         let fhirHtml = "";
         if (a.fhir_total_resources || a.fhir_write_resource_count) {
           const rCnt = a.fhir_read_resource_count || 0;
           const wCnt = a.fhir_write_resource_count || 0;
-          const tierSub =
-            wCnt > 0 && a.fhir_write_access_tier === "public_self_serve"
-              ? '<span class="ef-pill ef-pill-teal">Public W</span>'
-              : wCnt > 0
-              ? '<span class="ef-pill ef-pill-amber">Partner W</span>'
-              : a.is_fhir_engine_facade
-              ? `<span class="ef-sub" title="${esc(a.fhir_facade_note || "Generic FHIR engine facade — verified read-only")}">Read-only (facade)</span>`
-              : '<span class="ef-sub">Read-only</span>';
-          fhirHtml = `<div class="ef-cell-stack">
-            <span class="dir-fhir-rw" title="${esc(a.fhir_facade_note || `Verified FHIR R4: ${rCnt} read, ${wCnt} write`)}"><span>${fmt(rCnt)}</span><span class="dir-fhir-sep">/</span><span class="dir-fhir-write${wCnt === 0 ? " is-zero" : ""}">${fmt(wCnt)}</span></span>
-            ${tierSub}
+          let dotHtml = '<span class="dot dot-ro" aria-hidden="true"></span>';
+          let labelTxt = "Read-only";
+          if (wCnt > 0 && a.fhir_write_access_tier === "public_self_serve") {
+            dotHtml = '<span class="dot dot-pub" aria-hidden="true"></span>';
+            labelTxt = "Public W";
+          } else if (wCnt > 0) {
+            dotHtml = '<span class="dot dot-part" aria-hidden="true"></span>';
+            labelTxt = "Partner W";
+          } else if (a.is_fhir_engine_facade) {
+            dotHtml = '<span class="dot dot-warn" aria-hidden="true">&#9888;</span>';
+            labelTxt = "Facade 0 W";
+          }
+          fhirHtml = `<div class="ef-cell-stack" title="${esc(a.fhir_facade_note || `Verified FHIR R4: ${rCnt} read, ${wCnt} write`)}">
+            <span class="dir-fhir-rw"><span>${fmt(rCnt)}</span><span class="dir-fhir-sep">/</span><span class="dir-fhir-write${wCnt === 0 ? " is-zero" : ""}">${fmt(wCnt)}</span></span>
+            <span class="status-line cell-sub">${dotHtml}${labelTxt}</span>
           </div>`;
         } else {
-          fhirHtml = `<div class="ef-cell-stack"><span class="dir-muted-cell" title="${isExempt ? "Exempt from ONC §170.315(g)(10)" : "No publicly reachable FHIR R4 endpoint"}">${isExempt ? "Exempt" : "None"}</span><span class="ef-sub">No public FHIR</span></div>`;
+          fhirHtml = `<div class="ef-cell-stack" title="${isExempt ? "Exempt from ONC §170.315(g)(10)" : "No publicly reachable FHIR R4 endpoint"}">
+            <span class="dir-muted-cell">${isExempt ? "Exempt" : "None"}</span>
+            <span class="status-line cell-sub"><span class="dot dot-ro" aria-hidden="true"></span>No public FHIR</span>
+          </div>`;
         }
 
-        // Column 3: Standardized 12-Workflow Parity (Public vs Partner vs Read)
+        // Column 3: 12-Workflow Parity micro-bar
         const wfPub = ef.workflows_public_rw_count || 0;
         const wfPart = ef.workflows_partner_rw_count || 0;
-        const wfRd = ef.workflows_read_only_count || 0;
-        const wfTot = wfPub + wfPart;
-        const wfHtml = `<div class="ef-cell-stack" title="${wfPub} Public Self-Serve full workflows · ${wfPart} Partner-Gated full workflows · ${wfRd} Read-Only · ${ef.workflows_none_count || 0} Gaps (out of 12)">
-          <span class="mono" style="font-size:12px;"><strong>${wfTot}</strong><span class="dir-fhir-sep">/</span>12 <span class="ef-sub">R/W</span></span>
-          <div class="wf-parity-bar">
-            ${wfPub ? `<div class="wf-seg-pub" style="width:${((100 * wfPub) / 12).toFixed(1)}%"></div>` : ""}
-            ${wfPart ? `<div class="wf-seg-part" style="width:${((100 * wfPart) / 12).toFixed(1)}%"></div>` : ""}
-            ${wfRd ? `<div class="wf-seg-read" style="width:${((100 * wfRd) / 12).toFixed(1)}%"></div>` : ""}
-          </div>
-          <span class="ef-sub">${wfPub > 0 ? `${wfPub} pub` : ""}${wfPub > 0 && wfPart > 0 ? " · " : ""}${wfPart > 0 ? `${wfPart} part` : ""}${wfTot === 0 ? `${wfRd} read` : ""}</span>
-        </div>`;
+        const wfHtml = renderWorkflowMicroBar(wfPub, wfPart);
 
-        // Column 4: Registration Gate & Pricing Transparency
+        // Column 4: Access & Fees — semantic dot + concise dollar snippet
         const regMeta = REG_MECH_META[v.registration_mechanism] || REG_MECH_META.partner_application_gate;
         const prMeta = PRICE_TRANSP_META[pr.pricing_transparency] || PRICE_TRANSP_META.opaque_nda_quote;
-        const regPriceHtml = `<div class="ef-cell-stack">
-          <span class="ef-pill ef-pill-${regMeta.tone}" title="${esc(v.registration_notes || "")}">${esc(regMeta.short)}</span>
-          <span class="ef-sub">${esc(prMeta.short)}</span>
+        const regDotCls =
+          v.registration_mechanism === "instant_self_serve"
+            ? "dot-pub"
+            : v.registration_mechanism === "click_through_review" || v.registration_mechanism === "partner_application_gate"
+            ? "dot-part"
+            : "dot-ro";
+        const feeSnippet = extractFeeSnippet(v);
+        const feeText = feeSnippet || prMeta.short;
+        const regPriceHtml = `<div class="ef-cell-stack" title="${esc(v.registration_notes || "")}">
+          <span class="status-line"><span class="dot ${regDotCls}" aria-hidden="true"></span>${esc(regMeta.short)}</span>
+          <span class="cell-sub">${esc(feeText)}</span>
         </div>`;
 
-        // Column 5: MCP & AI Model Posture (BYOM vs Internal AI)
+        // Column 5: AI / MCP — semantic dot + clean text
+        const mcpCls = ma.mcp_classification || "none";
         const bm = BYOM_META[ma.byom_posture] || BYOM_META.partner_gated_3p_ai;
-        const mcpHtml = `<div class="ef-cell-stack">
-          ${mcpShortBadge(ma)}
-          <span class="ef-sub" title="${esc(ma.byom_summary || "")}">${esc(bm.short)}</span>
+        let mcpDotCls = "dot-ro";
+        let mcpTxt = "No MCP";
+        if (mcpCls === "runtime_data_mcp") {
+          const stage = ma.mcp_stage === "ga" ? "GA" : ma.mcp_stage === "pilot_beta" ? "Pilot" : "2027";
+          const dir = ma.mcp_direction === "read_write" ? "R/W" : "Read";
+          mcpDotCls = ma.mcp_stage === "ga" ? "dot-pub" : "dot-part";
+          mcpTxt = `MCP ${stage} ${dir}`;
+        } else if (mcpCls === "outbound_mcp_client") {
+          mcpDotCls = "dot-part";
+          mcpTxt = "MCP Client";
+        } else if (mcpCls === "docs_mcp_only") {
+          mcpDotCls = "dot-part";
+          mcpTxt = "Docs MCP";
+        } else {
+          const wCnt = (ma.third_party_mcp_wrappers || []).length;
+          mcpTxt = wCnt > 0 ? `No MCP (${wCnt} 3P)` : "No MCP";
+        }
+        const mcpHtml = `<div class="ef-cell-stack" title="${esc(ma.mcp_summary || "")}">
+          <span class="status-line"><span class="dot ${mcpDotCls}" aria-hidden="true"></span>${esc(mcpTxt)}</span>
+          <span class="cell-sub">${esc(bm.short)}</span>
         </div>`;
 
-        // Expanded columns: Unit-typed Public Specs & Verified Apps
+        // Expanded columns
         let routesHtml = "";
         if (propRoutes > 0) {
-          routesHtml = `<span class="dir-routes-val">${fmt(propRoutes)}</span><div class="ef-sub">${esc(unitLbl)}</div>`;
+          routesHtml = `<span class="dir-routes-val">${fmt(propRoutes)}</span><div class="cell-sub">${esc(unitLbl)}</div>`;
         } else if (pMeta.spec_transparency === "closed_post_acute") {
           routesHtml = `<span class="dir-muted-cell">Closed</span>`;
         } else {
@@ -971,17 +1333,21 @@
 
         return `
         <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
+          <td class="col-check">
+            <input type="checkbox" class="compare-row-cb" data-compare-vid="${esc(v.vendor_id)}" aria-label="Compare ${esc(v.display_name)}" ${isChecked ? "checked" : ""} ${disableCb ? "disabled" : ""} />
+          </td>
           <td>
             <div class="vendor-cell-block">
-              <div class="vendor-cell-name">${esc(v.display_name)}</div>
-              <div class="vendor-cell-sub">
-                <span class="setting-tag" style="padding:1px 5px;font-size:10px;">${esc(grpLabel)}</span>
+              <div class="vendor-cell-head">
+                <span class="vendor-cell-name">${esc(v.display_name)}</span>
+                <span class="vendor-setting-label">${esc(grpLabel)}</span>
                 ${lc ? `<span class="dup-pill" title="${esc(lc.note)}">${lc.pct}% legacy Veradigm</span>` : ""}
               </div>
+              <div class="vendor-summary">${esc(generateVendorSummary(v))}</div>
             </div>
           </td>
           <td class="num">${fhirHtml}</td>
-          <td class="num">${wfHtml}</td>
+          <td>${wfHtml}</td>
           <td>${regPriceHtml}</td>
           <td>${mcpHtml}</td>
           <td class="num sc-extra-col">${routesHtml}</td>
@@ -1000,17 +1366,21 @@
       .join("");
 
     tbody.querySelectorAll("tr[data-vendor]").forEach((tr) => {
-      tr.addEventListener("click", () => {
-        state.selectedVendorId = tr.dataset.vendor;
-        renderScorecard();
-        if (window.innerWidth <= 1180) {
-          const drw = document.getElementById("vendor-detail-drawer");
-          if (drw) drw.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+      tr.addEventListener("click", (e) => {
+        if (e.target.closest(".col-check")) return;
+        openVendorDrawer(tr.dataset.vendor);
       });
     });
 
-    renderVendorDrawer();
+    tbody.querySelectorAll(".compare-row-cb").forEach((cb) => {
+      cb.addEventListener("click", (e) => e.stopPropagation());
+      cb.addEventListener("change", () => toggleScorecardCompare(cb.dataset.compareVid));
+    });
+
+    if (state.drawerOpen) {
+      renderVendorDrawer();
+    }
+    renderScorecardCompareBar();
   }
 
   function renderRegistrationPricingBlock(v) {
@@ -1155,9 +1525,9 @@
     if (!v) return;
     const m = v.metrics;
     const a = v.api_capabilities;
-    const t = v.commercial_terms;
     const ma = v.mcp_and_ai || {};
     const ef = v.equal_footing || {};
+    const pr = v.pricing || {};
     const pMeta = v.proprietary_spec_meta || {};
     const covStatus = v.coverage.coverage_status;
     const isGated = covStatus === "gated_unavailable";
@@ -1171,7 +1541,6 @@
     const infl = m.inflation || {};
     const tb = infl.t0_breakdown || {};
     const lc = infl.legacy_carryover || null;
-    const activeTab = state.dossierTab || "capabilities";
     const cmap = categoryNameMap();
 
     const caps = getVendorCapabilities(v);
@@ -1180,22 +1549,105 @@
     const vApps = state.vendorAppsMap[v.vendor_id] || { apps: [], totalExplorerCount: 0 };
     const featuredApps = vApps.apps.slice(0, 4);
 
-    const t3 = m.tiers.T3 || 0;
-    const t2 = m.tiers.T2 || 0;
-    const t1 = m.tiers.T1 || 0;
-    const ver = m.verified_api_live_apps || 0;
-    const tierSum = Math.max(1, t3 + t2 + t1);
-    const w3 = ((100 * t3) / tierSum).toFixed(2);
-    const w2 = ((100 * t2) / tierSum).toFixed(2);
-    const w1 = ((100 * t1) / tierSum).toFixed(2);
+    // 4-tile numeric snapshot
+    const fhirR = a.fhir_read_resource_count || 0;
+    const fhirW = a.fhir_write_resource_count || 0;
+    const fhirMode = isExempt
+      ? "Exempt"
+      : a.is_fhir_engine_facade
+      ? "Facade (0 W)"
+      : fhirW > 0
+      ? (a.fhir_write_access_tier === "public_self_serve" ? "Public W" : "Partner W")
+      : a.fhir_total_resources
+      ? "Read-only"
+      : "No public FHIR";
 
-    const capabilitiesTabHtml = `
+    const wfPub = ef.workflows_public_rw_count || 0;
+    const wfPart = ef.workflows_partner_rw_count || 0;
+    const wfTot = wfPub + wfPart;
+
+    const regMeta = REG_MECH_META[v.registration_mechanism] || REG_MECH_META.partner_application_gate;
+    const prMeta = PRICE_TRANSP_META[pr.pricing_transparency] || PRICE_TRANSP_META.opaque_nda_quote;
+    const feeSnap = extractFeeSnippet(v) || prMeta.short;
+
+    const mcpCls = ma.mcp_classification || "none";
+    const bm = BYOM_META[ma.byom_posture] || BYOM_META.partner_gated_3p_ai;
+    const mcpSnap =
+      mcpCls === "runtime_data_mcp"
+        ? `MCP ${ma.mcp_stage === "ga" ? "GA" : ma.mcp_stage === "pilot_beta" ? "Pilot" : "2027"}`
+        : mcpCls === "outbound_mcp_client"
+        ? "MCP Client"
+        : mcpCls === "docs_mcp_only"
+        ? "Docs MCP"
+        : "No MCP";
+
+    // Inflation rows for provenance accordion
+    const inflRows = [];
+    if (tb.network_nodes > 0) {
+      inflRows.push(`<li><span>Network / lab / payer / HIE nodes (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.network_nodes)}</strong></li>`);
+    }
+    if (dup > 0) inflRows.push(`<li><span>Multi-SKU / duplicate tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
+    if (tb.test_sandbox_junk > 0) inflRows.push(`<li><span>Dev / staging / test listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.test_sandbox_junk)}</strong></li>`);
+    if (tb.first_party > 0) inflRows.push(`<li><span>First-party / affiliate self-listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.first_party)}</strong></li>`);
+    if (tb.services_supply_hardware > 0) inflRows.push(`<li><span>Services / supply / hardware (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.services_supply_hardware)}</strong></li>`);
+    if ((m.liveness.dead || 0) > 0) inflRows.push(`<li><span>Dead / unreachable external URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
+
+    const uptime =
+      a.lantern_total_endpoints > 0
+        ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
+        : "—";
+    const writeRes = a.fhir_write_resources || [];
+    const writeTags = writeRes.slice(0, 14).map((r) => `<span class="res-tag">${esc(r)}</span>`).join("");
+    const moreWrite = writeRes.length > 14 ? `<span class="res-tag">+${writeRes.length - 14} more</span>` : "";
+
+    drawer.innerHTML = `
+      <div class="dossier-sticky-head">
+        <div class="dossier-head-top">
+          <div>
+            <h3 class="side-panel-title">${esc(v.display_name)}</h3>
+            <div class="dossier-subtitle">${esc(grpLabel)} &middot; ${esc(v.marketplace_name)}</div>
+          </div>
+          <button type="button" id="drawer-close-btn" class="modal-close" aria-label="Close EHR dossier">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="dossier-head-actions">
+          <a href="${esc(v.developer_portal_url || v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn btn-sm">Developer Portal &nearr;</a>
+          <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn btn-sm">Marketplace &nearr;</a>
+          <button type="button" class="inline-flag-btn" id="drawer-correct-btn">Correct the record</button>
+        </div>
+        <p class="dossier-summary-copy">${esc(generateVendorSummary(v))}</p>
+      </div>
+
+      <div class="dossier-snapshot-grid" aria-label="4-tile numeric snapshot">
+        <div class="dossier-snapshot-tile">
+          <div class="dossier-snapshot-label">FHIR R/W</div>
+          <div class="dossier-snapshot-val">${a.fhir_total_resources || fhirW ? `${fmt(fhirR)} / ${fmt(fhirW)}` : "—"}</div>
+          <div class="dossier-snapshot-sub">${esc(fhirMode)}</div>
+        </div>
+        <div class="dossier-snapshot-tile">
+          <div class="dossier-snapshot-label">Workflows</div>
+          <div class="dossier-snapshot-val">${wfTot}/12</div>
+          <div class="dossier-snapshot-sub">${wfPub} pub &middot; ${wfPart} part</div>
+        </div>
+        <div class="dossier-snapshot-tile">
+          <div class="dossier-snapshot-label">Signup &amp; Fees</div>
+          <div class="dossier-snapshot-val">${esc(regMeta.short)}</div>
+          <div class="dossier-snapshot-sub">${esc(feeSnap)}</div>
+        </div>
+        <div class="dossier-snapshot-tile">
+          <div class="dossier-snapshot-label">MCP / BYOM</div>
+          <div class="dossier-snapshot-val">${esc(mcpSnap)}</div>
+          <div class="dossier-snapshot-sub">${esc(bm.short)}</div>
+        </div>
+      </div>
+
       <div class="dossier-block">
         <div class="dossier-block-head">
-          <h4>Read / Write Capability Matrix</h4>
-          <span class="mono hint-text">${ef.workflows_public_rw_count || 0} pub · ${ef.workflows_partner_rw_count || 0} part / 12</span>
+          <h4>Capability Strip</h4>
+          <button type="button" class="dossier-inline-link" id="dossier-inspect-routes-inline">${propRoutes > 0 ? `${fmt(propRoutes)} ${esc(unitLbl)}` : "Routes"} &rarr;</button>
         </div>
-        <div class="dossier-cap-grid">
+        <div class="dossier-cap-strip">
           <div class="dossier-cap-cell" title="Clinical Docs: ${esc(caps.clin.route)}">
             <span class="dossier-cap-label">Clinical Docs</span>
             ${renderCapPill(caps.clin, false)}
@@ -1223,48 +1675,10 @@
         </div>
       </div>
 
-      ${renderMcpAiBlock(v, true)}
-
-      <div class="dossier-block">
-        <div class="dossier-block-head">
-          <h4>Verified App Depth</h4>
-          <span class="mono hint-text">${isGated ? "Gated / Blind Spot" : isPartial && ver === 0 ? `Partial · ${fmt(m.tiers.U || 0)} U` : `${fmt(ver)} verified`}</span>
-        </div>
-        <div class="dossier-depth-box">
-          ${
-            isGated || (isPartial && ver === 0)
-              ? `<div class="dossier-strata-bar is-gated-track" title="${esc(v.coverage.gate_notes)}"></div>`
-              : `<div class="dossier-strata-bar">
-                  ${t3 ? `<div class="seg-T3" style="width:${w3}%"></div>` : ""}
-                  ${t2 ? `<div class="seg-T2" style="width:${w2}%"></div>` : ""}
-                  ${t1 ? `<div class="seg-T1" style="width:${w1}%"></div>` : ""}
-                </div>`
-          }
-          <div class="dossier-tier-grid">
-            <div class="dossier-tier-stat">
-              <span class="dossier-tier-lbl"><span class="strata-swatch swatch-t3"></span>T3 Embedded</span>
-              <span class="dossier-tier-val">${isGated ? "—" : fmt(t3)}</span>
-            </div>
-            <div class="dossier-tier-stat">
-              <span class="dossier-tier-lbl"><span class="strata-swatch swatch-t2"></span>T2 Write</span>
-              <span class="dossier-tier-val">${isGated ? "—" : fmt(t2)}</span>
-            </div>
-            <div class="dossier-tier-stat">
-              <span class="dossier-tier-lbl"><span class="strata-swatch swatch-t1"></span>T1 Read</span>
-              <span class="dossier-tier-val">${isGated ? "—" : fmt(t1)}</span>
-            </div>
-          </div>
-          <div class="dossier-routes-strip">
-            <span class="mono">${propRoutes > 0 ? `${fmt(propRoutes)} ${esc(unitLbl)}` : "Partner-gated specs"} &middot; ${fmt(a.fhir_write_resource_count || 0)} FHIR writes</span>
-            <button type="button" class="dossier-inline-link" id="dossier-inspect-routes-inline">Routes &rarr;</button>
-          </div>
-        </div>
-      </div>
-
       <div class="dossier-block">
         <div class="dossier-block-head">
           <h4>Featured Apps on ${esc(shortVendorLabel(v.display_name))}</h4>
-          ${!isGated && featuredApps.length ? `<span class="hint-text">Top ${featuredApps.length} by reach &amp; tier</span>` : ""}
+          <span class="mono hint-text">${isGated ? "Gated" : isPartial && (m.verified_api_live_apps || 0) === 0 ? `${fmt(m.tiers.U || 0)} U` : `${fmt(m.verified_api_live_apps || 0)} verified`}</span>
         </div>
         ${
           isGated
@@ -1300,186 +1714,63 @@
             : `<a href="${esc(v.developer_registration_url || v.developer_portal_url)}" target="_blank" rel="noopener" class="primary-cta-btn">Open ${esc(shortVendorLabel(v.display_name))} Developer Portal &nearr;</a>`
         }
       </div>
-    `;
 
-    const inflRows = [];
-    if (tb.network_nodes > 0) {
-      const detail = v.vendor_id === "pointclickcare"
-        ? "Network Partners (OpenText, ELLKAY, MediMatrix, local LTC pharmacies & labs)"
-        : v.vendor_id === "epic"
-        ? "Payer Platform, Aura diagnostic labs & Community Registries"
-        : v.vendor_id === "eclinicalworks"
-        ? "Single-clinic / local practice self-registered FHIR clients on eCW OpenDev"
-        : "State HIEs, Immunization Registries & physical labs/pharmacies";
-      const label = v.vendor_id === "eclinicalworks"
-        ? 'Single-clinic self-registered clients (<span class="mono">T0</span>)'
-        : 'Network / lab / payer / HIE nodes (<span class="mono">T0</span>)';
-      inflRows.push(`<li><span>${label}</span><strong class="mono" title="${esc(detail)}">${fmt(tb.network_nodes)}</strong></li>`);
-    }
-    if (dup > 0) {
-      inflRows.push(`<li><span>Multi-SKU / duplicate tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
-    }
-    if (tb.test_sandbox_junk > 0) {
-      inflRows.push(`<li><span>Dev / staging / test listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.test_sandbox_junk)}</strong></li>`);
-    }
-    if (tb.first_party > 0) {
-      inflRows.push(`<li><span>First-party / affiliate self-listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.first_party)}</strong></li>`);
-    }
-    if (tb.services_supply_hardware > 0) {
-      inflRows.push(`<li><span>Services / supply / hardware (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.services_supply_hardware)}</strong></li>`);
-    }
-    if ((m.liveness.dead || 0) > 0) {
-      inflRows.push(`<li><span>Dead / unreachable external URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
-    }
-
-    const uptime =
-      a.lantern_total_endpoints > 0
-        ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
-        : "—";
-    const writeRes = a.fhir_write_resources || [];
-    const writeTags = writeRes
-      .slice(0, 14)
-      .map((r) => `<span class="res-tag">${esc(r)}</span>`)
-      .join("");
-    const moreWrite =
-      writeRes.length > 14 ? `<span class="res-tag">+${writeRes.length - 14} more</span>` : "";
-
-    const apiTabHtml = `
-      <div class="side-metrics-grid side-metrics-grid-2">
-        <div class="side-metric-tile">
-          <div class="side-metric-label">CHPL &sect;g(10)</div>
-          <div class="side-metric-val">${isExempt ? "Exempt" : fmt(a.chpl_active_g10_count)}</div>
+      <!-- COLLAPSED ACCORDIONS FOR HEAVY REFERENCE PROSE -->
+      <details class="drawer-accordion">
+        <summary>MCP &amp; AI Posture</summary>
+        <div class="drawer-accordion-body">
+          ${renderMcpAiBlock(v, false)}
         </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Lantern / SBUL</div>
-          <div class="side-metric-val">${fmt(a.lantern_total_endpoints)} <span class="side-metric-sub">(${uptime})</span></div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">FHIR R4 (R / W)</div>
-          <div class="side-metric-val">${a.fhir_total_resources ? `${fmt(a.fhir_read_resource_count)} / ${fmt(a.fhir_write_resource_count)}` : "—"}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Public specs</div>
-          <div class="side-metric-val">${propRoutes > 0 ? `${fmt(propRoutes)}` : "Gated"} <span class="side-metric-sub">${propRoutes > 0 ? esc(unitLbl) : ""}</span></div>
-        </div>
-      </div>
+      </details>
 
-      ${renderRegistrationPricingBlock(v)}
-
-      ${renderMcpAiBlock(v, false)}
-
-      <div class="side-section">
-        <div class="side-section-head">
-          <h4>Proprietary &amp; partner APIs</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="proprietary_api" data-corr-type="API / FHIR / Commercial Fee Update">Suggest edit</button>
+      <details class="drawer-accordion">
+        <summary>Fee Schedule &amp; &sect;170.404 Details</summary>
+        <div class="drawer-accordion-body">
+          ${renderRegistrationPricingBlock(v)}
+          <p><strong>Proprietary &amp; partner APIs:</strong> ${esc(v.proprietary_api_summary)}</p>
+          <p><a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">&sect; 170.404 official disclosure &nearr;</a></p>
         </div>
-        <p>${esc(v.proprietary_api_summary)}</p>
-      </div>
+      </details>
 
-      <div class="side-section">
-        <div class="side-section-head">
-          <h4>Verified FHIR R4 writes (${fmt(writeRes.length)})</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="fhir_smart" data-corr-type="API / FHIR / Commercial Fee Update">Suggest edit</button>
+      <details class="drawer-accordion">
+        <summary>Public Claims vs. Evidence</summary>
+        <div class="drawer-accordion-body">
+          ${renderPublicClaimsBlock(v) || `<p class="hint-text">No public claims recorded for ${esc(v.display_name)}.</p>`}
+          ${
+            !isGated
+              ? `<div class="side-section" style="margin-top:8px;">
+                  <div class="side-section-head">
+                    <h4>Inflation &amp; Overcounting Audit</h4>
+                    <span class="inflation-summary-pill mono">${inflPct > 0 ? `&minus;${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
+                  </div>
+                  <p class="inflation-summary-row"><span><strong>Headline &rarr; Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} &rarr; ${fmt(m.adjusted_live_apps)}</span></span></p>
+                  ${inflRows.length > 0 ? `<ul class="inflation-list">${inflRows.join("")}</ul>` : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected.</p>`}
+                  ${lc ? `<div class="carryover-alert"><strong>Legacy Spinoff Carryover:</strong> ${esc(lc.note)}</div>` : ""}
+                </div>`
+              : ""
+          }
+          <p style="margin-top:8px;"><strong>Blind-spot &amp; gate disclosures:</strong> ${esc(v.coverage.gate_notes)}</p>
         </div>
-        ${
-          a.fhir_facade_note
-            ? `<p style="font-size:11.5px;color:var(--ink-secondary);margin-bottom:5px;">${esc(a.fhir_facade_note)}</p>`
-            : ""
-        }
-        ${
-          writeTags
-            ? `<div class="api-res-list">${writeTags}${moreWrite}</div>`
-            : `<p class="hint-text">${isExempt ? "Exempt post-acute / non-CEHRT EHR" : a.fhir_total_resources ? "Strictly read-only verified FHIR R4" : "No publicly reachable FHIR /metadata endpoint"}</p>`
-        }
-      </div>
+      </details>
 
-      <div class="side-panel-actions" style="margin-bottom:0;">
-        <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener" class="ghost-btn">&sect; 170.404 fees &nearr;</a>
-        <button type="button" class="ghost-btn" id="drawer-routes-btn">Inspect routes &rarr;</button>
-      </div>
-    `;
-
-    const auditTabHtml = `
-      <div class="side-metrics-grid">
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Raw tiles</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.raw_count)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Unique live</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.adjusted_live_apps)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Verified apps</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.verified_api_live_apps)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Dup tiles</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(dup)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label"><span class="mono">T0</span> noise</div>
-          <div class="side-metric-val">${isGated ? "—" : fmt(m.non_api_noise)}</div>
-        </div>
-        <div class="side-metric-tile">
-          <div class="side-metric-label">Multi / excl</div>
-          <div class="side-metric-val">${isGated ? "—" : `${fmt(m.multi_ehr_apps)}/${fmt(m.exclusive_apps)}`}</div>
-        </div>
-      </div>
-
-      ${renderPublicClaimsBlock(v)}
-
-      ${
-        isGated
-          ? ""
-          : `<div class="side-section">
-              <div class="side-section-head">
-                <h4>Inflation &amp; Overcounting Audit</h4>
-                <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="counts_inflation" data-corr-type="Incorrect / Outdated Information" title="Suggest a correction for this vendor's app counts or inflation audit">Suggest edit</button>
-              </div>
-              <p class="inflation-summary-row">
-                <span><strong>Headline &rarr; Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} &rarr; ${fmt(m.adjusted_live_apps)}</span></span>
-                <span class="inflation-summary-pill mono">${inflPct > 0 ? `&minus;${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
-              </p>
-              ${
-                inflRows.length > 0
-                  ? `<ul class="inflation-list">${inflRows.join("")}</ul>`
-                  : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected in public listings</p>`
-              }
-              ${
-                lc
-                  ? `<div class="carryover-alert"><strong>Legacy Spinoff Carryover:</strong> ${esc(lc.note)}</div>`
-                  : ""
-              }
-            </div>`
-      }
-
-      <div class="side-section">
-        <div class="side-section-head">
-          <h4>Blind-spot &amp; gate disclosures</h4>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="coverage_gates" data-corr-type="Incorrect / Outdated Information" title="Suggest an update to coverage status, gate notes, or benchmark">Suggest edit</button>
-        </div>
-        <p>${esc(v.coverage.gate_notes)}</p>
-        <p><strong>Benchmark:</strong> ${esc(v.commercial_terms.published_benchmark_note)} (${esc(v.commercial_terms.published_benchmark_source)})</p>
-      </div>
-
-      <div class="side-panel-actions" style="margin-bottom:8px;">
-        <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Marketplace &nearr;</a>
-        ${v.developer_registration_url ? `<a href="${esc(v.developer_registration_url)}" target="_blank" rel="noopener" class="ghost-btn">Register &nearr;</a>` : ""}
-        <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Dev portal &nearr;</a>
-      </div>
-
-      <details class="tech-details">
-        <summary>Technical provenance &amp; crawl manifest</summary>
-        <div class="tech-details-body">
-          <p><strong>Capture method:</strong> <code>${esc(v.coverage.capture_method)}</code></p>
-          <p><strong>Reconciled:</strong> <span class="mono">${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported</span></p>
-          <p><strong>Pagination:</strong> ${esc(v.coverage.pagination_limits)}</p>
+      <details class="drawer-accordion">
+        <summary>CHPL IDs &amp; Technical Provenance</summary>
+        <div class="drawer-accordion-body">
+          ${v.product_scope_note ? `<p><strong>Product scope &amp; CHPL:</strong> ${esc(v.product_scope_note)}</p>` : ""}
+          <p><strong>CHPL &sect;g(10) active:</strong> ${isExempt ? "Exempt" : fmt(a.chpl_active_g10_count)} &middot; <strong>Lantern/SBUL:</strong> ${fmt(a.lantern_total_endpoints)} (${uptime})</p>
+          ${
+            a.fhir_facade_note
+              ? `<p><strong>Facade note:</strong> ${esc(a.fhir_facade_note)}</p>`
+              : ""
+          }
+          ${
+            writeTags
+              ? `<div style="margin:6px 0;"><strong>Verified FHIR R4 writes (${fmt(writeRes.length)}):</strong><div class="api-res-list" style="margin-top:4px;">${writeTags}${moreWrite}</div></div>`
+              : ""
+          }
+          <p><strong>Capture method:</strong> <code>${esc(v.coverage.capture_method)}</code> (${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported)</p>
           <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
-          <p><strong>Registration URL:</strong> ${v.developer_registration_url ? `<a href="${esc(v.developer_registration_url)}" target="_blank" rel="noopener">${esc(v.developer_registration_url)}</a>` : "None (closed)"}</p>
-          <p><strong>Developer portal:</strong> <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener">${esc(v.developer_portal_url)}</a></p>
-          <p><strong>&sect; 170.404 disclosure:</strong> <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">Official API terms &amp; fees &nearr;</a></p>
-          <p><strong>Live FHIR probed:</strong> <span class="mono">${esc(v.api_capabilities.probed_fhir_base_url || "—")}</span></p>
+          <p><strong>Live FHIR probed:</strong> <span class="mono">${esc(a.probed_fhir_base_url || "—")}</span></p>
           <p><strong>URL liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No public URL ${fmt(m.liveness.no_url)}</p>
           <p>
             <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Spot a broken or missing link? Suggest update &rarr;</button>
@@ -1488,42 +1779,8 @@
       </details>
     `;
 
-    const tabContent =
-      activeTab === "api" ? apiTabHtml : activeTab === "audit" ? auditTabHtml : capabilitiesTabHtml;
-
-    drawer.innerHTML = `
-      <div class="dossier-head">
-        <h3 class="side-panel-title">${esc(v.display_name)}</h3>
-        <div class="dossier-subtitle">${esc(v.marketplace_name)} &middot; ${esc(v.primary_segment)}</div>
-        <div class="dossier-badges-row">
-          <span class="setting-tag">${esc(grpLabel)}</span>
-          ${mcpShortBadge(ma)}
-          ${frictionBadge(t.commercial_friction_level)}
-          ${coverageBadge(covStatus)}
-        </div>
-        ${v.product_scope_note ? `<div class="dossier-scope-note">${esc(v.product_scope_note)}</div>` : ""}
-      </div>
-
-      <div class="segmented dossier-tabs" role="tablist" aria-label="Vendor dossier sections">
-        <button type="button" class="seg-btn ${activeTab === "capabilities" ? "active" : ""}" role="tab" aria-selected="${activeTab === "capabilities"}" data-dossier-tab="capabilities">Capabilities &amp; AI</button>
-        <button type="button" class="seg-btn ${activeTab === "api" ? "active" : ""}" role="tab" aria-selected="${activeTab === "api"}" data-dossier-tab="api">API &amp; Pricing</button>
-        <button type="button" class="seg-btn ${activeTab === "audit" ? "active" : ""}" role="tab" aria-selected="${activeTab === "audit"}" data-dossier-tab="audit">Claims &amp; Audit</button>
-      </div>
-
-      ${tabContent}
-
-      <div class="dossier-correct-bar">
-        <span class="dossier-correct-copy">Outdated data for <strong>${esc(v.display_name)}</strong>?</span>
-        <button type="button" class="ghost-btn btn-sm" id="drawer-correct-btn">Suggest edit &rarr;</button>
-      </div>
-    `;
-
-    drawer.querySelectorAll("[data-dossier-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.dossierTab = btn.dataset.dossierTab;
-        renderVendorDrawer();
-      });
-    });
+    const closeBtn = document.getElementById("drawer-close-btn");
+    if (closeBtn) closeBtn.onclick = closeVendorDrawer;
 
     drawer.querySelectorAll("[data-dossier-app-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1533,31 +1790,20 @@
     });
 
     const exploreBtn = document.getElementById("drawer-explore-btn");
-    if (exploreBtn) {
-      exploreBtn.onclick = () => openVendorInAppExplorer(v.vendor_id);
-    }
+    if (exploreBtn) exploreBtn.onclick = () => openVendorInAppExplorer(v.vendor_id);
 
     const routesInlineBtn = document.getElementById("dossier-inspect-routes-inline");
-    if (routesInlineBtn) {
-      routesInlineBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", propRoutes > 0 ? "proprietary" : "fhir");
-    }
+    if (routesInlineBtn) routesInlineBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", propRoutes > 0 ? "proprietary" : "fhir");
 
     const routesCtaBtn = document.getElementById("drawer-routes-cta-btn");
-    if (routesCtaBtn) {
-      routesCtaBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", "proprietary");
-    }
-
-    const routesBtn = document.getElementById("drawer-routes-btn");
-    if (routesBtn) {
-      routesBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", propRoutes > 0 ? "proprietary" : "fhir");
-    }
+    if (routesCtaBtn) routesCtaBtn.onclick = () => openVendorInRouteBrowser(v.vendor_id, "", "proprietary");
 
     const corrBtn = document.getElementById("drawer-correct-btn");
     if (corrBtn) {
       corrBtn.onclick = () =>
         openCorrectionModal({
           vendorId: v.vendor_id,
-          element: activeTab === "api" ? "commercial_terms" : activeTab === "audit" ? "counts_inflation" : "general_vendor",
+          element: "general_vendor",
         });
     }
     drawer.querySelectorAll("[data-corr-el]").forEach((btn) => {
@@ -3167,6 +3413,7 @@
     const target = valid.includes(resolved) ? resolved : "scorecard";
 
     state.activeView = target;
+    if (state.drawerOpen) closeVendorDrawer();
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.dataset.view === target;
       btn.classList.toggle("active", active);
@@ -3293,6 +3540,14 @@
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         if (globalSearch) {
+          e.preventDefault();
+          globalSearch.focus();
+          globalSearch.select();
+        }
+      } else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        const editable = document.activeElement && document.activeElement.isContentEditable;
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && !editable && globalSearch) {
           e.preventDefault();
           globalSearch.focus();
           globalSearch.select();
@@ -3436,16 +3691,48 @@
       btn.addEventListener("click", () => switchApiSubtab(btn.dataset.apiSubtab));
     });
 
-    // Cohort segment filter chips & sort selector
-    document.querySelectorAll("#scorecard-segments .seg-chip").forEach((btn) => {
+    // Audit Pulse ribbon shortcut toggles
+    document.querySelectorAll("#audit-pulse .pulse-item").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.scorecardSegment = btn.dataset.segment || "all";
-        document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
+        const targetLens = btn.dataset.pulseLens || "all";
+        state.scorecardLens = state.scorecardLens === targetLens && targetLens !== "all" ? "all" : targetLens;
         renderScorecard();
       });
     });
+
+    // Capability Lens pills
+    document.querySelectorAll("#scorecard-lenses .seg-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lid = btn.dataset.lens || "all";
+        state.scorecardLens = state.scorecardLens === lid && lid !== "all" ? "all" : lid;
+        renderScorecard();
+      });
+    });
+
+    // Care Setting select dropdown
+    const segSel = document.getElementById("scorecard-segment-select");
+    if (segSel) {
+      segSel.addEventListener("change", (e) => {
+        state.scorecardSegment = e.target.value || "all";
+        renderScorecard();
+      });
+    }
+
+    // Slide-over drawer backdrop & Compare modal close
+    const drawerBackdrop = document.getElementById("drawer-backdrop");
+    if (drawerBackdrop) {
+      drawerBackdrop.addEventListener("click", closeVendorDrawer);
+    }
+    const compareCloseBtn = document.getElementById("compare-close-btn");
+    if (compareCloseBtn) {
+      compareCloseBtn.addEventListener("click", closeCompareModal);
+    }
+    const compareModalBackdrop = document.getElementById("compare-modal-backdrop");
+    if (compareModalBackdrop) {
+      compareModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === compareModalBackdrop) closeCompareModal();
+      });
+    }
 
     const sortSel = document.getElementById("scorecard-sort");
     if (sortSel) {
@@ -3564,9 +3851,12 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         backdrop.hidden = true;
+        closeVendorDrawer();
+        closeCompareModal();
         closeAboutModal();
         closeMethodologyModal();
         closeCorrectionModal();
+        closeGlobalSearchDropdown();
       }
     });
 
@@ -4386,15 +4676,14 @@
           state.scorecardSort = fid === "fhir_writes" ? "fhir_write" : "mcp_byom";
           const sortSel = document.getElementById("scorecard-sort");
           if (sortSel) sortSel.value = state.scorecardSort;
-          state.selectedVendorId = "medplum";
           state.scorecardSearch = "";
           state.scorecardSegment = "all";
+          state.scorecardLens = "all";
           const gIn = document.getElementById("global-search");
           if (gIn) gIn.value = "";
-          document.querySelectorAll("#scorecard-segments .seg-chip").forEach((b) => {
-            b.classList.toggle("active", b.dataset.segment === "all");
-          });
-          renderScorecard();
+          const segSel = document.getElementById("scorecard-segment-select");
+          if (segSel) segSel.value = "all";
+          openVendorDrawer("medplum");
           const tbl = document.getElementById("scorecard-table");
           if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } else if (fid === "ceiling") {

@@ -166,49 +166,59 @@
     <div id="loading-banner" class="loading-state">Loading verified EHR marketplace dataset&hellip;</div>
 
     <!-- =================================================================
-         VIEW 1: SCORECARD — EQUAL-FOOTING CAPABILITY KPI STRIP + 66/34 SPLIT
+         VIEW 1: SCORECARD — AUDIT PULSE RIBBON + FULL-WIDTH EHR DIRECTORY
          ================================================================= -->
     <section class="view-panel active" id="view-scorecard" hidden>
-      <!-- 4-CARD EQUAL-FOOTING CAPABILITY KPI STRIP -->
-      <div class="kpi-strip" id="kpi-strip" aria-label="Survey headline metrics">
-        <div class="kpi-card">
-          <div class="kpi-value mono" id="kpi-vendors">—</div>
-          <div class="kpi-label">US EHR Platforms</div>
-          <div class="kpi-sub">Equal-footing capability audit</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-value mono" id="kpi-fhir-write">—</div>
-          <div class="kpi-label">FHIR R4 Write Support</div>
-          <div class="kpi-sub" id="kpi-fhir-write-sub">Public self-serve vs. partner</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-value mono" id="kpi-self-serve">—</div>
-          <div class="kpi-label">Open Signup &amp; Published Fees</div>
-          <div class="kpi-sub" id="kpi-self-serve-sub">Self-serve/click-review &amp; transparent $</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-value mono" id="kpi-mcp-byom">—</div>
-          <div class="kpi-label">Official Runtime MCP &amp; BYOM</div>
-          <div class="kpi-sub" id="kpi-mcp-byom-sub">Vendor EHR MCP &middot; open BYOM R/W</div>
-        </div>
+      <!-- SLIM 40PX AUDIT PULSE RIBBON (REPLACES 4 TALL KPI CARDS) -->
+      <div class="audit-pulse" id="audit-pulse" aria-label="Survey headline metrics">
+        <button type="button" class="pulse-item active" data-pulse-lens="all" id="pulse-vendors">
+          <strong id="kpi-vendors">—</strong> <span>EHRs</span>
+        </button>
+        <span class="pulse-sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="pulse-item" data-pulse-lens="fhir_write" id="pulse-fhir-write">
+          <strong id="kpi-fhir-write">—</strong> <span id="kpi-fhir-write-sub">FHIR Write</span>
+        </button>
+        <span class="pulse-sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="pulse-item" data-pulse-lens="open_signup" id="pulse-open-signup">
+          <strong id="kpi-self-serve">—</strong> <span>Open Signup</span>
+        </button>
+        <span class="pulse-sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="pulse-item" data-pulse-lens="published_fees" id="pulse-published-fees">
+          <strong id="kpi-published-fees">—</strong> <span>Published $</span>
+        </button>
+        <span class="pulse-sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="pulse-item" data-pulse-lens="mcp_byom" id="pulse-runtime-mcp">
+          <strong id="kpi-mcp-byom">—</strong> <span>Runtime MCP</span>
+        </button>
       </div>
 
-      <!-- COHORT FILTER, SORT, EXPAND COLUMNS & RUBRIC ROW -->
-      <div class="scorecard-toolbar" aria-label="Cohort filters, sorting, and column controls">
+      <!-- CAPABILITY LENSES, CARE SETTING SELECT, SORT, EXPAND COLUMNS & RUBRIC -->
+      <div class="scorecard-toolbar" aria-label="Capability lenses, care setting, sorting, and column controls">
         <div class="toolbar-left">
-          <div class="segment-strip" id="scorecard-segments" role="group" aria-label="Filter by care setting">
-            <button type="button" class="seg-chip active" data-segment="all">All</button>
-            <button type="button" class="seg-chip" data-segment="acute">Acute</button>
-            <button type="button" class="seg-chip" data-segment="ambulatory">Ambulatory</button>
-            <button type="button" class="seg-chip" data-segment="specialty">Specialty</button>
-            <button type="button" class="seg-chip" data-segment="modern">API-First</button>
-            <button type="button" class="seg-chip" data-segment="behavioral">Behavioral</button>
-            <button type="button" class="seg-chip" data-segment="post_acute">Post-Acute</button>
+          <div class="segment-strip lens-strip" id="scorecard-lenses" role="group" aria-label="Filter by capability lens">
+            <button type="button" class="seg-chip active" data-lens="all">All (35)</button>
+            <button type="button" class="seg-chip" data-lens="fhir_write">FHIR Write (13)</button>
+            <button type="button" class="seg-chip" data-lens="public_writes">Public Writes (2)</button>
+            <button type="button" class="seg-chip" data-lens="published_fees">Published Fees (13)</button>
+            <button type="button" class="seg-chip" data-lens="mcp_byom">MCP / Open BYOM (7)</button>
+            <button type="button" class="seg-chip" data-lens="facade">Facade Reconciled (8)</button>
           </div>
           <span class="mono toolbar-match-count" id="scorecard-match-count"></span>
         </div>
 
         <div class="toolbar-right">
+          <div class="toolbar-sort">
+            <label class="select-label" for="scorecard-segment-select">Setting</label>
+            <select id="scorecard-segment-select" class="select-input select-compact" aria-label="Filter by care setting">
+              <option value="all" selected>All Settings</option>
+              <option value="acute">Acute</option>
+              <option value="ambulatory">Ambulatory</option>
+              <option value="specialty">Specialty</option>
+              <option value="modern">API-First</option>
+              <option value="behavioral">Behavioral</option>
+              <option value="post_acute">Post-Acute</option>
+            </select>
+          </div>
           <div class="toolbar-sort">
             <label class="select-label" for="scorecard-sort">Sort</label>
             <select id="scorecard-sort" class="select-input select-compact">
@@ -233,46 +243,44 @@
 
       <div class="legend-bar" id="depth-rubric-bar" aria-label="Integration depth tier legend" hidden>
         <span class="legend-title">Equal-footing key:</span>
-        <span class="legend-item"><span class="ef-pill ef-pill-teal">Public R/W</span> Self-serve read/write</span>
-        <span class="legend-item"><span class="ef-pill ef-pill-amber">Partner R/W</span> Contract / partner-gated write</span>
-        <span class="legend-item"><span class="ef-pill ef-pill-slate">Read-Only</span> Certified USCDI read</span>
-        <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded app</span>
-        <span class="legend-item"><span class="tier-pill T2">T2</span> Write app</span>
-        <span class="legend-item"><span class="tier-pill T1">T1</span> Read app</span>
-        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API / node</span>
+        <span class="legend-item"><span class="status-line"><span class="dot dot-pub"></span>Public / Open</span> Self-serve</span>
+        <span class="legend-item"><span class="status-line"><span class="dot dot-part"></span>Partner / Partial</span> Contract-gated</span>
+        <span class="legend-item"><span class="status-line"><span class="dot dot-ro"></span>Read-Only / Closed</span> USCDI read or closed</span>
+        <span class="legend-item"><span class="status-line"><span class="dot dot-warn">&#9888;</span>Facade Reconciled</span> Generic engine 0 W</span>
+        <span class="legend-item"><span class="tier-pill T3">T3</span> Embedded</span>
+        <span class="legend-item"><span class="tier-pill T2">T2</span> Write</span>
+        <span class="legend-item"><span class="tier-pill T1">T1</span> Read</span>
+        <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API</span>
       </div>
 
-      <!-- SPLIT EHR DIRECTORY TABLE & VENDOR INSPECTOR DOSSIER -->
-      <div class="scorecard-layout">
-        <div class="scorecard-table-pane">
-          <div class="table-wrap grid-scroll" data-grid-enhanced="scorecard">
-            <table class="data-table scorecard-table is-compact" id="scorecard-table">
-              <thead>
-                <tr>
-                  <th>EHR &amp; Care Setting</th>
-                  <th class="num">FHIR R4 (R / W)</th>
-                  <th class="num">Workflow Parity</th>
-                  <th>Signup &amp; Pricing</th>
-                  <th>MCP &amp; AI Posture</th>
-                  <th class="num sc-extra-col">Public Specs</th>
-                  <th class="num sc-extra-col">Verified Apps</th>
-                  <th class="num sc-extra-col">Raw</th>
-                  <th class="num sc-extra-col">Unique live</th>
-                  <th class="num sc-extra-col">Dup tiles</th>
-                  <th class="num sc-extra-col"><span class="mono">T0</span> noise</th>
-                  <th class="num sc-extra-col">Inflation</th>
-                  <th class="num sc-extra-col">Dead URLs</th>
-                  <th class="num sc-extra-col">Multi / excl</th>
-                  <th class="sc-extra-col">Friction</th>
-                  <th class="sc-extra-col">Coverage</th>
-                </tr>
-              </thead>
-              <tbody id="scorecard-tbody"></tbody>
-            </table>
-          </div>
+      <!-- FULL-WIDTH EHR DIRECTORY TABLE -->
+      <div class="scorecard-full-pane">
+        <div class="table-wrap grid-scroll" data-grid-enhanced="scorecard">
+          <table class="data-table scorecard-table dir-table is-compact" id="scorecard-table">
+            <thead>
+              <tr>
+                <th class="col-check" aria-label="Select EHR to compare"></th>
+                <th>EHR &amp; Summary</th>
+                <th class="num">FHIR R4 (R / W)</th>
+                <th>12-Workflow Parity</th>
+                <th>Access &amp; Fees</th>
+                <th>AI / MCP</th>
+                <th class="num sc-extra-col">Public Specs</th>
+                <th class="num sc-extra-col">Verified Apps</th>
+                <th class="num sc-extra-col">Raw</th>
+                <th class="num sc-extra-col">Unique live</th>
+                <th class="num sc-extra-col">Dup tiles</th>
+                <th class="num sc-extra-col"><span class="mono">T0</span> noise</th>
+                <th class="num sc-extra-col">Inflation</th>
+                <th class="num sc-extra-col">Dead URLs</th>
+                <th class="num sc-extra-col">Multi / excl</th>
+                <th class="sc-extra-col">Friction</th>
+                <th class="sc-extra-col">Coverage</th>
+              </tr>
+            </thead>
+            <tbody id="scorecard-tbody"></tbody>
+          </table>
         </div>
-
-        <aside id="vendor-detail-drawer" class="vendor-side-panel" aria-label="Selected EHR dossier"></aside>
       </div>
 
       <!-- QUIET, COLLAPSED-BY-DEFAULT KEY FINDINGS BELOW THE SCORECARD -->
@@ -986,6 +994,27 @@ Iterative Refinements Shipped:
           Opens a pre-filled <code>correct-the-record</code> issue on <code>muhammadc/ehr-marketplace-depth</code> labeled for triage. No GitHub account? Click <strong>Copy Markdown report</strong> and share via <a href="https://x.com/muhammadc" target="_blank" rel="noopener noreferrer">x.com/muhammadc &#8599;</a>.
         </p>
       </form>
+    </div>
+  </div>
+
+  <!-- 480PX SLIDE-OVER VENDOR DOSSIER DRAWER -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside id="vendor-detail-drawer" class="dossier-drawer" aria-label="Selected EHR dossier" aria-hidden="true" tabindex="-1"></aside>
+
+  <!-- FLOATING STICKY HEAD-TO-HEAD COMPARE BAR -->
+  <div class="compare-bar" id="scorecard-compare-bar" role="region" aria-label="Head-to-head vendor comparison" hidden></div>
+
+  <!-- HEAD-TO-HEAD COMPARE MODAL -->
+  <div id="compare-modal-backdrop" class="about-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title" hidden>
+    <div class="about-modal compare-modal">
+      <div class="about-modal-top">
+        <span class="about-kicker">Head-to-Head Comparison</span>
+        <button type="button" id="compare-close-btn" class="modal-close" aria-label="Close Comparison Modal">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <h2 id="compare-modal-title">Side-by-Side EHR Capability Comparison</h2>
+      <div id="compare-modal-body" class="compare-modal-body"></div>
     </div>
   </div>
 
