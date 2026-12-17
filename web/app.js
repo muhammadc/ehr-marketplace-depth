@@ -865,7 +865,7 @@
       : `${pubCount} pub · ${partCount} part`;
 
     return `
-      <div class="wf-cell" title="${pubCount} public self-serve, ${partCount} partner-gated of 12 workflows">
+      <div class="wf-micro-cell" title="${pubCount} public self-serve, ${partCount} partner-gated of 12 workflows">
         <div class="wf-bar-row">
           <div class="wf-microbar" aria-hidden="true">${segments}</div>
           <span class="wf-ratio">${total}/12</span>

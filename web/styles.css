@@ -4746,7 +4746,7 @@ html[data-theme="dark"] .wf-fhir_rw {
 }
 
 /* 12-segment workflow micro-bar */
-.wf-cell {
+.wf-micro-cell {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
