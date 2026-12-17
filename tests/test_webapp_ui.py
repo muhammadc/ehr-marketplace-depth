@@ -303,6 +303,8 @@ async def verify_ui() -> None:
             await page.wait_for_selector("#wf-matrix-table tbody tr")
             assert await page.locator("#wf-matrix-table tbody tr").count() == 12
             assert await page.locator("#wf-matrix-table .tier-access-tag").count() >= 50, "Expected 2-axis PUB/PART tags in workflow matrix"
+            wf_cell_display = await page.evaluate("() => getComputedStyle(document.querySelector('#wf-matrix-table td.wf-cell')).display")
+            assert wf_cell_display == "table-cell", f"Expected td.wf-cell display=table-cell, got {wf_cell_display}"
             await page.locator(".wf-cell[data-wf='webhooks_events'][data-vid='healthie']").click()
             assert await page.locator("#wf-cell-inspector").is_visible()
             assert "2-Axis Classification" in await page.locator("#wf-cell-inspector").inner_text()
