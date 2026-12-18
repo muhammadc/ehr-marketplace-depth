@@ -4,7 +4,7 @@ import { actions, esc, fmt, frictionBadge, state } from "../state.js";
 import { compareVendorsByKey, getVendorModel, mcpShortBadge } from "../model.js";
 import { getVisibleVendors, syncAllGridScrollbars, syncAriaSort, toggleCompareVendor } from "../ui/grid.js";
 
-export function renderRegistrationPricingBlock(v) {
+export function renderRegistrationPricingBlock(v, { showActions = true } = {}) {
   const t = v.commercial_terms || {};
   const pr = v.pricing || {};
   const cRead = pr.certified_fhir_read || {};
@@ -19,14 +19,20 @@ export function renderRegistrationPricingBlock(v) {
         <span class="ef-pill ef-pill-${vm.signup.tone}">${esc(vm.signup.label)}</span>
       </div>
       <p>${esc(v.registration_notes || t.sandbox_access || "")}</p>
-      <div class="side-panel-actions" style="margin:6px 0 0;">
+      ${
+        showActions
+          ? `<div class="side-panel-actions" style="margin:6px 0 0;">
         ${
           regUrl
             ? `<a href="${esc(regUrl)}" target="_blank" rel="noopener" class="ghost-btn btn-sm">Register / Sign Up &nearr;</a>`
             : `<span class="ef-pill ef-pill-crimson">No public developer signup</span>`
         }
         <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn btn-sm">Developer docs &nearr;</a>
-      </div>
+      </div>`
+          : !regUrl
+          ? `<div class="side-panel-actions" style="margin:6px 0 0;"><span class="ef-pill ef-pill-crimson">No public developer signup</span></div>`
+          : ""
+      }
     </div>
 
     <div class="side-section">
@@ -37,19 +43,19 @@ export function renderRegistrationPricingBlock(v) {
       <table class="pricing-mini-table">
         <thead>
           <tr>
-            <th>Track</th>
+            <th class="pricing-col-track">Track</th>
             <th>Developer Fee</th>
             <th>Provider / Practice Fee</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Certified FHIR Read</strong></td>
+            <td><strong>FHIR read</strong></td>
             <td>${esc(cRead.developer_fee || "—")}</td>
             <td>${esc(cRead.provider_fee || "—")}</td>
           </tr>
           <tr>
-            <td><strong>Write &amp; Partner APIs</strong></td>
+            <td><strong>Write &amp; partner</strong></td>
             <td>${esc(wPart.developer_fee || "—")}</td>
             <td>${esc(wPart.provider_fee || "—")}</td>
           </tr>
@@ -172,6 +178,8 @@ export function renderApiMatrix() {
             ? '<span class="ef-pill ef-pill-teal">Public W</span>'
             : vm.fhir.status === "partner_write"
             ? '<span class="ef-pill ef-pill-amber">Partner W</span>'
+            : vm.fhir.status === "metadata_only"
+            ? `<span class="ef-sub" title="${esc(vm.fhir.tooltip)}">W disabled</span>`
             : `<span class="ef-sub" title="${esc(vm.fhir.tooltip)}">${esc(vm.fhir.pillText)}</span>`;
         fhirCell = `<div class="ef-cell-stack">
           <strong>${fmt(vm.fhir.readCount)} / ${fmt(vm.fhir.writeCount)}</strong>
@@ -185,8 +193,8 @@ export function renderApiMatrix() {
           <div class="api-row-head">
             <input type="checkbox" class="api-row-pin" data-pin-vid="${esc(v.vendor_id)}" title="Pin ${esc(v.display_name)} to Compare Side by Side"${isPinned ? " checked" : ""} />
             <div>
-              <div class="vendor-cell-name">${esc(v.display_name)}</div>
-              <div class="vendor-cell-sub">${esc(v.primary_segment)}</div>
+              <div class="vendor-cell-name" title="${esc(v.display_name)}">${esc(v.display_name)}</div>
+              <div class="vendor-cell-sub" title="${esc(v.primary_segment)}">${esc(vm.careSettingLabel)}</div>
             </div>
           </div>
         </td>
@@ -343,7 +351,7 @@ export function renderApiDetailDrawer() {
     ${v.product_scope_note ? `<div class="dossier-scope-note">${esc(v.product_scope_note)}</div>` : ""}
 
     <div class="side-panel-actions">
-      ${v.developer_registration_url ? `<a href="${esc(v.developer_registration_url)}" target="_blank" rel="noopener" class="ghost-btn">Register / Sign Up &nearr;</a>` : ""}
+      ${v.developer_registration_url ? `<a href="${esc(v.developer_registration_url)}" target="_blank" rel="noopener" class="ghost-btn">Sign up &nearr;</a>` : ""}
       <a href="${esc(v.developer_portal_url)}" target="_blank" rel="noopener" class="ghost-btn">Developer portal &nearr;</a>
       <a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener" class="ghost-btn">&sect; 170.404 fees &nearr;</a>
     </div>
@@ -367,7 +375,7 @@ export function renderApiDetailDrawer() {
       </div>
     </div>
 
-    ${renderRegistrationPricingBlock(v)}
+    ${renderRegistrationPricingBlock(v, { showActions: false })}
 
     ${renderMcpAiBlock(v, false)}
 

@@ -488,29 +488,29 @@
 
       <div class="scorecard-layout api-matrix-layout">
         <div class="scorecard-table-pane">
-          <div class="table-wrap grid-scroll" data-grid-enhanced="api_matrix">
+          <div class="table-wrap grid-scroll api-matrix-wrap" data-grid-enhanced="api_matrix">
             <table class="data-table api-matrix-table" id="api-matrix-table">
               <thead>
                 <tr>
-                  <th class="th-sortable" data-api-sort="name" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-api-sort="name"><span class="th-sort-label">EHR Vendor</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  <th class="col-api-vendor th-sortable" data-api-sort="name" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-api-sort="name"><span class="th-sort-label">EHR</span><span class="sort-ind" aria-hidden="true"></span></button>
                   </th>
-                  <th class="num th-sortable" style="white-space:nowrap;" data-api-sort="chpl" aria-sort="none">
-                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="chpl"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">CHPL &sect;g(10)</span></button>
+                  <th class="col-api-chpl num th-sortable" data-api-sort="chpl" aria-sort="none" title="ASTP/ONC CHPL § 170.315(g)(10) active certifications">
+                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="chpl"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">CHPL</span></button>
                   </th>
-                  <th class="num th-sortable" style="white-space:nowrap;" data-api-sort="lantern" aria-sort="none">
-                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="lantern"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">Lantern / SBUL</span></button>
+                  <th class="col-api-lantern num th-sortable" data-api-sort="lantern" aria-sort="none" title="Lantern / SBUL live endpoints and HTTP 200 uptime">
+                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="lantern"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">Lantern</span></button>
                   </th>
-                  <th class="num th-sortable" style="white-space:nowrap;" data-api-sort="fhir" aria-sort="none">
-                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="fhir"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">FHIR (R / W)</span></button>
+                  <th class="col-api-fhir num th-sortable" data-api-sort="fhir" aria-sort="none" title="Verified FHIR R4 read / write resources">
+                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="fhir"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">FHIR (R/W)</span></button>
                   </th>
-                  <th class="th-sortable" style="white-space:nowrap;" data-api-sort="signup_pricing" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-api-sort="signup_pricing"><span class="th-sort-label">Signup &amp; Fees</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  <th class="col-api-signup th-sortable" data-api-sort="signup_pricing" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-api-sort="signup_pricing"><span class="th-sort-label">Signup &amp; fees</span><span class="sort-ind" aria-hidden="true"></span></button>
                   </th>
-                  <th class="th-sortable" style="white-space:nowrap;" data-api-sort="mcp_byom" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-api-sort="mcp_byom"><span class="th-sort-label">MCP &amp; BYOM</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  <th class="col-api-mcp th-sortable" data-api-sort="mcp_byom" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-api-sort="mcp_byom"><span class="th-sort-label">MCP / AI</span><span class="sort-ind" aria-hidden="true"></span></button>
                   </th>
-                  <th class="th-sortable" data-api-sort="friction" aria-sort="none">
+                  <th class="col-api-friction th-sortable" data-api-sort="friction" aria-sort="none">
                     <button type="button" class="th-sort-btn" data-api-sort="friction"><span class="th-sort-label">Friction</span><span class="sort-ind" aria-hidden="true"></span></button>
                   </th>
                 </tr>

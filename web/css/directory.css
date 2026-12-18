@@ -227,12 +227,13 @@ html[data-theme="dark"] .lens-caption {
 .scorecard-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.96fr) minmax(368px, 1fr);
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
 
 .api-matrix-layout {
-  grid-template-columns: minmax(0, 1.75fr) minmax(360px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 416px);
+  gap: 16px;
 }
 
 .scorecard-table-pane {
@@ -963,9 +964,13 @@ html[data-theme="dark"] .lens-caption {
 
 .pricing-mini-table th {
   background: var(--surface-subtle);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-secondary);
-  font-size: 10.5px;
+  font-size: 11px;
+}
+
+.pricing-mini-table .pricing-col-track {
+  width: 88px;
 }
 
 .claim-card {

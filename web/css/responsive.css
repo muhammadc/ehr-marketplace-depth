@@ -276,6 +276,25 @@
     min-width: 620px;
   }
 
+  .api-matrix-table {
+    table-layout: auto;
+    min-width: 720px;
+  }
+
+  .api-matrix-table th,
+  .api-matrix-table td {
+    width: auto !important;
+  }
+
+  .api-matrix-wrap .api-matrix-table th:first-child,
+  .api-matrix-wrap .api-matrix-table td:first-child {
+    box-shadow: inset -1px 0 0 var(--border);
+  }
+
+  .api-matrix-wrap .api-matrix-table thead th:first-child {
+    box-shadow: inset -1px 0 0 var(--border), inset 0 -1px 0 var(--border-strong);
+  }
+
   .vendor-side-panel {
     padding: 14px;
     scroll-margin-top: 52px;
