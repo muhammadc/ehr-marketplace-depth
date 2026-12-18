@@ -878,148 +878,110 @@ Iterative Refinements Shipped:
   <!-- METHODOLOGY & PROVENANCE MODAL -->
   <div id="methodology-modal-backdrop" class="about-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="methodology-modal-title" hidden>
     <div class="about-modal methodology-modal">
-      <div class="about-modal-top">
-        <span class="about-kicker">Methodology &amp; provenance</span>
-        <button type="button" id="methodology-close-btn" class="modal-close" aria-label="Close Methodology Modal">
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-
-      <h2 id="methodology-modal-title">How This Survey Was Collected &amp; Verified</h2>
-
-      <div class="meth-ai-banner">
-        <span class="meth-ai-dot" aria-hidden="true"></span>
-        <span>Built with <strong>Google Gemini</strong> in <strong>Google Antigravity</strong> &middot; Open-source &amp; reproducible under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 &#8599;</a></span>
+      <div class="meth-head">
+        <div class="about-modal-top">
+          <span class="about-kicker">Methodology</span>
+          <button type="button" id="methodology-close-btn" class="modal-close" aria-label="Close Methodology Modal">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <h2 id="methodology-modal-title">How This Survey Works</h2>
+        <p class="meth-lead">
+          An independent, primary-source audit of 35 US EHR developer ecosystems &mdash; separating live, self-serve APIs from partner walls and marketplace noise.
+        </p>
       </div>
 
       <section class="meth-section">
-        <h3>1. How the Data Was Collected</h3>
-        <ol class="meth-steps">
-          <li>
-            <strong>Primary-Source Marketplace Capture (35 US EHRs):</strong> Automated collectors query each EHR's backing public marketplace JSON, GraphQL, Coveo, Impartner, Salesforce Aura, or paginated HTML endpoints directly &mdash; capturing <strong>6,964 raw observations</strong> and archiving immutable payloads with <code>.meta.json</code> SHA-256 sidecars.
-          </li>
-          <li>
-            <strong>Regulatory, Live FHIR &amp; Engine-Facade Reconciliation:</strong> Cross-references ASTP/ONC CHPL <code>&sect;170.315(g)(10)</code> certified modules and official CHPL Service Base URL Lists / Lantern registries (including CGM's port-7443 SBUL and Veradigm/Practice Fusion de-duplication), then probes live FHIR R4 <code>/metadata</code> and <code>/.well-known/smart-configuration</code> endpoints &mdash; explicitly separating genuine FHIR R4 writes (Public Self-Serve vs. Partner-Gated) from generic HAPI/SmileCDR/Kodjin/Aidbox engine facades.
-          </li>
-          <li>
-            <strong>Registration, Pricing, MCP/BYOM &amp; Unit-Typed Spec Harvesting:</strong> Audits actual developer registration URLs and gates across all 35 EHRs (309 verified primary vendor links), parses <code>&sect;170.404</code> certified read vs. partner write pricing schedules, classifies official MCP servers vs. docs-only MCP vs. 3rd-party wrappers and BYOM AI posture, and harvests <strong>3,148 unit-labeled API specs &amp; MCP tools</strong> across 22 open/partial-spec EHRs.
-          </li>
-          <li>
-            <strong>Cross-EHR Entity Resolution, Domain Enrichment &amp; Liveness:</strong> Deduplicates multi-SKU tiles per EHR and resolves canonical software entities across all 35 marketplaces using post-redirect root domains, version-controlled manual adjudications (<code>config/entity_adjudication.json</code>), and RapidFuzz blocked clustering &mdash; supplemented by exact-match public domain lookup (explicitly tagged <em>Public search</em> in the UI) and async HTTP liveness checks.
-          </li>
-        </ol>
-      </section>
-
-      <section class="meth-section">
-        <h3>2. How It&rsquo;s Verifiable (Concrete Examples)</h3>
-        <div class="meth-verify-grid">
-          <div class="meth-verify-card">
-            <div class="meth-verify-title">Per-Listing SHA-256 Audit Trail</div>
-            <p>Click any app row in <strong>App Explorer</strong> (e.g., <em>Phreesia</em>, <em>RevSpring</em>, or <em>DeepScribe</em>) and expand <strong>Audit Trail &amp; SHA-256</strong> to inspect the exact source API URL, UTC capture timestamp, and SHA-256 payload hash.</p>
+        <h3>How data is collected</h3>
+        <div class="meth-steps-grid">
+          <div class="meth-step-item">
+            <span class="meth-step-num">01</span>
+            <h4>Direct marketplace capture</h4>
+            <p>Automated collectors pull each EHR&rsquo;s public app directory directly and hash every raw snapshot for provenance.</p>
           </div>
-          <div class="meth-verify-card">
-            <div class="meth-verify-title">Automated pytest + DuckDB Invariant Suite</div>
-            <p><code>tests/test_verification_suite.py</code> enforces completeness reconciliation (<code>unique_retrieved_count == portal_reported_total</code> on public galleries), zero duplicate keys, Veradigm/Practice Fusion non-overlap, facade de-inflation, 100% registration/pricing/MCP/claims coverage, and a <strong>25-app multi-EHR canary suite</strong>.</p>
+          <div class="meth-step-item">
+            <span class="meth-step-num">02</span>
+            <h4>Live FHIR &amp; ONC checks</h4>
+            <p>Live FHIR R4 endpoints are verified against ASTP/ONC CHPL records, separating real writes from metadata-only server stubs.</p>
           </div>
-          <div class="meth-verify-card">
-            <div class="meth-verify-title">50-Record Stratified Audit Sample &amp; Explicit Blind Spots</div>
-            <p>Every build emits <code>data/audits/stratified_audit_sample_50.csv</code> and <code>data/audits/vendor_portals_audit.json</code> for spot-checking. Non-API services/hardware/templates are separated into <code>T0</code>, and partner-gated catalogs are labeled explicitly rather than silently displayed as <code>0</code>.</p>
+          <div class="meth-step-item">
+            <span class="meth-step-num">03</span>
+            <h4>Access, fees &amp; AI posture</h4>
+            <p>Developer signup gates, &sect;170.404 fee disclosures, official MCP servers, and open API specs are audited from primary vendor pages.</p>
           </div>
-          <div class="meth-verify-card">
-            <div class="meth-verify-title">Open DuckDB Warehouse &amp; Reproducible Pipeline</div>
-            <p>Inspect the 9-table DuckDB database (<code>data/db/ehr_marketplaces.duckdb</code>) or re-run the full 35-vendor pipeline locally via <code>python -m pipeline.run_all</code> from <a href="https://github.com/muhammadc/ehr-marketplace-depth" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>.</p>
+          <div class="meth-step-item">
+            <span class="meth-step-num">04</span>
+            <h4>Deduplication &amp; liveness</h4>
+            <p>Duplicate tiles are collapsed into unique apps across EHRs, checked for live websites, and tested by automated audit suites.</p>
           </div>
         </div>
       </section>
 
       <section class="meth-section">
-        <h3>3. Commercial Friction Rubric, Integration Depth &amp; Canary Audit</h3>
-        <div class="audit-grid" id="audit-verification-block"></div>
+        <h3>How we rate vendors</h3>
+        <div class="meth-rubric-block">
+          <div class="meth-rubric-subhead">Commercial friction</div>
+          <div class="meth-key-list">
+            <div class="meth-key-row">
+              <span class="badge friction-low">Low</span>
+              <span>Self-serve signup and $0 developer entry for read and write APIs.</span>
+            </div>
+            <div class="meth-key-row">
+              <span class="badge friction-moderate">Medium</span>
+              <span>Open $0 certified FHIR reads, with paid or reviewed tiers for write APIs.</span>
+            </div>
+            <div class="meth-key-row">
+              <span class="badge friction-high">High</span>
+              <span>Partner-gated sandboxes, steep upfront or per-facility fees, or ONC-exempt closed APIs.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meth-rubric-block">
+          <div class="meth-rubric-subhead">Integration depth</div>
+          <div class="meth-tier-grid">
+            <div class="meth-tier-item"><span class="tier-pill T3">T3</span><span>Embedded EHR UI / SMART Launch</span></div>
+            <div class="meth-tier-item"><span class="tier-pill T2">T2</span><span>Bidirectional / write API</span></div>
+            <div class="meth-tier-item"><span class="tier-pill T1">T1</span><span>Read-only FHIR / exchange</span></div>
+            <div class="meth-tier-item"><span class="tier-pill U">U</span><span>Undisclosed API scope</span></div>
+            <div class="meth-tier-item meth-tier-item--wide"><span class="tier-pill T0">T0</span><span>Non-API services, hardware, or noise (excluded from verified counts)</span></div>
+          </div>
+        </div>
+
+        <div class="meth-audit-strip" id="audit-verification-block"></div>
       </section>
 
       <section class="meth-section">
-        <h3>4. Scope &amp; Limitations</h3>
+        <h3>What this doesn&rsquo;t measure</h3>
         <div class="meth-caveat-box">
-          <strong>Marketplace listings &ne; live production footprint:</strong> Just like the 2021 <em>JAMIA</em> study, scraping public galleries measures listed marketing presence, not actual deployment volume.
+          <strong>Marketplace listings &ne; live production footprint.</strong> Public directories measure listed marketing presence, not real-world hospital adoption.
         </div>
-        <div class="meth-exclude-card">
-          <div class="meth-verify-title">Data does not include:</div>
-          <ul class="meth-exclude-list">
-            <li>National network connections</li>
-            <li>Integrations with HIEs, HL7 v2, Med Device, etc.</li>
-            <li>Faxing volume (not yet axed)</li>
-            <li>That one server Bob built...</li>
-            <li>1 Billion Mirth Connect message exchanges / day*</li>
-          </ul>
-          <p class="meth-footnote">*I work at NextGen Healthcare and we build Mirth Connect.</p>
+        <p class="meth-exclude-prose">
+          Excludes national networks, HIEs, HL7 v2 and medical device feeds, faxing volume (not yet axed), that one server Bob built&hellip;, and 1&nbsp;billion daily Mirth Connect exchanges.<span class="meth-asterisk">*</span>
+        </p>
+        <p class="meth-footnote">*I work at NextGen Healthcare and we build Mirth Connect.</p>
+      </section>
+
+      <section class="meth-github-card">
+        <div class="meth-github-copy">
+          <h4>Full technical documentation on GitHub</h4>
+          <p>Pipeline collectors, DuckDB warehouse schema, automated pytest invariants, canary entity-resolution audit, academic references (<em>JAMIA</em>, <em>JMIR</em>, UCSF/ONC), and full tech stack.</p>
+        </div>
+        <div class="meth-github-actions">
+          <a class="meth-gh-primary" href="https://github.com/muhammadc/ehr-marketplace-depth/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">Read full methodology &#8599;</a>
+          <div class="meth-gh-links">
+            <a href="https://github.com/muhammadc/ehr-marketplace-depth" target="_blank" rel="noopener noreferrer">Repository &#8599;</a>
+            <span aria-hidden="true">&middot;</span>
+            <a href="https://github.com/muhammadc/ehr-marketplace-depth/blob/main/tests/test_verification_suite.py" target="_blank" rel="noopener noreferrer">Audit suite &#8599;</a>
+            <span aria-hidden="true">&middot;</span>
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 &#8599;</a>
+          </div>
         </div>
       </section>
 
-      <section class="meth-section">
-        <h3>5. Further Reading &amp; Prior Research</h3>
-        <ul class="meth-cite-list">
-          <li>
-            <strong>Barker W, Johnson C (HHS / ONC).</strong> <em>The ecosystem of apps and software integrated with certified health information technology.</em> <em>JAMIA</em> 2021; 28(11):2379&ndash;2384 &mdash;
-            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8510286/" target="_blank" rel="noopener noreferrer">PMC8510286 &#8599;</a>
-            <span class="meth-cite-note">(2020 baseline crawling 4 EHR galleries + SMART across 734 unique apps prior to &sect;g(10).)</span>
-          </li>
-          <li>
-            <strong>Ritchie J, Welch B.</strong> <em>Categorization of third-party apps in electronic health record app marketplaces: systematic search and analysis.</em> <em>JMIR Med Inform</em> 2020; 8(5):e16980 &mdash;
-            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7293052/" target="_blank" rel="noopener noreferrer">PMC7293052 &#8599;</a>
-          </li>
-          <li>
-            <strong>UCSF, ONC &amp; CHCF (2024).</strong> <em>A national survey of digital health company experiences with standards-based EHR APIs.</em> &mdash;
-            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10990546/" target="_blank" rel="noopener noreferrer">PMC10990546 &#8599;</a>
-          </li>
-          <li>
-            <strong>ASTP/ONC Federal Registries:</strong>
-            <a href="https://chpl.healthit.gov/" target="_blank" rel="noopener noreferrer">CHPL (&sect;170.315(g)(10)) &#8599;</a> &middot;
-            <a href="https://lantern.healthit.gov/" target="_blank" rel="noopener noreferrer">Lantern FHIR Endpoint Monitor &#8599;</a>
-          </li>
-          <li>
-            <strong>Technical Standards:</strong>
-            <a href="https://docs.smarthealthit.org/" target="_blank" rel="noopener noreferrer">SMART on FHIR &amp; Bulk Data &#8599;</a> &middot;
-            <a href="https://hl7.org/fhir/R4/" target="_blank" rel="noopener noreferrer">HL7 FHIR R4 Specification &#8599;</a>
-          </li>
-          <li>
-            <strong>Brendan Keeler (Health API Guy).</strong> <em>App Stores and Power Laws</em> &mdash;
-            <a href="https://healthapiguy.substack.com/p/app-stores-and-power-laws" target="_blank" rel="noopener noreferrer">Substack &#8599;</a>
-          </li>
-        </ul>
-      </section>
-
-      <section class="meth-section">
-        <h3>6. Tools &amp; Stack Used in This Project</h3>
-        <div class="meth-stack-group">
-          <span class="about-label">AI Model &amp; Agentic IDE</span>
-          <div class="meth-stack-pills">
-            <span class="meth-pill meth-pill-accent">Google Gemini</span>
-            <span class="meth-pill meth-pill-accent">Google Antigravity</span>
-          </div>
-        </div>
-        <div class="meth-stack-group">
-          <span class="about-label">Data Capture, Warehouse &amp; Verification</span>
-          <div class="meth-stack-pills">
-            <span class="meth-pill">Python 3.12</span>
-            <span class="meth-pill">DuckDB</span>
-            <span class="meth-pill">Playwright (Chromium)</span>
-            <span class="meth-pill">httpx</span>
-            <span class="meth-pill">BeautifulSoup4 &amp; lxml</span>
-            <span class="meth-pill">RapidFuzz</span>
-            <span class="meth-pill">Pydantic &amp; tldextract</span>
-            <span class="meth-pill">pytest</span>
-          </div>
-        </div>
-        <div class="meth-stack-group">
-          <span class="about-label">Web Explorer &amp; Deployment</span>
-          <div class="meth-stack-pills">
-            <span class="meth-pill">Vanilla HTML5 / CSS3 / ES2022</span>
-            <span class="meth-pill">Zero Runtime Dependencies</span>
-            <span class="meth-pill">GitHub Actions</span>
-            <span class="meth-pill">GitHub Pages</span>
-          </div>
-        </div>
-      </section>
+      <p class="meth-meta-credit">
+        Built with <strong>Google Gemini</strong> in <strong>Google Antigravity</strong> &middot; Expand <strong>Audit Trail &amp; SHA-256</strong> on any app in App Explorer to inspect raw source hashes.
+      </p>
     </div>
   </div>
 
