@@ -20,7 +20,6 @@ import {
 } from "./views/directory.js";
 import { renderEhrDossierPage } from "./views/ehrPage.js";
 import { renderHeatmap, renderOverlapMatrix } from "./views/matrices.js";
-import { renderApiMatrix } from "./views/apiMatrix.js";
 import {
   populateApiExplorerSelects,
   populateRouteVendorSelect,
@@ -57,7 +56,6 @@ import {
   syncThemeUi,
 } from "./modals.js";
 
-const API_SORT_DEFAULT_DIR = { name: "asc", friction: "asc" };
 const DEFAULT_PAGE_TITLE = "EHR API Marketplace Spelunking — 35-Vendor Primary-Source EHR API Survey";
 
 function getSiteBaseUrl() {
@@ -127,10 +125,11 @@ function switchView(viewId, { pushHistory = false, restoreScroll = false, preser
   const aliasMap = {
     directory: "scorecard",
     ecosystem: "heatmap",
-    "api-routes": "api-matrix",
+    "api-matrix": "scorecard",
+    "api-routes": "scorecard",
   };
   const resolved = aliasMap[viewId] || viewId;
-  const valid = ["scorecard", "heatmap", "overlap", "api-matrix", "api-explorer", "app-explorer"];
+  const valid = ["scorecard", "heatmap", "overlap", "api-explorer", "app-explorer"];
   const target = valid.includes(resolved) ? resolved : "scorecard";
 
   state.activeView = target;
@@ -231,7 +230,6 @@ function refreshCompareViews() {
   renderAllCompareToolbars();
   renderHeatmap();
   renderOverlapMatrix();
-  renderApiMatrix();
   renderWorkflowMatrix();
   syncAllGridScrollbars();
 }
@@ -256,7 +254,6 @@ function openVendorInAppExplorer(vendorId) {
 }
 
 function openVendorInRouteBrowser(vendorId, searchTerm = "", mode = "proprietary") {
-  state.selectedApiVendorId = vendorId;
   state.apiExplorer.routeMode = mode;
   state.apiExplorer.routeVendor = vendorId;
   state.apiExplorer.routeSearch = searchTerm;
@@ -266,7 +263,6 @@ function openVendorInRouteBrowser(vendorId, searchTerm = "", mode = "proprietary
   const rSearch = document.getElementById("route-search");
   if (rSearch) rSearch.value = searchTerm;
   populateRouteVendorSelect();
-  renderApiMatrix();
   renderRouteBrowser();
   switchApiSubtab("route_browser");
   switchView("api-explorer", { pushHistory: true });
@@ -285,7 +281,6 @@ Object.assign(actions, {
   renderScorecard,
   renderHeatmap,
   renderOverlapMatrix,
-  renderApiMatrix,
   renderWorkflowMatrix,
   renderExplorer,
   openEhrPage,
@@ -338,14 +333,6 @@ function wireEvents() {
       else if (m === "correct") openCorrectionModal({});
     });
   });
-
-  const apiJumpBtn = document.getElementById("api-matrix-jump-explorer");
-  if (apiJumpBtn) {
-    apiJumpBtn.addEventListener("click", () => {
-      switchView("api-explorer");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
 
   // Global Search input + Cmd/Ctrl+K shortcut
   const globalSearch = document.getElementById("global-search");
@@ -608,7 +595,7 @@ function wireEvents() {
     });
   }
 
-  // Unified sortable header wiring across all 3 data tables
+  // Unified sortable header wiring across data tables
   bindSortableHeaders("#scorecard-table", "sort-key", (key) => {
     if (state.scorecardSort === key) {
       state.scorecardSortDir = state.scorecardSortDir === "asc" ? "desc" : "asc";
@@ -617,16 +604,6 @@ function wireEvents() {
       state.scorecardSortDir = SCORECARD_DEFAULT_DIR[key] || "desc";
     }
     renderScorecard();
-  });
-
-  bindSortableHeaders("#api-matrix-table", "api-sort", (key) => {
-    if (state.apiMatrixSort === key) {
-      state.apiMatrixSortDir = state.apiMatrixSortDir === "asc" ? "desc" : "asc";
-    } else {
-      state.apiMatrixSort = key;
-      state.apiMatrixSortDir = API_SORT_DEFAULT_DIR[key] || "desc";
-    }
-    renderApiMatrix();
   });
 
   bindSortableHeaders("#explorer-table", "exp-sort", (key) => {
@@ -852,7 +829,6 @@ async function init() {
     renderHeatmap();
     renderOverlapMatrix();
     renderExplorer();
-    renderApiMatrix();
     renderTransparencyStrip();
     renderGapDiff();
     renderWorkflowMatrix();

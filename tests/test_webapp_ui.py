@@ -55,9 +55,10 @@ async def verify_ui() -> None:
             await page.goto(url, wait_until="networkidle", timeout=20000)
             await page.wait_for_selector("#scorecard-tbody tr")
 
-            # 1. Compact Topographic Masthead, Editorial Deck, 6 Top-Level Tabs & Unified Filter-Count Pills
+            # 1. Compact Topographic Masthead, Editorial Deck, 5 Top-Level Tabs & Unified Filter-Count Pills
             tab_count = await page.locator(".tab-btn").count()
-            assert tab_count == 6, f"Expected 6 top-level tabs, got {tab_count}"
+            assert tab_count == 5, f"Expected 5 top-level tabs, got {tab_count}"
+            assert await page.locator("#tab-api-matrix").count() == 0, "Redundant API, Fees & MCP tab should be removed"
             assert await page.locator("#survey-header .topo-contour-bg").count() == 1, "Topographic contour SVG missing"
             header_box = await page.locator("#survey-header").bounding_box()
             assert header_box and header_box["height"] <= 112, f"Compact header too tall: {header_box}"
@@ -222,7 +223,7 @@ async def verify_ui() -> None:
             await page.select_option("#scorecard-sort", "name_asc")
 
             # Verify clickable column headers sort all 6 default columns + toggle asc/desc
-            assert await page.locator("#scorecard-table thead th.th-sortable").count() == 16, "All 16 directory columns should be sortable"
+            assert await page.locator("#scorecard-table thead th.th-sortable").count() == 18, "All 18 directory columns should be sortable"
             await page.click("#scorecard-table thead th[data-sort-key='name_asc'] .th-sort-btn")
             assert await page.locator("#scorecard-table thead th[data-sort-key='name_asc']").get_attribute("aria-sort") == "descending"
             assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "wellsky"
@@ -241,12 +242,16 @@ async def verify_ui() -> None:
             assert await page.locator("#scorecard-table thead th[data-sort-key='verified_api']").get_attribute("aria-sort") == "ascending"
             assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") != "epic"
 
-            # Verify Expand columns toggle works and expanded columns are sortable too
+            # Verify Expand columns toggle works and expanded columns (including CHPL & Lantern) are sortable too
             await page.click("#scorecard-cols-toggle")
             is_compact = await page.evaluate("() => document.getElementById('scorecard-table').classList.contains('is-compact')")
             assert not is_compact, "Expand columns should remove is-compact"
             await page.click("#scorecard-table thead th[data-sort-key='public_routes'] .th-sort-btn")
             assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "healthie"
+            await page.click("#scorecard-table thead th[data-sort-key='chpl'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "meditech"
+            await page.click("#scorecard-table thead th[data-sort-key='lantern'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "athenahealth"
             await page.click("#scorecard-table thead th[data-sort-key='friction'] .th-sort-btn")
             assert await page.locator("#scorecard-table thead th[data-sort-key='friction']").get_attribute("aria-sort") == "ascending"
             await page.click("#scorecard-cols-toggle")
@@ -462,51 +467,12 @@ async def verify_ui() -> None:
             assert await page.locator("#explorer-table thead th[data-exp-sort='name_asc']").get_attribute("aria-sort") == "descending"
             await page.click("#filter-reset")
 
-            # 5. Verify View 4: API, Fees & MCP Matrix (7 sortable columns, zero desktop h-scroll + pricing & MCP in drawer)
-            await page.click("#tab-api-matrix")
-            await page.wait_for_selector("#api-matrix-tbody tr")
-            assert await page.locator("#api-matrix-table thead th.th-sortable").count() == 7, "Expected 7 sortable columns in API Matrix"
-            assert await page.locator("#api-matrix-tbody tr").count() == 3, "Compare mode should persist into API Matrix"
-            await page.click("#api-compare-bar [data-compare-reset]")
-            assert await page.locator("#api-matrix-tbody tr").count() == 35
-            await page.wait_for_timeout(120)
-            api_scroll_1440 = await page.evaluate("""() => {
-                const wrap = document.querySelector("[data-grid-enhanced='api_matrix']");
-                const topBar = wrap.parentElement.querySelector(".grid-top-bar");
-                return { sw: wrap.scrollWidth, cw: wrap.clientWidth, barHidden: topBar ? topBar.hidden : true };
-            }""")
-            assert api_scroll_1440["sw"] <= api_scroll_1440["cw"] + 2, f"API Matrix should fit 1440px without h-scroll: {api_scroll_1440}"
-            assert api_scroll_1440["barHidden"], f"API Matrix top scrollbar should be hidden at 1440px: {api_scroll_1440}"
-
-            await page.set_viewport_size({"width": 1280, "height": 860})
-            await page.wait_for_timeout(120)
-            api_scroll_1280 = await page.evaluate("""() => {
-                const wrap = document.querySelector("[data-grid-enhanced='api_matrix']");
-                const topBar = wrap.parentElement.querySelector(".grid-top-bar");
-                return { sw: wrap.scrollWidth, cw: wrap.clientWidth, barHidden: topBar ? topBar.hidden : true };
-            }""")
-            assert api_scroll_1280["sw"] <= api_scroll_1280["cw"] + 2, f"API Matrix should fit 1280px without h-scroll: {api_scroll_1280}"
-            assert api_scroll_1280["barHidden"], f"API Matrix top scrollbar should be hidden at 1280px: {api_scroll_1280}"
-            await page.set_viewport_size({"width": 1440, "height": 960})
-            await page.wait_for_timeout(100)
-
-            await page.click("#api-matrix-table thead th[data-api-sort='fhir'] .th-sort-btn")
-            assert await page.locator("#api-matrix-tbody tr").first.get_attribute("data-vendor") == "medplum"
-            await page.click("#api-matrix-table thead th[data-api-sort='name'] .th-sort-btn")
-            assert await page.locator("#api-matrix-tbody tr").first.get_attribute("data-vendor") == "advancedmd"
-            adv_api_row = await page.locator("#api-matrix-tbody tr[data-vendor='advancedmd']").inner_text()
-            assert "Opaque fees" in adv_api_row, f"Expected 'Opaque fees' on AdvancedMD in API Matrix, got '{adv_api_row}'"
-            await page.locator("#api-matrix-tbody tr[data-vendor='advancedmd']").click()
-            adv_api_drawer = await page.locator("#api-detail-drawer").inner_text()
-            assert "Opaque fees" in adv_api_drawer, f"Expected 'Opaque fees' in AdvancedMD API drawer"
-            await page.locator("#api-matrix-tbody tr[data-vendor='medplum']").click()
-            api_drawer_text = await page.locator("#api-detail-drawer").inner_text()
-            assert "Medplum" in api_drawer_text and "§ 170.404" in api_drawer_text and "MCP" in api_drawer_text
-            await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix.png"), full_page=False)
-
-            # 6. Verify View 5: API & Route Explorer (2-Axis Workflow Matrix, Head-to-Head Diff, Unit-Typed Route Browser)
+            # 5. Verify View 4: API & Route Explorer (Compare mode persists -> reset -> 2-Axis Workflow Matrix, Head-to-Head Diff, Unit-Typed Route Browser)
             await page.click("#tab-api-explorer")
             await page.wait_for_selector("#wf-matrix-table tbody tr")
+            assert await page.locator("#wf-matrix-table thead th.col-pinnable").count() == 3, "Compare mode should persist into Workflow Matrix"
+            await page.click("#wf-compare-bar [data-compare-reset]")
+            assert await page.locator("#wf-matrix-table thead th.col-pinnable").count() == 35
             assert await page.locator("#wf-matrix-table tbody tr").count() == 12
             assert await page.locator("#wf-matrix-table .tier-access-tag").count() >= 50, "Expected 2-axis PUB/PART tags in workflow matrix"
             wf_cell_display = await page.evaluate("() => getComputedStyle(document.querySelector('#wf-matrix-table td.wf-cell')).display")
@@ -534,7 +500,7 @@ async def verify_ui() -> None:
             assert await page.locator("#route-browser-tbody tr").count() >= 20
             await page.screenshot(path=str(AUDITS_DIR / "ui_05_api_explorer.png"), full_page=False)
 
-            # 7. Verify Dark Basalt Theme Toggle + Screenshot
+            # 6. Verify Dark Basalt Theme Toggle + Screenshot
             await page.click("#tab-scorecard")
             toggle_before = (await page.locator("#theme-toggle-label").inner_text()).strip()
             assert toggle_before == "Dark Basalt", f"Expected 'Dark Basalt' label in light mode, got '{toggle_before}'"
@@ -550,12 +516,6 @@ async def verify_ui() -> None:
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_wf_rubric_dark.png"), full_page=False)
             await page.keyboard.press("Escape")
             assert not await page.locator("#wf-rubric-panel").is_visible(), "Escape should close workflow popover"
-            await page.click("#tab-api-matrix")
-            await page.set_viewport_size({"width": 1280, "height": 860})
-            await page.wait_for_timeout(150)
-            await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix_dark.png"), full_page=False)
-            await page.set_viewport_size({"width": 1440, "height": 960})
-            await page.click("#tab-scorecard")
             await page.wait_for_timeout(120)
 
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
@@ -571,7 +531,7 @@ async def verify_ui() -> None:
             await page.click("#ehr-back-to-directory")
             await page.wait_for_selector("#view-scorecard:not([hidden])")
 
-            # 8. Verify About, Methodology, and Correct the Record Modals
+            # 7. Verify About, Methodology (with relocated Friction/Canary/Depth rubrics), and Correct the Record Modals
             await page.click("#about-trigger-btn")
             assert await page.locator("#about-modal-backdrop").is_visible()
             about_text = await page.locator("#about-modal-backdrop .about-modal").inner_text()
@@ -583,6 +543,8 @@ async def verify_ui() -> None:
             await page.wait_for_selector("#methodology-modal-backdrop:not([hidden])")
             meth_text = await page.locator("#methodology-modal-backdrop").inner_text()
             assert "PMC8510286" in meth_text and "Marketplace listings ≠ live production footprint" in meth_text
+            assert "Phase 3 Canary Entity-Resolution Audit" in meth_text
+            assert "Integration Depth Rubric & Audit Invariants" in meth_text
             await page.click("#methodology-close-btn")
 
             await page.locator("#scorecard-tbody tr[data-vendor='elation']").click()
@@ -599,10 +561,12 @@ async def verify_ui() -> None:
             await page.click("#ehr-back-to-directory")
             await page.wait_for_selector("#view-scorecard:not([hidden])")
 
-            # 9. Verify URL Deep Links & Static Shareable /ehr/<id>/ Pages + OG Social Metadata
+            # 8. Verify URL Deep Links (including legacy #api-matrix alias) & Static Shareable /ehr/<id>/ Pages + OG Social Metadata
             deep_page = await browser.new_page(viewport={"width": 1280, "height": 840})
             deep_page.on("pageerror", lambda e: errors.append(f"deep pageerror: {e}"))
             deep_page.on("console", lambda m: errors.append(f"deep console.{m.type}: {m.text}") if m.type == "error" else None)
+            await deep_page.goto(f"{url}#api-matrix", wait_until="networkidle", timeout=20000)
+            assert await deep_page.locator("#view-scorecard").is_visible(), "Legacy #api-matrix hash should alias to EHR Directory"
             await deep_page.goto(f"{url}?theme=dark&about=1#api-explorer", wait_until="networkidle", timeout=20000)
             assert await deep_page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark"
             assert await deep_page.locator("#about-modal-backdrop").is_visible()
@@ -625,7 +589,7 @@ async def verify_ui() -> None:
             assert await deep_page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
             await deep_page.close()
 
-            # 10. Mobile Viewport Audit (390x844 iPhone): zero horizontal overflow across all 6 views + EHR dossier page
+            # 9. Mobile Viewport Audit (390x844 iPhone): zero horizontal overflow across all 5 views + EHR dossier page
             await page.set_viewport_size({"width": 390, "height": 844})
             await page.click("#theme-toggle-btn")  # back to light mode
             await page.wait_for_timeout(180)
@@ -638,7 +602,6 @@ async def verify_ui() -> None:
                 ("#tab-scorecard", "ui_mobile_01_scorecard.png"),
                 ("#tab-heatmap", "ui_mobile_02_heatmap.png"),
                 ("#tab-overlap", "ui_mobile_03_overlap.png"),
-                ("#tab-api-matrix", "ui_mobile_04_api_matrix.png"),
                 ("#tab-api-explorer", "ui_mobile_05_api_explorer.png"),
                 ("#tab-app-explorer", "ui_mobile_06_app_explorer.png"),
             ):
