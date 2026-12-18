@@ -1,0 +1,312 @@
+/* =========================================================================
+   EHR API Marketplace Spelunking — Sunlit Limestone & Dark Basalt
+   Light: Sunlit Limestone (#F9F8F5) · Dark: Dark Basalt (#111315)
+   Two Semantic Accents: Deep Mineral Teal (#0F766E / #0D9488) · Warm Ochre (#B45309 / #D97706)
+   Type: Newsreader (Masthead Serif) + Inter (UI Sans) + JetBrains Mono (Tabular Nums)
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+  /* Sunlit Limestone (Default Light Theme) */
+  --bg: #F9F8F5;
+  --surface: #FFFFFF;
+  --surface-subtle: #EFECE6;
+  --row-hover: #F4F2EC;
+  --thead-bg: #FAF9F6;
+  --row-divider: #EFECE6;
+  --limestone-badge: #ECE9E1;
+  --ink: #18181B;
+  --ink-secondary: #52525B;
+  --ink-muted: #64748B;
+  --border: #E6E3DC;
+  --border-strong: #DCD8CF;
+
+  /* Strictly Two Semantic Chromatic Accents: Deep Mineral Teal & Warm Ochre */
+  --accent: #0F766E;
+  --accent-hover: #0D5C55;
+  --accent-soft: rgba(15, 118, 110, 0.08);
+  --accent-soft-strong: rgba(15, 118, 110, 0.16);
+  --accent-fg: #FFFFFF;
+
+  --amber: #B45309;
+  --amber-soft: #FEF3C7;
+  --crimson: #9A3B26;
+  --crimson-soft: #F6E9E6;
+  --slate-soft: #EFECE6;
+  --teal: #0F766E;
+  --warn: #B45309;
+  --track: #E2E4E8;
+  --swatch-unsup: #D4D4D8;
+  --text: #18181B;
+  --text-muted: #64748B;
+
+  /* Mineral Strata Semantic Colors (used in App Explorer / Heatmap / Dossier) */
+  --tier-t3: #0F766E;
+  --tier-t2: #B45309;
+  --tier-t1: #64748B;
+  --tier-u: #A1A1AA;
+  --tier-t0: #D4D4D8;
+
+  /* Hatched stone fill for Gated / Blind Spots */
+  --hatch-stone: repeating-linear-gradient(
+    -45deg,
+    #E6E3DC,
+    #E6E3DC 4px,
+    #F4F2EC 4px,
+    #F4F2EC 8px
+  );
+  --hatch-stone-border: #DCD8CF;
+
+  /* Capability Pills */
+  --cap-rw-bg: #E6F4F1;
+  --cap-rw-fg: #0F766E;
+  --cap-rw-bd: #B8DFD8;
+
+  --cap-r-bg: #EFF3F6;
+  --cap-r-fg: #334155;
+  --cap-r-bd: #CBD5E1;
+
+  --cap-none-bg: #EFECE6;
+  --cap-none-fg: #64748B;
+  --cap-none-bd: #E6E3DC;
+
+  /* Friction Badges */
+  --fric-low-bg: #E6F4F1;
+  --fric-low-fg: #0F766E;
+  --fric-low-bd: #B8DFD8;
+
+  --fric-mod-bg: #FEF3E2;
+  --fric-mod-fg: #B45309;
+  --fric-mod-bd: #F3D5A5;
+
+  --fric-high-bg: #F6E9E6;
+  --fric-high-fg: #9A3B26;
+  --fric-high-bd: #E2C2BA;
+
+  /* Typography */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Flat Hairline Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Flat Surfaces — no heavy card shadows */
+  --shadow-sm: none;
+  --shadow-md: 0 10px 28px rgba(24, 24, 27, 0.08);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 220ms;
+}
+
+/* Dark Basalt Theme */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111315;
+  --surface: #171A1D;
+  --surface-subtle: #23272D;
+  --row-hover: #1E2227;
+  --thead-bg: #14171A;
+  --row-divider: #22262C;
+  --limestone-badge: #23272D;
+  --ink: #F4F4F5;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
+  --border: #262A30;
+  --border-strong: #323740;
+
+  --accent: #14B8A6;
+  --accent-hover: #2DD4BF;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-soft-strong: rgba(20, 184, 166, 0.24);
+  --accent-fg: #FFFFFF;
+
+  --amber: #D97706;
+  --amber-soft: rgba(217, 119, 6, 0.16);
+  --crimson: #EE8C79;
+  --crimson-soft: rgba(219, 108, 86, 0.16);
+  --slate-soft: #23272D;
+  --teal: #0D9488;
+  --warn: #D97706;
+  --track: #2D3239;
+  --swatch-unsup: #3F454F;
+  --text: #F4F4F5;
+  --text-muted: #94A3B8;
+
+  /* Luminous Mineral Strata for Dark Basalt */
+  --tier-t3: #0D9488;
+  --tier-t2: #D97706;
+  --tier-t1: #64748B;
+  --tier-u: #94A3B8;
+  --tier-t0: #475569;
+
+  --hatch-stone: repeating-linear-gradient(
+    -45deg,
+    #23272D,
+    #23272D 4px,
+    #1A1D21 4px,
+    #1A1D21 8px
+  );
+  --hatch-stone-border: #323740;
+
+  --cap-rw-bg: rgba(13, 148, 136, 0.18);
+  --cap-rw-fg: #5EEAD4;
+  --cap-rw-bd: rgba(20, 184, 166, 0.34);
+
+  --cap-r-bg: rgba(148, 163, 184, 0.14);
+  --cap-r-fg: #CBD5E1;
+  --cap-r-bd: rgba(148, 163, 184, 0.28);
+
+  --cap-none-bg: #23272D;
+  --cap-none-fg: #94A3B8;
+  --cap-none-bd: #2D3239;
+
+  --fric-low-bg: rgba(13, 148, 136, 0.18);
+  --fric-low-fg: #5EEAD4;
+  --fric-low-bd: rgba(20, 184, 166, 0.34);
+
+  --fric-mod-bg: rgba(217, 119, 6, 0.18);
+  --fric-mod-fg: #FBBF24;
+  --fric-mod-bd: rgba(217, 119, 6, 0.34);
+
+  --fric-high-bg: rgba(219, 108, 86, 0.16);
+  --fric-high-fg: #F29886;
+  --fric-high-bd: rgba(219, 108, 86, 0.34);
+
+  --shadow-sm: none;
+  --shadow-md: 0 16px 42px rgba(0, 0, 0, 0.55);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Tabular-nums monospace across all metrics, counts, and route totals */
+.mono,
+.tier-pill,
+.kpi-value,
+.depth-count,
+.depth-caption,
+.data-table td.num,
+.data-table th.num,
+.finding-stat,
+.side-metric-val,
+.gap-stat-val,
+.transp-count,
+.dossier-tier-val,
+.app-more-pill,
+.route-badge-mini {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-size: 12px;
+}
+
+.ui-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  vertical-align: middle;
+}
+
+.ui-icon-sm {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+em {
+  font-style: normal;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-variant-numeric: slashed-zero;
+  font-size: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  color: var(--ink);
+}

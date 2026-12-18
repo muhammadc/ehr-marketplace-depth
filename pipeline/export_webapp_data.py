@@ -14,6 +14,8 @@ def export_dataset() -> None:
     db_path = DB_DIR / "ehr_marketplaces.duckdb"
     con = duckdb.connect(str(db_path), read_only=True)
     taxonomy_cfg = json.loads((CONFIG_DIR / "taxonomy.json").read_text(encoding="utf-8"))["categories"]
+    vendors_cfg = json.loads((CONFIG_DIR / "vendors.json").read_text(encoding="utf-8"))["vendors"]
+    vendors_cfg_by_vid: dict[str, dict[str, Any]] = {v["vendor_id"]: v for v in vendors_cfg}
 
     # 1. Vendors scorecard combining ehr_vendors, coverage_audits, api_capabilities, commercial_terms, MCP/AI & public claims
     vendor_rows = con.execute("""
@@ -254,11 +256,17 @@ def export_dataset() -> None:
         })
         ea = excl_agg.get(vid, {"exclusive_apps": 0, "multi_ehr_apps": 0})
         pricing_obj = json.loads(r[57] or "{}")
+        vcfg = vendors_cfg_by_vid.get(vid, {})
+        chpl_g10_cnt = r[17] or 0
         vendors_out.append({
             "vendor_id": vid,
             "display_name": r[1],
+            "short_name": vcfg.get("short_name") or r[1],
             "legal_name": r[2],
             "primary_segment": r[3],
+            "care_setting_group": vcfg.get("care_setting_group") or "ambulatory",
+            "is_g10_exempt": bool(vcfg.get("is_g10_exempt", False)) and not chpl_g10_cnt,
+            "fee_display_snippet": vcfg.get("fee_display_snippet"),
             "marketplace_name": r[4],
             "portal_url": r[5],
             "developer_portal_url": r[6],
@@ -484,8 +492,21 @@ def export_dataset() -> None:
     wf_cfg = json.loads((CONFIG_DIR / "api_workflows.json").read_text(encoding="utf-8"))
     fhir_dir = DB_DIR.parent / "raw" / "regulatory" / "fhir"
     prop_path = DB_DIR.parent / "raw" / "proprietary_specs" / "proprietary_specs_summary.json"
-    prop_specs_raw = json.loads(prop_path.read_text(encoding="utf-8")).get("vendors", {}) if prop_path.exists() else {}
+    out_path = WEB_DATA_DIR / "dataset.json"
+    existing_api_explorer: dict[str, Any] = {}
+    if out_path.exists():
+        try:
+            existing_api_explorer = json.loads(out_path.read_text(encoding="utf-8")).get("api_explorer") or {}
+        except Exception:
+            existing_api_explorer = {}
 
+    if prop_path.exists():
+        prop_specs_raw = json.loads(prop_path.read_text(encoding="utf-8")).get("vendors", {})
+    else:
+        # Preserve previously harvested primary-source routes when running on a fresh clone without gitignored data/raw/
+        prop_specs_raw = existing_api_explorer.get("proprietary_specs") or {}
+
+    existing_fhir_routes = existing_api_explorer.get("fhir_routes") or {}
     fhir_routes: dict[str, dict[str, Any]] = {}
     for v in vendors_out:
         vid = v["vendor_id"]
@@ -494,6 +515,13 @@ def export_dataset() -> None:
         verified_writes_set = set(ac.get("fhir_write_resources") or [])
         cs_path = fhir_dir / f"capability_statement_{vid}.json"
         meta_path = fhir_dir / f"capability_statement_{vid}.json.meta.json"
+        if not cs_path.exists() and vid in existing_fhir_routes and existing_fhir_routes[vid].get("resources"):
+            prev_fr = dict(existing_fhir_routes[vid])
+            prev_fr["generic_r4_facade"] = is_facade
+            prev_fr["facade_note"] = ac.get("fhir_facade_note")
+            prev_fr["write_access_tier"] = ac.get("fhir_write_access_tier") or "no_write"
+            fhir_routes[vid] = prev_fr
+            continue
         resources_out: list[dict[str, Any]] = []
         sha_short = None
         fetched_ts = None

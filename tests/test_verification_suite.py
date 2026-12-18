@@ -419,3 +419,44 @@ def test_registration_pricing_mcp_claims_and_two_axis_coverage(con: duckdb.DuckD
     reach = pa.get("reachability_summary", {})
     dead_cnt = reach.get("dead_4xx", 0) + reach.get("dead_5xx", 0) + reach.get("dns_or_conn_error", 0)
     assert dead_cnt == 0, f"Found {dead_cnt} dead primary vendor URLs in vendor_portals_audit.json: {reach}"
+
+
+# ---------------------------------------------------------------------------
+# 7. DECLARATIVE ARCHITECTURE & COLLECTOR REGISTRY INVARIANTS
+# ---------------------------------------------------------------------------
+def test_declarative_vendor_metadata_and_collector_registry() -> None:
+    from pipeline.collectors.registry import COLLECTOR_REGISTRY, build_collector_runners
+    from pipeline.common import ROOT_DIR
+
+    valid_groups = {"acute", "ambulatory", "specialty", "modern", "behavioral", "post_acute"}
+    vendors_cfg = json.loads((CONFIG_DIR / "vendors.json").read_text(encoding="utf-8"))["vendors"]
+    dataset = json.loads((ROOT_DIR / "web" / "data" / "dataset.json").read_text(encoding="utf-8"))
+    ds_by_id = {v["vendor_id"]: v for v in dataset["vendors"]}
+
+    assert len(vendors_cfg) == 35
+    for v in vendors_cfg:
+        vid = v["vendor_id"]
+        assert isinstance(v.get("short_name"), str) and v["short_name"].strip(), f"Missing short_name for {vid}"
+        assert v.get("care_setting_group") in valid_groups, f"Invalid care_setting_group for {vid}: {v.get('care_setting_group')}"
+        assert isinstance(v.get("is_g10_exempt"), bool), f"Missing boolean is_g10_exempt for {vid}"
+        assert "fee_display_snippet" in v, f"Missing fee_display_snippet key for {vid}"
+
+        dsv = ds_by_id[vid]
+        assert dsv["short_name"] == v["short_name"], f"dataset.json short_name mismatch for {vid}"
+        assert dsv["care_setting_group"] == v["care_setting_group"], f"dataset.json care_setting_group mismatch for {vid}"
+        assert isinstance(dsv["is_g10_exempt"], bool), f"dataset.json is_g10_exempt missing for {vid}"
+        assert "fee_display_snippet" in dsv, f"dataset.json fee_display_snippet missing for {vid}"
+
+    # Verify all 35 vendors have a registered callable collector adapter
+    assert len(COLLECTOR_REGISTRY) == 35
+    runners = build_collector_runners()
+    assert set(runners.keys()) == EXPECTED_VENDORS, f"Collector registry mismatch: {set(runners.keys()) ^ EXPECTED_VENDORS}"
+    assert all(callable(fn) for fn in runners.values())
+
+    # Guard against hardcoded vendor-ID lookup tables creeping back into frontend JS
+    js_dir = ROOT_DIR / "web" / "js"
+    for js_file in sorted(js_dir.rglob("*.js")):
+        src = js_file.read_text(encoding="utf-8")
+        for forbidden in ("VENDOR_SEGMENT_GROUP", "postAcuteExempt", "SHORT_VENDOR_LABELS"):
+            assert forbidden not in src, f"Hardcoded vendor lookup {forbidden!r} found in {js_file}"
+
