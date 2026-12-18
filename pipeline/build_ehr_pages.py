@@ -551,7 +551,7 @@ def build_ehr_pages(skip_og: bool = False) -> None:
     base_html = INDEX_HTML_PATH.read_text(encoding="utf-8")
     api_explorer = dataset.get("api_explorer") or {}
     vendors = dataset.get("vendors") or []
-    generated_date = str(dataset.get("generated_at") or "")[:10] or "2026"
+    collected_date = str(dataset.get("data_collected_at") or dataset.get("generated_at") or "")[:10] or "2026"
 
     EHR_PAGES_DIR.mkdir(parents=True, exist_ok=True)
     infos: list[dict[str, Any]] = []
@@ -576,7 +576,7 @@ def build_ehr_pages(skip_og: bool = False) -> None:
             child.rmdir()
 
     if not skip_og:
-        render_og_cards(infos, generated_date)
+        render_og_cards(infos, collected_date)
         for png in OG_DIR.glob("*.png"):
             if png.stem not in valid_ids:
                 png.unlink()

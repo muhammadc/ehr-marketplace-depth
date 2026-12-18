@@ -1,6 +1,6 @@
 /* Application bootstrap, navigation, cross-view orchestration, and declarative event wiring. */
 
-import { actions, esc, fmt, isDarkTheme, state } from "./state.js";
+import { actions, esc, fmt, getDataCollectedAt, isDarkTheme, state } from "./state.js";
 import { SCORECARD_DEFAULT_DIR, buildVendorModels, getVendorModel } from "./model.js";
 import {
   bindSortableHeaders,
@@ -115,7 +115,7 @@ function renderHeader() {
   }
 
   const metaGen = document.getElementById("meta-generated");
-  if (metaGen) metaGen.textContent = state.data.generated_at;
+  if (metaGen) metaGen.textContent = getDataCollectedAt() || "—";
   const footerStats = document.getElementById("footer-stats");
   if (footerStats) {
     footerStats.textContent =

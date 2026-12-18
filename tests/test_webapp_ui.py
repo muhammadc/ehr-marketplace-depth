@@ -253,27 +253,58 @@ async def verify_ui() -> None:
             await page.click("#scorecard-table thead th[data-sort-key='name_asc'] .th-sort-btn")
             assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "advancedmd"
 
-            # Verify dedicated per-EHR dossier landing page (replaces old slide-over drawer; zero Featured Apps)
+            # Verify dedicated per-EHR editorial dossier landing page (single-column reading spine; zero sidebar/Featured Apps)
             assert await page.locator("#vendor-detail-drawer").count() == 0, "Legacy slide-over drawer should be removed"
+            await page.locator("#scorecard-tbody tr[data-vendor='altera']").click()
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            assert "/ehr/altera/" in page.url, f"Expected shareable /ehr/altera/ URL, got {page.url}"
+            assert await page.locator("#ehr-back-to-directory").is_visible(), "Back to EHR Directory button should be visible"
+            assert await page.locator("#ehr-company-facts").count() == 0, "Legacy Company Facts sidebar card should be deconstructed"
+            assert await page.locator("#ehr-primary-cta").count() == 0, "Giant external redirect CTA card should be removed"
+            assert await page.locator(".dossier-app-row").count() == 0, "Featured Apps rows must not exist"
+            altera_txt = await page.locator("#view-ehr-dossier").inner_text()
+            assert "Altera Digital Health" in altera_txt and "High Commercial Friction" in altera_txt
+            assert "Harris Computer / Constellation Software" in altera_txt
+            assert "11 ASTP/ONC §170.315(g)(10) certified modules" in altera_txt
+            assert "316 Lantern production FHIR endpoints" in altera_txt
+            assert "Primary-Source Verified Dec 17, 2026" in altera_txt
+            assert "Metadata-Only Writes Reconciled" in altera_txt
+            assert (await page.locator("#meta-generated").inner_text()).strip() == dataset["data_collected_at"]
+            assert (await page.locator("#meta-generated").inner_text()).strip().startswith("2026-12-17")
+            assert "76.9% Shared Legacy Footprint" in altera_txt
+            assert "Commercial Friction Wall" in altera_txt
+            assert "featured apps" not in altera_txt.lower(), "Featured Apps concept must be completely removed"
+            assert await page.locator("#view-ehr-dossier .ehr-verdict-col").count() == 4, "Expected 4 columns in flat verdict strip"
+            assert await page.locator("#view-ehr-dossier .ehr-wf-microgrid .wf-seg").count() == 12, "Expected 12 micro-grid segments in verdict strip"
+            assert await page.locator("#view-ehr-dossier .ehr-finding-box").count() == 3, "Expected 3 Primary Audit Findings cards"
+            assert await page.locator("#ehr-wf-grid .ehr-wf-tile").count() == 12, "Expected 12 standardized workflow cards"
+            assert await page.locator("#ehr-compare-toggle-btn").is_visible(), "+ Add to Compare button should be visible"
+            assert "Inspect 31 Routes" in await page.locator("#ehr-inspect-routes-btn").inner_text()
+            assert "Browse 133 Apps" in await page.locator("#ehr-browse-apps-btn").inner_text()
+            assert await page.locator(".ehr-verified-sources a").count() >= 3, "Expected Verified primary sources links strip"
+            foot_txt = await page.locator("#ehr-marketplace-footprint").inner_text()
+            for tok in ("147", "133", "14", "109", "View all 133 Apps in App Explorer"):
+                assert tok in foot_txt, f"Expected '{tok}' in Ecosystem & Marketplace Footprint, got '{foot_txt}'"
+            assert await page.locator("#view-ehr-dossier details.ehr-deep-accordion").count() == 3, "Expected 3 bottom disclosure accordions"
+            assert await page.locator("#view-ehr-dossier details.ehr-deep-accordion[open]").count() == 0, "Bottom accordions should start collapsed"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_ehr_dossier_altera.png"), full_page=True)
+
+            # Verify Medplum dossier (Public W, GA R/W MCP, Open BYOM, Low Commercial Friction, expandable disclosures)
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
             await page.locator("#scorecard-tbody tr[data-vendor='medplum']").click()
             await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
             assert "/ehr/medplum/" in page.url, f"Expected shareable /ehr/medplum/ URL, got {page.url}"
-            assert await page.locator("#ehr-back-to-directory").is_visible(), "Back to EHR Directory button should be visible"
             medplum_txt = await page.locator("#view-ehr-dossier").inner_text()
-            assert "Medplum" in medplum_txt and "Official EHR MCP" in medplum_txt and "Open BYOM" in medplum_txt
-            assert "featured apps" not in medplum_txt.lower(), "Featured Apps concept must be completely removed"
-            assert await page.locator(".dossier-app-row").count() == 0, "Featured Apps rows must not exist"
-            assert await page.locator("#view-ehr-dossier .ehr-kpi-card").count() == 4, "Expected 4 telemetry tiles on EHR dossier page"
-            assert await page.locator("#ehr-wf-grid .ehr-wf-tile").count() == 12, "Expected 12 clinical workflow tiles"
-            cf_medplum = await page.locator("#ehr-company-facts").inner_text()
-            assert "2021" in cf_medplum and "San Francisco, CA" in cf_medplum, f"Expected Medplum Company Facts, got '{cf_medplum}'"
-            cta_href = await page.locator("#ehr-primary-cta").get_attribute("href")
-            assert cta_href and "medplum.com" in cta_href, f"Expected Medplum primary CTA link, got {cta_href}"
-            assert await page.locator("#ehr-mcp-details-drawer").get_attribute("open") is None, "MCP deep details drawer should start collapsed"
-            await page.locator("#ehr-mcp-details-drawer summary").click()
-            assert await page.locator("#ehr-mcp-details-drawer").get_attribute("open") is not None, "MCP deep details drawer should expand on click"
-            assert await page.locator("#view-ehr-dossier details.ehr-deep-accordion").count() == 3, "Expected 3 bottom deep-audit accordions"
-            assert await page.locator("#view-ehr-dossier details.ehr-deep-accordion[open]").count() == 0, "Deep-audit accordions should start collapsed"
+            assert "Medplum" in medplum_txt and "GA R/W MCP" in medplum_txt and "Open BYOM" in medplum_txt
+            assert "Low Commercial Friction" in medplum_txt
+            await page.locator("#ehr-acc-certification summary").click()
+            assert await page.locator("#ehr-acc-certification").get_attribute("open") is not None
+            cert_txt = await page.locator("#ehr-acc-certification").inner_text()
+            assert "2021" in cert_txt and "San Francisco, CA" in cert_txt
+            await page.locator("#ehr-acc-disclosures summary").click()
+            assert await page.locator("#ehr-acc-disclosures").get_attribute("open") is not None
 
             # Return to EHR Directory via Back button, then open Epic dossier page for screenshot
             await page.click("#ehr-back-to-directory")
@@ -282,11 +313,9 @@ async def verify_ui() -> None:
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
             await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
             assert "/ehr/epic/" in page.url
-            epic_cta = await page.locator("#ehr-primary-cta").get_attribute("href")
-            assert epic_cta and "epic.com" in epic_cta, f"Expected Epic Developer Portal primary CTA, got {epic_cta}"
-            cf_epic = await page.locator("#ehr-company-facts").inner_text()
-            assert "1979" in cf_epic and "Verona, WI" in cf_epic
-            assert await page.locator("#ehr-explore-apps-btn").is_visible(), "Browse apps in App Explorer CTA missing"
+            epic_sources = await page.locator(".ehr-verified-sources").inner_html()
+            assert "epic.com" in epic_sources, f"Expected Epic verified primary source link, got {epic_sources}"
+            assert await page.locator("#ehr-explore-apps-btn").is_visible(), "View all Apps in App Explorer CTA missing"
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_ehr_dossier.png"), full_page=False)
             await page.click("#ehr-back-to-directory")
             await page.wait_for_selector("#view-scorecard:not([hidden])")
@@ -337,17 +366,25 @@ async def verify_ui() -> None:
             assert top_route_vendor == "healthie", f"Expected healthie #1 when sorted by public_routes, got {top_route_vendor}"
             await page.select_option("#scorecard-sort", "name_asc")
 
-            # Verify PCC Inflation Audit in deep-audit accordion & footer audit-meta
+            # Verify PCC Inflation Audit in certification/provenance accordion & footer audit-meta
             assert await page.locator("footer #footer-audit-meta").count() == 1
             await page.locator("#scorecard-tbody tr[data-vendor='pointclickcare']").click()
             await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
-            await page.locator("#view-ehr-dossier details.ehr-deep-accordion", has_text="Inflation Breakdown").locator("summary").click()
+            await page.locator("#ehr-acc-certification summary").click()
             pcc_dossier = await page.locator("#view-ehr-dossier").inner_text()
             assert "inflation & overcounting audit" in pcc_dossier.lower()
             await page.click("#ehr-back-to-directory")
             await page.wait_for_selector("#view-scorecard:not([hidden])")
 
-            # Verify Epic Dossier Marketplace Footprint CTA jumps directly to App Explorer filtered to Epic
+            # Verify Epic Dossier Marketplace Footprint CTA & Inspect Routes CTA work cleanly
+            await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            await page.click("#ehr-inspect-routes-btn")
+            await page.wait_for_selector("#view-api-explorer:not([hidden])")
+            assert await page.locator("#route-vendor-select").input_value() == "epic"
+            await page.click("#subtab-wf-matrix")
+            await page.click("#tab-scorecard")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
             await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
             await page.click("#ehr-explore-apps-btn")
@@ -525,6 +562,12 @@ async def verify_ui() -> None:
             await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
             await page.wait_for_timeout(150)
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_ehr_dossier_dark.png"), full_page=False)
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
+            await page.locator("#scorecard-tbody tr[data-vendor='altera']").click()
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            await page.wait_for_timeout(150)
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_ehr_dossier_altera_dark.png"), full_page=True)
             await page.click("#ehr-back-to-directory")
             await page.wait_for_selector("#view-scorecard:not([hidden])")
 

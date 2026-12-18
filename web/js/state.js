@@ -112,6 +112,28 @@ export const esc = (s) =>
 
 export const isDarkTheme = () => document.documentElement.getAttribute("data-theme") === "dark";
 
+export function getDataCollectedAt(data = state.data) {
+  if (!data) return "";
+  if (data.data_collected_at) return data.data_collected_at;
+  const stamps = [];
+  for (const v of data.vendors || []) {
+    if (v.metrics?.fetched_at) stamps.push(v.metrics.fetched_at);
+    if (v.coverage?.audited_at) stamps.push(v.coverage.audited_at);
+  }
+  for (const r of Object.values(data.api_explorer?.fhir_routes || {})) {
+    if (r?.fetched_at) stamps.push(r.fetched_at);
+  }
+  for (const s of Object.values(data.api_explorer?.proprietary_specs || {})) {
+    if (s?.fetched_at) stamps.push(s.fetched_at);
+  }
+  if (data.audits?.vendor_portals?.audited_at) stamps.push(data.audits.vendor_portals.audited_at);
+  if (stamps.length > 0) {
+    stamps.sort();
+    return stamps[stamps.length - 1];
+  }
+  return data.generated_at || "";
+}
+
 export function formatSurveyDate(isoStr) {
   if (!isoStr) return "Dec 17, 2026";
   const dt = new Date(isoStr);

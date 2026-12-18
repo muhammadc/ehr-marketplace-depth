@@ -828,8 +828,25 @@ def export_dataset() -> None:
     portal_urls_checked = int(portal_audit_raw.get("unique_urls_checked") or 0)
     portal_urls_dead = int(portal_reach.get("dead_4xx", 0)) + int(portal_reach.get("dead_5xx", 0)) + int(portal_reach.get("dns_or_conn_error", 0))
 
+    # Canonical data-collection timestamp derived strictly from primary-source
+    # captures (never from UI rebuild / export time).
+    collection_timestamps = [
+        ts
+        for ts in (
+            [v["metrics"].get("fetched_at") for v in vendors_out]
+            + [v["coverage"].get("audited_at") for v in vendors_out]
+            + [r.get("fetched_at") for r in fhir_routes.values()]
+            + [s.get("fetched_at") for s in proprietary_specs_out.values()]
+            + [portal_audit_raw.get("audited_at")]
+        )
+        if ts
+    ]
+    data_collected_at = max(collection_timestamps) if collection_timestamps else utc_now_iso()
+
     dataset = {
-        "generated_at": utc_now_iso(),
+        "data_collected_at": data_collected_at,
+        "generated_at": data_collected_at,
+        "exported_at": utc_now_iso(),
         "summary": {
             "vendor_count": len(vendors_out),
             "total_raw_observations": sum(v["metrics"].get("raw_count", 0) for v in vendors_out),

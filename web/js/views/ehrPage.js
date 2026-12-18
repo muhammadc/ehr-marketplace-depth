@@ -1,4 +1,6 @@
-/* Dedicated per-EHR Dossier Landing Page (/ehr/<vendor_id>/) */
+/* Dedicated per-EHR Dossier Landing Page (/ehr/<vendor_id>/)
+ * Single-column editorial narrative spine (Sunlit Limestone & Dark Basalt).
+ */
 
 import {
   actions,
@@ -6,7 +8,7 @@ import {
   esc,
   fmt,
   formatSurveyDate,
-  frictionBadge,
+  getDataCollectedAt,
   state,
 } from "../state.js";
 import { WF_META, WF_SHORT_LABEL, getVendorModel, mcpShortBadge } from "../model.js";
@@ -18,73 +20,231 @@ function shortHost(url) {
     const u = new URL(url);
     const path = u.pathname && u.pathname !== "/" ? u.pathname.replace(/\/$/, "") : "";
     const out = `${u.hostname.replace(/^www\./, "")}${path}`;
-    return out.length > 48 ? `${out.slice(0, 45)}…` : out;
+    return out.length > 52 ? `${out.slice(0, 49)}…` : out;
   } catch (e) {
     return String(url).replace(/^https?:\/\//, "");
   }
 }
 
-/** Extract a clean, readable 1-sentence summary (<= maxLen) for scannable cards. */
+/** Extract a clean, readable 1-sentence summary (<= maxLen). */
 function firstSentenceSummary(text, maxLen = 175) {
   const s = String(text ?? "").replace(/\s+/g, " ").trim();
   if (!s) return "";
   if (s.length <= maxLen) return s;
-  // Split at first sentence boundary that isn't an abbreviation or URL dot
   const match = s.match(/^(.{36,}?[.!?])(?:\s+[A-Z0-9(]|$)/);
   if (match && match[1].length <= maxLen + 25) return match[1];
   return conciseTip(s, maxLen);
 }
 
-/** Pick the bright primary CTA target with sensible fallbacks: dev portal -> signup -> marketplace -> §170.404 fees. */
-function resolvePrimaryCta(v, vm) {
-  const name = vm.shortName || v.display_name;
-  const candidates = [
-    {
-      key: "dev_portal",
-      url: v.developer_portal_url,
-      eyebrow: "Primary-source API documentation",
-      label: `Visit ${name} Developer Portal`,
-    },
-    {
-      key: "signup",
-      url: v.developer_registration_url,
-      eyebrow: "Official developer onboarding",
-      label: `Open ${name} Developer Signup`,
-    },
-    {
-      key: "marketplace",
-      url: v.portal_url,
-      eyebrow: "Official partner catalog",
-      label: `Visit ${v.marketplace_name || `${name} Marketplace`}`,
-    },
-    {
-      key: "fees",
-      url: v.section_170_404_url,
-      eyebrow: "Official regulatory fee disclosure",
-      label: `View ${name} §170.404 Disclosures`,
-    },
-  ];
-  const primary = candidates.find((c) => c.url && String(c.url).startsWith("http")) || candidates[0];
-  const usedUrls = new Set(primary?.url ? [primary.url] : []);
-
-  const secondary = [];
-  const pushSec = (label, url) => {
-    if (!url || !String(url).startsWith("http") || usedUrls.has(url)) return;
-    usedUrls.add(url);
-    secondary.push({ label, url });
-  };
-  pushSec("Developer Signup", v.developer_registration_url);
-  pushSec("Marketplace", v.portal_url);
-  pushSec("§170.404 Fees", v.section_170_404_url);
-  if (primary?.key !== "dev_portal") pushSec("Developer Portal", v.developer_portal_url);
-
-  return { primary, secondary };
+/** Concise parent/group ownership string for the unified header metadata sub-line. */
+function formatOwnershipSummary(cf, legalName, displayName) {
+  const raw = String(cf?.ownership || "").trim();
+  if (raw) {
+    if (raw.length > 42) {
+      const stripped = raw.replace(/\s*\([^)]*\)\s*$/, "").trim();
+      if (stripped.length >= 8) return stripped;
+    }
+    return raw;
+  }
+  if (legalName && legalName !== displayName) return legalName;
+  return "";
 }
 
+/** Semantic status pill for Commercial Friction level. */
+function renderFrictionStatusPill(level) {
+  if (level === "Low") {
+    return `<span class="ehr-friction-pill is-low" title="Self-serve sandbox, $0 API entry, minimal listing barriers">Low Commercial Friction</span>`;
+  }
+  if (level === "Moderate") {
+    return `<span class="ehr-friction-pill is-moderate" title="$0 certified FHIR read; write or proprietary APIs require paid tier or review">Medium Commercial Friction</span>`;
+  }
+  return `<span class="ehr-friction-pill is-high" title="Partner-gated access, steep or undisclosed fees, or no public API">High Commercial Friction</span>`;
+}
+
+/** Short MCP label paired with BYOM posture in the 4-column verdict strip. */
+function resolveMcpVerdict(ma, vm) {
+  const cls = ma.mcp_classification || "none";
+  const stage = ma.mcp_stage || "n_a";
+  const dir = ma.mcp_direction || "none";
+  const byomPosture = ma.byom_posture || "partner_gated_3p_ai";
+
+  let mcpHead = "No MCP";
+  let mcpSub = "No runtime MCP server";
+
+  if (cls === "runtime_data_mcp") {
+    const dirLbl = dir === "read_write" ? "R/W" : "RO";
+    if (stage === "ga") {
+      mcpHead = `GA ${dirLbl} MCP`;
+      mcpSub = `Official GA ${dirLbl} runtime MCP server`;
+    } else if (stage === "pilot_beta") {
+      mcpHead = `Pilot ${dirLbl} MCP`;
+      mcpSub = `Pilot ${dirLbl} runtime MCP server`;
+    } else {
+      mcpHead = `2027 ${dirLbl} MCP`;
+      mcpSub = `Announced 2027 ${dirLbl} runtime MCP`;
+    }
+  } else if (cls === "outbound_mcp_client") {
+    mcpHead = "Outbound MCP";
+    mcpSub = "Outbound MCP client to 3P tools";
+  } else if (cls === "docs_mcp_only") {
+    mcpHead = "Docs MCP";
+    mcpSub = "Docs-only MCP (no runtime data)";
+  }
+
+  let byomSub = "3rd-party vendor integrations only";
+  if (byomPosture === "open_byom_rw") {
+    byomSub = "Open BYOM R/W AI access";
+  } else if (byomPosture === "internal_ai_walled_garden") {
+    byomSub = "Internal walled-garden AI only";
+  }
+
+  const wrappers = ma.third_party_mcp_wrappers || [];
+  const wrapNote = wrappers.length > 0 && cls === "none" ? ` · ${wrappers.length} 3P wrapper${wrappers.length === 1 ? "" : "s"}` : "";
+
+  return {
+    mcpHead,
+    byomHead: vm.mcpAi.byomMeta.short,
+    headline: `${mcpHead} · ${vm.mcpAi.byomMeta.short}`,
+    subtext: `${mcpSub} · ${byomSub}${wrapNote}`,
+  };
+}
+
+/** Clean 1-line summary for Signup & Pricing column of the 4-column verdict strip. */
+function resolveSignupPricingSubtext(v, pr) {
+  const reg = v.registration_mechanism || "partner_application_gate";
+  const pt = pr.pricing_transparency || "opaque_nda_quote";
+
+  let regPhrase = "Manual partner application";
+  if (reg === "instant_self_serve") {
+    regPhrase = "Instant self-serve signup";
+  } else if (reg === "click_through_review") {
+    regPhrase = pt === "opaque_nda_quote" ? "Manual partner application" : "Click-through developer review";
+  } else if (reg === "email_or_pdf_packet") {
+    regPhrase = "Email / PDF onboarding packet";
+  } else if (reg === "closed_no_registration") {
+    regPhrase = "No public developer signup";
+  }
+
+  let feePhrase = "No public fee schedule";
+  if (pt === "verified_zero") {
+    feePhrase = "Verified $0 API entry";
+  } else if (pt === "published_dollar_schedule") {
+    feePhrase = "Published §170.404 fee schedule";
+  } else if (pt === "plan_gated_published") {
+    feePhrase = "Plan-gated published pricing";
+  } else if (pt === "exempt_closed") {
+    feePhrase = "Non-CEHRT exempt · closed";
+  }
+
+  return `${regPhrase} · ${feePhrase}`;
+}
+
+/** Derive the 3 Primary Audit Findings cards dynamically from empirical vendor data. */
+function buildAuditFindings(v, vm, a, m, t, pr, cov, lc, inflPct) {
+  // 1. Left: API / FHIR write verification reality check
+  let leftTitle = "Read-Only Certified FHIR Surface";
+  let leftCopy = `${fmt(vm.fhir.readCount)} readable FHIR R4 resources verified with 0 live writes; clinical write-back relies on ${
+    vm.routes.count > 0 ? `${fmt(vm.routes.count)} proprietary ${vm.routes.unitLabel}` : "partner-gated proprietary APIs"
+  }.`;
+
+  if (a.is_fhir_engine_facade) {
+    const rawW = a.fhir_raw_metadata_write_count || 0;
+    leftTitle = "Metadata-Only Writes Reconciled";
+    leftCopy = `Production /metadata advertises ${
+      rawW > 0 ? `${fmt(rawW)} ` : ""
+    }FHIR R4 write operations from an underlying engine, but verified as disabled in production (0 live writes).`;
+  } else if (vm.fhir.status === "public_write") {
+    leftTitle = "Public Self-Serve FHIR Writes";
+    leftCopy = `${fmt(vm.fhir.writeCount)} live writable FHIR R4 resources (${fmt(vm.fhir.readCount)} read) verified via live CapabilityStatement and SMART scopes with self-serve access.`;
+  } else if (vm.fhir.status === "partner_write") {
+    leftTitle = "Partner-Gated FHIR R4 Writes";
+    leftCopy = `${fmt(vm.fhir.writeCount)} writable FHIR R4 resources (${fmt(vm.fhir.readCount)} read) verified; production write-back requires commercial partner enrollment and approval.`;
+  } else if (vm.isExempt) {
+    leftTitle = "ONC §170.315(g)(10) Exempt Platform";
+    leftCopy =
+      vm.routes.count > 0
+        ? `Non-CEHRT platform exempt from mandatory ONC FHIR certification; exposes ${fmt(vm.routes.count)} proprietary ${vm.routes.unitLabel}.`
+        : "Non-CEHRT platform exempt from mandatory ONC §170.315(g)(10) certification with no publicly accessible third-party API.";
+  }
+
+  // 2. Center: Catalog & Ecosystem Footprint reality check
+  let centerTitle = "Verified Ecosystem Footprint";
+  let centerCopy = `${fmt(m.verified_api_live_apps)} verified API apps from ${fmt(m.raw_count)} raw listings (${inflPct.toFixed(
+    1
+  )}% inflation); ${fmt(m.multi_ehr_apps || 0)} multi-EHR and ${fmt(m.exclusive_apps || 0)} exclusive.`;
+
+  if (lc) {
+    centerTitle = `${lc.pct}% Shared Legacy Footprint`;
+    centerCopy = `${fmt(m.verified_api_live_apps)} verified apps; ${firstSentenceSummary(lc.note, 175)}`;
+  } else if (vm.apps.isGated) {
+    centerTitle = "Marketplace Catalog Gated";
+    centerCopy = firstSentenceSummary(
+      cov.gate_notes || "No publicly browsable third-party app marketplace catalog is published for external audit.",
+      175
+    );
+  } else if (inflPct >= 20) {
+    centerTitle = `${inflPct.toFixed(1)}% Catalog Inflation Audited`;
+    centerCopy = `${fmt(m.raw_count)} raw listings reduced to ${fmt(m.verified_api_live_apps)} verified API apps after excluding ${fmt(
+      m.non_api_noise || 0
+    )} T0 noise and ${fmt(m.duplicate_tiles || 0)} duplicate tiles.`;
+  } else if (m.tiers?.U > 0 && m.verified_api_live_apps < m.adjusted_live_apps) {
+    centerTitle = "Undisclosed Integration Depth";
+    centerCopy = `${fmt(m.adjusted_live_apps)} unique live listings audited, but ${fmt(
+      m.tiers.U
+    )} lack public technical API tier disclosures (${fmt(m.verified_api_live_apps)} verified T1–T3).`;
+  }
+
+  // 3. Right: Commercial Friction & access terms
+  const friction = t.commercial_friction_level || "Moderate";
+  const pt = pr.pricing_transparency || "opaque_nda_quote";
+  let rightTitle = "Medium Commercial Friction";
+  let rightCopy = `${vm.signup.label}: Certified FHIR read access available, while write APIs and commercial terms require partner review.`;
+
+  if (friction === "High") {
+    rightTitle = "Commercial Friction Wall";
+    if (pt === "opaque_nda_quote") {
+      rightCopy =
+        "Opaque Partner Gate: Fee schedule obscured behind manual partner program application; no public pricing schedule or self-serve registration.";
+    } else if (pt === "exempt_closed") {
+      rightCopy =
+        "Closed Ecosystem: No self-serve developer registration, public sandbox, or third-party API pricing schedule is published.";
+    } else {
+      rightCopy = `${vm.signup.label}: Published ${vm.pricing.drawerSnap} fees paired with partner-gated onboarding and per-practice activation barriers.`;
+    }
+  } else if (friction === "Moderate") {
+    rightTitle = "Medium Commercial Friction";
+    if (pt === "opaque_nda_quote") {
+      rightCopy = `${vm.signup.label}: Fee schedule unpublished behind partner review; certified FHIR read access available without public write pricing.`;
+    } else {
+      rightCopy = `${vm.signup.label}: Published ${vm.pricing.drawerSnap} pricing schedule; production write APIs and marketplace listing require partner approval.`;
+    }
+  } else {
+    rightTitle = "Low Commercial Friction";
+    rightCopy = `${vm.signup.label}: Transparent ${vm.pricing.drawerSnap} pricing with open developer docs and minimal barriers to sandbox and API integration.`;
+  }
+
+  return [
+    { title: leftTitle, copy: leftCopy },
+    { title: centerTitle, copy: centerCopy },
+    { title: rightTitle, copy: rightCopy },
+  ];
+}
+
+/** Unit label helper for workflow cards. */
+function shortRouteUnit(routeUnit, count) {
+  if (routeUnit === "graphql_operations") return count === 1 ? "op" : "ops";
+  if (routeUnit === "mcp_tools") return count === 1 ? "tool" : "tools";
+  if (routeUnit === "soap_actions") return count === 1 ? "op" : "ops";
+  return count === 1 ? "route" : "routes";
+}
+
+/** Build the 3x4 grid of 12 standardized workflow cards. */
 function buildWorkflowTilesHtml(v) {
   const exp = state.data?.api_explorer || {};
   const wfs = exp.workflows || [];
   const matrix = exp.matrix || {};
+  const pSpec = (exp.proprietary_specs || {})[v.vendor_id] || {};
+  const routeUnit = pSpec.route_unit || "";
   const vid = v.vendor_id;
 
   return wfs
@@ -96,30 +256,69 @@ function buildWorkflowTilesHtml(v) {
       const tier =
         cell.write_access_tier && cell.write_access_tier !== "no_write" ? cell.write_access_tier : cell.access_tier;
       const accessKind = !writeable ? "none" : tier === "public_self_serve" ? "pub" : "part";
-      const protoCls =
-        accessKind === "pub"
-          ? "ef-pill-teal"
-          : accessKind === "part"
-          ? "ef-pill-amber"
-          : st === "fhir_read"
-          ? "ef-pill-slate"
-          : "ef-pill-muted";
       const shortName = WF_SHORT_LABEL[wf.id] || wf.label;
-      const hint = conciseTip(cell.route || "Not publicly available", 36);
+
+      const matchedProp = cell.matched_prop_count || 0;
+      const fhirUnique = new Set([
+        ...(cell.fhir_read || []),
+        ...(cell.fhir_write || []),
+        ...(cell.fhir_ops || []),
+      ]).size;
+
+      let pillClass = "is-unsup";
+      let pillText = "Unsupported";
+
+      if (accessKind === "pub") {
+        pillClass = "is-pub";
+        if (matchedProp > 0) {
+          pillText = `Public · ${matchedProp} ${shortRouteUnit(routeUnit, matchedProp)}`;
+        } else if (fhirUnique > 0) {
+          pillText = `Public · ${fhirUnique} ${fhirUnique === 1 ? "route" : "routes"}`;
+        } else {
+          pillText = `Public · ${meta.short}`;
+        }
+      } else if (accessKind === "part") {
+        pillClass = "is-part";
+        if (matchedProp > 0) {
+          pillText = `Partner · ${matchedProp} ${shortRouteUnit(routeUnit, matchedProp)}`;
+        } else if (fhirUnique > 0) {
+          pillText = `Partner · ${fhirUnique} ${fhirUnique === 1 ? "route" : "routes"}`;
+        } else {
+          pillText = `Partner · ${meta.short}`;
+        }
+      }
+
+      const tip = `${wf.label}: ${meta.label} — ${cell.route || "Not publicly available"}`;
 
       return `
-        <button type="button" class="ehr-wf-tile" data-ehr-wf="${esc(wf.id)}" title="${esc(`${wf.label}: ${meta.label} — ${cell.route || ""}`)}">
-          <div class="ehr-wf-tile-top">
-            <span class="ehr-wf-tile-name">
-              <span class="ehr-wf-dot ehr-wf-dot-${accessKind}" aria-hidden="true"></span>
-              <span>${esc(shortName)}</span>
-            </span>
-            <span class="ehr-wf-proto ${protoCls}">${esc(meta.short)}</span>
-          </div>
-          <div class="ehr-wf-tile-hint">${esc(hint)}</div>
+        <button type="button" class="ehr-wf-tile" data-ehr-wf="${esc(wf.id)}" title="${esc(tip)}">
+          <span class="ehr-wf-tile-name">${esc(shortName)}</span>
+          <span class="ehr-wf-status-pill ${pillClass}">${esc(pillText)}</span>
         </button>`;
     })
     .join("");
+}
+
+/** Build the quiet inline "Verified primary sources" strip under the right action buttons. */
+function buildPrimarySourceLinks(v) {
+  const links = [
+    { lbl: "Portal", url: v.developer_portal_url },
+    { lbl: "Developer Signup", url: v.developer_registration_url },
+    { lbl: "§170.404 Fees", url: v.section_170_404_url },
+    { lbl: "Marketplace", url: v.portal_url },
+  ].filter((x) => x.url && String(x.url).startsWith("http"));
+
+  if (links.length === 0) return "";
+  return `
+    <div class="ehr-verified-sources">
+      <span class="ehr-vs-prefix">Verified primary sources:</span>
+      ${links
+        .map(
+          (src) =>
+            `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer" class="ehr-vs-link" title="${esc(src.url)}">${esc(src.lbl)} &nearr;</a>`
+        )
+        .join('<span class="ehr-vs-sep" aria-hidden="true">&middot;</span>')}
+    </div>`;
 }
 
 export function renderEhrDossierPage(vendorId) {
@@ -145,96 +344,105 @@ export function renderEhrDossierPage(vendorId) {
   const dup = m.duplicate_tiles || 0;
   const inflPct = m.inflation_pct || 0;
 
+  const apiExp = state.data.api_explorer || {};
+  const fhirRouteMeta = (apiExp.fhir_routes || {})[v.vendor_id] || {};
+  const propSpecMeta = (apiExp.proprietary_specs || {})[v.vendor_id] || {};
+  const fhirGetResources = fhirRouteMeta.resources || [];
+
   const totalExplorerCount = state.data.canonical_apps.reduce(
     (acc, app) => acc + (!app.svc && app.ehrs.includes(v.vendor_id) ? 1 : 0),
     0
   );
+  const displayAppCount = m.adjusted_live_apps || totalExplorerCount;
 
-  const uptime =
-    a.lantern_total_endpoints > 0
-      ? `${((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1)}% up`
-      : null;
-  const surveyDate = formatSurveyDate(state.data.generated_at);
-  const { primary, secondary } = resolvePrimaryCta(v, vm);
+  // Route Explorer CTA count & target mode (prefer proprietary spec routes; fall back to probed FHIR routes)
+  const fhirGetCount = a.fhir_read_resource_count || fhirGetResources.length || 0;
+  const inspectRoutesCount = vm.routes.count > 0 ? vm.routes.count : fhirGetCount;
+  const inspectRoutesMode = vm.routes.count > 0 ? "proprietary" : "fhir";
+
+  const vendorStamps = [
+    m.fetched_at,
+    cov.audited_at,
+    fhirRouteMeta.fetched_at,
+    propSpecMeta.fetched_at,
+  ].filter(Boolean);
+  vendorStamps.sort();
+  const surveyDate = formatSurveyDate(vendorStamps[vendorStamps.length - 1] || getDataCollectedAt());
   const isCompared = state.scorecardCompare.includes(v.vendor_id);
 
-  // Build 12-segment microbar for KPI tile
+  // Unified Metadata Sub-line items (merging Company Facts under the title)
+  const ownerLabel = formatOwnershipSummary(cf, v.legal_name, v.display_name);
+  const metaItems = [];
+  if (ownerLabel) metaItems.push(ownerLabel);
+  metaItems.push(
+    vm.isExempt
+      ? "Exempt from ASTP/ONC §170.315(g)(10)"
+      : `${fmt(a.chpl_active_g10_count)} ASTP/ONC §170.315(g)(10) certified module${a.chpl_active_g10_count === 1 ? "" : "s"}`
+  );
+  if (a.lantern_total_endpoints > 0) {
+    metaItems.push(`${fmt(a.lantern_total_endpoints)} Lantern production FHIR endpoint${a.lantern_total_endpoints === 1 ? "" : "s"}`);
+  }
+  metaItems.push(`Primary-Source Verified ${surveyDate}`);
+
+  // 4-Column Verdict Strip derived content
+  const fhirTagClass =
+    vm.fhir.status === "public_write"
+      ? "is-pub"
+      : vm.fhir.status === "partner_write"
+      ? "is-part"
+      : "is-neutral";
+  const fhirTagHtml =
+    vm.fhir.status === "metadata_only"
+      ? `<span class="ehr-v-tag ${fhirTagClass}" title="${esc(vm.fhir.tooltip)}">Read-only &middot; W disabled <span class="ehr-info-glyph" aria-hidden="true">&#9432;</span></span>`
+      : `<span class="ehr-v-tag ${fhirTagClass}" title="${esc(vm.fhir.tooltip)}">${esc(vm.fhir.pillText)}</span>`;
+  const fhirVerdictSub =
+    vm.fhir.status === "metadata_only"
+      ? "Generic FHIR metadata stubs reconciled to 0 live writes"
+      : vm.fhir.status === "public_write"
+      ? "Public self-serve FHIR R4 write resources verified live"
+      : vm.fhir.status === "partner_write"
+      ? "Partner-gated FHIR R4 writes require program approval"
+      : vm.fhir.status === "exempt"
+      ? "Exempt from ONC §170.315(g)(10) certified FHIR API"
+      : vm.fhir.status === "read_only"
+      ? "Certified read-only FHIR R4 surface (0 live writes)"
+      : "No publicly reachable FHIR R4 endpoint verified";
+
   let microSegs = "";
   for (let i = 0; i < 12; i++) {
     const cls = i < vm.workflows.pubCount ? "seg-pub" : i < vm.workflows.totalCount ? "seg-part" : "seg-none";
     microSegs += `<span class="wf-seg ${cls}"></span>`;
   }
+  const wfUnsup = Math.max(0, 12 - vm.workflows.totalCount);
+  const signupPricingSub = resolveSignupPricingSubtext(v, pr);
+  const mcpVerdict = resolveMcpVerdict(ma, vm);
 
-  // Concise fees & registration summaries + whether full disclosure drawer is helpful
-  const regShort = firstSentenceSummary(v.registration_notes || t.sandbox_access || "", 150);
-  const readDevShort = firstSentenceSummary(cRead.developer_fee || "—", 120);
-  const readProvShort = firstSentenceSummary(cRead.provider_fee || "—", 120);
-  const writeDevShort = firstSentenceSummary(wPart.developer_fee || "—", 120);
-  const writeProvShort = firstSentenceSummary(wPart.provider_fee || "—", 120);
-  const hasLongFeeDetails =
-    (v.registration_notes || "").length > 155 ||
-    (cRead.developer_fee || "").length > 125 ||
-    (cRead.provider_fee || "").length > 125 ||
-    (wPart.developer_fee || "").length > 125 ||
-    (wPart.provider_fee || "").length > 125;
+  // Primary Audit Findings (3 columns)
+  const auditFindings = buildAuditFindings(v, vm, a, m, t, pr, cov, lc, inflPct);
 
-  // Concise MCP & BYOM summaries + full expandable drawer
-  const mcpFull = ma.mcp_summary || "No official MCP server announced.";
-  const byomFull = ma.byom_summary || "Standard partner-gated third-party AI posture.";
-  const mcpShort = firstSentenceSummary(mcpFull, 165);
-  const byomShort = firstSentenceSummary(byomFull, 165);
-  const wrappers = ma.third_party_mcp_wrappers || [];
-  const nativeAi = ma.native_ai_products || [];
-  const cites = ma.citations || [];
-  const hasMcpDrawerDetails =
-    mcpFull.length > mcpShort.length ||
-    byomFull.length > byomShort.length ||
-    nativeAi.length > 0 ||
-    wrappers.length > 0 ||
-    cites.length > 0;
+  // Ecosystem & Marketplace Footprint metrics
+  const excludedCount = (m.non_api_noise || 0) + dup;
+  const excludedTip = `${fmt(m.non_api_noise || 0)} T0 non-API noise + ${fmt(dup)} duplicate tiles`;
 
-  // Marketplace proportional strata bar
-  const tiers = m.tiers || {};
-  const tierTotal = Math.max(1, (tiers.T3 || 0) + (tiers.T2 || 0) + (tiers.T1 || 0) + (tiers.U || 0));
-  const strataHtml = [
-    { val: tiers.T3 || 0, color: "var(--tier-t3)" },
-    { val: tiers.T2 || 0, color: "var(--tier-t2)" },
-    { val: tiers.T1 || 0, color: "var(--tier-t1)" },
-    { val: tiers.U || 0, color: "var(--swatch-unsup)" },
-  ]
-    .filter((s) => s.val > 0)
-    .map((s) => `<span style="width:${((100 * s.val) / tierTotal).toFixed(1)}%;background:${s.color};"></span>`)
-    .join("");
-
-  // Standards capability chips
+  // Accordion 1 data: Live FHIR endpoints & verified resource routes
+  const uptime =
+    a.lantern_total_endpoints > 0
+      ? `${((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1)}% HTTP 200`
+      : null;
   const stdChips = [
-    a.smart_supports_ehr_launch
-      ? { lbl: "SMART EHR Launch", on: true }
-      : { lbl: "No SMART EHR Launch", on: false },
-    a.smart_supports_standalone_launch
-      ? { lbl: "SMART Standalone", on: true }
-      : { lbl: "No SMART Standalone", on: false },
+    a.smart_supports_ehr_launch ? { lbl: "SMART EHR Launch", on: true } : { lbl: "No SMART EHR Launch", on: false },
+    a.smart_supports_standalone_launch ? { lbl: "SMART Standalone", on: true } : { lbl: "No SMART Standalone", on: false },
     a.smart_supports_v2 ? { lbl: "SMART v2", on: true } : null,
-    vm.capabilities.bulk.tone !== "none"
-      ? { lbl: `Bulk FHIR (${vm.capabilities.bulk.full})`, on: true }
-      : { lbl: "No Bulk FHIR", on: false },
-    vm.capabilities.hook.tone !== "none"
-      ? { lbl: "Public Webhooks", on: true }
-      : { lbl: "No Public Webhooks", on: false },
+    vm.capabilities.bulk.tone !== "none" ? { lbl: `Bulk FHIR (${vm.capabilities.bulk.full})`, on: true } : { lbl: "No Bulk FHIR", on: false },
+    vm.capabilities.hook.tone !== "none" ? { lbl: "Public Webhooks", on: true } : { lbl: "No Public Webhooks", on: false },
   ].filter(Boolean);
-
-  // Verified primary-source links list
-  const primarySources = [
-    { lbl: "Developer Portal", url: v.developer_portal_url },
-    { lbl: "Developer Signup", url: v.developer_registration_url },
-    { lbl: "§170.404 Fee Disclosure", url: v.section_170_404_url },
-    { lbl: "App Marketplace", url: v.portal_url },
-    { lbl: "Probed FHIR Base", url: a.probed_fhir_base_url },
-  ].filter((x) => x.url && String(x.url).startsWith("http"));
-
-  // Deep audit accordions data
   const writeRes = a.fhir_write_resources || [];
   const writeTags = writeRes.map((r) => `<span class="res-tag">${esc(r)}</span>`).join("");
+  const getTags = fhirGetResources.map((r) => `<span class="res-tag is-read">${esc(r.type)}</span>`).join("");
+
+  // Accordion 2 data: CHPL certs, Company Provenance, Primary SHA-256 Hashes, Inflation Audit
+  const uniqueChplProducts = Array.from(new Set(a.chpl_products || []));
+  const markets = cf.markets_served || [];
   const inflRows = [];
   if (tb.network_nodes > 0) inflRows.push(`<li><span>Network / lab / payer / HIE nodes (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.network_nodes)}</strong></li>`);
   if (dup > 0) inflRows.push(`<li><span>Multi-SKU / duplicate tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
@@ -243,16 +451,24 @@ export function renderEhrDossierPage(vendorId) {
   if (tb.services_supply_hardware > 0) inflRows.push(`<li><span>Services / supply / hardware (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.services_supply_hardware)}</strong></li>`);
   if ((m.liveness?.dead || 0) > 0) inflRows.push(`<li><span>Dead / unreachable external URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
 
+  // Accordion 3 data: Full §170.404 Fees, MCP & AI Analysis, and Public Claims
+  const mcpFull = ma.mcp_summary || "No official MCP server announced.";
+  const byomFull = ma.byom_summary || "Standard partner-gated third-party AI posture.";
+  const wrappers = ma.third_party_mcp_wrappers || [];
+  const nativeAi = ma.native_ai_products || [];
+  const cites = ma.citations || [];
   const claimsCount = (v.public_claims || []).length;
-  const markets = cf.markets_served || [];
+
+  const plusIconSvg = `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+  const checkIconSvg = `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
   container.innerHTML = `
     <article class="ehr-page" data-ehr-page="${esc(v.vendor_id)}">
-      <!-- 1. TOP NAVIGATION & SHARE BAR -->
+      <!-- 1. TOP BREADCRUMB ROW & QUIET ACTIONS -->
       <div class="ehr-topbar">
         <div class="ehr-topbar-left">
-          <button type="button" class="ehr-back-btn" id="ehr-back-to-directory">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <button type="button" class="ehr-back-link" id="ehr-back-to-directory">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
             <span>Back to EHR Directory</span>
           </button>
           <nav class="ehr-breadcrumb" aria-label="Breadcrumb">
@@ -263,393 +479,324 @@ export function renderEhrDossierPage(vendorId) {
         </div>
 
         <div class="ehr-topbar-actions">
-          <button type="button" class="ghost-btn" id="ehr-copy-share-btn" data-share-vid="${esc(v.vendor_id)}">
-            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span id="ehr-copy-share-label">Copy share link</span>
+          <button type="button" class="ehr-quiet-action" id="ehr-copy-share-btn" data-share-vid="${esc(v.vendor_id)}">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span id="ehr-copy-share-label">Share dossier</span>
           </button>
-          <button type="button" class="ghost-btn${isCompared ? " is-active" : ""}" id="ehr-compare-toggle-btn">
-            <span>${isCompared ? "In compare" : "Compare EHR"}</span>
-          </button>
-          <button type="button" class="ghost-btn" id="ehr-correct-btn">
+          <button type="button" class="ehr-quiet-action" id="ehr-correct-btn">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
             <span>Suggest edit</span>
           </button>
         </div>
       </div>
 
-      <!-- 2. BREATHABLE HERO + BRIGHT NEXT SUGGESTED ACTION CARD -->
-      <header class="ehr-hero">
-        <div class="ehr-hero-main">
-          <div class="ehr-hero-kicker">
+      <!-- 2. HEADER: TITLE, BADGES, UNIFIED METADATA SUB-LINE & INTERNAL ACTION BAR -->
+      <header class="ehr-header-band">
+        <div class="ehr-identity">
+          <div class="ehr-title-row">
+            <h2 class="ehr-hero-title">${esc(v.display_name)}</h2>
             <span class="ehr-setting-tag">${esc(vm.careSettingLabel)}</span>
-            <span>&middot;</span>
-            <span>${esc(v.marketplace_name)}</span>
-            <span>&middot;</span>
-            ${frictionBadge(t.commercial_friction_level)}
+            ${renderFrictionStatusPill(t.commercial_friction_level)}
           </div>
-          <h2 class="ehr-hero-title">${esc(v.display_name)}</h2>
-          <p class="ehr-hero-verdict">${esc(vm.summary)}</p>
-          <div class="ehr-hero-meta">
-            <span>${vm.isExempt ? "CHPL §g(10): Exempt" : `${fmt(a.chpl_active_g10_count)} active CHPL §g(10) cert${a.chpl_active_g10_count === 1 ? "" : "s"}`}</span>
-            ${a.lantern_total_endpoints > 0 ? `<span class="ehr-hero-meta-dot">&middot;</span><span>${fmt(a.lantern_total_endpoints)} Lantern endpoints${uptime ? ` (${uptime})` : ""}</span>` : ""}
-            <span class="ehr-hero-meta-dot">&middot;</span>
-            <span>Audited ${esc(surveyDate)}</span>
-          </div>
+          <p class="ehr-meta-subline">${metaItems.map((item) => `<span>${esc(item)}</span>`).join('<span class="ehr-meta-sep" aria-hidden="true">&bull;</span>')}</p>
         </div>
 
-        <aside class="ehr-cta-card" aria-label="Official vendor API documentation">
-          <div class="ehr-cta-eyebrow">${esc(primary.eyebrow)}</div>
-          <a href="${esc(primary.url)}" target="_blank" rel="noopener noreferrer" class="primary-cta-btn ehr-cta-primary" id="ehr-primary-cta">
-            <span>${esc(primary.label)}</span>
-            <span aria-hidden="true">&nearr;</span>
-          </a>
-          <div class="ehr-cta-host" title="${esc(primary.url)}">${esc(shortHost(primary.url))}</div>
-          ${
-            secondary.length > 0
-              ? `<div class="ehr-cta-secondary">
-                  ${secondary
-                    .map(
-                      (s) =>
-                        `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="ghost-btn">${esc(s.label)} &nearr;</a>`
-                    )
-                    .join("")}
-                </div>`
-              : ""
-          }
-        </aside>
+        <div class="ehr-action-bar">
+          <div class="ehr-action-buttons">
+            <button type="button" class="ehr-btn-primary${isCompared ? " is-active" : ""}" id="ehr-compare-toggle-btn">
+              ${isCompared ? checkIconSvg : plusIconSvg}
+              <span>${isCompared ? "In Compare" : "Add to Compare"}</span>
+            </button>
+            <button type="button" class="ehr-btn-secondary" id="ehr-inspect-routes-btn">
+              <span>${inspectRoutesCount > 0 ? `Inspect ${fmt(inspectRoutesCount)} Routes` : "Open Route Explorer"}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+            ${
+              !vm.apps.isGated && displayAppCount > 0
+                ? `<button type="button" class="ehr-btn-secondary" id="ehr-browse-apps-btn">
+                    <span>Browse ${fmt(displayAppCount)} Apps</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </button>`
+                : `<button type="button" class="ehr-btn-secondary is-muted" id="ehr-browse-apps-btn" disabled title="${esc(cov.gate_notes || "Marketplace catalog is gated / unavailable")}">
+                    <span>${vm.apps.isGated ? "Catalog Gated" : "0 Public Apps"}</span>
+                  </button>`
+            }
+          </div>
+          ${buildPrimarySourceLinks(v)}
+        </div>
       </header>
 
-      <!-- 3. 4-TILE SCANNABLE TELEMETRY BAR -->
-      <section class="ehr-kpi-grid" aria-label="Core capability snapshot">
-        <div class="ehr-kpi-card">
-          <div class="ehr-kpi-label">FHIR R4 (Read / Write)</div>
-          <div class="ehr-kpi-row">
-            <span class="ehr-kpi-val">${vm.fhir.hasAnyResources ? `${fmt(vm.fhir.readCount)} / ${fmt(vm.fhir.writeCount)}` : "0 / 0"}</span>
-            <span class="${vm.fhir.pillClass}" style="margin-top:0;">${esc(vm.fhir.pillText)}</span>
+      <!-- 3. 4-COLUMN VERDICT STRIP (SINGLE FLAT UNBOXED CARD WITH HAIRLINE DIVIDERS) -->
+      <section class="ehr-verdict-strip" aria-label="Core capability verdict">
+        <div class="ehr-verdict-col">
+          <div class="ehr-verdict-kicker">FHIR R4 READ/WRITE</div>
+          <div class="ehr-verdict-main">
+            <span class="ehr-v-num">${fmt(vm.fhir.readCount)} <span class="ehr-v-slash">/</span> <span class="${vm.fhir.writeCount === 0 ? "ehr-v-zero" : ""}">${fmt(vm.fhir.writeCount)}</span></span>
+            ${fhirTagHtml}
           </div>
-          <div class="ehr-kpi-sub">${esc(vm.fhir.status === "public_write" ? "Public self-serve FHIR writes verified" : vm.fhir.status === "partner_write" ? "Write resources require partner approval" : vm.fhir.status === "metadata_only" ? "/metadata write stubs disabled in production" : vm.fhir.status === "exempt" ? "Exempt from ONC §170.315(g)(10)" : "Certified read-only FHIR R4 surface")}</div>
+          <div class="ehr-verdict-sub">${esc(fhirVerdictSub)}</div>
         </div>
 
-        <div class="ehr-kpi-card">
-          <div class="ehr-kpi-label">12-Workflow Write Depth</div>
-          <div class="ehr-kpi-row">
-            <span class="ehr-kpi-val">${vm.workflows.totalCount} / 12</span>
-            <span class="ehr-kpi-sub">${vm.workflows.pubCount} pub &middot; ${vm.workflows.partCount} part</span>
+        <div class="ehr-verdict-col">
+          <div class="ehr-verdict-kicker">12-WORKFLOW COVERAGE</div>
+          <div class="ehr-verdict-main">
+            <span class="ehr-v-num">${vm.workflows.totalCount} <span class="ehr-v-slash">/ 12</span></span>
+            <div class="ehr-wf-microgrid" title="${esc(vm.workflows.tooltip)}" aria-hidden="true">${microSegs}</div>
           </div>
-          <div class="ehr-kpi-microbar" aria-hidden="true">${microSegs}</div>
+          <div class="ehr-verdict-sub">${vm.workflows.pubCount} public self-serve &middot; ${vm.workflows.partCount} partner-gated &middot; ${wfUnsup} unsupported</div>
         </div>
 
-        <div class="ehr-kpi-card">
-          <div class="ehr-kpi-label">Signup &amp; Fees</div>
-          <div class="ehr-kpi-row">
-            <span class="ehr-kpi-val-text">${esc(vm.signup.short)}</span>
-            <span class="mono" style="color:var(--ink-secondary);">${esc(vm.pricing.drawerSnap)}</span>
+        <div class="ehr-verdict-col">
+          <div class="ehr-verdict-kicker">SIGNUP &amp; PRICING</div>
+          <div class="ehr-verdict-main">
+            <span class="ehr-v-headline">${esc(vm.signup.short)}<span class="ehr-v-dot">&middot;</span>${esc(vm.pricing.drawerSnap)}</span>
           </div>
-          <div class="ehr-kpi-sub">${esc(vm.signup.label)} &middot; ${esc(vm.pricing.meta.label)}</div>
+          <div class="ehr-verdict-sub">${esc(signupPricingSub)}</div>
         </div>
 
-        <div class="ehr-kpi-card">
-          <div class="ehr-kpi-label">MCP &amp; BYOM AI</div>
-          <div class="ehr-kpi-row">
-            <span class="ehr-kpi-val-text">${esc(vm.mcpAi.drawerSnap)}</span>
-            <span class="ef-pill ef-pill-${vm.mcpAi.byomMeta.tone}">${esc(vm.mcpAi.byomMeta.short)}</span>
+        <div class="ehr-verdict-col">
+          <div class="ehr-verdict-kicker">MCP &amp; BYOM AI</div>
+          <div class="ehr-verdict-main">
+            <span class="ehr-v-headline">${esc(mcpVerdict.mcpHead)}<span class="ehr-v-dot">&middot;</span>${esc(mcpVerdict.byomHead)}</span>
           </div>
-          <div class="ehr-kpi-sub">${esc(vm.mcpAi.meta.label)}${wrappers.length > 0 ? ` · ${wrappers.length} 3P wrapper${wrappers.length === 1 ? "" : "s"}` : ""}</div>
+          <div class="ehr-verdict-sub">${esc(mcpVerdict.subtext)}</div>
         </div>
       </section>
 
-      <!-- 4. BREATHABLE 2-COLUMN EDITORIAL BODY -->
-      <div class="ehr-body-grid">
-        <!-- LEFT COLUMN -->
-        <div class="ehr-col-left">
-          <!-- A. 12-WORKFLOW API COVERAGE -->
-          <section class="ehr-card">
-            <div class="ehr-card-head">
-              <div>
-                <h3 class="ehr-card-title">12-Workflow API Coverage</h3>
-                <p class="ehr-card-sub">Standardized clinical, scheduling, billing, and event actions &mdash; click any tile to inspect routes</p>
-              </div>
-              <button type="button" class="dir-quiet-link" id="ehr-inspect-routes-btn">
-                ${vm.routes.count > 0 ? `Inspect ${fmt(vm.routes.count)} ${esc(vm.routes.unitLabel)} &rarr;` : "Open Route Explorer &rarr;"}
-              </button>
-            </div>
-            <div class="ehr-wf-legend">
-              <span class="dir-legend-item"><span class="dir-swatch swatch-pub" aria-hidden="true"></span>Public Self-Serve</span>
-              <span class="dir-legend-item"><span class="dir-swatch swatch-part" aria-hidden="true"></span>Partner-Gated</span>
-              <span class="dir-legend-item"><span class="dir-swatch swatch-unsup" aria-hidden="true"></span>Read-Only / Gap</span>
-            </div>
-            <div class="ehr-wf-grid" id="ehr-wf-grid">${buildWorkflowTilesHtml(v)}</div>
-          </section>
-
-          <!-- B. REGISTRATION & FEE SCHEDULE (§170.404) -->
-          <section class="ehr-card">
-            <div class="ehr-card-head">
-              <div>
-                <h3 class="ehr-card-title">Registration &amp; Fee Schedule (&sect;170.404)</h3>
-                <p class="ehr-card-sub">${esc(regShort)}</p>
-              </div>
-              <span class="ef-pill ef-pill-${vm.pricing.meta.tone}">${esc(vm.pricing.meta.label)}</span>
-            </div>
-
-            <div class="ehr-fee-table-wrap">
-              <table class="ehr-fee-table">
-                <thead>
-                  <tr>
-                    <th>API Track</th>
-                    <th>Developer Fee</th>
-                    <th>Provider / Practice Fee</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="ehr-fee-track">FHIR Read</td>
-                    <td class="ehr-fee-cell">${esc(readDevShort)}</td>
-                    <td class="ehr-fee-cell">${esc(readProvShort)}</td>
-                  </tr>
-                  <tr>
-                    <td class="ehr-fee-track">Write &amp; Partner</td>
-                    <td class="ehr-fee-cell">${esc(writeDevShort)}</td>
-                    <td class="ehr-fee-cell">${esc(writeProvShort)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            ${
-              hasLongFeeDetails
-                ? `<details class="ehr-inline-drawer" id="ehr-fees-details-drawer">
-                    <summary>Read full onboarding &amp; &sect;170.404 fee notes</summary>
-                    <div class="ehr-inline-drawer-body">
-                      <p><strong>Onboarding (${esc(vm.signup.label)}):</strong> ${esc(v.registration_notes || t.sandbox_access || "—")}</p>
-                      <p><strong>Certified FHIR Read &mdash; Developer:</strong> ${esc(cRead.developer_fee || "—")}</p>
-                      <p><strong>Certified FHIR Read &mdash; Provider:</strong> ${esc(cRead.provider_fee || "—")}</p>
-                      <p><strong>Write &amp; Partner &mdash; Developer:</strong> ${esc(wPart.developer_fee || "—")}</p>
-                      <p><strong>Write &amp; Partner &mdash; Provider:</strong> ${esc(wPart.provider_fee || "—")}</p>
-                      ${v.proprietary_api_summary ? `<p><strong>Proprietary API surface:</strong> ${esc(v.proprietary_api_summary)}</p>` : ""}
-                    </div>
-                  </details>`
-                : ""
-            }
-          </section>
-
-          <!-- C. CONCISE MCP & AI ACCESS POSTURE + EXPANDABLE FULL DRAWER -->
-          <section class="ehr-card" id="ehr-mcp-section">
-            <div class="ehr-card-head">
-              <div>
-                <h3 class="ehr-card-title">MCP &amp; AI Access Posture</h3>
-                <p class="ehr-card-sub">Official Model Context Protocol support and third-party AI model access</p>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${mcpShortBadge(ma)}
-                <span class="ef-pill ef-pill-${vm.mcpAi.byomMeta.tone}">${esc(vm.mcpAi.byomMeta.short)}</span>
-              </div>
-            </div>
-
-            <div class="ehr-mcp-summary-grid">
-              <div class="ehr-mcp-box">
-                <div class="ehr-mcp-box-title">Official MCP Server</div>
-                <p class="ehr-mcp-box-copy">${esc(mcpShort)}</p>
-                ${
-                  ma.mcp_url
-                    ? `<a href="${esc(ma.mcp_url)}" target="_blank" rel="noopener noreferrer" class="ehr-mcp-url">${esc(shortHost(ma.mcp_url))} &nearr;</a>`
-                    : ""
-                }
-              </div>
-              <div class="ehr-mcp-box">
-                <div class="ehr-mcp-box-title">Bring-Your-Own-Model (BYOM)</div>
-                <p class="ehr-mcp-box-copy">${esc(byomShort)}</p>
-                ${
-                  nativeAi.length || wrappers.length
-                    ? `<div class="ehr-mcp-meta-line">${[
-                        nativeAi.length ? `${nativeAi.length} native AI product${nativeAi.length === 1 ? "" : "s"}` : "",
-                        wrappers.length ? `${wrappers.length} 3rd-party wrapper${wrappers.length === 1 ? "" : "s"}` : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}</div>`
-                    : ""
-                }
-              </div>
-            </div>
-
-            ${
-              hasMcpDrawerDetails
-                ? `<details class="ehr-inline-drawer" id="ehr-mcp-details-drawer">
-                    <summary>Read full MCP &amp; AI analysis${cites.length ? `, wrappers & citations (${cites.length})` : ""}</summary>
-                    <div class="ehr-inline-drawer-body">
-                      <p><strong>Official MCP Analysis:</strong> ${esc(mcpFull)}</p>
-                      ${ma.mcp_url ? `<p><strong>MCP Reference URL:</strong> <a href="${esc(ma.mcp_url)}" target="_blank" rel="noopener noreferrer" class="mono" style="word-break:break-all;">${esc(ma.mcp_url)} &nearr;</a></p>` : ""}
-                      <p><strong>BYOM Posture (${esc(vm.mcpAi.byomMeta.label)}):</strong> ${esc(byomFull)}</p>
-                      ${nativeAi.length ? `<p><strong>Native AI Products:</strong> ${esc(nativeAi.join(" · "))}</p>` : ""}
-                      ${wrappers.length ? `<p><strong>3rd-Party MCP Wrappers (not vendor-official):</strong> ${esc(wrappers.join("; "))}</p>` : ""}
-                      ${
-                        cites.length
-                          ? `<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;">
-                              ${cites
-                                .map(
-                                  (c) =>
-                                    `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" title="${esc(c.title)}">${esc(c.date || "")} ${esc(conciseTip(c.title || "Source", 44))} &nearr;</a>`
-                                )
-                                .join("")}
-                            </div>`
-                          : ""
-                      }
-                    </div>
-                  </details>`
-                : ""
-            }
-          </section>
+      <!-- 4. PRIMARY AUDIT FINDINGS & EMPIRICAL VERIFICATION (3-COLUMN REALITY CHECK) -->
+      <section class="ehr-section-card ehr-audit-section" id="ehr-audit-findings" aria-label="Primary audit findings and empirical verification">
+        <div class="ehr-section-head-inline">
+          <svg class="ui-icon ehr-section-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <h3 class="ehr-section-title">Primary Audit Findings &amp; Empirical Verification</h3>
         </div>
+        <div class="ehr-findings-grid">
+          ${auditFindings
+            .map(
+              (f) => `
+              <div class="ehr-finding-box">
+                <h4 class="ehr-finding-title">${esc(f.title)}</h4>
+                <p class="ehr-finding-copy">${esc(f.copy)}</p>
+              </div>`
+            )
+            .join("")}
+        </div>
+      </section>
 
-        <!-- RIGHT COLUMN -->
-        <div class="ehr-col-right">
-          <!-- D. COMPANY FACTS -->
-          <section class="ehr-card" id="ehr-company-facts">
-            <div class="ehr-card-head">
-              <div>
-                <h3 class="ehr-card-title">Company Facts</h3>
-                <p class="ehr-card-sub">${esc(v.primary_segment)}</p>
-              </div>
-            </div>
-            <dl class="ehr-facts-list">
-              ${cf.founded ? `<div class="ehr-fact-row"><dt class="ehr-fact-label">Founded</dt><dd class="ehr-fact-val mono" style="margin:0;">${esc(cf.founded)}</dd></div>` : ""}
-              ${cf.headquarters ? `<div class="ehr-fact-row"><dt class="ehr-fact-label">Headquarters</dt><dd class="ehr-fact-val" style="margin:0;">${esc(cf.headquarters)}</dd></div>` : ""}
-              ${cf.ownership ? `<div class="ehr-fact-row"><dt class="ehr-fact-label">Ownership</dt><dd class="ehr-fact-val" style="margin:0;">${esc(cf.ownership)}</dd></div>` : ""}
-              ${v.legal_name && v.legal_name !== v.display_name ? `<div class="ehr-fact-row"><dt class="ehr-fact-label">Legal entity</dt><dd class="ehr-fact-val" style="margin:0;">${esc(v.legal_name)}</dd></div>` : ""}
-              <div class="ehr-fact-row"><dt class="ehr-fact-label">Care setting</dt><dd class="ehr-fact-val" style="margin:0;">${esc(vm.careSettingLabel)}</dd></div>
-            </dl>
+      <!-- 5. 12-WORKFLOW API COVERAGE (3 ROWS x 4 COLUMNS) -->
+      <section class="ehr-section-card ehr-wf-section" aria-label="12-Workflow API Coverage">
+        <div class="ehr-section-head">
+          <h3 class="ehr-section-title">12-Workflow API Coverage</h3>
+          <p class="ehr-section-sub">Measures protocol, FHIR capability, and access tier across 12 standardized healthcare IT workflows</p>
+        </div>
+        <div class="ehr-wf-grid" id="ehr-wf-grid">${buildWorkflowTilesHtml(v)}</div>
+      </section>
+
+      <!-- 6. ECOSYSTEM & MARKETPLACE FOOTPRINT (WIDE HORIZONTAL BAND) -->
+      <section class="ehr-section-card ehr-footprint-section" id="ehr-marketplace-footprint" aria-label="Ecosystem and Marketplace Footprint">
+        <h3 class="ehr-section-title">Ecosystem &amp; Marketplace Footprint</h3>
+        <div class="ehr-footprint-band">
+          ${
+            vm.apps.isGated
+              ? `<div class="ehr-footprint-gated">
+                  <span class="ehr-wf-status-pill is-unsup">Catalog Gated</span>
+                  <span class="ehr-footprint-gated-note">${esc(firstSentenceSummary(cov.gate_notes || "No publicly browsable third-party app catalog is published.", 180))}</span>
+                </div>`
+              : `<div class="ehr-footprint-metrics">
+                  <div class="ehr-foot-metric">
+                    <span class="ehr-foot-val">${fmt(m.raw_count)}</span>
+                    <span class="ehr-foot-lbl">Raw Listings</span>
+                  </div>
+                  <div class="ehr-foot-metric">
+                    <span class="ehr-foot-val">${fmt(m.verified_api_live_apps)}</span>
+                    <span class="ehr-foot-lbl">Verified API Apps (T1&ndash;T3)</span>
+                  </div>
+                  <div class="ehr-foot-metric" title="${esc(excludedTip)}">
+                    <span class="ehr-foot-val">${fmt(excludedCount)}</span>
+                    <span class="ehr-foot-lbl">Excluded T0 Noise</span>
+                  </div>
+                  <div class="ehr-foot-metric">
+                    <span class="ehr-foot-val">${fmt(m.multi_ehr_apps || 0)}</span>
+                    <span class="ehr-foot-lbl">Multi-EHR Overlaps</span>
+                  </div>
+                </div>`
+          }
+          <div class="ehr-footprint-cta">
             ${
-              markets.length
-                ? `<div class="ehr-markets-wrap" aria-label="Markets served">
-                    ${markets.map((mk) => `<span class="ehr-market-chip">${esc(mk)}</span>`).join("")}
-                  </div>`
+              !vm.apps.isGated && displayAppCount > 0
+                ? `<button type="button" class="ehr-btn-secondary" id="ehr-explore-apps-btn">
+                    <span>View all ${fmt(displayAppCount)} Apps in App Explorer</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </button>`
+                : inspectRoutesCount > 0
+                ? `<button type="button" class="ehr-btn-secondary" id="ehr-explore-routes-btn">
+                    <span>Inspect ${fmt(inspectRoutesCount)} Routes in Route Explorer</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </button>`
                 : ""
             }
-          </section>
+          </div>
+        </div>
+      </section>
 
-          <!-- E. MARKETPLACE FOOTPRINT (FACTUAL AUDIT — NO FEATURED APPS) -->
-          <section class="ehr-card" id="ehr-marketplace-footprint">
-            <div class="ehr-card-head">
-              <div>
-                <h3 class="ehr-card-title">Marketplace Footprint</h3>
-                <p class="ehr-card-sub">${esc(v.marketplace_name)}</p>
-              </div>
-              ${
-                !vm.apps.isGated
-                  ? `<span class="inflation-summary-pill mono">${inflPct > 0 ? `&minus;${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>`
-                  : `<span class="dir-pill dir-pill-neutral" style="margin-top:0;">Catalog Gated</span>`
-              }
-            </div>
+      <!-- 7. TECHNICAL EVIDENCE & DISCLOSURES (COLLAPSIBLE BOTTOM ACCORDIONS) -->
+      <section class="ehr-deep-audits" aria-label="Technical evidence and disclosures">
+        <div class="ehr-deep-kicker">Technical Evidence &amp; Disclosures</div>
 
-            ${
-              vm.apps.isGated
-                ? `<div class="dossier-blindspot-box" style="margin-bottom:14px;"><strong>Marketplace Blind Spot:</strong> ${esc(cov.gate_notes || "No public app catalog available.")}</div>`
-                : `
-                <div class="ehr-funnel-grid">
-                  <div class="ehr-funnel-tile">
-                    <div class="ehr-funnel-label">Raw tiles</div>
-                    <div class="ehr-funnel-val">${fmt(m.raw_count)}</div>
-                  </div>
-                  <div class="ehr-funnel-tile">
-                    <div class="ehr-funnel-label">Unique live</div>
-                    <div class="ehr-funnel-val">${fmt(m.adjusted_live_apps)}</div>
-                  </div>
-                  <div class="ehr-funnel-tile">
-                    <div class="ehr-funnel-label">Verified API</div>
-                    <div class="ehr-funnel-val is-accent">${fmt(m.verified_api_live_apps)}</div>
-                  </div>
-                </div>
-                <div class="ehr-strata-bar" aria-hidden="true">${strataHtml}</div>
-                <div class="ehr-strata-legend">
-                  <span>T3: ${fmt(tiers.T3 || 0)}</span>
-                  <span>T2: ${fmt(tiers.T2 || 0)}</span>
-                  <span>T1: ${fmt(tiers.T1 || 0)}</span>
-                  <span>U: ${fmt(tiers.U || 0)}</span>
-                </div>
-                <div class="ehr-reach-row">
-                  <span>Cross-EHR reach</span>
-                  <span class="mono"><strong>${fmt(m.multi_ehr_apps || 0)}</strong> multi-EHR &middot; <strong>${fmt(m.exclusive_apps || 0)}</strong> exclusive</span>
-                </div>
-                ${lc ? `<div class="carryover-alert" style="margin:0 0 14px;"><strong>Legacy Carryover:</strong> ${esc(lc.note)}</div>` : ""}
-              `
-            }
-
-            ${
-              !vm.apps.isGated && totalExplorerCount > 0
-                ? `<button type="button" class="ghost-btn" id="ehr-explore-apps-btn" style="width:100%;">Browse all ${fmt(totalExplorerCount)} ${esc(vm.shortName)} apps in App Explorer &rarr;</button>`
-                : vm.routes.count > 0
-                ? `<button type="button" class="ghost-btn" id="ehr-explore-routes-btn" style="width:100%;">Inspect ${fmt(vm.routes.count)} ${esc(vm.shortName)} ${esc(vm.routes.unitLabel)} &rarr;</button>`
-                : ""
-            }
-          </section>
-
-          <!-- F. STANDARDS & VERIFIED PRIMARY SOURCES -->
-          <section class="ehr-card">
-            <div class="ehr-card-head">
-              <div>
-                <h3 class="ehr-card-title">Standards &amp; Verified Sources</h3>
-                <p class="ehr-card-sub">Live probed capabilities and primary-source vendor links</p>
-              </div>
-              <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Report link</button>
-            </div>
+        <details class="ehr-deep-accordion" id="ehr-acc-endpoints">
+          <summary>
+            <span class="ehr-acc-icon" aria-hidden="true"></span>
+            <span class="ehr-acc-title">Live FHIR Endpoints &amp; Verified Resource Routes (${fmt(a.lantern_total_endpoints || 0)} endpoints, ${fmt(fhirGetCount)} GET paths)</span>
+          </summary>
+          <div class="ehr-deep-accordion-body">
             <div class="ehr-standards-chips">
               ${stdChips
                 .map((c) => `<span class="ef-pill ${c.on ? "ef-pill-teal" : "ef-pill-muted"}">${esc(c.lbl)}</span>`)
                 .join("")}
             </div>
-            <div class="ehr-source-list">
-              ${primarySources
-                .map(
-                  (src) => `
-                  <div class="ehr-source-row">
-                    <span class="ehr-source-label">${esc(src.lbl)}</span>
-                    <a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer" class="ehr-source-link" title="${esc(src.url)}">${esc(shortHost(src.url))} &nearr;</a>
-                  </div>`
-                )
-                .join("")}
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <!-- 5. DEEP AUDIT DISCLOSURES (COLLAPSED BY DEFAULT FOR BREATHING ROOM) -->
-      <section class="ehr-deep-audits" aria-label="Deep provenance disclosures">
-        <div class="ehr-deep-kicker">Deep Audit Disclosures</div>
-
-        <details class="ehr-deep-accordion">
-          <summary>Public Claims vs. Empirical Verification (<span class="mono">${claimsCount}</span>)</summary>
-          <div class="ehr-deep-accordion-body">
-            ${renderPublicClaimsBlock(v) || `<p class="hint-text">No public claims recorded for ${esc(v.display_name)}.</p>`}
-          </div>
-        </details>
-
-        <details class="ehr-deep-accordion">
-          <summary>Verified FHIR R4 Write Resources (<span class="mono">${fmt(writeRes.length)}</span>) &amp; Live Endpoint Details</summary>
-          <div class="ehr-deep-accordion-body">
-            <p><strong>Live FHIR probed:</strong> <span class="mono">${esc(a.probed_fhir_base_url || "—")}</span></p>
+            <p>
+              <strong>Live FHIR probed:</strong>
+              ${
+                a.probed_fhir_base_url
+                  ? `<a href="${esc(a.probed_fhir_base_url)}" target="_blank" rel="noopener noreferrer" class="mono">${esc(a.probed_fhir_base_url)} &nearr;</a>`
+                  : `<span class="mono">&mdash;</span>`
+              }
+              ${a.fhir_version ? ` &middot; <strong>FHIR:</strong> <span class="mono">v${esc(a.fhir_version)}</span>` : ""}
+              ${uptime ? ` &middot; <strong>Lantern reachability:</strong> <span class="mono">${esc(uptime)}</span>` : ""}
+              ${a.lantern_median_response_sec ? ` &middot; <strong>Median latency:</strong> <span class="mono">${Number(a.lantern_median_response_sec).toFixed(2)}s</span>` : ""}
+            </p>
             <p><strong>SMART write scopes:</strong> <span class="mono">${fmt(a.smart_write_scopes_count || 0)} / ${fmt(a.smart_scopes_count || 0)}</span></p>
             ${a.fhir_facade_note ? `<p><strong>Facade verification note:</strong> ${esc(a.fhir_facade_note)}</p>` : ""}
+            ${v.proprietary_api_summary ? `<p><strong>Proprietary API surface:</strong> ${esc(v.proprietary_api_summary)}</p>` : ""}
             ${
               writeTags
-                ? `<div style="margin-top:8px;"><strong>Verified FHIR R4 write resources (${fmt(writeRes.length)}):</strong><div class="api-res-list" style="margin-top:6px;">${writeTags}</div></div>`
+                ? `<div class="ehr-acc-subblock"><strong>Verified FHIR R4 write resources (${fmt(writeRes.length)}):</strong><div class="api-res-list">${writeTags}</div></div>`
                 : `<p class="hint-text">${vm.isExempt ? "Exempt from ONC §170.315(g)(10) certified FHIR requirements." : "0 verified third-party FHIR R4 write resources."}</p>`
+            }
+            ${
+              getTags
+                ? `<div class="ehr-acc-subblock"><strong>Verified FHIR R4 GET resource paths (${fmt(fhirGetResources.length)}):</strong><div class="api-res-list">${getTags}</div></div>`
+                : ""
             }
           </div>
         </details>
 
-        <details class="ehr-deep-accordion">
-          <summary>Inflation Breakdown, CHPL Scope &amp; Capture Provenance</summary>
+        <details class="ehr-deep-accordion" id="ehr-acc-certification">
+          <summary>
+            <span class="ehr-acc-icon" aria-hidden="true"></span>
+            <span class="ehr-acc-title">ASTP/ONC §170.315(g)(10) Certification &amp; Primary SHA-256 Hashes</span>
+          </summary>
           <div class="ehr-deep-accordion-body">
+            <div class="ehr-prov-grid">
+              <div class="ehr-prov-item"><span class="ehr-prov-k">Legal entity</span><span class="ehr-prov-v">${esc(v.legal_name || v.display_name)}</span></div>
+              ${cf.founded ? `<div class="ehr-prov-item"><span class="ehr-prov-k">Founded</span><span class="ehr-prov-v mono">${esc(cf.founded)}</span></div>` : ""}
+              ${cf.headquarters ? `<div class="ehr-prov-item"><span class="ehr-prov-k">Headquarters</span><span class="ehr-prov-v">${esc(cf.headquarters)}</span></div>` : ""}
+              ${cf.ownership ? `<div class="ehr-prov-item"><span class="ehr-prov-k">Ownership</span><span class="ehr-prov-v">${esc(cf.ownership)}</span></div>` : ""}
+              ${markets.length ? `<div class="ehr-prov-item"><span class="ehr-prov-k">Markets served</span><span class="ehr-prov-v">${esc(markets.join(" · "))}</span></div>` : ""}
+              ${
+                uniqueChplProducts.length
+                  ? `<div class="ehr-prov-item"><span class="ehr-prov-k">Certified CHPL §g(10) modules (${fmt(a.chpl_active_g10_count)})</span><span class="ehr-prov-v">${esc(uniqueChplProducts.join(" · "))}</span></div>`
+                  : `<div class="ehr-prov-item"><span class="ehr-prov-k">CHPL §170.315(g)(10)</span><span class="ehr-prov-v">${vm.isExempt ? "Exempt (non-CEHRT)" : "None active"}</span></div>`
+              }
+            </div>
+
             ${v.product_scope_note ? `<p><strong>Product scope &amp; CHPL:</strong> ${esc(v.product_scope_note)}</p>` : ""}
+
+            <div class="ehr-acc-subblock">
+              <strong>Primary-Source SHA-256 Capture Hashes:</strong>
+              <ul class="ehr-hash-list">
+                <li>
+                  <span>FHIR R4 <code>/metadata</code></span>
+                  <span class="mono">${fhirRouteMeta.sha256 ? esc(fhirRouteMeta.sha256) : "N/A"}${fhirRouteMeta.fetched_at ? ` · ${esc(fhirRouteMeta.fetched_at)}` : ""}</span>
+                </li>
+                <li>
+                  <span>Proprietary API Spec</span>
+                  <span class="mono">${propSpecMeta.sha256 ? esc(propSpecMeta.sha256) : "Partner-gated / unpublished"}${propSpecMeta.fetched_at ? ` · ${esc(propSpecMeta.fetched_at)}` : ""}</span>
+                </li>
+                <li>
+                  <span>Marketplace Capture</span>
+                  <span class="mono"><code>${esc(cov.capture_method || "—")}</code> · ${fmt(cov.unique_retrieved_count)} / ${fmt(cov.portal_reported_total)} · ${esc(cov.audited_at || "—")}</span>
+                </li>
+              </ul>
+            </div>
+
             ${
               !vm.apps.isGated
-                ? `<div style="margin:10px 0;">
+                ? `<div class="ehr-acc-subblock">
                     <p><strong>Inflation &amp; Overcounting Audit:</strong> <span class="mono">${fmt(m.raw_count)} &rarr; ${fmt(m.adjusted_live_apps)}</span> (${inflPct > 0 ? `&minus;${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"})</p>
                     ${inflRows.length > 0 ? `<ul class="inflation-list">${inflRows.join("")}</ul>` : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected.</p>`}
                   </div>`
                 : ""
             }
+
             <p><strong>Blind-spot &amp; gate disclosures:</strong> ${esc(cov.gate_notes || "—")}</p>
-            <p><strong>Capture method:</strong> <code>${esc(cov.capture_method || "—")}</code> (${fmt(cov.unique_retrieved_count)} retrieved / ${fmt(cov.portal_reported_total)} reported)</p>
-            <p><strong>Audited UTC:</strong> <span class="mono">${esc(cov.audited_at || "—")}</span> &middot; <strong>URL liveness:</strong> Live ${fmt(m.liveness?.live || 0)} &middot; Dead ${fmt(m.liveness?.dead || 0)} &middot; No public URL ${fmt(m.liveness?.no_url || 0)}</p>
+            <p><strong>URL liveness:</strong> Live <span class="mono">${fmt(m.liveness?.live || 0)}</span> &middot; Dead <span class="mono">${fmt(m.liveness?.dead || 0)}</span> &middot; No public URL <span class="mono">${fmt(m.liveness?.no_url || 0)}</span></p>
+          </div>
+        </details>
+
+        <details class="ehr-deep-accordion" id="ehr-acc-disclosures">
+          <summary>
+            <span class="ehr-acc-icon" aria-hidden="true"></span>
+            <span class="ehr-acc-title">§170.404 Fee Disclosures, MCP &amp; AI Analysis &amp; Public Claims (${claimsCount})</span>
+          </summary>
+          <div class="ehr-deep-accordion-body">
+            <div class="ehr-acc-subblock">
+              <strong>Registration &amp; §170.404 Fee Schedule (${esc(vm.signup.label)} · ${esc(vm.pricing.meta.label)}):</strong>
+              <p style="margin-top:6px;">${esc(v.registration_notes || t.sandbox_access || "—")}</p>
+              <div class="ehr-fee-table-wrap">
+                <table class="ehr-fee-table">
+                  <thead>
+                    <tr>
+                      <th>API Track</th>
+                      <th>Developer Fee</th>
+                      <th>Provider / Practice Fee</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="ehr-fee-track">FHIR Read</td>
+                      <td class="ehr-fee-cell">${esc(cRead.developer_fee || "—")}</td>
+                      <td class="ehr-fee-cell">${esc(cRead.provider_fee || "—")}</td>
+                    </tr>
+                    <tr>
+                      <td class="ehr-fee-track">Write &amp; Partner</td>
+                      <td class="ehr-fee-cell">${esc(wPart.developer_fee || "—")}</td>
+                      <td class="ehr-fee-cell">${esc(wPart.provider_fee || "—")}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="ehr-acc-subblock">
+              <div class="ehr-mcp-acc-head">
+                <strong>MCP &amp; Bring-Your-Own-Model (BYOM) AI Analysis</strong>
+                <span class="ehr-mcp-acc-badges">${mcpShortBadge(ma)} <span class="ef-pill ef-pill-${vm.mcpAi.byomMeta.tone}">${esc(vm.mcpAi.byomMeta.short)}</span></span>
+              </div>
+              <p><strong>Official MCP:</strong> ${esc(mcpFull)}</p>
+              ${ma.mcp_url ? `<p><strong>MCP Reference URL:</strong> <a href="${esc(ma.mcp_url)}" target="_blank" rel="noopener noreferrer" class="mono" style="word-break:break-all;">${esc(shortHost(ma.mcp_url))} &nearr;</a></p>` : ""}
+              <p><strong>BYOM Posture (${esc(vm.mcpAi.byomMeta.label)}):</strong> ${esc(byomFull)}</p>
+              ${nativeAi.length ? `<p><strong>Native AI Products:</strong> ${esc(nativeAi.join(" · "))}</p>` : ""}
+              ${wrappers.length ? `<p><strong>3rd-Party MCP Wrappers (not vendor-official):</strong> ${esc(wrappers.join("; "))}</p>` : ""}
+              ${
+                cites.length
+                  ? `<div class="ehr-cites-row">
+                      ${cites
+                        .map(
+                          (c) =>
+                            `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" title="${esc(c.title)}">${esc(c.date || "")} ${esc(conciseTip(c.title || "Source", 46))} &nearr;</a>`
+                        )
+                        .join("")}
+                    </div>`
+                  : ""
+              }
+            </div>
+
+            <div class="ehr-acc-subblock">
+              <strong>Public Claims vs. Empirical Verification (${claimsCount}):</strong>
+              <div style="margin-top:8px;">
+                ${renderPublicClaimsBlock(v) || `<p class="hint-text">No public claims recorded for ${esc(v.display_name)}.</p>`}
+              </div>
+            </div>
           </div>
         </details>
       </section>
@@ -669,10 +816,10 @@ export function renderEhrDossierPage(vendorId) {
         await navigator.clipboard.writeText(shareUrl);
       } catch (e) {}
       shareBtn.classList.add("is-copied");
-      if (lbl) lbl.textContent = "Share link copied ✓";
+      if (lbl) lbl.textContent = "Link copied ✓";
       setTimeout(() => {
         shareBtn.classList.remove("is-copied");
-        if (lbl) lbl.textContent = "Copy share link";
+        if (lbl) lbl.textContent = "Share dossier";
       }, 1800);
     };
   }
@@ -683,7 +830,7 @@ export function renderEhrDossierPage(vendorId) {
       actions.toggleScorecardCompare(v.vendor_id);
       const nowIn = state.scorecardCompare.includes(v.vendor_id);
       cmpBtn.classList.toggle("is-active", nowIn);
-      cmpBtn.innerHTML = `<span>${nowIn ? "In compare" : "Compare EHR"}</span>`;
+      cmpBtn.innerHTML = `${nowIn ? checkIconSvg : plusIconSvg}<span>${nowIn ? "In Compare" : "Add to Compare"}</span>`;
     };
   }
 
@@ -692,18 +839,22 @@ export function renderEhrDossierPage(vendorId) {
     corrBtn.onclick = () => actions.openCorrectionModal({ vendorId: v.vendor_id, element: "general_vendor" });
   }
 
+  const browseAppsBtn = document.getElementById("ehr-browse-apps-btn");
+  if (browseAppsBtn && !browseAppsBtn.disabled) {
+    browseAppsBtn.onclick = () => actions.openVendorInAppExplorer(v.vendor_id);
+  }
+
   const exploreAppsBtn = document.getElementById("ehr-explore-apps-btn");
   if (exploreAppsBtn) exploreAppsBtn.onclick = () => actions.openVendorInAppExplorer(v.vendor_id);
 
   const inspectRoutesBtn = document.getElementById("ehr-inspect-routes-btn");
   if (inspectRoutesBtn) {
-    inspectRoutesBtn.onclick = () =>
-      actions.openVendorInRouteBrowser(v.vendor_id, "", vm.routes.count > 0 ? "proprietary" : "fhir");
+    inspectRoutesBtn.onclick = () => actions.openVendorInRouteBrowser(v.vendor_id, "", inspectRoutesMode);
   }
 
   const exploreRoutesBtn = document.getElementById("ehr-explore-routes-btn");
   if (exploreRoutesBtn) {
-    exploreRoutesBtn.onclick = () => actions.openVendorInRouteBrowser(v.vendor_id, "", "proprietary");
+    exploreRoutesBtn.onclick = () => actions.openVendorInRouteBrowser(v.vendor_id, "", inspectRoutesMode);
   }
 
   container.querySelectorAll("[data-ehr-wf]").forEach((btn) => {
