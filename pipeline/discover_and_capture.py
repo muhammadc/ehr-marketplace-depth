@@ -1551,50 +1551,9 @@ async def capture_pointclickcare() -> tuple[list[dict[str, Any]], dict[str, Any]
 
 
 async def run_capture(selected: list[str] | None = None) -> None:
-    from pipeline.capture_elation_snapshot import capture_elation_partner_hub
-    from pipeline.capture_extended import EXTENDED_RUNNERS
-    from pipeline.capture_tier3 import (
-        capture_canvas_medical,
-        capture_healthie,
-        capture_homecare_homebase,
-        capture_nextech,
-        capture_qualifacts,
-    )
-    from pipeline.capture_tier4 import (
-        GATED_TIER4_SPECS,
-        capture_charmhealth,
-        capture_gated_vendor,
-        capture_medplum,
-        capture_ontada,
-    )
+    from pipeline.collectors.registry import build_collector_runners
 
-    gated_tier4_runners = {
-        spec["vendor_id"]: (lambda s=spec: capture_gated_vendor(s))
-        for spec in GATED_TIER4_SPECS
-    }
-
-    runners = {
-        "epic": capture_epic,
-        "athenahealth": capture_athenahealth,
-        "oracle_health": capture_oracle_health,
-        "eclinicalworks": capture_eclinicalworks,
-        "nextgen": capture_nextgen,
-        "veradigm": capture_veradigm,
-        "modmed": capture_modmed,
-        "netsmart": capture_netsmart,
-        "pointclickcare": capture_pointclickcare,
-        **EXTENDED_RUNNERS,
-        "elation": capture_elation_partner_hub,
-        "healthie": capture_healthie,
-        "canvas_medical": capture_canvas_medical,
-        "qualifacts": capture_qualifacts,
-        "nextech": capture_nextech,
-        "homecare_homebase": capture_homecare_homebase,
-        "charmhealth": capture_charmhealth,
-        "ontada": capture_ontada,
-        "medplum": capture_medplum,
-        **gated_tier4_runners,
-    }
+    runners = build_collector_runners()
     targets = selected if selected else list(runners.keys())
 
     # Load existing outputs if doing a partial refresh
