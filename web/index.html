@@ -82,8 +82,8 @@
 
       <div class="container survey-header-inner">
         <div class="brand-lockup">
-          <a href="#scorecard" class="brand-link" id="brand-home-link">
-            <span class="brand-arch-icon" aria-hidden="true">
+          <a href="#scorecard" class="brand-icon-link" id="brand-home-icon-link" aria-hidden="true" tabindex="-1">
+            <span class="brand-arch-icon">
               <svg class="ui-icon" viewBox="0 0 24 24">
                 <path d="M3.5 19.5V12a8.5 8.5 0 0 1 17 0v7.5" />
                 <path d="M7.5 19.5v-5.8a4.5 4.5 0 0 1 9 0v5.8" fill="currentColor" fill-opacity="0.16" />
@@ -91,10 +91,19 @@
                 <path d="M2 19.5h20" />
               </svg>
             </span>
-            <span class="brand-text">
-              <h1>EHR API Marketplace Spelunking</h1>
-            </span>
           </a>
+          <div class="brand-copy">
+            <a href="#scorecard" class="brand-link" id="brand-home-link">
+              <span class="brand-text">
+                <h1>EHR API Marketplace Spelunking</h1>
+              </span>
+            </a>
+            <p class="masthead-deck" id="masthead-deck">
+              <span class="masthead-deck-lead">ONC rules standardized patient reads&mdash;not clinical writes, partner fees, or AI access.</span>
+              <span class="masthead-deck-scope">An independent, primary-source audit of 35 US EHRs separating live self-serve APIs from partner walls and marketplace noise.</span>
+              <button type="button" class="masthead-deck-link" id="masthead-methodology-btn" data-open-modal="methodology">How we verify &rarr;</button>
+            </p>
+          </div>
         </div>
 
         <div class="header-right">
@@ -193,6 +202,11 @@
             <button type="button" class="seg-chip" data-lens="mcp_byom">MCP / AI <span class="seg-count">7</span></button>
             <button type="button" class="seg-chip" data-lens="facade">Metadata-only <span class="seg-count">8</span></button>
           </div>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button type="button" id="key-findings-toggle" class="findings-pill-btn" aria-expanded="true" aria-controls="key-findings-strip">
+            <span>Key findings</span>
+            <span class="findings-pill-caret" id="key-findings-caret" aria-hidden="true">&#9662;</span>
+          </button>
           <span class="mono toolbar-match-count" id="scorecard-match-count"></span>
         </div>
 
@@ -231,10 +245,40 @@
         </div>
       </div>
 
-      <!-- CONDITIONAL EXPLANATION CAPTION (ONLY WHEN METADATA-ONLY FILTER IS ACTIVE) -->
-      <p class="lens-caption" id="facade-lens-caption" hidden>
-        8 EHRs expose generic FHIR engines whose <code>/metadata</code> advertises write operations disabled in production (0 live writes)
-      </p>
+      <!-- COLLAPSIBLE FIRST-VISIT KEY FINDINGS STRIP -->
+      <div class="key-findings-strip" id="key-findings-strip" role="region" aria-label="Key findings">
+        <div class="kf-item">
+          <div class="kf-lead"><span class="kf-num" id="kf-val-writes">2 of 35</span> public FHIR writes</div>
+          <div class="kf-sub" id="kf-sub-writes">11 require partner gates &middot; 8 advertise disabled /metadata writes</div>
+        </div>
+        <div class="kf-item">
+          <div class="kf-lead"><span class="kf-num" id="kf-val-fees">19 of 35</span> opaque API fees</div>
+          <div class="kf-sub" id="kf-sub-fees">13 publish fee schedules &middot; only 5 reach low commercial friction</div>
+        </div>
+        <div class="kf-item">
+          <div class="kf-lead"><span class="kf-num" id="kf-val-mcp">4 of 35</span> runtime EHR MCP</div>
+          <div class="kf-sub" id="kf-sub-mcp">Official EHR-data MCP servers &middot; 5 allow open BYOM R/W AI</div>
+        </div>
+        <div class="kf-item">
+          <div class="kf-lead"><span class="kf-num" id="kf-val-apps">76.5%</span> single-EHR apps</div>
+          <div class="kf-sub" id="kf-sub-apps">Max reach across all 35 ecosystems is 12 public marketplaces</div>
+        </div>
+        <button type="button" class="key-findings-close" id="key-findings-close" aria-label="Dismiss key findings" title="Dismiss key findings">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <!-- INLINE 3-SWATCH VISUAL KEY + CONDITIONAL METADATA-ONLY CAPTION -->
+      <div class="dir-visual-key" id="scorecard-visual-key" aria-label="Workflow access legend">
+        <p class="lens-caption" id="facade-lens-caption" hidden>
+          8 EHRs expose generic FHIR server engines whose <code>/metadata</code> advertises write operations disabled in production&mdash;verified here as 0 live writes.
+        </p>
+        <div class="dir-visual-swatches" id="scorecard-visual-swatches">
+          <span class="dir-legend-item"><span class="dir-swatch swatch-pub" aria-hidden="true"></span>Public Self-Serve</span>
+          <span class="dir-legend-item"><span class="dir-swatch swatch-part" aria-hidden="true"></span>Partner-Gated</span>
+          <span class="dir-legend-item"><span class="dir-swatch swatch-unsup" aria-hidden="true"></span>Unsupported</span>
+        </div>
+      </div>
 
       <!-- FLOATING 12-WORKFLOW DEPTH POPOVER (ANCHORED TO WORKFLOWS INFO TRIGGER) -->
       <div class="wf-rubric-panel wf-popover" id="wf-rubric-panel" role="dialog" aria-label="12-workflow depth guide" hidden>

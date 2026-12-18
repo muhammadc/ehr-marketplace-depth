@@ -178,6 +178,142 @@ html[data-theme="dark"] .seg-chip.active {
   text-underline-offset: 2px;
 }
 
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+  flex: 0 0 1px;
+  margin: 0 2px;
+}
+
+.findings-pill-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.findings-pill-btn:hover {
+  background: var(--row-hover);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.findings-pill-btn[aria-expanded="true"] {
+  background: var(--row-hover);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.findings-pill-caret {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-muted);
+}
+
+/* Collapsible First-Visit 4-Column Key Findings Strip */
+.key-findings-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 10px 34px 10px 14px;
+  background: #F4F2EC;
+  border: 1px solid #E6E3DC;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .key-findings-strip {
+  background: #171A1D;
+  border-color: #262A30;
+}
+
+.kf-item {
+  min-width: 0;
+}
+
+.kf-lead {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.kf-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.kf-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.key-findings-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.key-findings-close:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+/* Inline 3-Swatch Visual Key + Conditional Caption Above Directory Sheet */
+.dir-visual-key {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 20px;
+  margin: 4px 2px 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.dir-visual-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
 .dir-legend-item {
   display: inline-flex;
   align-items: center;
@@ -198,10 +334,10 @@ html[data-theme="dark"] .seg-chip.active {
 .swatch-unsup { background: var(--swatch-unsup); }
 
 .lens-caption {
-  margin: 0 0 12px 0;
-  padding: 0 2px;
+  margin: 0;
+  padding: 0;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--ink-secondary);
 }
 
@@ -1380,7 +1516,7 @@ html[data-theme="dark"] .dir-pill-neutral {
 
 .seg-pub { background: var(--teal); }
 .seg-part { background: var(--amber); }
-.seg-none { background: var(--track); }
+.seg-none { background: var(--swatch-unsup); }
 
 .wf-readout {
   display: flex;
@@ -1419,7 +1555,7 @@ html[data-theme="dark"] .dir-pill-neutral {
 
 .dir-pricing-sep {
   color: var(--ink-muted);
-  margin: 0 4px;
+  margin: 0 1px;
 }
 
 .dir-pricing-sub {

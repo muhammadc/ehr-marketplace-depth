@@ -55,13 +55,52 @@ async def verify_ui() -> None:
             await page.goto(url, wait_until="networkidle", timeout=20000)
             await page.wait_for_selector("#scorecard-tbody tr")
 
-            # 1. Compact Topographic Masthead, 6 Top-Level Tabs & Unified Filter-Count Pills
+            # 1. Compact Topographic Masthead, Editorial Deck, 6 Top-Level Tabs & Unified Filter-Count Pills
             tab_count = await page.locator(".tab-btn").count()
             assert tab_count == 6, f"Expected 6 top-level tabs, got {tab_count}"
             assert await page.locator("#survey-header .topo-contour-bg").count() == 1, "Topographic contour SVG missing"
             header_box = await page.locator("#survey-header").bounding_box()
-            assert header_box and header_box["height"] <= 90, f"Compact header too tall: {header_box}"
+            assert header_box and header_box["height"] <= 112, f"Compact header too tall: {header_box}"
             assert await page.locator("#audit-pulse").count() == 0, "Legacy duplicate Audit Pulse bar should be removed"
+
+            # Verify two-tone editorial deck aligned with title left edge + 'How we verify →' Methodology trigger
+            h1_box = await page.locator("#survey-header h1").bounding_box()
+            deck_box = await page.locator("#masthead-deck").bounding_box()
+            assert h1_box and deck_box and abs(deck_box["x"] - h1_box["x"]) <= 2, f"Deck should align with title left edge: h1={h1_box}, deck={deck_box}"
+            deck_text = " ".join((await page.locator("#masthead-deck").inner_text()).split())
+            assert "ONC rules standardized patient reads—not clinical writes, partner fees, or AI access." in deck_text
+            assert "An independent, primary-source audit of 35 US EHRs separating live self-serve APIs from partner walls and marketplace noise." in deck_text
+            assert "How we verify →" in deck_text
+            await page.click("#masthead-methodology-btn")
+            await page.wait_for_selector("#methodology-modal-backdrop:not([hidden])")
+            await page.click("#methodology-close-btn")
+            assert not await page.locator("#methodology-modal-backdrop").is_visible()
+
+            # Verify collapsible first-visit Key Findings strip (expanded on first visit, persists collapse in localStorage)
+            assert await page.locator("#key-findings-strip").is_visible(), "Key findings strip should be expanded on first visit"
+            assert await page.locator("#key-findings-strip .kf-item").count() == 4, "Expected 4 columns in Key Findings strip"
+            kf_text = " ".join((await page.locator("#key-findings-strip").inner_text()).split())
+            for expected_fragment in (
+                "2 of 35 public FHIR writes",
+                "11 require partner gates · 8 advertise disabled /metadata writes",
+                "19 of 35 opaque API fees",
+                "13 publish fee schedules · only 5 reach low commercial friction",
+                "4 of 35 runtime EHR MCP",
+                "Official EHR-data MCP servers · 5 allow open BYOM R/W AI",
+                "76.5% single-EHR apps",
+                "Max reach across all 35 ecosystems is 12 public marketplaces",
+            ):
+                assert expected_fragment in kf_text, f"Missing Key Findings text '{expected_fragment}' in '{kf_text}'"
+            assert "nda" not in kf_text.lower(), f"Key findings strip must not mention unverified NDAs: '{kf_text}'"
+            assert await page.locator("#key-findings-toggle").get_attribute("aria-expanded") == "true"
+            assert "▾" in await page.locator("#key-findings-toggle").inner_text()
+
+            # Verify inline 3-swatch visual key above table
+            assert await page.locator("#scorecard-visual-key").is_visible(), "Inline 3-swatch visual key should be visible"
+            swatches_text = " ".join((await page.locator("#scorecard-visual-swatches").inner_text()).split())
+            for lbl in ("Public Self-Serve", "Partner-Gated", "Unsupported"):
+                assert lbl in swatches_text, f"Missing swatch label '{lbl}' in '{swatches_text}'"
+            assert await page.locator("#scorecard-visual-swatches .dir-swatch").count() == 3
 
             # Verify unified filter + count pills bind dynamically to dataset.json
             assert await page.locator("#scorecard-lenses .seg-chip").count() == 6, "Expected 6 unified filter-count pills"
@@ -85,6 +124,8 @@ async def verify_ui() -> None:
             await page.click("#scorecard-lenses .seg-chip[data-lens='facade']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 8
             assert await page.locator("#facade-lens-caption").is_visible(), "Metadata-only filter should display explanation caption"
+            cap_text = " ".join((await page.locator("#facade-lens-caption").inner_text()).split())
+            assert "8 EHRs expose generic FHIR server engines" in cap_text and "verified here as 0 live writes" in cap_text
             altera_fhir = await page.locator("#scorecard-tbody tr[data-vendor='altera'] td.col-fhir").inner_text()
             assert "Read-only · W disabled" in altera_fhir, f"Expected behavior-first badge on Altera, got '{altera_fhir}'"
             await page.click("#scorecard-lenses .seg-chip[data-lens='all']")
@@ -104,15 +145,45 @@ async def verify_ui() -> None:
             await page.click("#wf-col-info-btn")
             assert not await page.locator("#wf-rubric-panel").is_visible(), "Clicking info button again should close popover"
 
-            # Verify pricing column uses accurate 'Gated' shorthand with 'Gated / Agreement required' tooltip (not 'NDA / Quote')
-            adv_pricing = await page.locator("#scorecard-tbody tr[data-vendor='advancedmd'] td.col-pricing").inner_text()
-            assert "Gated" in adv_pricing and "NDA" not in adv_pricing, f"Expected 'Gated' pricing text, got '{adv_pricing}'"
-            adv_pricing_tip = await page.locator("#scorecard-tbody tr[data-vendor='advancedmd'] .dir-pricing-sub").get_attribute("title")
-            assert adv_pricing_tip == "Gated / Agreement required", f"Expected full tooltip, got '{adv_pricing_tip}'"
+            # Verify pricing column uses 'Opaque fees' for unpublished schedules, preserves published fees & Exempt
+            adv_pricing = " ".join((await page.locator("#scorecard-tbody tr[data-vendor='advancedmd'] td.col-pricing").inner_text()).split())
+            assert adv_pricing == "Click-Review · Opaque fees", f"Expected 'Click-Review · Opaque fees', got '{adv_pricing}'"
+            modmed_pricing = " ".join((await page.locator("#scorecard-tbody tr[data-vendor='modmed'] td.col-pricing").inner_text()).split())
+            assert modmed_pricing == "Partner Gate · Opaque fees", f"Expected 'Partner Gate · Opaque fees', got '{modmed_pricing}'"
+            athena_pricing = " ".join((await page.locator("#scorecard-tbody tr[data-vendor='athenahealth'] td.col-pricing").inner_text()).split())
+            assert athena_pricing == "Self-Serve · Opaque fees", f"Expected 'Self-Serve · Opaque fees', got '{athena_pricing}'"
+            curemd_pricing = " ".join((await page.locator("#scorecard-tbody tr[data-vendor='curemd'] td.col-pricing").inner_text()).split())
+            assert curemd_pricing == "Email / PDF · Opaque fees", f"Expected 'Email / PDF · Opaque fees', got '{curemd_pricing}'"
+            canvas_pricing = " ".join((await page.locator("#scorecard-tbody tr[data-vendor='canvas_medical'] td.col-pricing").inner_text()).split())
+            assert "$4k/mo schedule" in canvas_pricing, f"Expected published fee on Canvas, got '{canvas_pricing}'"
+            sp_pricing = " ".join((await page.locator("#scorecard-tbody tr[data-vendor='simplepractice'] td.col-pricing").inner_text()).split())
+            assert "Exempt" in sp_pricing, f"Expected 'Exempt' on SimplePractice, got '{sp_pricing}'"
+            all_pricing_cells = await page.locator("#scorecard-tbody td.col-pricing").all_inner_texts()
+            for cell_txt in all_pricing_cells:
+                assert "NDA" not in cell_txt and "· Gated" not in cell_txt, f"Unexpected Gated/NDA pricing cell: '{cell_txt}'"
 
-            # Verify Scorecard row 1 is visible high above the fold on 1440x960
-            first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
-            assert first_row_box and first_row_box["y"] < 260, f"First scorecard row should sit high above the fold, got y={first_row_box}"
+            # Verify Scorecard row 1 is visible above the fold on 1440x960 (expanded Key Findings & collapsed Key Findings)
+            first_row_box_exp = await page.locator("#scorecard-tbody tr").first.bounding_box()
+            assert first_row_box_exp and first_row_box_exp["y"] < 380, f"First scorecard row too low with Key Findings open: y={first_row_box_exp}"
+
+            # Test Key Findings dismiss via × button, persistence across reload, and re-expand via toolbar toggle
+            await page.click("#key-findings-close")
+            assert not await page.locator("#key-findings-strip").is_visible(), "Key findings strip should hide after clicking ×"
+            assert await page.locator("#key-findings-toggle").get_attribute("aria-expanded") == "false"
+            assert "▸" in await page.locator("#key-findings-toggle").inner_text()
+            assert await page.evaluate("() => localStorage.getItem('ehr_spelunking_findings_collapsed')") == "1"
+            first_row_box_col = await page.locator("#scorecard-tbody tr").first.bounding_box()
+            assert first_row_box_col and first_row_box_col["y"] < 300, f"First scorecard row should sit high above the fold when Key Findings collapsed: y={first_row_box_col}"
+
+            await page.reload(wait_until="networkidle", timeout=20000)
+            await page.wait_for_selector("#scorecard-tbody tr")
+            assert not await page.locator("#key-findings-strip").is_visible(), "Collapsed Key Findings state must persist across reload"
+            assert await page.locator("#key-findings-toggle").get_attribute("aria-expanded") == "false"
+
+            # Re-expand Key Findings via toolbar toggle so first-visit screenshot captures the full strip
+            await page.click("#key-findings-toggle")
+            assert await page.locator("#key-findings-strip").is_visible(), "Key findings toggle should re-expand strip"
+            assert await page.evaluate("() => localStorage.getItem('ehr_spelunking_findings_collapsed')") != "1"
 
             # Verify 6-column equal-footing EHR Directory defaults to A-Z sort, clean single-focus rows, micro-grid, and provenance footer
             tab1_label = (await page.locator("#tab-scorecard").inner_text()).strip()
@@ -374,6 +445,11 @@ async def verify_ui() -> None:
             assert await page.locator("#api-matrix-tbody tr").first.get_attribute("data-vendor") == "medplum"
             await page.click("#api-matrix-table thead th[data-api-sort='name'] .th-sort-btn")
             assert await page.locator("#api-matrix-tbody tr").first.get_attribute("data-vendor") == "advancedmd"
+            adv_api_row = await page.locator("#api-matrix-tbody tr[data-vendor='advancedmd']").inner_text()
+            assert "Opaque fees" in adv_api_row, f"Expected 'Opaque fees' on AdvancedMD in API Matrix, got '{adv_api_row}'"
+            await page.locator("#api-matrix-tbody tr[data-vendor='advancedmd']").click()
+            adv_api_drawer = await page.locator("#api-detail-drawer").inner_text()
+            assert "Opaque fees" in adv_api_drawer, f"Expected 'Opaque fees' in AdvancedMD API drawer"
             await page.locator("#api-matrix-tbody tr[data-vendor='medplum']").click()
             api_drawer_text = await page.locator("#api-detail-drawer").inner_text()
             assert "Medplum" in api_drawer_text and "§ 170.404" in api_drawer_text and "MCP" in api_drawer_text
