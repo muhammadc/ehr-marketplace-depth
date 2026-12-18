@@ -57,6 +57,11 @@
     flex: 1 1 auto;
     width: auto;
   }
+  .global-search-dropdown {
+    left: 0;
+    right: auto;
+    width: min(460px, calc(100vw - 48px));
+  }
 }
 
 @media (max-width: 680px) {
@@ -92,6 +97,10 @@
   .global-search-input {
     padding-right: 10px;
     font-size: 12.5px;
+  }
+
+  .global-search-dropdown {
+    width: min(460px, calc(100vw - 28px));
   }
 
   .theme-toggle-btn {

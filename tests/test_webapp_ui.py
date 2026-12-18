@@ -357,6 +357,25 @@ async def verify_ui() -> None:
             assert focused_id == "global-search", f"'/' should focus #global-search, got {focused_id}"
             await page.fill("#global-search", "Elation")
             assert await page.locator("#global-search-results").is_visible(), "Global search dropdown should appear"
+            gs_desktop = await page.evaluate("""() => {
+                const header = document.getElementById("survey-header");
+                const dd = document.getElementById("global-search-results");
+                const item = dd ? dd.querySelector(".gs-item") : null;
+                if (!header || !dd || !item) return null;
+                const hRect = header.getBoundingClientRect();
+                const dRect = dd.getBoundingClientRect();
+                const iRect = item.getBoundingClientRect();
+                const hit = document.elementFromPoint(iRect.left + iRect.width / 2, iRect.top + iRect.height / 2);
+                return {
+                    headerOverflowY: getComputedStyle(header).overflowY,
+                    ddBottom: dRect.bottom,
+                    headerBottom: hRect.bottom,
+                    itemHitInsideDd: !!(hit && dd.contains(hit)),
+                };
+            }""")
+            assert gs_desktop and gs_desktop["headerOverflowY"] == "visible", f"#survey-header must not clip search dropdown: {gs_desktop}"
+            assert gs_desktop["ddBottom"] > gs_desktop["headerBottom"] + 40, f"Search dropdown should extend below header: {gs_desktop}"
+            assert gs_desktop["itemHitInsideDd"], f"First search result should be unobstructed and clickable: {gs_desktop}"
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 1, "Search for 'Elation' should filter to 1 row"
             await page.keyboard.press("Escape")
             assert not await page.locator("#global-search-results").is_visible(), "Escape should close global search dropdown"
@@ -629,6 +648,29 @@ async def verify_ui() -> None:
             await assert_no_mobile_overflow("mobile-compare-modal")
             await page.click("#compare-close-btn")
             await page.click("#compare-clear-btn")
+
+            # Mobile global search dropdown: unobstructed above sticky tab-bar and within viewport
+            await page.fill("#global-search", "care")
+            assert await page.locator("#global-search-results").is_visible(), "Mobile global search dropdown should appear"
+            await assert_no_mobile_overflow("mobile-global-search-dropdown")
+            gs_mobile = await page.evaluate("""() => {
+                const dd = document.getElementById("global-search-results");
+                const item = dd ? dd.querySelector(".gs-item") : null;
+                if (!dd || !item) return null;
+                const dRect = dd.getBoundingClientRect();
+                const iRect = item.getBoundingClientRect();
+                const hit = document.elementFromPoint(iRect.left + iRect.width / 2, iRect.top + iRect.height / 2);
+                return {
+                    left: dRect.left,
+                    right: dRect.right,
+                    vw: window.innerWidth,
+                    itemHitInsideDd: !!(hit && dd.contains(hit)),
+                };
+            }""")
+            assert gs_mobile and gs_mobile["left"] >= 0 and gs_mobile["right"] <= gs_mobile["vw"] + 1, f"Mobile search dropdown out of viewport: {gs_mobile}"
+            assert gs_mobile["itemHitInsideDd"], f"Mobile search dropdown should stack above sticky tab bar: {gs_mobile}"
+            await page.keyboard.press("Escape")
+            await page.fill("#global-search", "")
 
             await browser.close()
 
