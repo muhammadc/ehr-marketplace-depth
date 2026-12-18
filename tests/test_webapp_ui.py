@@ -342,13 +342,34 @@ async def verify_ui() -> None:
             assert await page.locator("#explorer-table thead th[data-exp-sort='name_asc']").get_attribute("aria-sort") == "descending"
             await page.click("#filter-reset")
 
-            # 5. Verify View 4: API, Fees & MCP Matrix (7 sortable columns + pricing & MCP in drawer)
+            # 5. Verify View 4: API, Fees & MCP Matrix (7 sortable columns, zero desktop h-scroll + pricing & MCP in drawer)
             await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
             assert await page.locator("#api-matrix-table thead th.th-sortable").count() == 7, "Expected 7 sortable columns in API Matrix"
             assert await page.locator("#api-matrix-tbody tr").count() == 3, "Compare mode should persist into API Matrix"
             await page.click("#api-compare-bar [data-compare-reset]")
             assert await page.locator("#api-matrix-tbody tr").count() == 35
+            await page.wait_for_timeout(120)
+            api_scroll_1440 = await page.evaluate("""() => {
+                const wrap = document.querySelector("[data-grid-enhanced='api_matrix']");
+                const topBar = wrap.parentElement.querySelector(".grid-top-bar");
+                return { sw: wrap.scrollWidth, cw: wrap.clientWidth, barHidden: topBar ? topBar.hidden : true };
+            }""")
+            assert api_scroll_1440["sw"] <= api_scroll_1440["cw"] + 2, f"API Matrix should fit 1440px without h-scroll: {api_scroll_1440}"
+            assert api_scroll_1440["barHidden"], f"API Matrix top scrollbar should be hidden at 1440px: {api_scroll_1440}"
+
+            await page.set_viewport_size({"width": 1280, "height": 860})
+            await page.wait_for_timeout(120)
+            api_scroll_1280 = await page.evaluate("""() => {
+                const wrap = document.querySelector("[data-grid-enhanced='api_matrix']");
+                const topBar = wrap.parentElement.querySelector(".grid-top-bar");
+                return { sw: wrap.scrollWidth, cw: wrap.clientWidth, barHidden: topBar ? topBar.hidden : true };
+            }""")
+            assert api_scroll_1280["sw"] <= api_scroll_1280["cw"] + 2, f"API Matrix should fit 1280px without h-scroll: {api_scroll_1280}"
+            assert api_scroll_1280["barHidden"], f"API Matrix top scrollbar should be hidden at 1280px: {api_scroll_1280}"
+            await page.set_viewport_size({"width": 1440, "height": 960})
+            await page.wait_for_timeout(100)
+
             await page.click("#api-matrix-table thead th[data-api-sort='fhir'] .th-sort-btn")
             assert await page.locator("#api-matrix-tbody tr").first.get_attribute("data-vendor") == "medplum"
             await page.click("#api-matrix-table thead th[data-api-sort='name'] .th-sort-btn")
@@ -404,6 +425,13 @@ async def verify_ui() -> None:
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_wf_rubric_dark.png"), full_page=False)
             await page.keyboard.press("Escape")
             assert not await page.locator("#wf-rubric-panel").is_visible(), "Escape should close workflow popover"
+            await page.click("#tab-api-matrix")
+            await page.set_viewport_size({"width": 1280, "height": 860})
+            await page.wait_for_timeout(150)
+            await page.screenshot(path=str(AUDITS_DIR / "ui_04_api_matrix_dark.png"), full_page=False)
+            await page.set_viewport_size({"width": 1440, "height": 960})
+            await page.click("#tab-scorecard")
+            await page.wait_for_timeout(120)
 
             # 8. Verify About, Methodology, and Correct the Record Modals
             await page.click("#about-trigger-btn")
