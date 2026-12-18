@@ -13,7 +13,8 @@
   .vendor-side-panel {
     position: static;
   }
-  .findings-grid {
+  .findings-grid,
+  .key-findings-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .audit-grid,
@@ -46,6 +47,9 @@
     flex-wrap: wrap;
     gap: 10px;
   }
+  .brand-lockup {
+    width: 100%;
+  }
   .header-right {
     width: 100%;
     justify-content: space-between;
@@ -69,6 +73,11 @@
   .survey-header h1 {
     font-size: 18px;
     white-space: normal;
+  }
+
+  .masthead-deck {
+    font-size: 12.5px;
+    line-height: 1.45;
   }
 
   .brand-arch-icon {
@@ -130,10 +139,29 @@
     display: none;
   }
 
+  .toolbar-divider {
+    display: none;
+  }
+
   .toolbar-left,
   .toolbar-right {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .key-findings-strip {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px 30px 10px 12px;
+  }
+
+  .dir-visual-key {
+    gap: 6px 10px;
+    margin: 2px 0 8px;
+  }
+
+  .dir-visual-swatches {
+    gap: 10px;
   }
 
   .strata-legend {

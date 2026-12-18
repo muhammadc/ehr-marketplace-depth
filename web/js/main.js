@@ -12,6 +12,7 @@ import {
   closeCompareModal,
   closeVendorDrawer,
   closeWorkflowPopover,
+  initKeyFindingsStrip,
   openVendorDrawer,
   positionWorkflowPopover,
   renderFieldFindings,
@@ -196,20 +197,23 @@ Object.assign(actions, {
 
 function wireEvents() {
   syncThemeUi();
+  initKeyFindingsStrip();
 
   const themeBtn = document.getElementById("theme-toggle-btn");
   if (themeBtn) {
     themeBtn.addEventListener("click", () => setTheme(isDarkTheme() ? "light" : "dark"));
   }
 
-  const brandHome = document.getElementById("brand-home-link");
-  if (brandHome) {
-    brandHome.addEventListener("click", (e) => {
-      e.preventDefault();
-      switchView("scorecard");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
+  ["brand-home-link", "brand-home-icon-link"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        switchView("scorecard");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+  });
 
   document.querySelectorAll("[data-open-modal]").forEach((btn) => {
     btn.addEventListener("click", () => {

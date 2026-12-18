@@ -309,7 +309,7 @@ export function renderScorecard() {
         ? `<span class="dir-fee-num">${esc(vm.pricing.snippet)}</span>`
         : `<span class="dir-pricing-sub" title="${esc(vm.pricing.meta.label)}">${esc(vm.pricing.meta.short)}</span>`;
       const regPriceTip = `${vm.signup.label} · ${vm.pricing.meta.label}${vm.pricing.snippet ? ` (${vm.pricing.snippet})` : ""}`;
-      const regPriceHtml = `<div class="dir-pricing-cell" title="${esc(regPriceTip)}"><span class="dir-pricing-primary">${esc(vm.signup.short)}</span><span class="dir-pricing-sep">&middot;</span>${priceSpan}</div>`;
+      const regPriceHtml = `<div class="dir-pricing-cell" title="${esc(regPriceTip)}"><span class="dir-pricing-primary">${esc(vm.signup.short)}</span> <span class="dir-pricing-sep">&middot;</span> ${priceSpan}</div>`;
 
       const mcpHtml = vm.mcpAi.dirIsTealBadge
         ? `<span class="dir-mcp-badge" title="${esc(vm.mcpAi.tooltip)}">${esc(vm.mcpAi.dirLabel)}</span>`
@@ -615,11 +615,56 @@ export function renderVendorDrawer() {
   });
 }
 
+const KEY_FINDINGS_STORAGE_KEY = "ehr_spelunking_findings_collapsed";
+
+function syncKeyFindingsStripUi(collapsed) {
+  const strip = document.getElementById("key-findings-strip");
+  const toggleBtn = document.getElementById("key-findings-toggle");
+  const caret = document.getElementById("key-findings-caret");
+  if (strip) strip.hidden = collapsed;
+  if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+  if (caret) caret.innerHTML = collapsed ? "&#9656;" : "&#9662;";
+}
+
+export function initKeyFindingsStrip() {
+  const strip = document.getElementById("key-findings-strip");
+  const toggleBtn = document.getElementById("key-findings-toggle");
+  const closeBtn = document.getElementById("key-findings-close");
+  if (!strip && !toggleBtn) return;
+
+  let collapsed = false;
+  try {
+    collapsed = localStorage.getItem(KEY_FINDINGS_STORAGE_KEY) === "1";
+  } catch (e) {}
+  syncKeyFindingsStripUi(collapsed);
+
+  const setCollapsed = (nextCollapsed) => {
+    collapsed = Boolean(nextCollapsed);
+    syncKeyFindingsStripUi(collapsed);
+    try {
+      if (collapsed) {
+        localStorage.setItem(KEY_FINDINGS_STORAGE_KEY, "1");
+      } else {
+        localStorage.removeItem(KEY_FINDINGS_STORAGE_KEY);
+      }
+    } catch (e) {}
+  };
+
+  if (toggleBtn && !toggleBtn.dataset.bound) {
+    toggleBtn.dataset.bound = "1";
+    toggleBtn.addEventListener("click", () => setCollapsed(!collapsed));
+  }
+  if (closeBtn && !closeBtn.dataset.bound) {
+    closeBtn.dataset.bound = "1";
+    closeBtn.addEventListener("click", () => setCollapsed(true));
+  }
+}
+
 export function renderFieldFindings() {
   const grid = document.getElementById("field-findings-grid");
   const band = document.getElementById("field-findings-band");
   const toggleBtn = document.getElementById("findings-toggle-btn");
-  if (!grid || !state.data) return;
+  if (!state.data) return;
 
   const d = state.data;
   const summ = d.summary;
@@ -636,6 +681,7 @@ export function renderFieldFindings() {
   const openByom = summ.open_byom_rw_vendors || 0;
 
   const transpPrice = summ.transparent_pricing_vendors || 0;
+  const opaquePrice = d.vendors.filter((v) => v.pricing?.pricing_transparency === "opaque_nda_quote").length;
   const highFric = d.vendors.filter((v) => v.commercial_terms.commercial_friction_level === "High").length;
   const lowFricVendors = d.vendors
     .filter((v) => v.commercial_terms.commercial_friction_level === "Low")
@@ -657,6 +703,22 @@ export function renderFieldFindings() {
     .slice(0, 3);
   const exclSw = swApps.filter((a) => a.ec === 1).length;
   const exclPct = ((100 * exclSw) / Math.max(1, swApps.length)).toFixed(1);
+
+  // Hydrate top collapsible 4-column Key Findings strip dynamically from dataset
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText("kf-val-writes", `${pubFhir} of ${nVendors}`);
+  setText("kf-sub-writes", `${partFhir} require partner gates · ${facadeCnt} advertise disabled /metadata writes`);
+  setText("kf-val-fees", `${opaquePrice} of ${nVendors}`);
+  setText("kf-sub-fees", `${transpPrice} publish fee schedules · only ${lowFricVendors.length} reach low commercial friction`);
+  setText("kf-val-mcp", `${rtMcp} of ${nVendors}`);
+  setText("kf-sub-mcp", `Official EHR-data MCP servers · ${openByom} allow open BYOM R/W AI`);
+  setText("kf-val-apps", `${exclPct}%`);
+  setText("kf-sub-apps", `Max reach across all ${nVendors} ecosystems is ${maxEhrs} public marketplaces`);
+
+  if (!grid) return;
 
   const healthieRoutes = ae.proprietary_specs.healthie?.route_count || 0;
   const charmTools = ae.proprietary_specs.charmhealth?.route_count || 0;

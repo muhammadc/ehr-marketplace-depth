@@ -23,7 +23,7 @@ export const PRICE_TRANSP_META = {
   verified_zero: { label: "Verified $0", short: "$0 Verified", tone: "teal", rank: 4 },
   published_dollar_schedule: { label: "Published $ Schedule", short: "Published $", tone: "teal", rank: 3 },
   plan_gated_published: { label: "Plan-Gated Published", short: "Plan-Gated $", tone: "slate", rank: 2 },
-  opaque_nda_quote: { label: "Gated / Agreement required", short: "Gated", tone: "amber", rank: 1 },
+  opaque_nda_quote: { label: "Opaque fees (unpublished / quote)", short: "Opaque fees", tone: "amber", rank: 1 },
   exempt_closed: { label: "Exempt / Closed", short: "Exempt", tone: "muted", rank: 0 },
 };
 
@@ -94,7 +94,7 @@ export const DIRECTORY_LENSES = [
     label: "Metadata-only",
     predicate: (v) => Boolean(v.api_capabilities?.is_fhir_engine_facade),
     caption: (count) =>
-      `${count} EHRs expose generic FHIR engines whose <code>/metadata</code> advertises write operations disabled in production (0 live writes)`,
+      `${count} EHRs expose generic FHIR server engines whose <code>/metadata</code> advertises write operations disabled in production&mdash;verified here as 0 live writes.`,
   },
 ];
 
@@ -453,7 +453,7 @@ export function deriveVendorModel(v, data = state.data) {
         : "published fees"
       : pr.pricing_transparency === "exempt_closed"
       ? null
-      : "gated pricing";
+      : "opaque fees";
   const commercialSummary = [signupLower, priceSummaryPart].filter(Boolean).join(", ");
   const leftSummary = `${fhirSummaryPart} & ${wfSummaryPart}`;
   const rightSummary = [commercialSummary, aiSummaryPart].filter(Boolean).join(", ");
