@@ -200,14 +200,14 @@ export function renderApiMatrix() {
         <td class="num">${fhirCell}</td>
         <td>
           <div class="ef-cell-stack">
-            <span class="ef-pill ef-pill-${vm.signup.tone}" title="${esc(v.registration_notes || "")}">${esc(vm.signup.short)}</span>
-            <span class="ef-sub">${esc(vm.pricing.meta.short)}</span>
+            <span class="ef-pill ef-pill-${vm.signup.tone}" title="${esc(vm.signup.label)}">${esc(vm.signup.short)}</span>
+            <span class="ef-sub" title="${esc(vm.pricing.meta.label)}">${esc(vm.pricing.meta.short)}</span>
           </div>
         </td>
         <td>
           <div class="ef-cell-stack">
             ${mcpShortBadge(ma)}
-            <span class="ef-sub" title="${esc(ma.byom_summary || "")}">${esc(vm.mcpAi.byomMeta.short)}</span>
+            <span class="ef-sub" title="${esc(vm.mcpAi.byomMeta.label)}">${esc(vm.mcpAi.byomMeta.short)}</span>
           </div>
         </td>
         <td>${frictionBadge(t.commercial_friction_level)}</td>

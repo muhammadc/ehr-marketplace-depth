@@ -138,11 +138,20 @@ export function categoryNameMap() {
   return m;
 }
 
+/** Trim a prose string cleanly at a sentence/word boundary for compact UI tooltips. */
+export function conciseTip(text, maxLen = 96) {
+  const s = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!s || s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-—\s]+$/, "")}…`;
+}
+
 export function renderDomainHtml(app) {
   if (!app || !app.dom) return '<span class="hint-text">—</span>';
   const link = `<a href="https://${esc(app.dom)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(app.dom)}</a>`;
   if (app.ds === "supplemented") {
-    return `${link}<span class="supp-tag" title="${esc(app.dsn || "Supplemented via public search")}">Public search</span>`;
+    return `${link}<span class="supp-tag" title="Domain verified via public search — click row for provenance">Public search</span>`;
   }
   return link;
 }
@@ -155,12 +164,12 @@ export function coverageBadge(status) {
 
 export function frictionBadge(level) {
   if (level === "Low") {
-    return '<span class="badge friction-low" title="Low friction: self-serve sandbox, $0 entry for read/write APIs, and minimal marketplace listing barriers.">Low</span>';
+    return '<span class="badge friction-low" title="Self-serve sandbox, $0 API entry, minimal listing barriers">Low</span>';
   }
   if (level === "Moderate") {
-    return '<span class="badge friction-moderate" title="Moderate friction: $0 certified FHIR entry, but proprietary/write APIs or marketplace listing require paid tiers or commercial revenue-share.">Moderate</span>';
+    return '<span class="badge friction-moderate" title="$0 certified FHIR read; write or proprietary APIs require paid tier">Moderate</span>';
   }
-  return '<span class="badge friction-high" title="High friction: partner-gated/no public sandbox, steep annual/setup fees ($5k–$15k+), per-facility/per-call fees, or closed post-acute APIs.">High</span>';
+  return '<span class="badge friction-high" title="Partner-gated access, steep fees, or no public API">High</span>';
 }
 
 export function livenessBadge(status) {

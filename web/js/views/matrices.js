@@ -102,7 +102,7 @@ export function renderHeatmap() {
       const rowCells = vendors
         .map((v) => {
           if (v.coverage.coverage_status === "gated_unavailable") {
-            return `<td class="hm-cell hm-gated" title="${esc(v.display_name)}: ${esc(v.coverage.gate_notes)}">Gated</td>`;
+            return `<td class="hm-cell hm-gated" title="${esc(v.display_name)}: No public app catalog">Gated</td>`;
           }
           const val = ((hm[cat.id] || {})[v.vendor_id] || {})[metric] || 0;
           const intensity = val === 0 ? 0 : Math.min(1, Math.log1p(val) / Math.log1p(maxVal));

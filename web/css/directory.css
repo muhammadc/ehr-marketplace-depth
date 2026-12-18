@@ -1735,3 +1735,140 @@ html[data-theme="dark"] .compare-bar-clear {
   width: 150px;
   white-space: nowrap;
 }
+
+/* 12-Workflow Depth Column Info Trigger & Inline Scoring Guide */
+.th-wf-wrap {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.th-info-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  margin-top: -1px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.1;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.th-info-btn:hover,
+.th-info-btn[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wf-rubric-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.wf-rubric-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.wf-rubric-title {
+  margin: 0 0 4px 0;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wf-rubric-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.wf-rubric-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.wf-rubric-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.wf-rubric-close {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.wf-rubric-close:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.wf-rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.wf-rubric-item {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+}
+
+.wf-rubric-item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+.wf-rubric-num {
+  font-size: 11px;
+  color: var(--ink-muted);
+  flex: 0 0 auto;
+}
+
+.wf-rubric-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.wf-rubric-item-desc {
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+}
+

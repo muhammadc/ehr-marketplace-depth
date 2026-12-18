@@ -312,7 +312,17 @@ export function renderWorkflowMatrix() {
           const isSel = sel && sel.wfId === wf.id && sel.vendorId === v.vendor_id;
           const acc = effectiveAccessTier(c);
           const accTag = accessTierTag(acc);
-          return `<td class="wf-cell${isSel ? " wf-selected" : ""}" data-wf="${esc(wf.id)}" data-vid="${esc(v.vendor_id)}" title="${esc(v.display_name)} · ${esc(wf.label)} [${PROV_META[c.spec_provenance] || ""} · access: ${acc}]: ${esc(c.route)}"><div class="ef-cell-stack" style="align-items:center;gap:2px;">${wfPill(c.status, true)}${accTag}</div></td>`;
+          const wfLbl = (WF_META[c.status] || WF_META.none_gated).label;
+          const accLbl =
+            acc === "public_self_serve"
+              ? "Public"
+              : acc === "partner_program"
+              ? "Partner"
+              : acc === "customer_bilateral"
+              ? "Bilateral"
+              : "None";
+          const cellTip = `${v.short_name || v.display_name} · ${wf.label}: ${wfLbl} (${accLbl}) — click to inspect`;
+          return `<td class="wf-cell${isSel ? " wf-selected" : ""}" data-wf="${esc(wf.id)}" data-vid="${esc(v.vendor_id)}" title="${esc(cellTip)}"><div class="ef-cell-stack" style="align-items:center;gap:2px;">${wfPill(c.status, true)}${accTag}</div></td>`;
         })
         .join("");
       return `

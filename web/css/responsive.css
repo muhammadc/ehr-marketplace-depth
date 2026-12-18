@@ -400,4 +400,11 @@
   .compare-bar-names {
     max-width: 100%;
   }
+  .wf-rubric-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wf-rubric-grid {
+    grid-template-columns: 1fr;
+  }
 }
