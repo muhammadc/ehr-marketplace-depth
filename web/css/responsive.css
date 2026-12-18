@@ -431,12 +431,6 @@
     font-size: 12px;
     gap: 8px;
   }
-  .dossier-drawer {
-    padding: 0 16px 28px;
-  }
-  .dossier-cap-strip {
-    grid-template-columns: 1fr;
-  }
   .compare-bar {
     border-radius: var(--radius-lg);
     justify-content: center;

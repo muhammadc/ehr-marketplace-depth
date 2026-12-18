@@ -24,7 +24,6 @@ export const COMPARE_PRESETS = [
 export const state = {
   data: null,
   allObservations: [],
-  vendorAppsMap: {},
   vendorModelMap: {},
   activeView: "scorecard",
   scorecardSort: "name_asc",
@@ -34,7 +33,7 @@ export const state = {
   scorecardLens: "all",
   scorecardExpandedCols: false,
   selectedVendorId: null,
-  drawerOpen: false,
+  directoryScrollY: 0,
   compareModalOpen: false,
   scorecardCompare: [], // up to 4 vendor_ids for head-to-head compare
   selectedApiVendorId: null,
@@ -96,7 +95,10 @@ export const actions = {
   renderApiMatrix: () => {},
   renderWorkflowMatrix: () => {},
   renderExplorer: () => {},
-  openVendorDrawer: () => {},
+  openEhrPage: () => {},
+  backToDirectory: () => {},
+  getEhrShareUrl: () => "",
+  toggleScorecardCompare: () => {},
 };
 
 export const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));

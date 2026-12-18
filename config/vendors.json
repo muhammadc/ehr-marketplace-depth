@@ -124,7 +124,17 @@
           "source_url": "https://showroom.epic.com/",
           "empirical_verification_note": "Showroom capture yields 1,433 total directory entries (including non-API Supply Shop consulting/hardware tiles), with public Connection Hub listings costing $500/product/year and strictly gated on attesting at least one live production Epic health-system customer."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1979",
+        "headquarters": "Verona, WI",
+        "ownership": "Private (employee-owned)",
+        "markets_served": [
+          "Enterprise Health Systems",
+          "Academic Medical Centers",
+          "Community Hospitals"
+        ]
+      }
     },
     {
       "vendor_id": "athenahealth",
@@ -251,7 +261,17 @@
           "source_url": "https://www.athenahealth.com/onc-certified-health-it",
           "empirical_verification_note": "Live /metadata confirms asymmetric FHIR write coverage: flagship cloud athenaOne/athenaClinicals exposes 32 FHIR R4 resources with only 1 standard FHIR create resource (QuestionnaireResponse, plus $submit-care-gaps and $batch-write), routing clinical/billing writes to athenaOne REST, whereas legacy-derived athenaFlow v25 exposes 43 FHIR resources (11 write-capable) but charges Qvera Interface Engine setup and annual maintenance fees."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1997",
+        "headquarters": "Watertown, MA",
+        "ownership": "Private equity (Bain Capital / Hellman & Friedman)",
+        "markets_served": [
+          "Ambulatory Practices",
+          "Medical Groups",
+          "Outpatient Health Systems"
+        ]
+      }
     },
     {
       "vendor_id": "oracle_health",
@@ -376,7 +396,17 @@
           "source_url": "https://www.oracle.com/news/announcement/oracle-health-expands-clinical-ai-agent-with-coding-dictation-chart-review-2026-08-19/",
           "empirical_verification_note": "First-party Clinical AI Agent writes orders, codes, and notes natively inside Millennium, while Oracle's official MCP capabilities are split between Semantic Agent Builder 2026.07 (outbound customer MCP server registration) and Life Sciences AI Data Platform (de-identified RWD cohort MCP for Claude Enterprise/ChatGPT Business)—with no official vendor-built inbound runtime Millennium EHR MCP server."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1979",
+        "headquarters": "Austin, TX",
+        "ownership": "Oracle Corp. (NYSE: ORCL; acq. Cerner 2022)",
+        "markets_served": [
+          "Enterprise Health Systems",
+          "Acute Hospitals",
+          "Federal (VA / DoD)"
+        ]
+      }
     },
     {
       "vendor_id": "meditech",
@@ -498,7 +528,17 @@
           "source_url": "https://ehr.meditech.com/meditech-alliance-members",
           "empirical_verification_note": "Directory crawl confirms 66 public MEDITECH Alliance member profiles, but MEDITECH operates a curated partner program rather than a self-serve app marketplace and omits technical API endpoint, auth-scope, and pricing disclosures from public vendor tiles."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1969",
+        "headquarters": "Westwood, MA",
+        "ownership": "Private",
+        "markets_served": [
+          "Community Hospitals",
+          "Regional Health Systems",
+          "Ambulatory Clinics"
+        ]
+      }
     },
     {
       "vendor_id": "altera",
@@ -612,7 +652,17 @@
           "source_url": "https://www.alterahealth.com/newsroom/sunrise-momentum/",
           "empirical_verification_note": "Native Sunrise Thread AI (powered by Soniox/Microsoft) and TouchWorks Note+ (Medicomp Quippe) write directly into EHR notes, whereas competing third-party AI vendors have no MCP server and zero FHIR write-back, forcing paid Gold+ Unity API certification."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2022",
+        "headquarters": "Niagara Falls, NY",
+        "ownership": "Harris Computer / Constellation Software (Allscripts hospital spinout)",
+        "markets_served": [
+          "Acute Hospitals",
+          "Health Systems",
+          "Large Physician Practices"
+        ]
+      }
     },
     {
       "vendor_id": "eclinicalworks",
@@ -739,7 +789,17 @@
           "source_url": "https://www.eclinicalworks.com/eclinicalworks-and-healow-announce-record-revenues-exceeding-1-3-billion-for-2026-driven-by-accelerating-ai-adoption/",
           "empirical_verification_note": "Sunoh.ai and healow Genie are separately licensed first-party/affiliated add-ons enjoying privileged deep eCW write integration; eCW offers no official MCP server (Nexatron, Unified.to, Truto, Keragon, and Voysi-IA/healow-mcp-server are all third-party wrappers) and gates external AI write-backs behind commercial partner contracts."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1999",
+        "headquarters": "Westborough, MA",
+        "ownership": "Private (founder-led)",
+        "markets_served": [
+          "Independent Ambulatory",
+          "Multi-Specialty Groups",
+          "FQHCs"
+        ]
+      }
     },
     {
       "vendor_id": "nextgen",
@@ -855,7 +915,17 @@
           "source_url": "https://www.nextgen.com/company/newsroom/press-release/nextgen-healthcare-unveils-latest-ai-driven-advancements-to-transform-the-patient-provider",
           "empirical_verification_note": "Native Ambient Assist writes directly into NextGen Enterprise and NextGen Office SOAP workflows, whereas external AI scribes cannot write via FHIR R4 (0 write resources) and must license proprietary Enterprise REST routes via the API Distributor Program."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1974",
+        "headquarters": "Remote-first (US)",
+        "ownership": "Private equity (Thoma Bravo)",
+        "markets_served": [
+          "Mid-Size Ambulatory",
+          "Specialty Practices",
+          "FQHCs & Community Health"
+        ]
+      }
     },
     {
       "vendor_id": "veradigm",
@@ -971,7 +1041,17 @@
           "source_url": "https://investor.veradigm.com/news-releases/news-release-details/veradigm-launches-enhanced-ambient-scribe-capabilities",
           "empirical_verification_note": "Veradigm Ambient Scribe is co-integrated via privileged Veradigm/Unity workflows and listed on App Expo; competing third-party AI scribes must subscribe to Veradigm Connect Gold+ ($5,389+/yr) and certify against Unity SaveNote/SaveOrder."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1986",
+        "headquarters": "Chicago, IL",
+        "ownership": "Public (formerly Allscripts)",
+        "markets_served": [
+          "Ambulatory Practices",
+          "Payers",
+          "Life Sciences"
+        ]
+      }
     },
     {
       "vendor_id": "greenway",
@@ -1088,7 +1168,17 @@
           "source_url": "https://www.greenwayhealth.com/novare",
           "empirical_verification_note": "Greenway's agentic AI roadmap is entirely first-party/internal; no public MCP server, open agent SDK, or public FHIR write-back has been exposed to third-party developers through Dec 2026."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1998",
+        "headquarters": "Tampa, FL",
+        "ownership": "Private equity (Vista Equity Partners)",
+        "markets_served": [
+          "Mid-Size Ambulatory",
+          "Community Health Centers",
+          "Specialty Practices"
+        ]
+      }
     },
     {
       "vendor_id": "modmed",
@@ -1205,7 +1295,17 @@
           "source_url": "https://www.modmed.com/press-release/modmed-kicks-off-largest-momentum-conference-and-previews-new-ai-capabilities-for-specialty-medical-practices/",
           "empirical_verification_note": "ModMed's native AI suite directly generates prescriptions, lab orders, and structured specialty notes inside EMA/gGastro; ModMed explicitly disabled its ReadMe /mcp server (-32000 'not enabled'), so external AI agents must either use third-party wrappers (Corsair, Keragon) with paid EMA FHIR v2 partner credentials or read-only FHIR R4."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2010",
+        "headquarters": "Boca Raton, FL",
+        "ownership": "Private equity (Clearlake / Warburg Pincus)",
+        "markets_served": [
+          "Dermatology & Ophthalmology",
+          "Orthopedics & GI",
+          "ENT & Plastic Surgery"
+        ]
+      }
     },
     {
       "vendor_id": "advancedmd",
@@ -1321,7 +1421,17 @@
           "source_url": "https://www.advancedmd.com/ai/",
           "empirical_verification_note": "Native AI Clinical Assistant operates directly inside AdvancedMD with no separate login, while non-partner third-party AI scribes cannot write back via FHIR and must either join the paid Connect Partner program or use browser DOM extensions."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1999",
+        "headquarters": "South Jordan, UT",
+        "ownership": "Private equity (Francisco Partners)",
+        "markets_served": [
+          "Independent Ambulatory",
+          "Multi-Specialty Practices",
+          "Behavioral Health"
+        ]
+      }
     },
     {
       "vendor_id": "elation",
@@ -1440,7 +1550,17 @@
           "source_url": "https://www.elationhealth.com/resources/blogs/elation-health-and-anthropic-team-to-power-clinical-insights-for-primary-care/",
           "empirical_verification_note": "Claude-powered Clinical Insights is embedded inside Elation's native chart UI, whereas live JSON-RPC tools/list probing confirms help.elationhealth.com/mcp exposes only 3 public Help Center documentation search tools and never queries live EHR data."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2010",
+        "headquarters": "San Francisco, CA",
+        "ownership": "Venture-backed (Private)",
+        "markets_served": [
+          "Independent Primary Care",
+          "Direct Primary Care",
+          "Value-Based Care"
+        ]
+      }
     },
     {
       "vendor_id": "drchrono",
@@ -1562,7 +1682,17 @@
           "source_url": "https://www.drchrono.com/ai/",
           "empirical_verification_note": "Live inspection of io.everhealth/drchrono-sales confirms it is strictly a 3-tool Chili Piper sales-demo booking MCP ('Do not use for clinical charting or patient data'); all clinical EHR MCP servers for DrChrono (Unified.to, Konnectify, Keragon, Boomi, usefulapi, Truto) are third-party wrappers over REST v4."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2009",
+        "headquarters": "Sunnyvale, CA",
+        "ownership": "EverHealth / EverCommerce (NASDAQ: EVCM)",
+        "markets_served": [
+          "Small & Independent Practices",
+          "Outpatient Clinics",
+          "Multi-Specialty"
+        ]
+      }
     },
     {
       "vendor_id": "tebra",
@@ -1678,7 +1808,17 @@
           "source_url": "https://www.tebra.com/press-release/tebra-customers-surpass-1-million-clinical-notes-with-ai-note-assist",
           "empirical_verification_note": "Tebra AI Note Assist (expanded with Custom AI Notes in May 2026) is tightly embedded inside Tebra EHR, whereas Tebra offers no official MCP server and zero clinical note FHIR write-back for external AI models."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2021",
+        "headquarters": "Newport Beach, CA",
+        "ownership": "Venture-backed (Kareo est. 2004 + PatientPop)",
+        "markets_served": [
+          "Independent Practices",
+          "Small Private Clinics",
+          "Outpatient Billing"
+        ]
+      }
     },
     {
       "vendor_id": "cgm",
@@ -1790,7 +1930,17 @@
           "source_url": "https://www.cgm.com/usa_en/solutions/electronic-health-records/ai-solutions-for-your-ehr.html",
           "empirical_verification_note": "Both CGM AMBI and CGM INDEX.AI are first-party add-on modules with privileged internal EHR integration; third-party AI scribes are absent from CGM's Third-Party Marketplace and have zero FHIR or open REST write-back paths."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1987",
+        "headquarters": "Koblenz, Germany (US: Austin, TX)",
+        "ownership": "CompuGroup Medical SE (Private / CVC)",
+        "markets_served": [
+          "Independent Ambulatory",
+          "Primary & Specialty Care",
+          "Medical Labs"
+        ]
+      }
     },
     {
       "vendor_id": "trubridge",
@@ -1905,7 +2055,17 @@
           "source_url": "https://trubridge.com/partners/",
           "empirical_verification_note": "Directory audit captures just 12 curated strategic partner listings with no public self-serve app store, API scope metadata, or published partner fee schedule."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1979",
+        "headquarters": "Mobile, AL",
+        "ownership": "IKS Health (formerly CPSI / NASDAQ: TBRG)",
+        "markets_served": [
+          "Rural Hospitals",
+          "Critical Access Hospitals",
+          "Community Clinics"
+        ]
+      }
     },
     {
       "vendor_id": "netsmart",
@@ -2020,7 +2180,17 @@
           "source_url": "https://www.ntst.com/company/news/netsmart-showcases-proven-impact-of-meaningful-ai-at-natcon26",
           "empirical_verification_note": "Verified as native first-party CareFabric AI modules (with NIST AI RMF Intervention Risk Management disclosures published on ntst.com/lp/certifications); Netsmart exposes no official MCP server or open BYOM agent protocol."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1968",
+        "headquarters": "Overland Park, KS",
+        "ownership": "Private equity (GI Partners / TA Associates)",
+        "markets_served": [
+          "Behavioral Health",
+          "Human Services",
+          "Post-Acute & Home Care"
+        ]
+      }
     },
     {
       "vendor_id": "pointclickcare",
@@ -2129,7 +2299,17 @@
           "source_url": "https://pointclickcare.com/press-releases/pointclickcare-launches-advisor-suite-expanding-ai-native-workflow-automation-solutions-for-skilled-nursing/",
           "empirical_verification_note": "Confirmed as an internal platform strategy: Chart Advisor, Referral Advisor, Billing Advisor, and Ode/Claude workflows run natively inside PointClickCare with direct ancillary-charge and chart access, whereas external point-solution AI vendors cannot write via FHIR and require commercial Marketplace Partner contracts."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2000",
+        "headquarters": "Mississauga, ON, Canada",
+        "ownership": "Private (founder-led / Hellman & Friedman)",
+        "markets_served": [
+          "Skilled Nursing (SNF)",
+          "Senior Living",
+          "Post-Acute Care Coordination"
+        ]
+      }
     },
     {
       "vendor_id": "matrixcare",
@@ -2229,7 +2409,17 @@
           "source_url": "https://www.matrixcare.com/ambient-sensing/",
           "empirical_verification_note": "Verified that MatrixCare's 'Ambient Intelligence' refers to passive room/IoT motion and wellness sensing co-developed with partner Care Daily rather than an open clinical LLM/MCP developer interface."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1982",
+        "headquarters": "Bloomington, MN",
+        "ownership": "Private equity (Frazier Healthcare Partners)",
+        "markets_served": [
+          "Skilled Nursing (SNF)",
+          "Senior Living",
+          "Home Health & Hospice"
+        ]
+      }
     },
     {
       "vendor_id": "wellsky",
@@ -2338,7 +2528,17 @@
           "source_url": "https://info.wellsky.com/SkySense-AI-explainer-video.html",
           "empirical_verification_note": "Bundling of SkySense AI / Scribe into base WellSky Home Health subscriptions (August 2026) is confirmed across WellSky product pages; outcomes figures are vendor-reported internal cohort metrics, while external competing home-health AI scribes remain gated from public FHIR write-back."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1980",
+        "headquarters": "Overland Park, KS",
+        "ownership": "Private equity (TPG / Leonard Green)",
+        "markets_served": [
+          "Home Health & Hospice",
+          "Post-Acute Care",
+          "Care Coordination (CarePort)"
+        ]
+      }
     },
     {
       "vendor_id": "healthie",
@@ -2456,7 +2656,17 @@
           "source_url": "https://www.gethealthie.com/press/healthie-2025-year-end-highlights-growth-launch-of-ai-native-intelligence-by-healthie-and-dual-1-rankings",
           "empirical_verification_note": "Full crawl of all paginated Webflow pages at gethealthie.com/healthie-harbor retrieves 60 live public tiles, including 5 first-party Healthie native modules/add-ons (AI Scribe by Healthie, Bridge by Healthie, E-Labs Direct, E-Fax, E-Rx) and 55 third-party software/partner listings."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2016",
+        "headquarters": "New York, NY",
+        "ownership": "Venture-backed (Private)",
+        "markets_served": [
+          "Digital Health",
+          "Virtual-First Clinics",
+          "Longitudinal Outpatient Care"
+        ]
+      }
     },
     {
       "vendor_id": "canvas_medical",
@@ -2576,7 +2786,17 @@
           "source_url": "https://www.canvasmedical.com/extensions",
           "empirical_verification_note": "Prismic API capture confirms 293 total executable Python SDK extensions: 23 integrate named external third-party platforms (e.g., Metriport, Candid, Claim.MD, Health Gorilla, Zus, DrFirst, Dexcom, PayTheory, Stripe, Twilio), while 270 are first-party/open-source clinical workflow and UI protocol templates authored by Canvas / Medical Software Foundation."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2015",
+        "headquarters": "San Francisco, CA",
+        "ownership": "Venture-backed (Private)",
+        "markets_served": [
+          "Value-Based Primary Care",
+          "Virtual & Hybrid Clinics",
+          "Developer-Built Care Models"
+        ]
+      }
     },
     {
       "vendor_id": "qualifacts",
@@ -2683,7 +2903,17 @@
           "source_url": "https://www.qualifacts.com/resources/qualifacts-ai-behavioral-health-natcon-2026/",
           "empirical_verification_note": "Verified as proprietary first-party in-EHR workflow assistants (backed by Qualifacts' October 2026 ONC Intervention Risk Management Summary PDF); 'agentic' refers solely to internal Qualifacts iQ features, with zero MCP server or open external agent API exposure."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2000",
+        "headquarters": "Nashville, TN",
+        "ownership": "Private equity (Warburg Pincus)",
+        "markets_served": [
+          "Enterprise Behavioral Health",
+          "Human Services",
+          "CCBHC & Crisis Care"
+        ]
+      }
     },
     {
       "vendor_id": "nextech",
@@ -2797,7 +3027,17 @@
           "source_url": "https://www.nextech.com/products/cora",
           "empirical_verification_note": "Independent 2026 specialty EHR audits and Nextech's own Cora FAQ confirm Cora Scribe shipped ophthalmology-first (with dermatology, plastics, and med spa awaiting broader rollout), while non-partner AI vendors lack open R4 discrete chart or scheduling write APIs."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1997",
+        "headquarters": "Tampa, FL",
+        "ownership": "Private equity (TPG)",
+        "markets_served": [
+          "Ophthalmology",
+          "Dermatology",
+          "Plastic Surgery & MedSpa"
+        ]
+      }
     },
     {
       "vendor_id": "homecare_homebase",
@@ -2904,7 +3144,17 @@
           "source_url": "https://hchb.com/homecare-homebase-and-element5-announce-strategic-alliance-to-accelerate-the-agentic-ai-movement-in-post-acute-care/",
           "empirical_verification_note": "Verified that HCHB's 'agentic AI' initiative is an exclusive co-engineered commercial alliance with Strategic Partner Element5 (plus StenoHealth for Curate: Scribe), with no MCP server, open agent SDK, or self-serve agency BYOM access."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1999",
+        "headquarters": "Dallas, TX",
+        "ownership": "Hearst Health (Hearst Corp.)",
+        "markets_served": [
+          "Enterprise Home Health",
+          "Hospice Agencies",
+          "Personal Care"
+        ]
+      }
     },
     {
       "vendor_id": "charmhealth",
@@ -3023,7 +3273,17 @@
           "source_url": "https://www.charmhealth.com/resources/ehr-api-program.html",
           "empirical_verification_note": "The 43-module Enterprise REST documentation is publicly readable via Zoho WorkDrive, whereas ~50 of CharmHealthHub's 153 raw listings are non-API billers, consultants, or hardware services (88 adjusted live software/device listings; 7 verified T2 API apps)."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2009",
+        "headquarters": "Pleasanton, CA",
+        "ownership": "Private (MedicalMine Inc.)",
+        "markets_served": [
+          "Independent Ambulatory",
+          "Digital Health & Telehealth",
+          "Integrative Medicine"
+        ]
+      }
     },
     {
       "vendor_id": "carecloud",
@@ -3139,7 +3399,17 @@
           "source_url": "https://carecloud.com/ai-solution/",
           "empirical_verification_note": "All CareCloud AI capabilities are closed first-party add-ons; CareCloud offers no EHR MCP server (its GitHub CareCloud/datadog-mcp repo is merely a forked Datadog DevOps tool)."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1999",
+        "headquarters": "Somerset, NJ",
+        "ownership": "Public (NASDAQ: CCLD)",
+        "markets_served": [
+          "Ambulatory Practices",
+          "Health Systems",
+          "Revenue Cycle Management"
+        ]
+      }
     },
     {
       "vendor_id": "azalea_health",
@@ -3255,7 +3525,17 @@
           "source_url": "https://azaleahealth.com/press-release/azalea-health-ai-clinical-billing-assistants/",
           "empirical_verification_note": "Azalea's AI Clinical Assistant embeds partner Suki AI for ambient charting while its ONC certification page publishes HTI-1 FAVES governance summaries for its AI Assistant Chatbot; Azalea ships no official MCP server (mcp.so's agentcare-mcp-azalea is an independent community wrapper)."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2008",
+        "headquarters": "Atlanta, GA",
+        "ownership": "Venture-backed (Private)",
+        "markets_served": [
+          "Rural & Community Hospitals",
+          "Rural Health Clinics",
+          "Ambulatory Practices"
+        ]
+      }
     },
     {
       "vendor_id": "practice_fusion",
@@ -3370,7 +3650,17 @@
           "source_url": "https://help.practicefusion.com/s/article/overview-of-practice-fusion-scribe",
           "empirical_verification_note": "Verified live on help.practicefusion.com (Oct 21, 2026) with 30-day session auto-deletion and mandatory clinician validation; no public press release or main-site marketing page accompanied it as of Nov/Dec 2026, and no MCP server exists."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2005",
+        "headquarters": "San Francisco, CA",
+        "ownership": "Subsidiary of Veradigm",
+        "markets_served": [
+          "Small & Independent Practices",
+          "Solo Ambulatory Clinics",
+          "Primary Care"
+        ]
+      }
     },
     {
       "vendor_id": "medhost",
@@ -3483,7 +3773,17 @@
           "source_url": "https://www.medhost.com/press-releases/medhostone-revenue-cycle-ai-and-automation/",
           "empirical_verification_note": "MEDHOST's shipped 2026 AI capabilities focus strictly on first-party revenue cycle claim scrubbing and remittance reconciliation; MEDHOST has announced no ambient clinical AI scribe, public agent SDK, or MCP server as of Dec 2026."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1984",
+        "headquarters": "Franklin, TN",
+        "ownership": "Private",
+        "markets_served": [
+          "Community Hospitals",
+          "Rural Acute Facilities",
+          "Emergency Departments"
+        ]
+      }
     },
     {
       "vendor_id": "flatiron",
@@ -3597,7 +3897,17 @@
           "source_url": "https://resources.flatiron.com/press/deepscribe-and-flatiron-health-announce-partnership-to-bring-oncology-specific-ambient-ai-to-flatirons-4200-providers",
           "empirical_verification_note": "Flatiron's own AI investments focus heavily on life-sciences RWE extraction (Telescope, Panoramic NSCLC biomarkers) while outsourcing point-of-care ambient scribing to DeepScribe via a privileged non-FHIR enterprise integration unavailable to uncontracted third-party AI developers."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2012",
+        "headquarters": "New York, NY",
+        "ownership": "Roche Group (independent affiliate)",
+        "markets_served": [
+          "Community Oncology",
+          "Academic Cancer Centers",
+          "Oncology Clinical Research"
+        ]
+      }
     },
     {
       "vendor_id": "ontada",
@@ -3709,7 +4019,17 @@
           "source_url": "https://developer-portal.ontada.com/documents/license-agreements/api-license-agreement-api-users",
           "empirical_verification_note": "Live /docs/endpoint-list JSON (110 Organizations mapped to 1 centralized g2fhir.mckesson.com/xfhir gateway) and /metadata (33 resources, 1 DocumentReference write) are publicly reachable, but developer-admin.ontada.com discloses steep practice-side Annual API Usage Fees starting at $13,000/yr (1–10M responses) up to $325,000/yr (200M–250M) plus pro-rata Annual API Maintenance Fees."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2020",
+        "headquarters": "Irving, TX",
+        "ownership": "McKesson Corp. (NYSE: MCK)",
+        "markets_served": [
+          "Community Oncology",
+          "US Oncology Network",
+          "Oncology Real-World Data"
+        ]
+      }
     },
     {
       "vendor_id": "curemd",
@@ -3824,7 +4144,17 @@
           "source_url": "https://www.curemd.com/ai-ehr",
           "empirical_verification_note": "All advertised AI automation is closed first-party software inside CureMD; external AI tools cannot write back via FHIR or public REST and face a 7-day data lag on FHIR reads."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "1997",
+        "headquarters": "New York, NY",
+        "ownership": "Private",
+        "markets_served": [
+          "Multi-Specialty Ambulatory",
+          "Independent Practices",
+          "Outpatient RCM"
+        ]
+      }
     },
     {
       "vendor_id": "medplum",
@@ -3941,7 +4271,17 @@
           "source_url": "https://www.medplum.com/docs/integration",
           "empirical_verification_note": "Patient volume across self-hosted and cloud deployments cannot be independently audited from public endpoints, while prebuilt connector documentation and open-source Bot blueprints for Health Gorilla, DoseSpot, ScriptSure, Stedi, Candid Health, eFax, and Twilio are publicly verifiable without login at medplum.com/docs/integration."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2021",
+        "headquarters": "San Francisco, CA",
+        "ownership": "Venture-backed (Apache 2.0 Open Source)",
+        "markets_served": [
+          "Digital Health Builders",
+          "Custom Clinical Platforms",
+          "Specialty & Virtual Care"
+        ]
+      }
     },
     {
       "vendor_id": "simplepractice",
@@ -4041,7 +4381,17 @@
           "source_url": "https://www.simplepractice.com/press/simplepractice-launches-ai-powered-care-aide/",
           "empirical_verification_note": "Verified as first-party paid add-ons (+$35/clinician/mo for Note Taker; tiered pricing for Care Aide); because no public FHIR/REST write-back endpoint exists, competing third-party therapy AI scribes cannot write notes into SimplePractice via supported APIs."
         }
-      ]
+      ],
+      "company_facts": {
+        "founded": "2012",
+        "headquarters": "Santa Monica, CA",
+        "ownership": "EngageSmart / Vista Equity Partners",
+        "markets_served": [
+          "Outpatient Behavioral Health",
+          "Solo & Group Therapy",
+          "Allied Health"
+        ]
+      }
     }
   ]
 }
