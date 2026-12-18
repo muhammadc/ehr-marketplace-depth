@@ -66,14 +66,17 @@ async def verify_ui() -> None:
             # Verify unified filter + count pills bind dynamically to dataset.json
             assert await page.locator("#scorecard-lenses .seg-chip").count() == 6, "Expected 6 unified filter-count pills"
             expected_fhir_w = summary["fhir_public_write_vendors"] + summary["fhir_partner_write_vendors"]
-            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='all']").inner_text()).strip() == f"All · {summary['vendor_count']}"
-            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='fhir_write']").inner_text()).strip() == f"FHIR Write · {expected_fhir_w}"
-            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='public_writes']").inner_text()).strip() == f"Public Writes · {summary['fhir_public_write_vendors']}"
-            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='published_fees']").inner_text()).strip() == f"Published Fees · {summary['transparent_pricing_vendors']}"
-            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='mcp_byom']").inner_text()).strip() == "MCP & Open BYOM · 7"
-            assert (await page.locator("#scorecard-lenses .seg-chip[data-lens='facade']").inner_text()).strip() == "Metadata-Only Writes · 8"
+            async def chip_text(lens_id: str) -> str:
+                return " ".join((await page.locator(f"#scorecard-lenses .seg-chip[data-lens='{lens_id}']").inner_text()).split())
 
-            # Default All view has no extra facade caption; Metadata-Only Writes shows caption & 8 rows with behavior-first badge
+            assert await chip_text("all") == f"All {summary['vendor_count']}"
+            assert await chip_text("fhir_write") == f"FHIR write {expected_fhir_w}"
+            assert await chip_text("public_writes") == f"Public write {summary['fhir_public_write_vendors']}"
+            assert await chip_text("published_fees") == f"Fees {summary['transparent_pricing_vendors']}"
+            assert await chip_text("mcp_byom") == "MCP / AI 7"
+            assert await chip_text("facade") == "Metadata-only 8"
+
+            # Default All view has no extra facade caption; Metadata-only shows caption & 8 rows with behavior-first badge
             assert not await page.locator("#facade-lens-caption").is_visible(), "Facade caption should be hidden on default All view"
             await page.click("#scorecard-lenses .seg-chip[data-lens='fhir_write']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == expected_fhir_w
@@ -81,28 +84,25 @@ async def verify_ui() -> None:
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 2
             await page.click("#scorecard-lenses .seg-chip[data-lens='facade']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 8
-            assert await page.locator("#facade-lens-caption").is_visible(), "Metadata-Only Writes filter should display explanation caption"
+            assert await page.locator("#facade-lens-caption").is_visible(), "Metadata-only filter should display explanation caption"
             altera_fhir = await page.locator("#scorecard-tbody tr[data-vendor='altera'] td.col-fhir").inner_text()
-            assert "Read-only · W disabled ⓘ" in altera_fhir, f"Expected behavior-first badge on Altera, got '{altera_fhir}'"
+            assert "Read-only · W disabled" in altera_fhir, f"Expected behavior-first badge on Altera, got '{altera_fhir}'"
             await page.click("#scorecard-lenses .seg-chip[data-lens='all']")
             assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
             assert not await page.locator("#facade-lens-caption").is_visible(), "Facade caption should hide again on All view"
 
-            # Verify Rubric toggle opens depth-rubric-bar cleanly
-            assert not await page.locator("#depth-rubric-bar").is_visible(), "Rubric bar should start collapsed"
-            await page.click("[data-toggle-target='depth-rubric-bar']")
-            assert await page.locator("#depth-rubric-bar").is_visible(), "Rubric bar should open on toggle"
-            await page.click("[data-toggle-target='depth-rubric-bar']")
-
-            # Verify 12-Workflow Depth column header info trigger opens scoring guide without changing sort
-            assert not await page.locator("#wf-rubric-panel").is_visible(), "12-workflow guide should start collapsed"
+            # Verify 12-workflow floating popover opens without pushing rows down or changing sort
+            row1_before = await page.locator("#scorecard-tbody tr").first.bounding_box()
+            assert not await page.locator("#wf-rubric-panel").is_visible(), "12-workflow popover should start closed"
             await page.click("#wf-col-info-btn")
-            assert await page.locator("#wf-rubric-panel").is_visible(), "Clicking column info button should open 12-workflow scoring guide"
-            assert await page.locator("#wf-rubric-grid .wf-rubric-item").count() == 12, "Scoring guide should list all 12 evaluated workflows"
+            assert await page.locator("#wf-rubric-panel").is_visible(), "Clicking Workflows info button should open floating popover"
+            assert await page.locator("#wf-rubric-grid .wf-rubric-item").count() == 12, "Popover should list all 12 evaluated workflows"
+            row1_after = await page.locator("#scorecard-tbody tr").first.bounding_box()
+            assert abs(row1_after["y"] - row1_before["y"]) <= 1, f"Floating popover must not push table rows down: {row1_before} -> {row1_after}"
             assert await page.locator("#scorecard-table thead th[data-sort-key='name_asc']").get_attribute("aria-sort") == "ascending", "Info button click must not trigger sort"
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_wf_rubric_open.png"), full_page=False)
             await page.click("#wf-col-info-btn")
-            assert not await page.locator("#wf-rubric-panel").is_visible(), "Clicking column info button again should collapse guide"
+            assert not await page.locator("#wf-rubric-panel").is_visible(), "Clicking info button again should close popover"
 
             # Verify pricing column uses accurate 'Gated' shorthand with 'Gated / Agreement required' tooltip (not 'NDA / Quote')
             adv_pricing = await page.locator("#scorecard-tbody tr[data-vendor='advancedmd'] td.col-pricing").inner_text()
@@ -110,9 +110,9 @@ async def verify_ui() -> None:
             adv_pricing_tip = await page.locator("#scorecard-tbody tr[data-vendor='advancedmd'] .dir-pricing-sub").get_attribute("title")
             assert adv_pricing_tip == "Gated / Agreement required", f"Expected full tooltip, got '{adv_pricing_tip}'"
 
-            # Verify Scorecard row 1 is visible above the fold on 1440x960
+            # Verify Scorecard row 1 is visible high above the fold on 1440x960
             first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
-            assert first_row_box and first_row_box["y"] < 340, f"First scorecard row should be well above the fold, got y={first_row_box}"
+            assert first_row_box and first_row_box["y"] < 260, f"First scorecard row should sit high above the fold, got y={first_row_box}"
 
             # Verify 6-column equal-footing EHR Directory defaults to A-Z sort, clean single-focus rows, micro-grid, and provenance footer
             tab1_label = (await page.locator("#tab-scorecard").inner_text()).strip()
@@ -135,7 +135,7 @@ async def verify_ui() -> None:
             altera_apps = await page.locator("#scorecard-tbody tr[data-vendor='altera'] td.col-apps").inner_text()
             assert "133" in altera_apps and "shared legacy" in altera_apps, f"Expected shared legacy context on Altera, got '{altera_apps}'"
             footer_txt = await page.locator("#scorecard-table-footer").inner_text()
-            assert "Showing 35 of 35 US EHR ecosystems" in footer_txt and "309 primary-source URLs audited · 0 dead links" in footer_txt
+            assert "35 of 35 US EHRs" in footer_txt and "309 primary-source URLs · 0 dead" in footer_txt
             no_hscroll_scorecard = await page.evaluate("""() => {
                 const wrap = document.querySelector("[data-grid-enhanced='scorecard']");
                 return wrap.scrollWidth <= wrap.clientWidth + 2;
@@ -399,6 +399,11 @@ async def verify_ui() -> None:
             assert toggle_after == "Sunlit Limestone", f"Expected 'Sunlit Limestone' label in dark mode, got '{toggle_after}'"
             await page.wait_for_timeout(180)
             await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard_dark.png"), full_page=False)
+            await page.click("#wf-col-info-btn")
+            await page.wait_for_timeout(120)
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_wf_rubric_dark.png"), full_page=False)
+            await page.keyboard.press("Escape")
+            assert not await page.locator("#wf-rubric-panel").is_visible(), "Escape should close workflow popover"
 
             # 8. Verify About, Methodology, and Correct the Record Modals
             await page.click("#about-trigger-btn")

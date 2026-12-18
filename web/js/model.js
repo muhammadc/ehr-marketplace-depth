@@ -66,19 +66,19 @@ export const DIRECTORY_LENSES = [
   },
   {
     id: "fhir_write",
-    label: "FHIR Write",
+    label: "FHIR write",
     predicate: (v) => (v.api_capabilities?.fhir_write_resource_count || 0) > 0,
   },
   {
     id: "public_writes",
-    label: "Public Writes",
+    label: "Public write",
     predicate: (v) =>
       v.api_capabilities?.fhir_write_access_tier === "public_self_serve" &&
       (v.api_capabilities?.fhir_write_resource_count || 0) > 0,
   },
   {
     id: "published_fees",
-    label: "Published Fees",
+    label: "Fees",
     predicate: (v) => {
       const pt = v.pricing?.pricing_transparency;
       return pt === "published_dollar_schedule" || pt === "plan_gated_published";
@@ -86,15 +86,15 @@ export const DIRECTORY_LENSES = [
   },
   {
     id: "mcp_byom",
-    label: "MCP & Open BYOM",
+    label: "MCP / AI",
     predicate: (v) => Boolean(v.mcp_and_ai?.mcp_classification && v.mcp_and_ai.mcp_classification !== "none"),
   },
   {
     id: "facade",
-    label: "Metadata-Only Writes",
+    label: "Metadata-only",
     predicate: (v) => Boolean(v.api_capabilities?.is_fhir_engine_facade),
     caption: (count) =>
-      `${count} EHRs expose generic FHIR server engines (e.g., SmileCDR, Kodjin, Aidbox, FHIRPoint, or $export stubs) whose <code>/metadata</code> advertises write operations that are disabled in production&mdash;verified here as 0 live writes.`,
+      `${count} EHRs expose generic FHIR engines whose <code>/metadata</code> advertises write operations disabled in production (0 live writes)`,
   },
 ];
 
@@ -205,7 +205,7 @@ export function getVendorCapabilities(v, data = state.data) {
   return { clin: mapRw(clinCell), sched: mapRw(schedCell), bill: mapRw(billCell), hook, smart, bulk };
 }
 
-const WF_SHORT_LABEL = {
+export const WF_SHORT_LABEL = {
   charge_posting: "Charges",
   claims_eligibility: "Claims",
   scheduling_write: "Scheduling",
@@ -324,7 +324,7 @@ export function deriveVendorModel(v, data = state.data) {
   } else if (a.is_fhir_engine_facade) {
     const rawW = a.fhir_raw_metadata_write_count || 0;
     fhirStatus = "metadata_only";
-    fhirPillText = "Read-only · W disabled ⓘ";
+    fhirPillText = "Read-only · W disabled";
     fhirPillClass = "dir-pill dir-pill-neutral dir-pill-help";
     fhirDrawerMode = "Read-only · W disabled";
     fhirTooltip = rawW > 0
