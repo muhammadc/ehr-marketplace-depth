@@ -113,6 +113,8 @@ export const DIRECTORY_COLUMNS = [
   { key: "multi_ehr", defaultDir: "desc" },
   { key: "friction", defaultDir: "asc" },
   { key: "coverage", defaultDir: "desc" },
+  { key: "chpl", defaultDir: "desc" },
+  { key: "lantern", defaultDir: "desc" },
   { key: "t3_count", defaultDir: "desc" },
 ];
 

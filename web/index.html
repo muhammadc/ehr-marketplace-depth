@@ -143,7 +143,7 @@
       </div>
     </div>
 
-    <!-- SINGLE HAIRLINE 6-VIEW NAVIGATION BAR -->
+    <!-- SINGLE HAIRLINE 5-VIEW NAVIGATION BAR -->
     <nav class="tab-bar" aria-label="Primary analytical views">
       <div class="container tab-bar-inner">
         <div class="tab-list" role="tablist">
@@ -155,9 +155,6 @@
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-view="overlap" id="tab-overlap">
             Cross-EHR Overlap
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-view="api-matrix" id="tab-api-matrix">
-            API, Fees &amp; MCP
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-view="api-explorer" id="tab-api-explorer">
             Route Explorer
@@ -423,6 +420,18 @@
                     <span class="sort-ind" aria-hidden="true"></span>
                   </button>
                 </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="chpl" aria-sort="none" title="ASTP/ONC CHPL §170.315(g)(10) active certified modules">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="chpl">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">CHPL &sect;g(10)</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="lantern" aria-sort="none" title="Lantern / SBUL live production FHIR endpoints and HTTP 200 reachability">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="lantern">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Lantern</span>
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody id="scorecard-tbody"></tbody>
@@ -506,81 +515,7 @@
     </section>
 
     <!-- =================================================================
-         VIEW 4: API ACCESS, REGISTRATION, PRICING & MCP/AI POSTURE
-         ================================================================= -->
-    <section class="view-panel" id="view-api-matrix" hidden>
-      <div class="section-header">
-        <div>
-          <h2>API Access, Registration, Pricing &amp; MCP/AI Posture</h2>
-          <p class="section-desc">
-            ASTP/ONC CHPL &sect; 170.315(g)(10) certifications, Lantern/SBUL live endpoints, verified FHIR R4 read/write access tiers, developer signup gates, &sect; 170.404 fee transparency, and official MCP &amp; BYOM AI posture
-          </p>
-        </div>
-        <div class="controls-inline">
-          <button type="button" class="rubric-toggle-btn" data-toggle-target="api-friction-key-bar" aria-expanded="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-            <span>Friction rubric</span>
-          </button>
-          <button type="button" id="api-matrix-jump-explorer" class="ghost-btn btn-sm">Workflow &amp; Route Explorer &rarr;</button>
-        </div>
-      </div>
-
-      <div class="legend-bar api-key-legend" id="api-friction-key-bar" aria-label="Commercial friction legend" hidden>
-        <div class="legend-row">
-          <span class="legend-title">Friction:</span>
-          <span class="legend-item"><span class="badge friction-low">Low</span> Self-serve sandbox + $0 read/write entry</span>
-          <span class="legend-item"><span class="badge friction-moderate">Moderate</span> $0 certified FHIR; paid tier for write/listing</span>
-          <span class="legend-item"><span class="badge friction-high">High</span> Gated sandbox, steep fees, or closed APIs</span>
-        </div>
-      </div>
-
-      <div class="compare-toolbar" data-compare-bar="api_matrix" id="api-compare-bar"></div>
-
-      <div class="scorecard-layout api-matrix-layout">
-        <div class="scorecard-table-pane">
-          <div class="table-wrap grid-scroll api-matrix-wrap" data-grid-enhanced="api_matrix">
-            <table class="data-table api-matrix-table" id="api-matrix-table">
-              <thead>
-                <tr>
-                  <th class="col-api-vendor th-sortable" data-api-sort="name" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-api-sort="name"><span class="th-sort-label">EHR</span><span class="sort-ind" aria-hidden="true"></span></button>
-                  </th>
-                  <th class="col-api-chpl num th-sortable" data-api-sort="chpl" aria-sort="none" title="ASTP/ONC CHPL § 170.315(g)(10) active certifications">
-                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="chpl"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">CHPL</span></button>
-                  </th>
-                  <th class="col-api-lantern num th-sortable" data-api-sort="lantern" aria-sort="none" title="Lantern / SBUL live endpoints and HTTP 200 uptime">
-                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="lantern"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">Lantern</span></button>
-                  </th>
-                  <th class="col-api-fhir num th-sortable" data-api-sort="fhir" aria-sort="none" title="Verified FHIR R4 read / write resources">
-                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="fhir"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">FHIR (R/W)</span></button>
-                  </th>
-                  <th class="col-api-signup th-sortable" data-api-sort="signup_pricing" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-api-sort="signup_pricing"><span class="th-sort-label">Signup &amp; fees</span><span class="sort-ind" aria-hidden="true"></span></button>
-                  </th>
-                  <th class="col-api-mcp th-sortable" data-api-sort="mcp_byom" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-api-sort="mcp_byom"><span class="th-sort-label">MCP / AI</span><span class="sort-ind" aria-hidden="true"></span></button>
-                  </th>
-                  <th class="col-api-friction th-sortable" data-api-sort="friction" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-api-sort="friction"><span class="th-sort-label">Friction</span><span class="sort-ind" aria-hidden="true"></span></button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody id="api-matrix-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <aside id="api-detail-drawer" class="vendor-side-panel" aria-label="Selected vendor API and commercial terms"></aside>
-      </div>
-
-      <details class="tech-details">
-        <summary>Regulatory &amp; canary verification audit summary</summary>
-        <div class="audit-grid" id="audit-verification-block"></div>
-      </details>
-    </section>
-
-    <!-- =================================================================
-         VIEW 5: API & ROUTE EXPLORER (WORKFLOW MATRIX / HEAD-TO-HEAD DIFF / ROUTE BROWSER)
+         VIEW 4: API & ROUTE EXPLORER (WORKFLOW MATRIX / HEAD-TO-HEAD DIFF / ROUTE BROWSER)
          ================================================================= -->
     <section class="view-panel" id="view-api-explorer" hidden>
       <div class="section-header">
@@ -998,7 +933,12 @@ Iterative Refinements Shipped:
       </section>
 
       <section class="meth-section">
-        <h3>3. Scope &amp; Limitations</h3>
+        <h3>3. Commercial Friction Rubric, Integration Depth &amp; Canary Audit</h3>
+        <div class="audit-grid" id="audit-verification-block"></div>
+      </section>
+
+      <section class="meth-section">
+        <h3>4. Scope &amp; Limitations</h3>
         <div class="meth-caveat-box">
           <strong>Marketplace listings &ne; live production footprint:</strong> Just like the 2021 <em>JAMIA</em> study, scraping public galleries measures listed marketing presence, not actual deployment volume.
         </div>
@@ -1016,7 +956,7 @@ Iterative Refinements Shipped:
       </section>
 
       <section class="meth-section">
-        <h3>4. Further Reading &amp; Prior Research</h3>
+        <h3>5. Further Reading &amp; Prior Research</h3>
         <ul class="meth-cite-list">
           <li>
             <strong>Barker W, Johnson C (HHS / ONC).</strong> <em>The ecosystem of apps and software integrated with certified health information technology.</em> <em>JAMIA</em> 2021; 28(11):2379&ndash;2384 &mdash;
@@ -1049,7 +989,7 @@ Iterative Refinements Shipped:
       </section>
 
       <section class="meth-section">
-        <h3>5. Tools &amp; Stack Used in This Project</h3>
+        <h3>6. Tools &amp; Stack Used in This Project</h3>
         <div class="meth-stack-group">
           <span class="about-label">AI Model &amp; Agentic IDE</span>
           <div class="meth-stack-pills">

@@ -36,9 +36,6 @@ export const state = {
   directoryScrollY: 0,
   compareModalOpen: false,
   scorecardCompare: [], // up to 4 vendor_ids for head-to-head compare
-  selectedApiVendorId: null,
-  apiMatrixSort: null,
-  apiMatrixSortDir: "asc",
   heatmapMetric: "verified_api",
   heatmapSelection: null,
   overlapSelection: null,
@@ -92,7 +89,6 @@ export const actions = {
   renderScorecard: () => {},
   renderHeatmap: () => {},
   renderOverlapMatrix: () => {},
-  renderApiMatrix: () => {},
   renderWorkflowMatrix: () => {},
   renderExplorer: () => {},
   openEhrPage: () => {},

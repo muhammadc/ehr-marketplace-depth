@@ -290,6 +290,12 @@ export function renderScorecard() {
         routesHtml = `<span class="dir-muted-cell">Partner</span>`;
       }
 
+      const a = v.api_capabilities || {};
+      const lanternUptime =
+        a.lantern_total_endpoints > 0
+          ? `${((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1)}% up`
+          : "";
+
       return `
       <tr data-vendor="${esc(v.vendor_id)}">
         <td class="col-ecosystem">
@@ -317,6 +323,8 @@ export function renderScorecard() {
         <td class="num sc-extra-col">${isGated ? "—" : `${fmt(m.multi_ehr_apps)} / ${fmt(m.exclusive_apps)}`}</td>
         <td class="sc-extra-col">${frictionBadge(v.commercial_terms.commercial_friction_level)}</td>
         <td class="sc-extra-col">${coverageBadge(covStatus)}</td>
+        <td class="num sc-extra-col">${vm.isExempt ? '<span class="badge badge-neutral">Exempt</span>' : `<strong>${fmt(a.chpl_active_g10_count)}</strong>`}</td>
+        <td class="num sc-extra-col"><strong>${fmt(a.lantern_total_endpoints)}</strong>${lanternUptime ? `<div class="cell-sub">${esc(lanternUptime)}</div>` : ""}</td>
       </tr>`;
     })
     .join("");
@@ -469,7 +477,7 @@ export function renderFieldFindings() {
       stat: `${transpPrice} / ${nVendors} $ fees`,
       title: "Pricing transparency & friction wall",
       desc: `${transpPrice} publish concrete $ schedules while ${highFric} enforce High friction; only ${lowFricVendors.length} (${lowFricVendors.join(", ")}) are Low`,
-      cta: "Inspect fees & MCP →",
+      cta: "Filter published fees →",
     },
     {
       id: "webhook_gap",
@@ -546,9 +554,10 @@ export function renderFieldFindings() {
         actions.switchView("app-explorer");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (fid === "friction_wall") {
-        state.selectedApiVendorId = "medplum";
-        actions.renderApiMatrix();
-        actions.switchView("api-matrix");
+        state.scorecardLens = "published_fees";
+        state.scorecardSort = "signup_pricing";
+        state.scorecardSortDir = "desc";
+        actions.renderScorecard();
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (fid === "webhook_gap") {
         state.apiExplorer.selectedWfCell = { wfId: "webhooks_events", vendorId: "healthie" };

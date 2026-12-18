@@ -12,7 +12,33 @@ import {
   state,
 } from "../state.js";
 import { WF_META, WF_SHORT_LABEL, getVendorModel, mcpShortBadge } from "../model.js";
-import { renderPublicClaimsBlock } from "./apiMatrix.js";
+
+function renderPublicClaimsBlock(v) {
+  const claims = v.public_claims || [];
+  if (!claims.length) return "";
+  const catLabel = { ecosystem: "Ecosystem", fhir_api: "FHIR / API", ai_mcp: "AI / MCP" };
+  return `
+    <div class="side-section">
+      <div class="side-section-head">
+        <h4>Public Claims vs. Empirical Verification (${claims.length})</h4>
+        <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="general_vendor" data-corr-type="Incorrect / Outdated Information">Suggest edit</button>
+      </div>
+      ${claims
+        .map(
+          (clm) => `
+        <div class="claim-card">
+          <div class="claim-card-head">
+            <span class="ef-pill ef-pill-slate">${esc(catLabel[clm.category] || clm.category)}</span>
+            <a href="${esc(clm.source_url)}" target="_blank" rel="noopener noreferrer" class="mono" style="font-size:10.5px;">${esc(clm.source_date)} &middot; ${esc((clm.source_title || "Source").slice(0, 38))}${clm.source_title && clm.source_title.length > 38 ? "…" : ""} &nearr;</a>
+          </div>
+          <div><strong>Claim:</strong> ${esc(clm.claim_summary)}</div>
+          <div class="claim-verify-note"><strong>Verified:</strong> ${esc(clm.empirical_verification_note)}</div>
+        </div>`
+        )
+        .join("")}
+    </div>
+  `;
+}
 
 function shortHost(url) {
   if (!url) return "";
