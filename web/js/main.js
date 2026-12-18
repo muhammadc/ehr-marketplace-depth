@@ -11,7 +11,9 @@ import {
 import {
   closeCompareModal,
   closeVendorDrawer,
+  closeWorkflowPopover,
   openVendorDrawer,
+  positionWorkflowPopover,
   renderFieldFindings,
   renderScorecard,
   renderWorkflowRubricPanel,
@@ -60,14 +62,9 @@ function renderHeader() {
   const s = state.data.summary;
   const nVendors = s.vendor_count || state.data.vendors.length;
 
-  const pillEl = document.getElementById("brand-verified-pill");
-  if (pillEl) {
-    pillEl.textContent = `${nVendors} US EHRs · Primary-Source Verified`;
-  }
-
   const gSearch = document.getElementById("global-search");
   if (gSearch) {
-    gSearch.placeholder = `Search ${nVendors} EHRs, apps, or FHIR routes...`;
+    gSearch.placeholder = "Search EHRs, apps, routes";
   }
 
   const wfCountEl = document.getElementById("subtab-wf-count");
@@ -81,7 +78,7 @@ function renderHeader() {
 
   const footerRight = document.getElementById("scorecard-footer-right");
   if (footerRight) {
-    footerRight.textContent = `${fmt(s.portal_urls_checked)} primary-source URLs audited · ${fmt(s.portal_urls_dead)} dead links`;
+    footerRight.textContent = `${fmt(s.portal_urls_checked)} primary-source URLs · ${fmt(s.portal_urls_dead)} dead`;
   }
 
   const metaGen = document.getElementById("meta-generated");
@@ -105,6 +102,7 @@ function switchView(viewId) {
 
   state.activeView = target;
   if (state.drawerOpen) closeVendorDrawer();
+  closeWorkflowPopover();
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     const active = btn.dataset.view === target;
     btn.classList.toggle("active", active);
@@ -433,7 +431,23 @@ function wireEvents() {
           el.setAttribute("aria-expanded", String(willOpen));
         }
       });
+      if (targetId === "wf-rubric-panel" && willOpen) {
+        positionWorkflowPopover();
+      }
     });
+  });
+
+  document.addEventListener("click", (e) => {
+    const wfPop = document.getElementById("wf-rubric-panel");
+    const wfBtn = document.getElementById("wf-col-info-btn");
+    if (wfPop && !wfPop.hidden && !wfPop.contains(e.target) && (!wfBtn || !wfBtn.contains(e.target))) {
+      closeWorkflowPopover();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    const wfPop = document.getElementById("wf-rubric-panel");
+    if (wfPop && !wfPop.hidden) positionWorkflowPopover();
   });
 
   document.querySelectorAll("[data-api-subtab]").forEach((btn) => {
@@ -625,6 +639,7 @@ function wireEvents() {
     if (e.key === "Escape") {
       backdrop.hidden = true;
       closeVendorDrawer();
+      closeWorkflowPopover();
       closeCompareModal();
       closeAboutModal();
       closeMethodologyModal();

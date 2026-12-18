@@ -15,6 +15,7 @@ import {
 import {
   DIRECTORY_LENSES,
   SCORECARD_DEFAULT_DIR,
+  WF_SHORT_LABEL,
   compareVendorsByKey,
   getVendorModel,
   matchesScorecardLens,
@@ -201,7 +202,7 @@ export function renderScorecard() {
     if (def) {
       const cnt = allSorted.filter((v) => matchesScorecardLens(v, lid)).length;
       lensCounts[lid] = cnt;
-      btn.textContent = `${def.label} · ${cnt}`;
+      btn.innerHTML = `${esc(def.label)} <span class="seg-count">${cnt}</span>`;
     }
     btn.classList.toggle("active", lid === lens);
   });
@@ -236,7 +237,7 @@ export function renderScorecard() {
   const footerLeft = document.getElementById("scorecard-footer-left");
   if (footerLeft) {
     const dateStr = formatSurveyDate(state.data.generated_at);
-    footerLeft.textContent = `Showing ${filtered.length} of ${allSorted.length} US EHR ecosystems · Equal-footing capability matrix · Data current through ${dateStr} · CC BY 4.0`;
+    footerLeft.textContent = `${filtered.length} of ${allSorted.length} US EHRs · ${dateStr} · CC BY 4.0`;
   }
 
   if (filtered.length > 0 && !filtered.some((v) => v.vendor_id === state.selectedVendorId)) {
@@ -249,7 +250,8 @@ export function renderScorecard() {
   if (table) table.classList.toggle("is-compact", !state.scorecardExpandedCols);
   const colsBtn = document.getElementById("scorecard-cols-toggle");
   if (colsBtn) {
-    colsBtn.textContent = state.scorecardExpandedCols ? "Compact columns" : "Expand columns";
+    const colsLbl = colsBtn.querySelector(".dir-cols-label");
+    if (colsLbl) colsLbl.textContent = state.scorecardExpandedCols ? "Compact" : "Columns";
     colsBtn.setAttribute("aria-expanded", String(state.scorecardExpandedCols));
     colsBtn.classList.toggle("is-active", state.scorecardExpandedCols);
   }
@@ -281,6 +283,8 @@ export function renderScorecard() {
     return;
   }
 
+  const infoSvg = `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
+
   tbody.innerHTML = filtered
     .map((v) => {
       const vm = getVendorModel(v);
@@ -296,7 +300,7 @@ export function renderScorecard() {
 
       const fhirHtml = `<div class="dir-fhir-cell" title="${esc(vm.fhir.tooltip)}">
         <span class="dir-fhir-rw${!vm.fhir.readCount && !vm.fhir.writeCount ? " is-exempt" : ""}">${fmt(vm.fhir.readCount)} / ${fmt(vm.fhir.writeCount)}</span>
-        <span class="${vm.fhir.pillClass}"${vm.fhir.status === "metadata_only" ? ` title="${esc(vm.fhir.tooltip)}"` : ""}>${esc(vm.fhir.pillText)}</span>
+        <span class="${vm.fhir.pillClass}"${vm.fhir.status === "metadata_only" ? ` title="${esc(vm.fhir.tooltip)}"` : ""}>${esc(vm.fhir.pillText)}${vm.fhir.status === "metadata_only" ? infoSvg : ""}</span>
       </div>`;
 
       const wfHtml = renderWorkflowMicroBar(vm.workflows.pubCount, vm.workflows.partCount, v.vendor_id);
@@ -787,28 +791,89 @@ export function renderFieldFindings() {
   }
 }
 
+export function positionWorkflowPopover() {
+  const panel = document.getElementById("wf-rubric-panel");
+  const trigger = document.getElementById("wf-col-info-btn");
+  if (!panel || !trigger || panel.hidden) return;
+  const th = trigger.closest("th") || trigger;
+  const tr = trigger.getBoundingClientRect();
+  const thRect = th.getBoundingClientRect();
+  const pw = panel.offsetWidth || 440;
+  const ph = panel.offsetHeight || 260;
+  const margin = 12;
+  let left = Math.max(margin, Math.min(thRect.left, window.innerWidth - pw - margin));
+  let top = tr.bottom + 8;
+  if (top + ph > window.innerHeight - margin) {
+    top = Math.max(margin, tr.top - ph - 8);
+  }
+  panel.style.left = `${Math.round(left)}px`;
+  panel.style.top = `${Math.round(top)}px`;
+}
+
+export function closeWorkflowPopover() {
+  const panel = document.getElementById("wf-rubric-panel");
+  if (!panel || panel.hidden) return;
+  panel.hidden = true;
+  document.querySelectorAll('[data-toggle-target="wf-rubric-panel"]').forEach((el) => {
+    if (el.hasAttribute("aria-expanded")) {
+      el.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
 export function renderWorkflowRubricPanel() {
   const grid = document.getElementById("wf-rubric-grid");
+  const preview = document.getElementById("wf-rubric-preview");
+  const defaultPreview = "Hover a workflow for details, or click to inspect in the 35×12 matrix";
   const wfs = state.data?.api_explorer?.workflows || [];
   if (grid && wfs.length) {
     grid.innerHTML = wfs
-      .map(
-        (wf, i) => `
-      <div class="wf-rubric-item">
-        <div class="wf-rubric-item-head">
-          <span class="wf-rubric-num mono">${i + 1}.</span>
-          <span class="wf-rubric-name">${esc(wf.label)}</span>
-        </div>
-        <div class="wf-rubric-item-desc">${esc(wf.description)}</div>
-      </div>`
-      )
+      .map((wf, i) => {
+        const shortName = WF_SHORT_LABEL[wf.id] || wf.label;
+        const cleanDesc = (wf.description || "").replace(/\.$/, "");
+        return `
+      <button type="button" class="wf-rubric-item" data-wf-id="${esc(wf.id)}" data-wf-desc="${esc(cleanDesc)}" title="${esc(wf.label)}: ${esc(cleanDesc)}">
+        <span class="wf-rubric-num mono">${i + 1}</span>
+        <span class="wf-rubric-name">${esc(shortName)}</span>
+      </button>`;
+      })
       .join("");
+
+    grid.querySelectorAll(".wf-rubric-item").forEach((btn) => {
+      const showPreview = () => {
+        if (!preview) return;
+        const wf = wfs.find((w) => w.id === btn.dataset.wfId);
+        preview.textContent = wf ? `${wf.label} — ${btn.dataset.wfDesc}` : btn.dataset.wfDesc || defaultPreview;
+        preview.classList.add("is-active");
+      };
+      const resetPreview = () => {
+        if (!preview) return;
+        preview.textContent = defaultPreview;
+        preview.classList.remove("is-active");
+      };
+      btn.addEventListener("mouseenter", showPreview);
+      btn.addEventListener("focus", showPreview);
+      btn.addEventListener("mouseleave", resetPreview);
+      btn.addEventListener("blur", resetPreview);
+      btn.addEventListener("click", () => {
+        closeWorkflowPopover();
+        actions.switchApiSubtab("wf_matrix");
+        actions.switchView("api-explorer");
+        const row = document.querySelector(`#wf-matrix-table tr[data-wf="${CSS.escape(btn.dataset.wfId)}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    });
   }
 
   const openMatrixBtn = document.getElementById("wf-rubric-open-matrix");
   if (openMatrixBtn && !openMatrixBtn.dataset.bound) {
     openMatrixBtn.dataset.bound = "1";
     openMatrixBtn.addEventListener("click", () => {
+      closeWorkflowPopover();
       actions.switchApiSubtab("wf_matrix");
       actions.switchView("api-explorer");
       window.scrollTo({ top: 0, behavior: "smooth" });

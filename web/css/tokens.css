@@ -91,9 +91,9 @@
   /* Flat Hairline Radius Scale */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
   /* Flat Surfaces — no heavy card shadows */
   --shadow-sm: none;
@@ -125,7 +125,7 @@ html[data-theme="dark"] {
   --accent-hover: #2DD4BF;
   --accent-soft: rgba(20, 184, 166, 0.14);
   --accent-soft-strong: rgba(20, 184, 166, 0.24);
-  --accent-fg: #FFFFFF;
+  --accent-fg: #0D1113;
 
   --amber: #D97706;
   --amber-soft: rgba(217, 119, 6, 0.16);
