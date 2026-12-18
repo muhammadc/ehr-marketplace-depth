@@ -415,10 +415,7 @@ export function renderGlobalSearchResults(rawQuery) {
         state.selectedVendorId = btn.dataset.gsId;
         state.scorecardSearch = "";
         if (input) input.value = "";
-        actions.switchView("scorecard");
-        actions.renderScorecard();
-        const row = document.querySelector(`#scorecard-tbody tr[data-vendor="${CSS.escape(btn.dataset.gsId)}"]`);
-        if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+        actions.openEhrPage(btn.dataset.gsId);
       } else if (kind === "app") {
         const app = state.data.canonical_apps.find((a) => a.id === btn.dataset.gsId);
         if (app) actions.openAppModal(app);

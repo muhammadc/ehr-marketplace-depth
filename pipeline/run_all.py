@@ -10,6 +10,7 @@ from pipeline.capture_proprietary_specs import run_capture as run_proprietary_sp
 from pipeline.capture_regulatory import main as run_regulatory
 from pipeline.discover_and_capture import run_capture as run_marketplace_capture
 from pipeline.enrich_domains import run_enrichment
+from pipeline.build_ehr_pages import build_ehr_pages
 from pipeline.export_webapp_data import export_dataset
 from pipeline.liveness_audit import run_liveness_audit
 from pipeline.verify_vendor_portals import run_vendor_portal_verification
@@ -40,12 +41,15 @@ def main() -> None:
     print("\n=== Step 8: Export Verified Equal-Footing Dataset for Web Application ===")
     export_dataset()
 
-    print("\n=== Step 9: Automated Verification Suite (pytest) ===")
+    print("\n=== Step 9: Build 35 Static Per-EHR Dossier Pages & 1200x630 OG Preview Cards ===")
+    build_ehr_pages()
+
+    print("\n=== Step 10: Automated Verification Suite (pytest) ===")
     res = subprocess.run([sys.executable, "-m", "pytest", "-v", "tests/test_verification_suite.py"], check=False)
     if res.returncode != 0:
         raise SystemExit(res.returncode)
 
-    print("\nALL 9 PIPELINE STAGES COMPLETE AND VERIFIED ACROSS ALL 35 EHR ECOSYSTEMS.")
+    print("\nALL 10 PIPELINE STAGES COMPLETE AND VERIFIED ACROSS ALL 35 EHR ECOSYSTEMS.")
 
 
 if __name__ == "__main__":

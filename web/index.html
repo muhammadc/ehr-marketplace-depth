@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="css/chrome.css" />
   <link rel="stylesheet" href="css/views.css" />
   <link rel="stylesheet" href="css/directory.css" />
+  <link rel="stylesheet" href="css/dossier.css" />
   <link rel="stylesheet" href="css/modals.css" />
   <link rel="stylesheet" href="css/responsive.css" />
 </head>
@@ -446,6 +447,11 @@
         <div class="findings-grid" id="field-findings-grid"></div>
       </div>
     </section>
+
+    <!-- =================================================================
+         DEDICATED PER-EHR DOSSIER LANDING PAGE (/ehr/<vendor_id>/)
+         ================================================================= -->
+    <section class="view-panel" id="view-ehr-dossier" aria-label="EHR vendor dossier" hidden></section>
 
     <!-- =================================================================
          VIEW 2: CATEGORY HEATMAP
@@ -1173,10 +1179,6 @@ Iterative Refinements Shipped:
       </form>
     </div>
   </div>
-
-  <!-- 480PX SLIDE-OVER VENDOR DOSSIER DRAWER -->
-  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside id="vendor-detail-drawer" class="dossier-drawer" aria-label="Selected EHR dossier" aria-hidden="true" tabindex="-1"></aside>
 
   <!-- FLOATING STICKY HEAD-TO-HEAD COMPARE BAR -->
   <div class="compare-bar" id="scorecard-compare-bar" role="region" aria-label="Head-to-head vendor comparison" hidden></div>

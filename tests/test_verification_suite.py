@@ -440,12 +440,25 @@ def test_declarative_vendor_metadata_and_collector_registry() -> None:
         assert v.get("care_setting_group") in valid_groups, f"Invalid care_setting_group for {vid}: {v.get('care_setting_group')}"
         assert isinstance(v.get("is_g10_exempt"), bool), f"Missing boolean is_g10_exempt for {vid}"
         assert "fee_display_snippet" in v, f"Missing fee_display_snippet key for {vid}"
+        cf = v.get("company_facts")
+        assert isinstance(cf, dict), f"Missing company_facts for {vid}"
+        for cf_key in ("founded", "headquarters", "ownership", "markets_served"):
+            assert cf.get(cf_key), f"Missing company_facts.{cf_key} for {vid}"
 
         dsv = ds_by_id[vid]
         assert dsv["short_name"] == v["short_name"], f"dataset.json short_name mismatch for {vid}"
         assert dsv["care_setting_group"] == v["care_setting_group"], f"dataset.json care_setting_group mismatch for {vid}"
         assert isinstance(dsv["is_g10_exempt"], bool), f"dataset.json is_g10_exempt missing for {vid}"
         assert "fee_display_snippet" in dsv, f"dataset.json fee_display_snippet missing for {vid}"
+        assert dsv.get("company_facts") == cf, f"dataset.json company_facts mismatch for {vid}"
+
+        ehr_page = ROOT_DIR / "web" / "ehr" / vid / "index.html"
+        assert ehr_page.exists(), f"Missing static shareable EHR page: {ehr_page}"
+        ehr_html = ehr_page.read_text(encoding="utf-8")
+        assert '<base href="../../" />' in ehr_html, f"Missing relative base tag in {ehr_page}"
+        assert f"/og/{vid}.png" in ehr_html, f"Missing vendor OG image tag in {ehr_page}"
+        og_png = ROOT_DIR / "web" / "og" / f"{vid}.png"
+        assert og_png.exists() and og_png.stat().st_size > 10_000, f"Missing or invalid OG PNG card: {og_png}"
 
     # Verify all 35 vendors have a registered callable collector adapter
     assert len(COLLECTOR_REGISTRY) == 35
@@ -457,6 +470,6 @@ def test_declarative_vendor_metadata_and_collector_registry() -> None:
     js_dir = ROOT_DIR / "web" / "js"
     for js_file in sorted(js_dir.rglob("*.js")):
         src = js_file.read_text(encoding="utf-8")
-        for forbidden in ("VENDOR_SEGMENT_GROUP", "postAcuteExempt", "SHORT_VENDOR_LABELS"):
-            assert forbidden not in src, f"Hardcoded vendor lookup {forbidden!r} found in {js_file}"
+        for forbidden in ("VENDOR_SEGMENT_GROUP", "postAcuteExempt", "SHORT_VENDOR_LABELS", "buildVendorTopAppsIndex"):
+            assert forbidden not in src, f"Forbidden symbol {forbidden!r} found in {js_file}"
 

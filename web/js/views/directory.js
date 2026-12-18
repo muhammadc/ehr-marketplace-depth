@@ -1,9 +1,7 @@
-/* View 1: EHR Directory (6-column equal-footing table, slide-over dossier drawer, head-to-head compare, field findings). */
+/* View 1: EHR Directory (6-column equal-footing table, head-to-head compare, Key Findings strip, workflow popover). */
 
 import {
   actions,
-  categoryNameMap,
-  conciseTip,
   coverageBadge,
   esc,
   fmt,
@@ -19,15 +17,9 @@ import {
   compareVendorsByKey,
   getVendorModel,
   matchesScorecardLens,
-  renderCapPill,
   renderWorkflowMicroBar,
 } from "../model.js";
 import { syncAriaSort } from "../ui/grid.js";
-import {
-  renderMcpAiBlock,
-  renderPublicClaimsBlock,
-  renderRegistrationPricingBlock,
-} from "./apiMatrix.js";
 
 function getSortedVendors() {
   const vendors = [...state.data.vendors];
@@ -44,40 +36,6 @@ function syncScorecardSortUi() {
   const sortSel = document.getElementById("scorecard-sort");
   if (sortSel && Array.from(sortSel.options).some((opt) => opt.value === key)) {
     sortSel.value = key;
-  }
-}
-
-export function openVendorDrawer(vendorId) {
-  if (!vendorId) return;
-  state.selectedVendorId = vendorId;
-  state.drawerOpen = true;
-  renderScorecard();
-  renderVendorDrawer();
-  const backdrop = document.getElementById("drawer-backdrop");
-  const drawer = document.getElementById("vendor-detail-drawer");
-  if (backdrop) {
-    backdrop.hidden = false;
-    requestAnimationFrame(() => backdrop.classList.add("open"));
-  }
-  if (drawer) {
-    drawer.setAttribute("aria-hidden", "false");
-    requestAnimationFrame(() => drawer.classList.add("open"));
-  }
-}
-
-export function closeVendorDrawer() {
-  state.drawerOpen = false;
-  const backdrop = document.getElementById("drawer-backdrop");
-  const drawer = document.getElementById("vendor-detail-drawer");
-  if (backdrop) {
-    backdrop.classList.remove("open");
-    setTimeout(() => {
-      if (!state.drawerOpen) backdrop.hidden = true;
-    }, 200);
-  }
-  if (drawer) {
-    drawer.classList.remove("open");
-    drawer.setAttribute("aria-hidden", "true");
   }
 }
 
@@ -278,7 +236,6 @@ export function renderScorecard() {
         renderScorecard();
       };
     }
-    if (state.drawerOpen) renderVendorDrawer();
     renderScorecardCompareBar();
     return;
   }
@@ -294,7 +251,6 @@ export function renderScorecard() {
       const dup = m.duplicate_tiles || 0;
       const inflPct = m.inflation_pct || 0;
       const lc = vm.apps.legacyCarryover;
-      const isSel = state.drawerOpen && state.selectedVendorId === v.vendor_id;
       const isChecked = state.scorecardCompare.includes(v.vendor_id);
       const disableCb = !isChecked && state.scorecardCompare.length >= 4;
 
@@ -334,7 +290,7 @@ export function renderScorecard() {
       }
 
       return `
-      <tr data-vendor="${esc(v.vendor_id)}" class="${isSel ? "selected-row" : ""}">
+      <tr data-vendor="${esc(v.vendor_id)}">
         <td class="col-ecosystem">
           <div class="dir-eco-cell">
             <span class="col-check-slot">
@@ -367,7 +323,7 @@ export function renderScorecard() {
   tbody.querySelectorAll("tr[data-vendor]").forEach((tr) => {
     tr.addEventListener("click", (e) => {
       if (e.target.closest(".col-check-slot, .compare-row-cb")) return;
-      openVendorDrawer(tr.dataset.vendor);
+      actions.openEhrPage(tr.dataset.vendor);
     });
   });
 
@@ -376,243 +332,7 @@ export function renderScorecard() {
     cb.addEventListener("change", () => toggleScorecardCompare(cb.dataset.compareVid));
   });
 
-  if (state.drawerOpen) renderVendorDrawer();
   renderScorecardCompareBar();
-}
-
-export function renderVendorDrawer() {
-  const drawer = document.getElementById("vendor-detail-drawer");
-  if (!drawer || !state.data) return;
-  const v = state.data.vendors.find((x) => x.vendor_id === state.selectedVendorId) || state.data.vendors[0];
-  if (!v) return;
-
-  const vm = getVendorModel(v);
-  const m = v.metrics;
-  const a = v.api_capabilities;
-  const dup = m.duplicate_tiles || 0;
-  const inflPct = m.inflation_pct || 0;
-  const tb = m.inflation?.t0_breakdown || {};
-  const lc = vm.apps.legacyCarryover;
-  const cmap = categoryNameMap();
-
-  const vApps = state.vendorAppsMap[v.vendor_id] || { apps: [], totalExplorerCount: 0 };
-  const featuredApps = vApps.apps.slice(0, 4);
-
-  const inflRows = [];
-  if (tb.network_nodes > 0) inflRows.push(`<li><span>Network / lab / payer / HIE nodes (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.network_nodes)}</strong></li>`);
-  if (dup > 0) inflRows.push(`<li><span>Multi-SKU / duplicate tiles</span><strong class="mono">+${fmt(dup)}</strong></li>`);
-  if (tb.test_sandbox_junk > 0) inflRows.push(`<li><span>Dev / staging / test listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.test_sandbox_junk)}</strong></li>`);
-  if (tb.first_party > 0) inflRows.push(`<li><span>First-party / affiliate self-listings (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.first_party)}</strong></li>`);
-  if (tb.services_supply_hardware > 0) inflRows.push(`<li><span>Services / supply / hardware (<span class="mono">T0</span>)</span><strong class="mono">${fmt(tb.services_supply_hardware)}</strong></li>`);
-  if ((m.liveness.dead || 0) > 0) inflRows.push(`<li><span>Dead / unreachable external URLs</span><strong class="mono">${fmt(m.liveness.dead)}</strong></li>`);
-
-  const uptime =
-    a.lantern_total_endpoints > 0
-      ? ((100 * a.lantern_http_200_endpoints) / a.lantern_total_endpoints).toFixed(1) + "%"
-      : "—";
-  const writeRes = a.fhir_write_resources || [];
-  const writeTags = writeRes.slice(0, 14).map((r) => `<span class="res-tag">${esc(r)}</span>`).join("");
-  const moreWrite = writeRes.length > 14 ? `<span class="res-tag">+${writeRes.length - 14} more</span>` : "";
-
-  drawer.innerHTML = `
-    <div class="dossier-sticky-head">
-      <div class="dossier-head-top">
-        <div>
-          <h3 class="side-panel-title">${esc(v.display_name)}</h3>
-          <div class="dossier-subtitle">${esc(vm.careSettingLabel)} &middot; ${esc(v.marketplace_name)}</div>
-        </div>
-        <button type="button" id="drawer-close-btn" class="modal-close" aria-label="Close EHR dossier">
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-      <div class="dossier-head-actions">
-        <a href="${esc(v.developer_portal_url || v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn btn-sm">Developer Portal &nearr;</a>
-        <a href="${esc(v.portal_url)}" target="_blank" rel="noopener" class="ghost-btn btn-sm">Marketplace &nearr;</a>
-        <button type="button" class="inline-flag-btn" id="drawer-correct-btn">Correct the record</button>
-      </div>
-      <p class="dossier-summary-copy">${esc(vm.summary)}</p>
-    </div>
-
-    <div class="dossier-snapshot-grid" aria-label="4-tile numeric snapshot">
-      <div class="dossier-snapshot-tile">
-        <div class="dossier-snapshot-label">FHIR R/W</div>
-        <div class="dossier-snapshot-val">${vm.fhir.hasAnyResources ? `${fmt(vm.fhir.readCount)} / ${fmt(vm.fhir.writeCount)}` : "—"}</div>
-        <div class="dossier-snapshot-sub">${esc(vm.fhir.drawerMode)}</div>
-      </div>
-      <div class="dossier-snapshot-tile">
-        <div class="dossier-snapshot-label">Workflows</div>
-        <div class="dossier-snapshot-val">${vm.workflows.totalCount}/12</div>
-        <div class="dossier-snapshot-sub">${vm.workflows.pubCount} pub &middot; ${vm.workflows.partCount} part</div>
-      </div>
-      <div class="dossier-snapshot-tile">
-        <div class="dossier-snapshot-label">Signup &amp; Fees</div>
-        <div class="dossier-snapshot-val">${esc(vm.signup.short)}</div>
-        <div class="dossier-snapshot-sub">${esc(vm.pricing.drawerSnap)}</div>
-      </div>
-      <div class="dossier-snapshot-tile">
-        <div class="dossier-snapshot-label">MCP / BYOM</div>
-        <div class="dossier-snapshot-val">${esc(vm.mcpAi.drawerSnap)}</div>
-        <div class="dossier-snapshot-sub">${esc(vm.mcpAi.byomMeta.short)}</div>
-      </div>
-    </div>
-
-    <div class="dossier-block">
-      <div class="dossier-block-head">
-        <h4>Capability Strip</h4>
-        <button type="button" class="dossier-inline-link" id="dossier-inspect-routes-inline">${vm.routes.count > 0 ? `${fmt(vm.routes.count)} ${esc(vm.routes.unitLabel)}` : "Routes"} &rarr;</button>
-      </div>
-      <div class="dossier-cap-strip">
-        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.clin.route, 88))}">
-          <span class="dossier-cap-label">Clinical Docs</span>
-          ${renderCapPill(vm.capabilities.clin, false)}
-        </div>
-        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.sched.route, 88))}">
-          <span class="dossier-cap-label">Scheduling</span>
-          ${renderCapPill(vm.capabilities.sched, false)}
-        </div>
-        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.bill.route, 88))}">
-          <span class="dossier-cap-label">Billing / RCM</span>
-          ${renderCapPill(vm.capabilities.bill, false)}
-        </div>
-        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.smart.route, 88))}">
-          <span class="dossier-cap-label">SMART Launch</span>
-          ${renderCapPill(vm.capabilities.smart, false)}
-        </div>
-        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.bulk.route, 88))}">
-          <span class="dossier-cap-label">Bulk FHIR</span>
-          ${renderCapPill(vm.capabilities.bulk, false)}
-        </div>
-        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.hook.route, 88))}">
-          <span class="dossier-cap-label">Public Webhooks</span>
-          ${renderCapPill(vm.capabilities.hook, false)}
-        </div>
-      </div>
-    </div>
-
-    <div class="dossier-block">
-      <div class="dossier-block-head">
-        <h4>Featured Apps on ${esc(vm.shortName)}</h4>
-        <span class="mono hint-text">${vm.apps.isGated ? "Gated" : vm.apps.isPartial && vm.apps.verifiedCount === 0 ? `${fmt(vm.apps.undisclosedCount)} U` : `${fmt(vm.apps.verifiedCount)} verified`}</span>
-      </div>
-      ${
-        vm.apps.isGated
-          ? `<div class="dossier-blindspot-box"><strong>Marketplace Blind Spot:</strong> ${esc(v.coverage.gate_notes)}</div>`
-          : featuredApps.length > 0
-          ? `<div class="dossier-apps-list">
-              ${featuredApps
-                .map(
-                  (entry) => `
-                <button type="button" class="dossier-app-row" data-dossier-app-id="${esc(entry.id)}">
-                  <div class="dossier-app-info">
-                    <div class="dossier-app-name">${esc(entry.name)}</div>
-                    <div class="dossier-app-domain">${esc(cmap[entry.cat] || entry.cat)}</div>
-                  </div>
-                  <div class="dossier-app-right">
-                    ${entry.ec >= 2 ? `<span class="mono dossier-app-reach">${entry.ec} EHRs</span>` : ""}
-                    <span class="tier-pill ${esc(entry.tier)}">${esc(entry.tier)}</span>
-                  </div>
-                </button>`
-                )
-                .join("")}
-            </div>`
-          : `<div class="dossier-blindspot-box">No public software listings observable for ${esc(v.display_name)}.</div>`
-      }
-    </div>
-
-    <div class="dossier-cta-wrap">
-      ${
-        !vm.apps.isGated && vApps.totalExplorerCount > 0
-          ? `<button type="button" class="primary-cta-btn" id="drawer-explore-btn">Browse all ${fmt(vApps.totalExplorerCount)} ${esc(vm.shortName)} apps &rarr;</button>`
-          : vm.routes.count > 0
-          ? `<button type="button" class="primary-cta-btn" id="drawer-routes-cta-btn">Inspect ${fmt(vm.routes.count)} ${esc(vm.shortName)} ${esc(vm.routes.unitLabel)} &rarr;</button>`
-          : `<a href="${esc(v.developer_registration_url || v.developer_portal_url)}" target="_blank" rel="noopener" class="primary-cta-btn">Open ${esc(vm.shortName)} Developer Portal &nearr;</a>`
-      }
-    </div>
-
-    <details class="drawer-accordion">
-      <summary>MCP &amp; AI Posture</summary>
-      <div class="drawer-accordion-body">${renderMcpAiBlock(v, false)}</div>
-    </details>
-
-    <details class="drawer-accordion">
-      <summary>Fee Schedule &amp; &sect;170.404 Details</summary>
-      <div class="drawer-accordion-body">
-        ${renderRegistrationPricingBlock(v)}
-        <p><strong>Proprietary &amp; partner APIs:</strong> ${esc(v.proprietary_api_summary)}</p>
-        <p><a href="${esc(v.section_170_404_url)}" target="_blank" rel="noopener">&sect; 170.404 official disclosure &nearr;</a></p>
-      </div>
-    </details>
-
-    <details class="drawer-accordion">
-      <summary>Public Claims vs. Evidence</summary>
-      <div class="drawer-accordion-body">
-        ${renderPublicClaimsBlock(v) || `<p class="hint-text">No public claims recorded for ${esc(v.display_name)}.</p>`}
-        ${
-          !vm.apps.isGated
-            ? `<div class="side-section" style="margin-top:8px;">
-                <div class="side-section-head">
-                  <h4>Inflation &amp; Overcounting Audit</h4>
-                  <span class="inflation-summary-pill mono">${inflPct > 0 ? `&minus;${inflPct.toFixed(1)}% vs. raw` : "0.0% inflation"}</span>
-                </div>
-                <p class="inflation-summary-row"><span><strong>Headline &rarr; Unique Live:</strong> <span class="mono">${fmt(m.raw_count)} &rarr; ${fmt(m.adjusted_live_apps)}</span></span></p>
-                ${inflRows.length > 0 ? `<ul class="inflation-list">${inflRows.join("")}</ul>` : `<p class="hint-text">No T0 noise, duplicate tiles, or dead URLs detected.</p>`}
-                ${lc ? `<div class="carryover-alert"><strong>Legacy Spinoff Carryover:</strong> ${esc(lc.note)}</div>` : ""}
-              </div>`
-            : ""
-        }
-        <p style="margin-top:8px;"><strong>Blind-spot &amp; gate disclosures:</strong> ${esc(v.coverage.gate_notes)}</p>
-      </div>
-    </details>
-
-    <details class="drawer-accordion">
-      <summary>CHPL IDs &amp; Technical Provenance</summary>
-      <div class="drawer-accordion-body">
-        ${v.product_scope_note ? `<p><strong>Product scope &amp; CHPL:</strong> ${esc(v.product_scope_note)}</p>` : ""}
-        <p><strong>CHPL &sect;g(10) active:</strong> ${vm.isExempt ? "Exempt" : fmt(a.chpl_active_g10_count)} &middot; <strong>Lantern/SBUL:</strong> ${fmt(a.lantern_total_endpoints)} (${uptime})</p>
-        ${a.fhir_facade_note ? `<p><strong>Verification note:</strong> ${esc(a.fhir_facade_note)}</p>` : ""}
-        ${writeTags ? `<div style="margin:6px 0;"><strong>Verified FHIR R4 writes (${fmt(writeRes.length)}):</strong><div class="api-res-list" style="margin-top:4px;">${writeTags}${moreWrite}</div></div>` : ""}
-        <p><strong>Capture method:</strong> <code>${esc(v.coverage.capture_method)}</code> (${fmt(v.coverage.unique_retrieved_count)} retrieved / ${fmt(v.coverage.portal_reported_total)} reported)</p>
-        <p><strong>Audited UTC:</strong> <span class="mono">${esc(v.coverage.audited_at)}</span></p>
-        <p><strong>Live FHIR probed:</strong> <span class="mono">${esc(a.probed_fhir_base_url || "—")}</span></p>
-        <p><strong>URL liveness:</strong> Live ${fmt(m.liveness.live)} &middot; Dead ${fmt(m.liveness.dead)} &middot; No public URL ${fmt(m.liveness.no_url)}</p>
-        <p>
-          <button type="button" class="inline-flag-btn" data-corr-vendor="${esc(v.vendor_id)}" data-corr-el="portal_links" data-corr-type="Missing or Broken Link">Spot a broken or missing link? Suggest update &rarr;</button>
-        </p>
-      </div>
-    </details>
-  `;
-
-  const closeBtn = document.getElementById("drawer-close-btn");
-  if (closeBtn) closeBtn.onclick = closeVendorDrawer;
-
-  drawer.querySelectorAll("[data-dossier-app-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const app = state.data.canonical_apps.find((x) => x.id === btn.dataset.dossierAppId);
-      if (app) actions.openAppModal(app);
-    });
-  });
-
-  const exploreBtn = document.getElementById("drawer-explore-btn");
-  if (exploreBtn) exploreBtn.onclick = () => actions.openVendorInAppExplorer(v.vendor_id);
-
-  const routesInlineBtn = document.getElementById("dossier-inspect-routes-inline");
-  if (routesInlineBtn) routesInlineBtn.onclick = () => actions.openVendorInRouteBrowser(v.vendor_id, "", vm.routes.count > 0 ? "proprietary" : "fhir");
-
-  const routesCtaBtn = document.getElementById("drawer-routes-cta-btn");
-  if (routesCtaBtn) routesCtaBtn.onclick = () => actions.openVendorInRouteBrowser(v.vendor_id, "", "proprietary");
-
-  const corrBtn = document.getElementById("drawer-correct-btn");
-  if (corrBtn) corrBtn.onclick = () => actions.openCorrectionModal({ vendorId: v.vendor_id, element: "general_vendor" });
-
-  drawer.querySelectorAll("[data-corr-el]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      actions.openCorrectionModal({
-        vendorId: btn.dataset.corrVendor || v.vendor_id,
-        element: btn.dataset.corrEl || "general_vendor",
-        issueType: btn.dataset.corrType || "Incorrect / Outdated Information",
-      });
-    });
-  });
 }
 
 const KEY_FINDINGS_STORAGE_KEY = "ehr_spelunking_findings_collapsed";
@@ -808,9 +528,8 @@ export function renderFieldFindings() {
         if (gIn) gIn.value = "";
         const segSel = document.getElementById("scorecard-segment-select");
         if (segSel) segSel.value = "all";
-        openVendorDrawer("medplum");
-        const tbl = document.getElementById("scorecard-table");
-        if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        actions.renderScorecard();
+        actions.openEhrPage("medplum");
       } else if (fid === "ceiling") {
         state.overlapSelection = null;
         state.explorer.search = "";

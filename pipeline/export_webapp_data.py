@@ -267,6 +267,7 @@ def export_dataset() -> None:
             "care_setting_group": vcfg.get("care_setting_group") or "ambulatory",
             "is_g10_exempt": bool(vcfg.get("is_g10_exempt", False)) and not chpl_g10_cnt,
             "fee_display_snippet": vcfg.get("fee_display_snippet"),
+            "company_facts": vcfg.get("company_facts") or {},
             "marketplace_name": r[4],
             "portal_url": r[5],
             "developer_portal_url": r[6],

@@ -253,35 +253,47 @@ async def verify_ui() -> None:
             await page.click("#scorecard-table thead th[data-sort-key='name_asc'] .th-sort-btn")
             assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "advancedmd"
 
-            # Verify 480px slide-over drawer starts closed, opens on row click, has 4 snapshot tiles, 6 capability cells, and 4 collapsed accordions
-            assert not await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Drawer should start closed"
+            # Verify dedicated per-EHR dossier landing page (replaces old slide-over drawer; zero Featured Apps)
+            assert await page.locator("#vendor-detail-drawer").count() == 0, "Legacy slide-over drawer should be removed"
             await page.locator("#scorecard-tbody tr[data-vendor='medplum']").click()
-            await page.wait_for_timeout(120)
-            assert await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Drawer should open on row click"
-            medplum_txt = await page.locator("#vendor-detail-drawer").inner_text()
-            assert "Medplum" in medplum_txt and "MCP" in medplum_txt and "Open BYOM" in medplum_txt
-            assert await page.locator("#vendor-detail-drawer .dossier-snapshot-tile").count() == 4, "Expected 4 snapshot tiles in drawer"
-            assert await page.locator("#vendor-detail-drawer .dossier-cap-cell").count() == 6, "Expected 6 capability cells in drawer"
-            assert await page.locator("#vendor-detail-drawer details.drawer-accordion").count() == 4, "Expected 4 collapsed accordions"
-            assert await page.locator("#vendor-detail-drawer details.drawer-accordion[open]").count() == 0, "Accordions should start collapsed"
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            assert "/ehr/medplum/" in page.url, f"Expected shareable /ehr/medplum/ URL, got {page.url}"
+            assert await page.locator("#ehr-back-to-directory").is_visible(), "Back to EHR Directory button should be visible"
+            medplum_txt = await page.locator("#view-ehr-dossier").inner_text()
+            assert "Medplum" in medplum_txt and "Official EHR MCP" in medplum_txt and "Open BYOM" in medplum_txt
+            assert "featured apps" not in medplum_txt.lower(), "Featured Apps concept must be completely removed"
+            assert await page.locator(".dossier-app-row").count() == 0, "Featured Apps rows must not exist"
+            assert await page.locator("#view-ehr-dossier .ehr-kpi-card").count() == 4, "Expected 4 telemetry tiles on EHR dossier page"
+            assert await page.locator("#ehr-wf-grid .ehr-wf-tile").count() == 12, "Expected 12 clinical workflow tiles"
+            cf_medplum = await page.locator("#ehr-company-facts").inner_text()
+            assert "2021" in cf_medplum and "San Francisco, CA" in cf_medplum, f"Expected Medplum Company Facts, got '{cf_medplum}'"
+            cta_href = await page.locator("#ehr-primary-cta").get_attribute("href")
+            assert cta_href and "medplum.com" in cta_href, f"Expected Medplum primary CTA link, got {cta_href}"
+            assert await page.locator("#ehr-mcp-details-drawer").get_attribute("open") is None, "MCP deep details drawer should start collapsed"
+            await page.locator("#ehr-mcp-details-drawer summary").click()
+            assert await page.locator("#ehr-mcp-details-drawer").get_attribute("open") is not None, "MCP deep details drawer should expand on click"
+            assert await page.locator("#view-ehr-dossier details.ehr-deep-accordion").count() == 3, "Expected 3 bottom deep-audit accordions"
+            assert await page.locator("#view-ehr-dossier details.ehr-deep-accordion[open]").count() == 0, "Deep-audit accordions should start collapsed"
 
-            # Close drawer via Escape, reopen on Epic for screenshot + CTA check
-            await page.keyboard.press("Escape")
-            await page.wait_for_timeout(120)
-            assert not await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Escape should close drawer"
+            # Return to EHR Directory via Back button, then open Epic dossier page for screenshot
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
+            assert await page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
-            await page.wait_for_timeout(150)
-            assert await page.locator("#vendor-detail-drawer .dossier-app-row").count() >= 3, "Expected featured apps in Epic dossier"
-            assert await page.locator("#vendor-detail-drawer #drawer-explore-btn.primary-cta-btn").is_visible(), "Primary CTA button missing"
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            assert "/ehr/epic/" in page.url
+            epic_cta = await page.locator("#ehr-primary-cta").get_attribute("href")
+            assert epic_cta and "epic.com" in epic_cta, f"Expected Epic Developer Portal primary CTA, got {epic_cta}"
+            cf_epic = await page.locator("#ehr-company-facts").inner_text()
+            assert "1979" in cf_epic and "Verona, WI" in cf_epic
+            assert await page.locator("#ehr-explore-apps-btn").is_visible(), "Browse apps in App Explorer CTA missing"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_ehr_dossier.png"), full_page=False)
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
 
-            # Screenshot Page 1 default Sunlit Limestone light mode (full-width directory + Epic slide-over drawer)
-            await page.screenshot(path=str(AUDITS_DIR / "ui_01_scorecard.png"), full_page=False)
-            await page.click("#drawer-close-btn")
-            await page.wait_for_timeout(120)
-
-            # Verify Head-to-Head Compare (2-4 EHRs): checkbox click does NOT open drawer, sticky bar appears, modal opens & closes
+            # Verify Head-to-Head Compare (2-4 EHRs): checkbox click does NOT navigate to EHR page, sticky bar appears, modal opens & closes
             await page.locator("input.compare-row-cb[data-compare-vid='epic']").click()
-            assert not await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Checkbox click must not open drawer"
+            assert await page.locator("#view-scorecard").is_visible(), "Checkbox click must not navigate away from directory"
             await page.locator("input.compare-row-cb[data-compare-vid='medplum']").click()
             assert await page.locator("#scorecard-compare-bar").is_visible(), "Floating compare bar should appear for >=2 selected"
             assert "Comparing 2 of 4" in await page.locator("#scorecard-compare-bar").inner_text()
@@ -325,20 +337,20 @@ async def verify_ui() -> None:
             assert top_route_vendor == "healthie", f"Expected healthie #1 when sorted by public_routes, got {top_route_vendor}"
             await page.select_option("#scorecard-sort", "name_asc")
 
-            # Verify PCC Inflation Audit in Claims & Evidence accordion & footer audit-meta
+            # Verify PCC Inflation Audit in deep-audit accordion & footer audit-meta
             assert await page.locator("footer #footer-audit-meta").count() == 1
             await page.locator("#scorecard-tbody tr[data-vendor='pointclickcare']").click()
-            await page.wait_for_timeout(120)
-            await page.locator("#vendor-detail-drawer details.drawer-accordion", has_text="Public Claims vs. Evidence").locator("summary").click()
-            pcc_drawer = await page.locator("#vendor-detail-drawer").inner_text()
-            assert "inflation & overcounting audit" in pcc_drawer.lower()
-            await page.click("#drawer-close-btn")
-            await page.wait_for_timeout(120)
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            await page.locator("#view-ehr-dossier details.ehr-deep-accordion", has_text="Inflation Breakdown").locator("summary").click()
+            pcc_dossier = await page.locator("#view-ehr-dossier").inner_text()
+            assert "inflation & overcounting audit" in pcc_dossier.lower()
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
 
-            # Verify Dossier Primary CTA jumps directly to App Explorer filtered to Epic
+            # Verify Epic Dossier Marketplace Footprint CTA jumps directly to App Explorer filtered to Epic
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
-            await page.wait_for_timeout(120)
-            await page.click("#vendor-detail-drawer #drawer-explore-btn")
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            await page.click("#ehr-explore-apps-btn")
             await page.wait_for_selector("#view-app-explorer:not([hidden])")
             assert await page.locator("#explorer-ehr-tag-pills .ehr-tag-btn[data-ehr-tag='epic'].active").count() == 1
             await page.click("#filter-reset")
@@ -509,6 +521,13 @@ async def verify_ui() -> None:
             await page.click("#tab-scorecard")
             await page.wait_for_timeout(120)
 
+            await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            await page.wait_for_timeout(150)
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_ehr_dossier_dark.png"), full_page=False)
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
+
             # 8. Verify About, Methodology, and Correct the Record Modals
             await page.click("#about-trigger-btn")
             assert await page.locator("#about-modal-backdrop").is_visible()
@@ -524,8 +543,8 @@ async def verify_ui() -> None:
             await page.click("#methodology-close-btn")
 
             await page.locator("#scorecard-tbody tr[data-vendor='elation']").click()
-            await page.wait_for_timeout(120)
-            await page.click("#vendor-detail-drawer #drawer-correct-btn")
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            await page.click("#ehr-correct-btn")
             await page.wait_for_selector("#correction-modal-backdrop:not([hidden])")
             assert await page.locator("#corr-vendor").input_value() == "elation"
             await page.fill("#corr-proposed", "Update Elation Partner Hub link.")
@@ -534,12 +553,13 @@ async def verify_ui() -> None:
             opened_url = await page.evaluate("() => { const u = window.__openedCorrUrl; window.open = window.__origOpen; return u; }")
             assert opened_url and "template=correct-the-record.yml" in opened_url and "Elation+Health" in opened_url
             await page.click("#correction-close-btn")
-            await page.click("#drawer-close-btn")
-            await page.wait_for_timeout(120)
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
 
-            # 9. Verify URL Deep Links (?theme=dark, ?about=1, ?methodology=1, ?correct=elation, #api-explorer)
+            # 9. Verify URL Deep Links & Static Shareable /ehr/<id>/ Pages + OG Social Metadata
             deep_page = await browser.new_page(viewport={"width": 1280, "height": 840})
             deep_page.on("pageerror", lambda e: errors.append(f"deep pageerror: {e}"))
+            deep_page.on("console", lambda m: errors.append(f"deep console.{m.type}: {m.text}") if m.type == "error" else None)
             await deep_page.goto(f"{url}?theme=dark&about=1#api-explorer", wait_until="networkidle", timeout=20000)
             assert await deep_page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark"
             assert await deep_page.locator("#about-modal-backdrop").is_visible()
@@ -548,9 +568,21 @@ async def verify_ui() -> None:
             assert await deep_page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "light"
             assert await deep_page.locator("#correction-modal-backdrop").is_visible()
             assert await deep_page.locator("#corr-vendor").input_value() == "elation"
+
+            # Direct visit to static shareable /ehr/epic/ page
+            await deep_page.goto(f"http://127.0.0.1:{port}/ehr/epic/", wait_until="networkidle", timeout=20000)
+            await deep_page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            og_title = await deep_page.locator('meta[property="og:title"]').get_attribute("content")
+            og_image = await deep_page.locator('meta[property="og:image"]').get_attribute("content")
+            assert og_title and "Epic" in og_title, f"Expected Epic og:title, got {og_title}"
+            assert og_image and "/og/epic.png" in og_image, f"Expected /og/epic.png og:image, got {og_image}"
+            assert "Epic" in await deep_page.locator("#view-ehr-dossier h2").inner_text()
+            await deep_page.click("#ehr-back-to-directory")
+            await deep_page.wait_for_selector("#view-scorecard:not([hidden])")
+            assert await deep_page.locator("#scorecard-tbody tr[data-vendor]").count() == 35
             await deep_page.close()
 
-            # 10. Mobile Viewport Audit (390x844 iPhone): zero horizontal overflow across all 6 views
+            # 10. Mobile Viewport Audit (390x844 iPhone): zero horizontal overflow across all 6 views + EHR dossier page
             await page.set_viewport_size({"width": 390, "height": 844})
             await page.click("#theme-toggle-btn")  # back to light mode
             await page.wait_for_timeout(180)
@@ -573,15 +605,16 @@ async def verify_ui() -> None:
                 if shot:
                     await page.screenshot(path=str(AUDITS_DIR / shot), full_page=False)
 
-            # Mobile drawer & compare modal check
+            # Mobile EHR dossier page & compare modal check
             await page.click("#tab-scorecard")
             await page.wait_for_timeout(120)
             await page.locator("#scorecard-tbody tr[data-vendor='epic']").click()
-            await page.wait_for_timeout(200)
-            assert await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Mobile drawer should open"
-            await assert_no_mobile_overflow("mobile-drawer")
-            await page.click("#drawer-close-btn")
-            await page.wait_for_timeout(150)
+            await page.wait_for_selector("#view-ehr-dossier:not([hidden])")
+            await page.wait_for_timeout(180)
+            await assert_no_mobile_overflow("mobile-ehr-dossier")
+            await page.screenshot(path=str(AUDITS_DIR / "ui_mobile_ehr_dossier.png"), full_page=False)
+            await page.click("#ehr-back-to-directory")
+            await page.wait_for_selector("#view-scorecard:not([hidden])")
             await page.locator("input.compare-row-cb[data-compare-vid='epic']").click()
             await page.locator("input.compare-row-cb[data-compare-vid='medplum']").click()
             assert await page.locator("#scorecard-compare-bar").is_visible(), "Mobile compare bar should be visible"

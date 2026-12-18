@@ -1,10 +1,7 @@
 /* Single source of truth for vendor view-models, declarative lenses, columns, and sorting. */
 
 import {
-  DEAD_STATUSES,
   SEGMENT_LABELS,
-  TIER_RANK,
-  VERIFIED_TIERS,
   conciseTip,
   esc,
   fmt,
@@ -536,54 +533,6 @@ export function buildVendorModels(data) {
 
 export function getVendorModel(v) {
   return state.vendorModelMap[v.vendor_id] || deriveVendorModel(v, state.data);
-}
-
-export function buildVendorTopAppsIndex() {
-  const byVendor = {};
-  for (const v of state.data.vendors) byVendor[v.vendor_id] = [];
-
-  for (const app of state.data.canonical_apps) {
-    if (app.svc) continue;
-    const vObs = {};
-    for (const o of app.obs) {
-      if (o.svc) continue;
-      const vid = o.v;
-      if (!vObs[vid]) {
-        vObs[vid] = { bestTier: o.t, isLive: !DEAD_STATUSES.has(o.liv) };
-      } else {
-        if (!DEAD_STATUSES.has(o.liv)) vObs[vid].isLive = true;
-        if ((TIER_RANK[o.t] || 0) > (TIER_RANK[vObs[vid].bestTier] || 0)) {
-          vObs[vid].bestTier = o.t;
-        }
-      }
-    }
-    for (const [vid, info] of Object.entries(vObs)) {
-      if (!info.isLive || !byVendor[vid]) continue;
-      byVendor[vid].push({ app, id: app.id, name: app.name, ec: app.ec || 1, tier: info.bestTier, cat: app.cat });
-    }
-  }
-
-  const index = {};
-  for (const v of state.data.vendors) {
-    const list = byVendor[v.vendor_id] || [];
-    list.sort((a, b) => {
-      const av = VERIFIED_TIERS.has(a.tier) ? 1 : 0;
-      const bv = VERIFIED_TIERS.has(b.tier) ? 1 : 0;
-      if (bv !== av) return bv - av;
-      if (b.ec !== a.ec) return b.ec - a.ec;
-      const br = TIER_RANK[b.tier] || 0;
-      const ar = TIER_RANK[a.tier] || 0;
-      if (br !== ar) return br - ar;
-      if (a.name.length !== b.name.length) return a.name.length - b.name.length;
-      return a.name.localeCompare(b.name);
-    });
-    const totalNonNoise = state.data.canonical_apps.reduce(
-      (acc, a) => acc + (!a.svc && a.ehrs.includes(v.vendor_id) ? 1 : 0),
-      0
-    );
-    index[v.vendor_id] = { apps: list, totalExplorerCount: totalNonNoise };
-  }
-  state.vendorAppsMap = index;
 }
 
 export function compareVendorsByKey(a, b, sortKey, dir) {

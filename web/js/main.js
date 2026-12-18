@@ -1,7 +1,7 @@
 /* Application bootstrap, navigation, cross-view orchestration, and declarative event wiring. */
 
 import { actions, esc, fmt, isDarkTheme, state } from "./state.js";
-import { SCORECARD_DEFAULT_DIR, buildVendorModels, buildVendorTopAppsIndex, getVendorModel } from "./model.js";
+import { SCORECARD_DEFAULT_DIR, buildVendorModels, getVendorModel } from "./model.js";
 import {
   bindSortableHeaders,
   initAllGridEnhancements,
@@ -10,15 +10,15 @@ import {
 } from "./ui/grid.js";
 import {
   closeCompareModal,
-  closeVendorDrawer,
   closeWorkflowPopover,
   initKeyFindingsStrip,
-  openVendorDrawer,
   positionWorkflowPopover,
   renderFieldFindings,
   renderScorecard,
   renderWorkflowRubricPanel,
+  toggleScorecardCompare,
 } from "./views/directory.js";
+import { renderEhrDossierPage } from "./views/ehrPage.js";
 import { renderHeatmap, renderOverlapMatrix } from "./views/matrices.js";
 import { renderApiMatrix } from "./views/apiMatrix.js";
 import {
@@ -58,6 +58,38 @@ import {
 } from "./modals.js";
 
 const API_SORT_DEFAULT_DIR = { name: "asc", friction: "asc" };
+const DEFAULT_PAGE_TITLE = "EHR API Marketplace Spelunking — 35-Vendor Primary-Source EHR API Survey";
+
+function getSiteBaseUrl() {
+  const baseEl = document.querySelector("base[href]");
+  if (baseEl) {
+    return new URL(baseEl.getAttribute("href"), window.location.href).href;
+  }
+  const u = new URL(window.location.href);
+  u.search = "";
+  u.hash = "";
+  u.pathname = u.pathname.replace(/\/index\.html$/, "/").replace(/\/ehr\/[^/]+\/?$/, "/");
+  if (!u.pathname.endsWith("/")) u.pathname += "/";
+  return u.href;
+}
+
+const SITE_BASE_URL = getSiteBaseUrl();
+
+function getEhrShareUrl(vendorId) {
+  return `${SITE_BASE_URL}ehr/${encodeURIComponent(vendorId)}/`;
+}
+
+function resolveVendorIdFromLocation({ useInitialGlobal = false } = {}) {
+  const params = new URLSearchParams(window.location.search);
+  const qEhr = params.get("ehr");
+  if (qEhr) return qEhr;
+  const pathMatch = window.location.pathname.match(/\/ehr\/([^/]+?)(?:\/(?:index\.html)?)?$/);
+  if (pathMatch) return decodeURIComponent(pathMatch[1]);
+  const hashMatch = (window.location.hash || "").match(/^#ehr\/([^/?#]+)/);
+  if (hashMatch) return decodeURIComponent(hashMatch[1]);
+  if (useInitialGlobal && window.__INITIAL_EHR_VENDOR__) return String(window.__INITIAL_EHR_VENDOR__);
+  return null;
+}
 
 function renderHeader() {
   const s = state.data.summary;
@@ -91,7 +123,7 @@ function renderHeader() {
   }
 }
 
-function switchView(viewId) {
+function switchView(viewId, { pushHistory = false, restoreScroll = false, preserveSearch = false } = {}) {
   const aliasMap = {
     directory: "scorecard",
     ecosystem: "heatmap",
@@ -102,8 +134,9 @@ function switchView(viewId) {
   const target = valid.includes(resolved) ? resolved : "scorecard";
 
   state.activeView = target;
-  if (state.drawerOpen) closeVendorDrawer();
   closeWorkflowPopover();
+  document.title = DEFAULT_PAGE_TITLE;
+
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     const active = btn.dataset.view === target;
     btn.classList.toggle("active", active);
@@ -112,10 +145,73 @@ function switchView(viewId) {
   document.querySelectorAll(".view-panel").forEach((sec) => {
     sec.hidden = sec.id !== `view-${target}`;
   });
-  if (window.location.hash !== `#${target}`) {
-    history.replaceState(null, "", `#${target}`);
+
+  let search = "";
+  if (preserveSearch && window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
+    sp.delete("ehr");
+    const qs = sp.toString();
+    if (qs) search = `?${qs}`;
+  }
+  const targetUrl = `${SITE_BASE_URL}${search}#${target}`;
+  if (window.location.href !== targetUrl) {
+    try {
+      if (pushHistory) {
+        history.pushState({ view: target }, "", targetUrl);
+      } else {
+        history.replaceState({ view: target }, "", targetUrl);
+      }
+    } catch (e) {}
   }
   syncAllGridScrollbars();
+  if (restoreScroll && target === "scorecard") {
+    requestAnimationFrame(() => window.scrollTo({ top: state.directoryScrollY || 0, behavior: "instant" }));
+  }
+}
+
+function openEhrPage(vendorId, { pushHistory = true } = {}) {
+  if (!vendorId || !state.data) return;
+  const vendor = state.data.vendors.find((v) => v.vendor_id === vendorId);
+  if (!vendor) {
+    switchView("scorecard");
+    return;
+  }
+
+  if (state.activeView === "scorecard") {
+    state.directoryScrollY = window.scrollY || 0;
+  }
+
+  state.activeView = "ehr-dossier";
+  state.selectedVendorId = vendor.vendor_id;
+  closeWorkflowPopover();
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    const active = btn.dataset.view === "scorecard";
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll(".view-panel").forEach((sec) => {
+    sec.hidden = sec.id !== "view-ehr-dossier";
+  });
+
+  renderEhrDossierPage(vendor.vendor_id);
+  document.title = `${vendor.display_name} — EHR API & Marketplace Dossier`;
+
+  const ehrUrl = getEhrShareUrl(vendor.vendor_id);
+  if (window.location.href !== ehrUrl) {
+    try {
+      if (pushHistory) {
+        history.pushState({ view: "ehr-dossier", vendorId: vendor.vendor_id }, "", ehrUrl);
+      } else {
+        history.replaceState({ view: "ehr-dossier", vendorId: vendor.vendor_id }, "", ehrUrl);
+      }
+    } catch (e) {}
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function backToDirectory() {
+  switchView("scorecard", { pushHistory: true, restoreScroll: true });
 }
 
 function switchApiSubtab(subtabId) {
@@ -155,7 +251,7 @@ function openVendorInAppExplorer(vendorId) {
   syncExplorerInputs();
   renderOverlapMatrix();
   renderExplorer();
-  switchView("app-explorer");
+  switchView("app-explorer", { pushHistory: true });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -173,7 +269,7 @@ function openVendorInRouteBrowser(vendorId, searchTerm = "", mode = "proprietary
   renderApiMatrix();
   renderRouteBrowser();
   switchApiSubtab("route_browser");
-  switchView("api-explorer");
+  switchView("api-explorer", { pushHistory: true });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -192,12 +288,31 @@ Object.assign(actions, {
   renderApiMatrix,
   renderWorkflowMatrix,
   renderExplorer,
-  openVendorDrawer,
+  openEhrPage,
+  backToDirectory,
+  getEhrShareUrl,
+  toggleScorecardCompare,
 });
 
 function wireEvents() {
   syncThemeUi();
   initKeyFindingsStrip();
+
+  window.addEventListener("popstate", (e) => {
+    if (!state.data) return;
+    const st = e.state || {};
+    if (st.view === "ehr-dossier" && st.vendorId) {
+      openEhrPage(st.vendorId, { pushHistory: false });
+      return;
+    }
+    const urlVid = resolveVendorIdFromLocation();
+    if (urlVid && !window.location.hash) {
+      openEhrPage(urlVid, { pushHistory: false });
+      return;
+    }
+    const hashView = (window.location.hash || "#scorecard").replace("#", "") || "scorecard";
+    switchView(st.view || hashView, { pushHistory: false, restoreScroll: true });
+  });
 
   const themeBtn = document.getElementById("theme-toggle-btn");
   if (themeBtn) {
@@ -209,7 +324,7 @@ function wireEvents() {
     if (el) {
       el.addEventListener("click", (e) => {
         e.preventDefault();
-        switchView("scorecard");
+        switchView("scorecard", { pushHistory: true });
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
@@ -419,7 +534,7 @@ function wireEvents() {
 
   // Primary navigation tabs & disclosure toggles
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
+    btn.addEventListener("click", () => switchView(btn.dataset.view, { pushHistory: true }));
   });
 
   document.querySelectorAll("[data-toggle-target]").forEach((btn) => {
@@ -474,9 +589,6 @@ function wireEvents() {
       renderScorecard();
     });
   }
-
-  const drawerBackdrop = document.getElementById("drawer-backdrop");
-  if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeVendorDrawer);
 
   const compareCloseBtn = document.getElementById("compare-close-btn");
   if (compareCloseBtn) compareCloseBtn.addEventListener("click", closeCompareModal);
@@ -642,7 +754,6 @@ function wireEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       backdrop.hidden = true;
-      closeVendorDrawer();
       closeWorkflowPopover();
       closeCompareModal();
       closeAboutModal();
@@ -727,7 +838,6 @@ async function init() {
         state.allObservations.push({ app, obs });
       }
     }
-    buildVendorTopAppsIndex();
     buildVendorModels(data);
     document.getElementById("loading-banner").hidden = true;
     initAllGridEnhancements();
@@ -749,15 +859,18 @@ async function init() {
     renderRouteBrowser();
     switchApiSubtab(state.apiExplorer.subtab);
 
-    const initialHash = (window.location.hash || "#scorecard").replace("#", "");
-    if (initialHash === "api-explorer") {
+    const params = new URLSearchParams(window.location.search);
+    const initialVendor = resolveVendorIdFromLocation({ useInitialGlobal: true });
+    const initialHash = (window.location.hash || "").replace("#", "");
+    if (initialVendor && (!initialHash || initialHash.startsWith("ehr/"))) {
+      openEhrPage(initialVendor, { pushHistory: false });
+    } else if (initialHash === "api-explorer") {
       switchApiSubtab("wf_matrix");
-      switchView("api-explorer");
+      switchView("api-explorer", { preserveSearch: true });
     } else {
-      switchView(initialHash || "scorecard");
+      switchView(initialHash || "scorecard", { preserveSearch: true });
     }
 
-    const params = new URLSearchParams(window.location.search);
     if (params.get("about") === "1") {
       openAboutModal(params.get("prompt") === "1");
     } else if (params.get("methodology") === "1") {
