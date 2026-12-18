@@ -26,6 +26,8 @@
   --accent-hover: #0D5C55;
   --accent-soft: rgba(15, 118, 110, 0.08);
   --accent-soft-strong: rgba(15, 118, 110, 0.16);
+  --accent-soft-surface: #ECF4F3;
+  --accent-soft-subtle: #DDE3DC;
   --accent-fg: #FFFFFF;
 
   --amber: #B45309;
@@ -125,6 +127,8 @@ html[data-theme="dark"] {
   --accent-hover: #2DD4BF;
   --accent-soft: rgba(20, 184, 166, 0.14);
   --accent-soft-strong: rgba(20, 184, 166, 0.24);
+  --accent-soft-surface: #173030;
+  --accent-soft-subtle: #213B3E;
   --accent-fg: #0D1113;
 
   --amber: #D97706;

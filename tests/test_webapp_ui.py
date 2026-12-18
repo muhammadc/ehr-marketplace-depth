@@ -432,9 +432,38 @@ async def verify_ui() -> None:
                 dd_text = await page.locator("#heatmap-drilldown").inner_text()
                 assert f"{cell_num:,} exact unique apps" in dd_text or f"{cell_num} exact unique apps" in dd_text
             await page.click("#hm-dd-close")
+
+            # Verify sticky corner header & first-column labels stay fully opaque on crosshair hover when scrolled
+            await page.evaluate("""() => {
+                const wrap = document.querySelector("#heatmap-table")?.closest(".table-wrap.grid-scroll");
+                if (wrap) wrap.scrollTop = 60;
+            }""")
+            await page.locator("#heatmap-table tbody tr").nth(1).locator("td").first.hover()
+            hm_hover_bg = await page.evaluate("""() => {
+                const th0 = document.querySelector("#heatmap-table thead th[data-col-idx='0']");
+                const td0 = document.querySelector("#heatmap-table tbody tr.row-hover td:first-child");
+                return {
+                    th0HasColHover: !!th0?.classList.contains("col-hover"),
+                    th0Bg: th0 ? getComputedStyle(th0).backgroundColor : "",
+                    td0Bg: td0 ? getComputedStyle(td0).backgroundColor : "",
+                };
+            }""")
+            assert hm_hover_bg["th0HasColHover"], f"Expected th[data-col-idx='0'] to gain col-hover: {hm_hover_bg}"
+            assert hm_hover_bg["th0Bg"].startswith("rgb("), f"Sticky corner header hover bg must be opaque, got {hm_hover_bg['th0Bg']}"
+            assert hm_hover_bg["td0Bg"].startswith("rgb("), f"Sticky row label hover bg must be opaque, got {hm_hover_bg['td0Bg']}"
+            await page.evaluate("""() => {
+                const wrap = document.querySelector("#heatmap-table")?.closest(".table-wrap.grid-scroll");
+                if (wrap) wrap.scrollTop = 0;
+            }""")
+            await page.mouse.move(0, 0)
+
             await page.screenshot(path=str(AUDITS_DIR / "ui_02_heatmap.png"), full_page=False)
 
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='epic']")
+            pinned_th_bg = await page.evaluate(
+                "() => getComputedStyle(document.querySelector(\"#heatmap-table thead th.is-pinned-col\")).backgroundColor"
+            )
+            assert pinned_th_bg.startswith("rgb("), f"Pinned sticky header bg must be opaque, got {pinned_th_bg}"
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='athenahealth']")
             await page.click("#heatmap-table thead th.col-pinnable[data-pin-vid='healthie']")
             await page.click("#heatmap-compare-bar [data-compare-toggle]")
