@@ -6,6 +6,7 @@ import {
   categoryNameMap,
   esc,
   fmt,
+  getDataCollectedAt,
   isDarkTheme,
   state,
   vendorNameMap,
@@ -101,7 +102,7 @@ function buildCurrentRecordSnapshot(vendorId, elementKey) {
       `Cohort: ${s.vendor_count || 35} US EHRs · ${fmt(s.total_raw_observations)} raw observations\n` +
       `Unique live SW apps: ${fmt(s.total_adjusted_live_apps)} · Verified API (T1–T3): ${fmt(s.total_verified_api_live_apps)}\n` +
       `Canonical entities: ${fmt(s.total_canonical_entities)} · Primary-source routes: ${fmt(s.total_proprietary_spec_routes)}\n` +
-      `Snapshot UTC: ${state.data.generated_at || "—"}`
+      `Data collected UTC: ${getDataCollectedAt() || "—"}`
     );
   }
   const m = v.metrics;
@@ -233,8 +234,8 @@ export function collectCorrectionPayload() {
   const proposedUpdate = (document.getElementById("corr-proposed")?.value || "").trim();
   const sourceUrl = (document.getElementById("corr-source-url")?.value || "").trim();
   const reporter = (document.getElementById("corr-reporter")?.value || "").trim();
-  const snapshotUtc = state.data?.generated_at || "unknown";
-  const pageContext = `View: #${state.activeView} · Snapshot UTC: ${snapshotUtc} · URL: ${window.location.href}`;
+  const collectedUtc = getDataCollectedAt() || "unknown";
+  const pageContext = `View: #${state.activeView} · Data collected UTC: ${collectedUtc} · URL: ${window.location.href}`;
   const title = `[Correction] ${ehrName}: ${detail || elBase}`;
   return { ehrName, issueType, elementFull, currentValue, proposedUpdate, sourceUrl, reporter, pageContext, title };
 }

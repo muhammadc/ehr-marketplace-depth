@@ -466,6 +466,23 @@ def test_declarative_vendor_metadata_and_collector_registry() -> None:
     assert set(runners.keys()) == EXPECTED_VENDORS, f"Collector registry mismatch: {set(runners.keys()) ^ EXPECTED_VENDORS}"
     assert all(callable(fn) for fn in runners.values())
 
+    # Verify dataset data_collected_at reflects actual primary-source collection timestamps (not UI rebuilds)
+    collection_ts = [
+        ts
+        for ts in (
+            [v["metrics"].get("fetched_at") for v in dataset["vendors"]]
+            + [v["coverage"].get("audited_at") for v in dataset["vendors"]]
+            + [r.get("fetched_at") for r in dataset["api_explorer"]["fhir_routes"].values()]
+            + [s.get("fetched_at") for s in dataset["api_explorer"]["proprietary_specs"].values()]
+            + [dataset.get("audits", {}).get("vendor_portals", {}).get("audited_at")]
+        )
+        if ts
+    ]
+    assert dataset.get("data_collected_at") == max(collection_ts), (
+        f"dataset.json data_collected_at ({dataset.get('data_collected_at')}) must equal max collection timestamp ({max(collection_ts)})"
+    )
+    assert dataset.get("generated_at") == dataset.get("data_collected_at")
+
     # Guard against hardcoded vendor-ID lookup tables creeping back into frontend JS
     js_dir = ROOT_DIR / "web" / "js"
     for js_file in sorted(js_dir.rglob("*.js")):

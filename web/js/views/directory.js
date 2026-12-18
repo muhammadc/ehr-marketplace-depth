@@ -7,6 +7,7 @@ import {
   fmt,
   formatSurveyDate,
   frictionBadge,
+  getDataCollectedAt,
   state,
   vendorShortNameMap,
 } from "../state.js";
@@ -194,7 +195,7 @@ export function renderScorecard() {
 
   const footerLeft = document.getElementById("scorecard-footer-left");
   if (footerLeft) {
-    const dateStr = formatSurveyDate(state.data.generated_at);
+    const dateStr = formatSurveyDate(getDataCollectedAt());
     footerLeft.textContent = `${filtered.length} of ${allSorted.length} US EHRs · ${dateStr} · CC BY 4.0`;
   }
 
