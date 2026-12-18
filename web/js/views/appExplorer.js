@@ -416,7 +416,7 @@ export function openAppModal(app) {
   const domPart = app.dom
     ? ` &middot; <a href="https://${esc(app.dom)}" target="_blank" rel="noopener">${esc(app.dom)} &nearr;</a>` +
       (app.ds === "supplemented"
-        ? ` <span class="supp-tag" title="${esc(app.dsn || "")}">Supplemented via public search</span>`
+        ? ` <span class="supp-tag">Supplemented via public search</span>`
         : "")
     : "";
   document.getElementById("modal-sub").innerHTML =

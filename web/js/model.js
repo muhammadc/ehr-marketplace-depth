@@ -5,6 +5,7 @@ import {
   SEGMENT_LABELS,
   TIER_RANK,
   VERIFIED_TIERS,
+  conciseTip,
   esc,
   fmt,
   state,
@@ -22,7 +23,7 @@ export const PRICE_TRANSP_META = {
   verified_zero: { label: "Verified $0", short: "$0 Verified", tone: "teal", rank: 4 },
   published_dollar_schedule: { label: "Published $ Schedule", short: "Published $", tone: "teal", rank: 3 },
   plan_gated_published: { label: "Plan-Gated Published", short: "Plan-Gated $", tone: "slate", rank: 2 },
-  opaque_nda_quote: { label: "Opaque / NDA Quote", short: "NDA / Quote", tone: "amber", rank: 1 },
+  opaque_nda_quote: { label: "Gated / Agreement required", short: "Gated", tone: "amber", rank: 1 },
   exempt_closed: { label: "Exempt / Closed", short: "Exempt", tone: "muted", rank: 0 },
 };
 
@@ -204,31 +205,47 @@ export function getVendorCapabilities(v, data = state.data) {
   return { clin: mapRw(clinCell), sched: mapRw(schedCell), bill: mapRw(billCell), hook, smart, bulk };
 }
 
+const WF_SHORT_LABEL = {
+  charge_posting: "Charges",
+  claims_eligibility: "Claims",
+  scheduling_write: "Scheduling",
+  clinical_notes_write: "Notes",
+  patient_demographics_write: "Intake",
+  orders_labs_write: "Orders/Labs",
+  medications_erx: "eRx",
+  clinical_chart_write: "Vitals/Chart",
+  messaging_inbox: "Messaging",
+  webhooks_events: "Webhooks",
+  bulk_export: "Bulk $export",
+  embedded_ui_cds: "SMART/CDS",
+};
+
 function buildWorkflowTooltip(vendorId, pubCount, partCount, data) {
+  const total = pubCount + partCount;
+  const unsup = Math.max(0, 12 - total);
+  if (total === 0) return "0/12 write/action workflows supported — click row for details";
+  if (pubCount === 12) return "All 12 workflows support public self-serve write/action — click row for details";
+
   const exp = data?.api_explorer;
-  if (!vendorId || !exp?.workflows || !exp?.matrix) {
-    return `${pubCount} public self-serve, ${partCount} partner-gated, ${Math.max(0, 12 - pubCount - partCount)} unsupported of 12 workflows`;
-  }
-  const pubList = [];
-  const partList = [];
-  const unsupList = [];
-  for (const wf of exp.workflows) {
-    const c = (exp.matrix[wf.id] || {})[vendorId];
-    const st = c?.status || "none_gated";
-    const writeable = st === "fhir_rw" || st === "prop_write" || st === "prop_only";
-    if (!writeable) {
-      unsupList.push(wf.label);
-    } else {
+  const pubShort = [];
+  if (vendorId && exp?.workflows && exp?.matrix && pubCount > 0 && pubCount <= 3) {
+    for (const wf of exp.workflows) {
+      const c = (exp.matrix[wf.id] || {})[vendorId];
+      const st = c?.status || "none_gated";
+      const writeable = st === "fhir_rw" || st === "prop_write" || st === "prop_only";
+      if (!writeable) continue;
       const tier = c.write_access_tier && c.write_access_tier !== "no_write" ? c.write_access_tier : c.access_tier;
-      if (tier === "public_self_serve") pubList.push(wf.label);
-      else partList.push(wf.label);
+      if (tier === "public_self_serve") pubShort.push(WF_SHORT_LABEL[wf.id] || wf.label);
     }
   }
-  const lines = [];
-  if (pubList.length) lines.push(`Public Self-Serve (${pubList.length}): ${pubList.join(", ")}`);
-  if (partList.length) lines.push(`Partner-Gated (${partList.length}): ${partList.join(", ")}`);
-  if (unsupList.length) lines.push(`Unsupported / Read-only (${unsupList.length}): ${unsupList.join(", ")}`);
-  return lines.join(" | ");
+
+  const parts = [];
+  if (pubCount > 0) {
+    parts.push(pubShort.length ? `${pubCount} public (${pubShort.join(", ")})` : `${pubCount} public`);
+  }
+  if (partCount > 0) parts.push(`${partCount} partner-gated`);
+  if (unsup > 0) parts.push(`${unsup} read-only/none`);
+  return `${parts.join(" · ")} — click row for details`;
 }
 
 export function renderWorkflowMicroBar(pubCount, partCount, vendorId = null) {
@@ -305,11 +322,14 @@ export function deriveVendorModel(v, data = state.data) {
     fhirTooltip = `Verified FHIR R4: ${rCnt} read, ${wCnt} partner-gated write`;
     fhirSummaryPart = `Partner-gated FHIR writes (${wCnt})`;
   } else if (a.is_fhir_engine_facade) {
+    const rawW = a.fhir_raw_metadata_write_count || 0;
     fhirStatus = "metadata_only";
     fhirPillText = "Read-only · W disabled ⓘ";
     fhirPillClass = "dir-pill dir-pill-neutral dir-pill-help";
     fhirDrawerMode = "Read-only · W disabled";
-    fhirTooltip = `Production /metadata advertises raw write interactions from an underlying FHIR engine stub that are policy-disabled in production (verified 0 live writes).${a.fhir_facade_note ? " " + a.fhir_facade_note : ""}`;
+    fhirTooltip = rawW > 0
+      ? `/metadata lists ${rawW} generic write stubs disabled in production (0 live writes) — click row for details`
+      : `/metadata lists generic write stubs disabled in production (0 live writes) — click row for details`;
     fhirSummaryPart = "Read-only FHIR (metadata writes disabled)";
   } else if (isExempt && !rCnt && !wCnt) {
     fhirStatus = "exempt";
@@ -433,7 +453,7 @@ export function deriveVendorModel(v, data = state.data) {
         : "published fees"
       : pr.pricing_transparency === "exempt_closed"
       ? null
-      : "NDA pricing";
+      : "gated pricing";
   const commercialSummary = [signupLower, priceSummaryPart].filter(Boolean).join(", ");
   const leftSummary = `${fhirSummaryPart} & ${wfSummaryPart}`;
   const rightSummary = [commercialSummary, aiSummaryPart].filter(Boolean).join(", ");
@@ -477,7 +497,15 @@ export function deriveVendorModel(v, data = state.data) {
       dirLabel: dirMcpLabel,
       dirIsTealBadge: dirMcpIsTealBadge,
       drawerSnap: mcpSnap,
-      tooltip: ma.mcp_summary || ma.byom_summary || "",
+      tooltip: (() => {
+        const wCnt = (ma.third_party_mcp_wrappers || []).length;
+        const stageLbl =
+          mcpCls === "runtime_data_mcp"
+            ? `${mcpMeta.label} (${mcpStage === "ga" ? "GA" : mcpStage === "pilot_beta" ? "Pilot" : "2027"}, ${mcpDir === "read_write" ? "R/W" : "Read"})`
+            : mcpMeta.label;
+        const wrapPart = wCnt > 0 ? ` · ${wCnt} 3P wrapper${wCnt === 1 ? "" : "s"}` : "";
+        return `${stageLbl} · ${byomMeta.label}${wrapPart} — click row for details`;
+      })(),
       score: mcpByomScore,
     },
     apps: {
@@ -635,7 +663,8 @@ export function compareVendorsByKey(a, b, sortKey, dir) {
 
 export function renderCapPill(cap, useShort = true, prefix = "") {
   const label = useShort ? cap.short : cap.full;
-  const tip = prefix ? `${prefix}: ${cap.full} — ${cap.route}` : `${cap.full} — ${cap.route}`;
+  const routeShort = conciseTip(cap.route, 84);
+  const tip = prefix ? `${prefix}: ${cap.full} — ${routeShort}` : `${cap.full} — ${routeShort}`;
   return `<span class="cap-pill cap-${cap.tone}" title="${esc(tip)}">${esc(label)}</span>`;
 }
 
@@ -645,16 +674,17 @@ export function mcpShortBadge(ma) {
   if (cls === "runtime_data_mcp") {
     const stage = m.mcp_stage === "ga" ? "GA" : m.mcp_stage === "pilot_beta" ? "Pilot" : "2027";
     const dir = m.mcp_direction === "read_write" ? "R/W" : "Read";
-    return `<span class="ef-pill ef-pill-teal" title="${esc(m.mcp_summary || "")}">MCP ${stage} ${dir}</span>`;
+    return `<span class="ef-pill ef-pill-teal" title="Official vendor runtime MCP (${stage}, ${dir})">MCP ${stage} ${dir}</span>`;
   }
   if (cls === "outbound_mcp_client") {
-    return `<span class="ef-pill ef-pill-slate" title="${esc(m.mcp_summary || "")}">MCP Client</span>`;
+    return `<span class="ef-pill ef-pill-slate" title="EHR acts as outbound MCP client to external tools">MCP Client</span>`;
   }
   if (cls === "docs_mcp_only") {
-    return `<span class="ef-pill ef-pill-amber" title="${esc(m.mcp_summary || "")}">Docs MCP</span>`;
+    return `<span class="ef-pill ef-pill-amber" title="Documentation-only MCP server (no runtime patient data)">Docs MCP</span>`;
   }
   const wCnt = (m.third_party_mcp_wrappers || []).length;
-  return `<span class="ef-pill ef-pill-muted" title="${esc(m.mcp_summary || "No official vendor MCP server")}">${wCnt > 0 ? `No MCP (${wCnt} 3P)` : "No MCP"}</span>`;
+  const tip = wCnt > 0 ? `No official vendor MCP (${wCnt} third-party wrapper${wCnt === 1 ? "" : "s"})` : "No official vendor MCP server";
+  return `<span class="ef-pill ef-pill-muted" title="${esc(tip)}">${wCnt > 0 ? `No MCP (${wCnt} 3P)` : "No MCP"}</span>`;
 }
 
 export function accessTierTag(tier) {

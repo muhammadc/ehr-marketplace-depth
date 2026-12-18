@@ -234,6 +234,8 @@
           <button type="button" id="scorecard-cols-toggle" class="dir-quiet-link" aria-expanded="false">Expand columns</button>
           <span class="dir-quiet-sep" aria-hidden="true">&middot;</span>
           <button type="button" class="dir-quiet-link" data-toggle-target="depth-rubric-bar" aria-expanded="false">Rubric</button>
+          <span class="dir-quiet-sep" aria-hidden="true">&middot;</span>
+          <button type="button" class="dir-quiet-link" id="wf-guide-toggle-btn" data-toggle-target="wf-rubric-panel" aria-expanded="false" aria-controls="wf-rubric-panel">12-workflow guide</button>
         </div>
         <div class="dir-legend-swatches" aria-label="Workflow micro-grid legend">
           <span class="dir-legend-item"><span class="dir-swatch swatch-pub" aria-hidden="true"></span>Public Self-Serve</span>
@@ -259,6 +261,27 @@
         <span class="legend-item"><span class="tier-pill T0">T0</span> Non-API</span>
       </div>
 
+      <!-- 12-WORKFLOW DEPTH DEFINITION & SCORING GUIDE -->
+      <div class="wf-rubric-panel" id="wf-rubric-panel" role="region" aria-label="12-Workflow Depth scoring guide" hidden>
+        <div class="wf-rubric-head">
+          <div>
+            <h3 class="wf-rubric-title">How 12-Workflow Depth Is Evaluated &amp; Scored</h3>
+            <p class="wf-rubric-desc">
+              Each EHR is evaluated across <strong>12 standardized clinical, scheduling, billing, and platform workflows</strong> via verified FHIR R4 or proprietary APIs.
+              A workflow scores <strong>1 point</strong> only when programmatic <strong>write or action</strong> support exists (read-only lookups do not score):
+              <span class="wf-rubric-key"><span class="dir-swatch swatch-pub" aria-hidden="true"></span><strong>Public Self-Serve</strong> (open/click-through onboarding)</span> &middot;
+              <span class="wf-rubric-key"><span class="dir-swatch swatch-part" aria-hidden="true"></span><strong>Partner-Gated</strong> (partner program, commercial agreement, or bilateral interface)</span> &middot;
+              <span class="wf-rubric-key"><span class="dir-swatch swatch-unsup" aria-hidden="true"></span><strong>Unsupported</strong> (read-only or no documented route)</span>.
+            </p>
+          </div>
+          <div class="wf-rubric-actions">
+            <button type="button" id="wf-rubric-open-matrix" class="dir-quiet-link">Open 35&times;12 matrix &rarr;</button>
+            <button type="button" class="wf-rubric-close" data-toggle-target="wf-rubric-panel" aria-label="Close 12-workflow scoring guide">&times;</button>
+          </div>
+        </div>
+        <div class="wf-rubric-grid" id="wf-rubric-grid"></div>
+      </div>
+
       <!-- 6-COLUMN EQUAL-FOOTING EHR DIRECTORY SHEET -->
       <div class="scorecard-full-pane">
         <div class="table-wrap grid-scroll dir-sheet-wrap" data-grid-enhanced="scorecard">
@@ -281,10 +304,22 @@
                   </button>
                 </th>
                 <th class="col-wf th-sortable" data-sort-key="workflow_parity" aria-sort="none">
-                  <button type="button" class="th-sort-btn" data-sort-key="workflow_parity">
-                    <span class="th-sort-label">12-WORKFLOW DEPTH<br><span class="th-line2">(PUBLIC VS. PARTNER)</span></span>
-                    <span class="sort-ind" aria-hidden="true"></span>
-                  </button>
+                  <span class="th-wf-wrap">
+                    <button type="button" class="th-sort-btn" data-sort-key="workflow_parity">
+                      <span class="th-sort-label">12-WORKFLOW DEPTH<br><span class="th-line2">(PUBLIC VS. PARTNER)</span></span>
+                      <span class="sort-ind" aria-hidden="true"></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="th-info-btn"
+                      id="wf-col-info-btn"
+                      data-toggle-target="wf-rubric-panel"
+                      aria-expanded="false"
+                      aria-controls="wf-rubric-panel"
+                      aria-label="How 12-Workflow Depth is scored"
+                      title="Write/action support across 12 workflows — click for scoring guide"
+                    >&#9432;</button>
+                  </span>
                 </th>
                 <th class="col-pricing th-sortable" data-sort-key="signup_pricing" aria-sort="none">
                   <button type="button" class="th-sort-btn" data-sort-key="signup_pricing">

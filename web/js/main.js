@@ -14,6 +14,7 @@ import {
   openVendorDrawer,
   renderFieldFindings,
   renderScorecard,
+  renderWorkflowRubricPanel,
 } from "./views/directory.js";
 import { renderHeatmap, renderOverlapMatrix } from "./views/matrices.js";
 import { renderApiMatrix } from "./views/apiMatrix.js";
@@ -420,12 +421,18 @@ function wireEvents() {
   });
 
   document.querySelectorAll("[data-toggle-target]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = document.getElementById(btn.dataset.toggleTarget);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const targetId = btn.dataset.toggleTarget;
+      const target = document.getElementById(targetId);
       if (!target) return;
       const willOpen = target.hidden;
       target.hidden = !willOpen;
-      btn.setAttribute("aria-expanded", String(willOpen));
+      document.querySelectorAll(`[data-toggle-target="${CSS.escape(targetId)}"]`).forEach((el) => {
+        if (el.hasAttribute("aria-expanded")) {
+          el.setAttribute("aria-expanded", String(willOpen));
+        }
+      });
     });
   });
 
@@ -707,6 +714,7 @@ async function init() {
     initAllGridEnhancements();
     renderHeader();
     renderFieldFindings();
+    renderWorkflowRubricPanel();
     populateExplorerSelects();
     populateApiExplorerSelects();
     populateCorrectionVendorSelect();

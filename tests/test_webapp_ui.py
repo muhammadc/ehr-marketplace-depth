@@ -94,6 +94,22 @@ async def verify_ui() -> None:
             assert await page.locator("#depth-rubric-bar").is_visible(), "Rubric bar should open on toggle"
             await page.click("[data-toggle-target='depth-rubric-bar']")
 
+            # Verify 12-Workflow Depth column header info trigger opens scoring guide without changing sort
+            assert not await page.locator("#wf-rubric-panel").is_visible(), "12-workflow guide should start collapsed"
+            await page.click("#wf-col-info-btn")
+            assert await page.locator("#wf-rubric-panel").is_visible(), "Clicking column info button should open 12-workflow scoring guide"
+            assert await page.locator("#wf-rubric-grid .wf-rubric-item").count() == 12, "Scoring guide should list all 12 evaluated workflows"
+            assert await page.locator("#scorecard-table thead th[data-sort-key='name_asc']").get_attribute("aria-sort") == "ascending", "Info button click must not trigger sort"
+            await page.screenshot(path=str(AUDITS_DIR / "ui_01_wf_rubric_open.png"), full_page=False)
+            await page.click("#wf-col-info-btn")
+            assert not await page.locator("#wf-rubric-panel").is_visible(), "Clicking column info button again should collapse guide"
+
+            # Verify pricing column uses accurate 'Gated' shorthand with 'Gated / Agreement required' tooltip (not 'NDA / Quote')
+            adv_pricing = await page.locator("#scorecard-tbody tr[data-vendor='advancedmd'] td.col-pricing").inner_text()
+            assert "Gated" in adv_pricing and "NDA" not in adv_pricing, f"Expected 'Gated' pricing text, got '{adv_pricing}'"
+            adv_pricing_tip = await page.locator("#scorecard-tbody tr[data-vendor='advancedmd'] .dir-pricing-sub").get_attribute("title")
+            assert adv_pricing_tip == "Gated / Agreement required", f"Expected full tooltip, got '{adv_pricing_tip}'"
+
             # Verify Scorecard row 1 is visible above the fold on 1440x960
             first_row_box = await page.locator("#scorecard-tbody tr").first.bounding_box()
             assert first_row_box and first_row_box["y"] < 340, f"First scorecard row should be well above the fold, got y={first_row_box}"

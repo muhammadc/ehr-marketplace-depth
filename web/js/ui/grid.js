@@ -270,7 +270,7 @@ export function bindSortableHeaders(tableSelector, attrName, onSelect) {
   const dataProp = attrName.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
   document.querySelectorAll(`${tableSelector} thead th.th-sortable[data-${attrName}]`).forEach((th) => {
     th.addEventListener("click", (e) => {
-      if (e.target.closest(".th-check-box")) return;
+      if (e.target.closest(".th-check-box, .th-info-btn")) return;
       const key = th.dataset[dataProp];
       if (key) onSelect(key);
     });

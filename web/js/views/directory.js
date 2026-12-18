@@ -3,6 +3,7 @@
 import {
   actions,
   categoryNameMap,
+  conciseTip,
   coverageBadge,
   esc,
   fmt,
@@ -302,8 +303,9 @@ export function renderScorecard() {
 
       const priceSpan = vm.pricing.snippet
         ? `<span class="dir-fee-num">${esc(vm.pricing.snippet)}</span>`
-        : `<span class="dir-pricing-sub">${esc(vm.pricing.meta.short)}</span>`;
-      const regPriceHtml = `<div class="dir-pricing-cell" title="${esc(v.registration_notes || "")}"><span class="dir-pricing-primary">${esc(vm.signup.short)}</span><span class="dir-pricing-sep">&middot;</span>${priceSpan}</div>`;
+        : `<span class="dir-pricing-sub" title="${esc(vm.pricing.meta.label)}">${esc(vm.pricing.meta.short)}</span>`;
+      const regPriceTip = `${vm.signup.label} · ${vm.pricing.meta.label}${vm.pricing.snippet ? ` (${vm.pricing.snippet})` : ""}`;
+      const regPriceHtml = `<div class="dir-pricing-cell" title="${esc(regPriceTip)}"><span class="dir-pricing-primary">${esc(vm.signup.short)}</span><span class="dir-pricing-sep">&middot;</span>${priceSpan}</div>`;
 
       const mcpHtml = vm.mcpAi.dirIsTealBadge
         ? `<span class="dir-mcp-badge" title="${esc(vm.mcpAi.tooltip)}">${esc(vm.mcpAi.dirLabel)}</span>`
@@ -311,11 +313,11 @@ export function renderScorecard() {
 
       let appsHtml = "";
       if (isGated) {
-        appsHtml = `<div class="dir-apps-cell"><span class="dir-pill dir-pill-neutral dir-apps-pill" title="${esc(v.coverage.gate_notes)}">Catalog Gated</span></div>`;
+        appsHtml = `<div class="dir-apps-cell"><span class="dir-pill dir-pill-neutral dir-apps-pill" title="No public app catalog — click row for gate note">Catalog Gated</span></div>`;
       } else if (vm.apps.verifiedCount === 0 && vm.apps.undisclosedCount > 0) {
-        appsHtml = `<div class="dir-apps-cell" title="${esc(v.coverage.gate_notes)}"><span class="dir-apps-num">0</span><span class="dir-apps-sub">${fmt(vm.apps.undisclosedCount)} undisclosed</span></div>`;
+        appsHtml = `<div class="dir-apps-cell" title="${fmt(vm.apps.undisclosedCount)} listings without public API depth — click row for details"><span class="dir-apps-num">0</span><span class="dir-apps-sub">${fmt(vm.apps.undisclosedCount)} undisclosed</span></div>`;
       } else {
-        appsHtml = `<div class="dir-apps-cell"><span class="dir-apps-num">${fmt(vm.apps.verifiedCount)}</span>${lc ? `<span class="dir-apps-sub" title="${esc(lc.note)}">shared legacy</span>` : ""}</div>`;
+        appsHtml = `<div class="dir-apps-cell"><span class="dir-apps-num">${fmt(vm.apps.verifiedCount)}</span>${lc ? `<span class="dir-apps-sub" title="Shared legacy catalog overlap — click row for audit">shared legacy</span>` : ""}</div>`;
       }
 
       let routesHtml = "";
@@ -456,27 +458,27 @@ export function renderVendorDrawer() {
         <button type="button" class="dossier-inline-link" id="dossier-inspect-routes-inline">${vm.routes.count > 0 ? `${fmt(vm.routes.count)} ${esc(vm.routes.unitLabel)}` : "Routes"} &rarr;</button>
       </div>
       <div class="dossier-cap-strip">
-        <div class="dossier-cap-cell" title="Clinical Docs: ${esc(vm.capabilities.clin.route)}">
+        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.clin.route, 88))}">
           <span class="dossier-cap-label">Clinical Docs</span>
           ${renderCapPill(vm.capabilities.clin, false)}
         </div>
-        <div class="dossier-cap-cell" title="Scheduling: ${esc(vm.capabilities.sched.route)}">
+        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.sched.route, 88))}">
           <span class="dossier-cap-label">Scheduling</span>
           ${renderCapPill(vm.capabilities.sched, false)}
         </div>
-        <div class="dossier-cap-cell" title="Billing / RCM: ${esc(vm.capabilities.bill.route)}">
+        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.bill.route, 88))}">
           <span class="dossier-cap-label">Billing / RCM</span>
           ${renderCapPill(vm.capabilities.bill, false)}
         </div>
-        <div class="dossier-cap-cell" title="SMART Launch: ${esc(vm.capabilities.smart.route)}">
+        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.smart.route, 88))}">
           <span class="dossier-cap-label">SMART Launch</span>
           ${renderCapPill(vm.capabilities.smart, false)}
         </div>
-        <div class="dossier-cap-cell" title="Bulk FHIR: ${esc(vm.capabilities.bulk.route)}">
+        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.bulk.route, 88))}">
           <span class="dossier-cap-label">Bulk FHIR</span>
           ${renderCapPill(vm.capabilities.bulk, false)}
         </div>
-        <div class="dossier-cap-cell" title="Public Webhooks: ${esc(vm.capabilities.hook.route)}">
+        <div class="dossier-cap-cell" title="${esc(conciseTip(vm.capabilities.hook.route, 88))}">
           <span class="dossier-cap-label">Public Webhooks</span>
           ${renderCapPill(vm.capabilities.hook, false)}
         </div>
@@ -784,3 +786,33 @@ export function renderFieldFindings() {
     });
   }
 }
+
+export function renderWorkflowRubricPanel() {
+  const grid = document.getElementById("wf-rubric-grid");
+  const wfs = state.data?.api_explorer?.workflows || [];
+  if (grid && wfs.length) {
+    grid.innerHTML = wfs
+      .map(
+        (wf, i) => `
+      <div class="wf-rubric-item">
+        <div class="wf-rubric-item-head">
+          <span class="wf-rubric-num mono">${i + 1}.</span>
+          <span class="wf-rubric-name">${esc(wf.label)}</span>
+        </div>
+        <div class="wf-rubric-item-desc">${esc(wf.description)}</div>
+      </div>`
+      )
+      .join("");
+  }
+
+  const openMatrixBtn = document.getElementById("wf-rubric-open-matrix");
+  if (openMatrixBtn && !openMatrixBtn.dataset.bound) {
+    openMatrixBtn.dataset.bound = "1";
+    openMatrixBtn.addEventListener("click", () => {
+      actions.switchApiSubtab("wf_matrix");
+      actions.switchView("api-explorer");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+}
+
