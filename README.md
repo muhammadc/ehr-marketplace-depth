@@ -150,11 +150,11 @@ python3 -m http.server 8765 --directory web
 ```
 
 ### Shareable URL Parameters
-- `#scorecard`, `#heatmap`, `#overlap`, `#api-matrix`, `#api-explorer`, `#app-explorer` — deep-link directly to any analytical view
-- `?theme=dark` or `?theme=light` — force dark or light cave theme
-- `?about=1` (add `&prompt=1` to expand the prompt history drawer) — open the `[about]` modal
-- `?methodology=1` — open the **Methodology & Provenance** modal (data collection, verifiability examples, citations, and stack)
-- `?correct=1` (or `?correct=<vendor_id>`, e.g., `?correct=medplum`) — open the **Correct the Record** modal to submit a pre-filled `correct-the-record` GitHub triage issue
+- `#scorecard`, `#heatmap`, `#overlap`, `#api-explorer`, `#app-explorer` — deep-link directly to any analytical view
+- `?theme=dark` or `?theme=light` — force dark or light theme
+- `?about=1` (add `&prompt=1` to expand the prompt history drawer) — open the **About** modal
+- `?methodology=1` — open the concise **Methodology** overview modal (full technical methodology, scoring rubrics, audit invariants, references, and stack live in [METHODOLOGY.md](METHODOLOGY.md))
+- `?correct=1` (or `?correct=<vendor_id>`, e.g., `?correct=medplum`) — open the **Suggest edit** modal to submit a pre-filled `correct-the-record` GitHub triage issue
 
 ## License & Attribution
 

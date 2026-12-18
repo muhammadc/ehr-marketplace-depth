@@ -590,9 +590,11 @@ async def verify_ui() -> None:
             await page.click("#methodology-trigger-btn")
             await page.wait_for_selector("#methodology-modal-backdrop:not([hidden])")
             meth_text = await page.locator("#methodology-modal-backdrop").inner_text()
-            assert "PMC8510286" in meth_text and "Marketplace listings ≠ live production footprint" in meth_text
-            assert "Phase 3 Canary Entity-Resolution Audit" in meth_text
-            assert "Integration Depth Rubric & Audit Invariants" in meth_text
+            assert "How This Survey Works" in meth_text and "Marketplace listings ≠ live production footprint" in meth_text
+            assert "Commercial friction" in meth_text and "Integration depth" in meth_text
+            assert "Primary URLs audited" in meth_text and "Multi-EHR canaries merged" in meth_text
+            meth_gh_href = await page.locator("#methodology-modal-backdrop a.meth-gh-primary").get_attribute("href")
+            assert meth_gh_href and "METHODOLOGY.md" in meth_gh_href, f"Expected GitHub METHODOLOGY.md link, got {meth_gh_href}"
             await page.click("#methodology-close-btn")
 
             await page.locator("#scorecard-tbody tr[data-vendor='elation']").click()

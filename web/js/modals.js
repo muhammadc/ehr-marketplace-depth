@@ -76,76 +76,27 @@ function renderAuditVerificationBlock() {
   if (!el || !state.data || el.dataset.rendered === "1") return;
   el.dataset.rendered = "1";
 
+  const summary = state.data.summary || {};
   const canaries = state.data.audits?.canary?.results || [];
   const multiCanaries = canaries.filter((c) => c.matched_ehrs.length >= 2);
   const mergedCleanly = multiCanaries.filter((c) => c.single_canonical_resolved).length;
-  const canaryListHtml = canaries
-    .slice(0, 12)
-    .map(
-      (c) => `
-    <li>
-      <span><strong>${esc(c.canary)}</strong> (${c.matched_ehrs.length} EHRs: <span class="mono">${esc(c.matched_ehrs.join(", "))}</span>)</span>
-      <span>${c.single_canonical_resolved ? '<span class="badge badge-complete">1 Entity</span>' : c.matched_ehrs.length ? '<span class="badge badge-partial">Split</span>' : '<span class="badge badge-neutral">Not Listed</span>'}</span>
-    </li>`
-    )
-    .join("");
 
   el.innerHTML = `
-    <div class="audit-card audit-card--full">
-      <h4>How &ldquo;Commercial Friction&rdquo; &amp; Pricing Transparency Are Defined</h4>
-      <p class="section-desc">
-        Each vendor&rsquo;s <strong>Friction</strong> rating synthesizes four primary-source criteria extracted from its mandatory ASTP/ONC &sect;170.404 API fee/business-practice disclosures, actual developer registration flow, and partner fee schedules: (1) <strong>sandbox &amp; signup self-service</strong>, (2) <strong>developer membership &amp; setup fees</strong>, (3) <strong>marketplace validation &amp; listing gates</strong>, and (4) <strong>per-call, per-provider, or per-facility production fees</strong> for write-capable APIs.
-      </p>
-      <div class="friction-grid">
-        <div class="friction-tier-box">
-          <div><span class="badge friction-low">Low Friction</span></div>
-          <p>Open self-serve developer registration with immediate API credentials, $0 developer entry for read and write endpoints (or transparent OSS/self-hosted tier), and minimal commercial gating to test or launch integrations.</p>
-          <ul>
-            <li>Self-serve sandbox &amp; credentials (Medplum, Canvas Medical, DrChrono)</li>
-            <li>$0 entry for OAuth / FHIR read &amp; write or open REST/MCP</li>
-            <li>No mandatory multi-thousand-dollar partner gate to build</li>
-          </ul>
-        </div>
-        <div class="friction-tier-box">
-          <div><span class="badge friction-moderate">Medium Friction</span></div>
-          <p>Public $0 registration for ONC-certified FHIR R4 and transparent documentation, <em>but</em> production proprietary/write APIs or official Marketplace placement require a paid developer tier or commercial partner contract.</p>
-          <ul>
-            <li>Open $0 certified FHIR R4 / SMART access (Epic, athenahealth, NextGen, eClinicalWorks, CharmHealth)</li>
-            <li>Published or contract-scoped paid tiers for private write APIs (e.g., Epic Showroom $4.5k&ndash;$47k/yr; Elation Core Dev $150/provider/mo)</li>
-            <li>Or email/click-through review gating sandbox credentials</li>
-          </ul>
-        </div>
-        <div class="friction-tier-box">
-          <div><span class="badge friction-high">High Friction</span></div>
-          <p>One or more major structural barriers that block self-serve development or raise unit economics for third-party apps:</p>
-          <ul>
-            <li><strong>Partner-gated / no public sandbox</strong> (ModMed, AdvancedMD, Tebra, Netsmart, MEDITECH, MatrixCare, WellSky, Homecare Homebase, SimplePractice)</li>
-            <li><strong>Steep upfront / annual fees</strong> (e.g., Oracle OPN + Millennium $18.5k Yr-1 + $10k setup; Veradigm Connect Gold&ndash;Platinum Plus $499&ndash;$2,499/mo; Ontada $13k&ndash;$325k/yr)</li>
-            <li><strong>Per-facility / per-call production fees</strong> (e.g., PointClickCare $65/app/facility/mo; Tebra $3k/yr + $0.005&ndash;$0.01/call) or closed post-acute APIs exempt from ONC &sect;170.315(g)(10)</li>
-          </ul>
-        </div>
-      </div>
+    <div class="meth-stat">
+      <span class="meth-stat-val mono">${fmt(summary.portal_urls_checked || 0)}</span>
+      <span class="meth-stat-lbl">Primary URLs audited (${fmt(summary.portal_urls_dead || 0)} dead)</span>
     </div>
-    <div class="audit-card">
-      <h4>Phase 3 Canary Entity-Resolution Audit</h4>
-      <p class="section-desc" style="margin-bottom:10px;">
-        Automated recall &amp; single-entity resolution test across ${canaries.length} pre-defined multi-EHR apps:
-        <strong>${multiCanaries.length}</strong> spanned &ge;2 EHRs, and <strong>${mergedCleanly}/${multiCanaries.length}</strong> resolved cleanly to a single canonical entity.
-      </p>
-      <ul class="audit-list">${canaryListHtml}</ul>
+    <div class="meth-stat">
+      <span class="meth-stat-val mono">${fmt(summary.total_duplicate_tiles || 0)}</span>
+      <span class="meth-stat-lbl">Duplicate tiles collapsed</span>
     </div>
-    <div class="audit-card">
-      <h4>Integration Depth Rubric &amp; Audit Invariants</h4>
-      <ul class="audit-list">
-        <li><span><span class="tier-pill T3">T3</span> Embedded Workflow</span><span>SMART EHR Launch, CDS Hooks, Native EHR UI (e.g., Epic Toolbox / Hyperspace)</span></li>
-        <li><span><span class="tier-pill T2">T2</span> Bidirectional / Write API</span><span>Write/update APIs, Epic prodClientId, athena/Veradigm/Altera/DrChrono/PCC APIs</span></li>
-        <li><span><span class="tier-pill T1">T1</span> Read-Only FHIR / Exchange</span><span>Veradigm/Greenway/Altera read-only FHIR tracks, Epic read-only apps, USCDI/C-CDA exchange</span></li>
-        <li><span><span class="tier-pill U">U</span> Undisclosed API Scope</span><span>Public directory omits technical API mechanism (e.g., ModMed/MatrixCare/MEDITECH)</span></li>
-        <li><span><span class="tier-pill T0">T0</span> Non-API / Network Node / Service / Test</span><span>PCC Network Partners, Epic Payers/Aura/Supply, Netsmart HIEs/Registries, dev/sandbox junk, first-party apps</span></li>
-        <li><span><strong>Metadata-Only Writes Audit</strong></span><span>Separates production-disabled write stubs from generic FHIR engines (Kodjin, SmileCDR, Aidbox, FHIRPoint) while preserving verified writes (Medplum 146/146)</span></li>
-        <li><span><strong>Canonical Deduplication</strong></span><span>Directory &amp; Heatmap collapse ${fmt(state.data.summary.total_duplicate_tiles || 0)} multi-SKU / dual-listing duplicate tiles into unique apps per EHR</span></li>
-        <li><span><strong>Provenance &amp; Link Audit</strong></span><span>100% rows carry SHA-256 hash &amp; UTC timestamp; ${fmt(state.data.summary.portal_urls_checked || 0)} primary vendor URLs audited (${fmt(state.data.summary.portal_urls_dead || 0)} dead)</span></li>
-      </ul>
+    <div class="meth-stat">
+      <span class="meth-stat-val mono">${mergedCleanly}/${multiCanaries.length}</span>
+      <span class="meth-stat-lbl">Multi-EHR canaries merged</span>
+    </div>
+    <div class="meth-stat">
+      <span class="meth-stat-val mono">100%</span>
+      <span class="meth-stat-lbl">SHA-256 source provenance</span>
     </div>
   `;
 }

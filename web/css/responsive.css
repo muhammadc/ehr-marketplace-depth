@@ -239,7 +239,8 @@
 
   .findings-grid,
   .transparency-strip,
-  .meth-verify-grid,
+  .meth-steps-grid,
+  .meth-tier-grid,
   .corr-grid-2 {
     grid-template-columns: 1fr;
   }
@@ -335,6 +336,34 @@
     max-height: 92dvh;
     width: 100%;
     border-radius: var(--radius-xl) var(--radius-xl) var(--radius-md) var(--radius-md);
+  }
+
+  .methodology-modal {
+    padding: 22px 18px;
+    gap: 22px;
+  }
+
+  .methodology-modal h2 {
+    font-size: 22px;
+  }
+
+  .meth-audit-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .meth-github-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .meth-github-actions {
+    align-items: stretch;
+  }
+
+  .meth-gh-links {
+    justify-content: center;
   }
 
   .modal-header,
