@@ -209,11 +209,12 @@
             <label class="sr-only" for="scorecard-sort">Sort order</label>
             <select id="scorecard-sort" class="select-input select-dir" aria-label="Sort EHR directory">
               <option value="name_asc" selected>Sort: Name (A&ndash;Z &middot; Equal Footing)</option>
-              <option value="workflow_parity">Sort: Workflow depth (/12)</option>
               <option value="fhir_write">Sort: Verified FHIR R4 writes</option>
+              <option value="workflow_parity">Sort: Workflow depth (/12)</option>
+              <option value="signup_pricing">Sort: Signup &amp; pricing openness</option>
               <option value="mcp_byom">Sort: MCP &amp; BYOM openness</option>
-              <option value="public_routes">Sort: Unit-typed public specs</option>
               <option value="verified_api">Sort: Verified apps (T1&ndash;T3)</option>
+              <option value="public_routes">Sort: Unit-typed public specs</option>
               <option value="adjusted_live">Sort: Unique live apps</option>
               <option value="raw_count">Sort: Raw catalog count</option>
               <option value="t3_count">Sort: Embedded workflow (T3)</option>
@@ -259,27 +260,105 @@
           <table class="data-table scorecard-table dir-table is-compact" id="scorecard-table">
             <thead>
               <tr>
-                <th class="col-ecosystem">
+                <th class="col-ecosystem th-sortable" data-sort-key="name_asc" aria-sort="ascending">
                   <span class="th-eco-wrap">
                     <span class="th-check-box" aria-hidden="true"></span>
-                    <span>EHR ECOSYSTEM (A&ndash;Z)</span>
+                    <button type="button" class="th-sort-btn" data-sort-key="name_asc">
+                      <span class="th-sort-label">EHR ECOSYSTEM (A&ndash;Z)</span>
+                      <span class="sort-ind" aria-hidden="true"></span>
+                    </button>
                   </span>
                 </th>
-                <th class="col-fhir">VERIFIED FHIR R4<br><span class="th-line2">(R / W)</span></th>
-                <th class="col-wf">12-WORKFLOW DEPTH<br><span class="th-line2">(PUBLIC VS. PARTNER)</span></th>
-                <th class="col-pricing">SIGNUP &amp; PRICING</th>
-                <th class="col-mcp">MCP &amp; BYOM AI</th>
-                <th class="col-apps">VERIFIED APPS<br><span class="th-sub">(Context)</span></th>
-                <th class="num sc-extra-col">Public Specs</th>
-                <th class="num sc-extra-col">Raw</th>
-                <th class="num sc-extra-col">Unique live</th>
-                <th class="num sc-extra-col">Dup tiles</th>
-                <th class="num sc-extra-col"><span class="mono">T0</span> noise</th>
-                <th class="num sc-extra-col">Inflation</th>
-                <th class="num sc-extra-col">Dead URLs</th>
-                <th class="num sc-extra-col">Multi / excl</th>
-                <th class="sc-extra-col">Friction</th>
-                <th class="sc-extra-col">Coverage</th>
+                <th class="col-fhir th-sortable" data-sort-key="fhir_write" aria-sort="none">
+                  <button type="button" class="th-sort-btn" data-sort-key="fhir_write">
+                    <span class="th-sort-label">VERIFIED FHIR R4<br><span class="th-line2">(R / W)</span></span>
+                    <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="col-wf th-sortable" data-sort-key="workflow_parity" aria-sort="none">
+                  <button type="button" class="th-sort-btn" data-sort-key="workflow_parity">
+                    <span class="th-sort-label">12-WORKFLOW DEPTH<br><span class="th-line2">(PUBLIC VS. PARTNER)</span></span>
+                    <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="col-pricing th-sortable" data-sort-key="signup_pricing" aria-sort="none">
+                  <button type="button" class="th-sort-btn" data-sort-key="signup_pricing">
+                    <span class="th-sort-label">SIGNUP &amp; PRICING</span>
+                    <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="col-mcp th-sortable" data-sort-key="mcp_byom" aria-sort="none">
+                  <button type="button" class="th-sort-btn" data-sort-key="mcp_byom">
+                    <span class="th-sort-label">MCP &amp; BYOM AI</span>
+                    <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="col-apps th-sortable" data-sort-key="verified_api" aria-sort="none">
+                  <button type="button" class="th-sort-btn" data-sort-key="verified_api">
+                    <span class="th-sort-label">VERIFIED APPS<br><span class="th-sub">(Context)</span></span>
+                    <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="public_routes" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="public_routes">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Public Specs</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="raw_count" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="raw_count">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Raw</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="adjusted_live" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="adjusted_live">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Unique live</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="dup_tiles" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="dup_tiles">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Dup tiles</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="t0_noise" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="t0_noise">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label"><span class="mono">T0</span> noise</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="inflation_pct" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="inflation_pct">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Inflation</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="dead_urls" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="dead_urls">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Dead URLs</span>
+                  </button>
+                </th>
+                <th class="num sc-extra-col th-sortable" data-sort-key="multi_ehr" aria-sort="none">
+                  <button type="button" class="th-sort-btn th-sort-num" data-sort-key="multi_ehr">
+                    <span class="sort-ind" aria-hidden="true"></span>
+                    <span class="th-sort-label">Multi / excl</span>
+                  </button>
+                </th>
+                <th class="sc-extra-col th-sortable" data-sort-key="friction" aria-sort="none">
+                  <button type="button" class="th-sort-btn" data-sort-key="friction">
+                    <span class="th-sort-label">Friction</span>
+                    <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th class="sc-extra-col th-sortable" data-sort-key="coverage" aria-sort="none">
+                  <button type="button" class="th-sort-btn" data-sort-key="coverage">
+                    <span class="th-sort-label">Coverage</span>
+                    <span class="sort-ind" aria-hidden="true"></span>
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody id="scorecard-tbody"></tbody>
@@ -394,13 +473,27 @@
             <table class="data-table api-matrix-table" id="api-matrix-table">
               <thead>
                 <tr>
-                  <th>EHR Vendor</th>
-                  <th class="num" style="white-space:nowrap;">CHPL &sect;g(10)</th>
-                  <th class="num" style="white-space:nowrap;">Lantern / SBUL</th>
-                  <th class="num" style="white-space:nowrap;">FHIR (R / W)</th>
-                  <th style="white-space:nowrap;">Signup &amp; Fees</th>
-                  <th style="white-space:nowrap;">MCP &amp; BYOM</th>
-                  <th>Friction</th>
+                  <th class="th-sortable" data-api-sort="name" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-api-sort="name"><span class="th-sort-label">EHR Vendor</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="num th-sortable" style="white-space:nowrap;" data-api-sort="chpl" aria-sort="none">
+                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="chpl"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">CHPL &sect;g(10)</span></button>
+                  </th>
+                  <th class="num th-sortable" style="white-space:nowrap;" data-api-sort="lantern" aria-sort="none">
+                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="lantern"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">Lantern / SBUL</span></button>
+                  </th>
+                  <th class="num th-sortable" style="white-space:nowrap;" data-api-sort="fhir" aria-sort="none">
+                    <button type="button" class="th-sort-btn th-sort-num" data-api-sort="fhir"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">FHIR (R / W)</span></button>
+                  </th>
+                  <th class="th-sortable" style="white-space:nowrap;" data-api-sort="signup_pricing" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-api-sort="signup_pricing"><span class="th-sort-label">Signup &amp; Fees</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="th-sortable" style="white-space:nowrap;" data-api-sort="mcp_byom" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-api-sort="mcp_byom"><span class="th-sort-label">MCP &amp; BYOM</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="th-sortable" data-api-sort="friction" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-api-sort="friction"><span class="th-sort-label">Friction</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
                 </tr>
               </thead>
               <tbody id="api-matrix-tbody"></tbody>
@@ -657,16 +750,28 @@
 
         <div class="table-wrap grid-scroll" data-grid-enhanced="explorer">
           <table class="data-table explorer-table" id="explorer-table">
-            <thead>
-              <tr>
-                <th style="width:24%;">App / Vendor</th>
-                <th style="width:17%;">Category</th>
-                <th class="num" style="width:6%;">EHRs</th>
-                <th style="width:35%;">EHR Marketplaces</th>
-                <th style="width:9%;">Depth</th>
-                <th style="width:9%;">Status</th>
-              </tr>
-            </thead>
+              <thead>
+                <tr>
+                  <th class="th-sortable" style="width:24%;" data-exp-sort="name_asc" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-exp-sort="name_asc"><span class="th-sort-label">App / Vendor</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="th-sortable" style="width:17%;" data-exp-sort="category" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-exp-sort="category"><span class="th-sort-label">Category</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="num th-sortable" style="width:6%;" data-exp-sort="ehrs_desc" aria-sort="descending">
+                    <button type="button" class="th-sort-btn th-sort-num" data-exp-sort="ehrs_desc"><span class="sort-ind" aria-hidden="true"></span><span class="th-sort-label">EHRs</span></button>
+                  </th>
+                  <th class="th-sortable" style="width:35%;" data-exp-sort="marketplaces" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-exp-sort="marketplaces"><span class="th-sort-label">EHR Marketplaces</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="th-sortable" style="width:9%;" data-exp-sort="tier_desc" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-exp-sort="tier_desc"><span class="th-sort-label">Depth</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="th-sortable" style="width:9%;" data-exp-sort="status" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-exp-sort="status"><span class="th-sort-label">Status</span><span class="sort-ind" aria-hidden="true"></span></button>
+                  </th>
+                </tr>
+              </thead>
             <tbody id="explorer-tbody"></tbody>
           </table>
         </div>

@@ -4799,6 +4799,103 @@ html[data-theme="dark"] .wf-fhir_rw {
   font-weight: 600;
 }
 
+/* Sortable table headers across Directory, API Matrix, and App Explorer */
+.th-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.th-sort-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.th-sort-btn.th-sort-num {
+  justify-content: flex-end;
+  text-align: right;
+  width: 100%;
+}
+
+.th-sort-label {
+  display: inline-block;
+}
+
+.th-sortable:hover .th-sort-btn,
+.th-sortable[aria-sort="ascending"] .th-sort-btn,
+.th-sortable[aria-sort="descending"] .th-sort-btn {
+  color: var(--ink);
+}
+
+.sort-ind {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 8px;
+  flex: 0 0 8px;
+  opacity: 0.32;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.sort-ind::before,
+.sort-ind::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.sort-ind::before {
+  border-bottom: 4px solid currentColor;
+}
+
+.sort-ind::after {
+  border-top: 4px solid currentColor;
+}
+
+.th-sortable:hover .sort-ind {
+  opacity: 0.72;
+}
+
+.th-sortable[aria-sort="ascending"] .sort-ind,
+.th-sortable[aria-sort="descending"] .sort-ind {
+  opacity: 1;
+}
+
+.th-sortable[aria-sort="ascending"] .sort-ind::before {
+  opacity: 1;
+}
+
+.th-sortable[aria-sort="ascending"] .sort-ind::after {
+  opacity: 0.2;
+}
+
+.th-sortable[aria-sort="descending"] .sort-ind::before {
+  opacity: 0.2;
+}
+
+.th-sortable[aria-sort="descending"] .sort-ind::after {
+  opacity: 1;
+}
+
 /* Keep sticky first column clean without an unwanted vertical divider on desktop */
 .dir-sheet-wrap .dir-table th:first-child,
 .dir-sheet-wrap .dir-table td:first-child {
