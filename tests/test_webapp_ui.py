@@ -134,11 +134,37 @@ async def verify_ui() -> None:
             assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "epic"
             await page.select_option("#scorecard-sort", "name_asc")
 
-            # Verify Expand columns toggle works
+            # Verify clickable column headers sort all 6 default columns + toggle asc/desc
+            assert await page.locator("#scorecard-table thead th.th-sortable").count() == 16, "All 16 directory columns should be sortable"
+            await page.click("#scorecard-table thead th[data-sort-key='name_asc'] .th-sort-btn")
+            assert await page.locator("#scorecard-table thead th[data-sort-key='name_asc']").get_attribute("aria-sort") == "descending"
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "wellsky"
+            await page.click("#scorecard-table thead th[data-sort-key='fhir_write'] .th-sort-btn")
+            assert await page.locator("#scorecard-table thead th[data-sort-key='fhir_write']").get_attribute("aria-sort") == "descending"
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "medplum"
+            await page.click("#scorecard-table thead th[data-sort-key='workflow_parity'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") in ("canvas_medical", "medplum")
+            await page.click("#scorecard-table thead th[data-sort-key='signup_pricing'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") in ("epic", "medplum", "oracle_health")
+            await page.click("#scorecard-table thead th[data-sort-key='mcp_byom'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") in ("charmhealth", "medplum")
+            await page.click("#scorecard-table thead th[data-sort-key='verified_api'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "epic"
+            await page.click("#scorecard-table thead th[data-sort-key='verified_api'] .th-sort-btn")
+            assert await page.locator("#scorecard-table thead th[data-sort-key='verified_api']").get_attribute("aria-sort") == "ascending"
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") != "epic"
+
+            # Verify Expand columns toggle works and expanded columns are sortable too
             await page.click("#scorecard-cols-toggle")
             is_compact = await page.evaluate("() => document.getElementById('scorecard-table').classList.contains('is-compact')")
             assert not is_compact, "Expand columns should remove is-compact"
+            await page.click("#scorecard-table thead th[data-sort-key='public_routes'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "healthie"
+            await page.click("#scorecard-table thead th[data-sort-key='friction'] .th-sort-btn")
+            assert await page.locator("#scorecard-table thead th[data-sort-key='friction']").get_attribute("aria-sort") == "ascending"
             await page.click("#scorecard-cols-toggle")
+            await page.click("#scorecard-table thead th[data-sort-key='name_asc'] .th-sort-btn")
+            assert await page.locator("#scorecard-tbody tr").first.get_attribute("data-vendor") == "advancedmd"
 
             # Verify 480px slide-over drawer starts closed, opens on row click, has 4 snapshot tiles, 6 capability cells, and 4 collapsed accordions
             assert not await page.evaluate("() => document.getElementById('vendor-detail-drawer').classList.contains('open')"), "Drawer should start closed"
@@ -293,15 +319,24 @@ async def verify_ui() -> None:
             await page.wait_for_timeout(100)
             or_lbl = await page.locator("#explorer-count-label").inner_text()
             assert and_lbl != or_lbl
+            assert await page.locator("#explorer-table thead th.th-sortable").count() == 6, "All 6 App Explorer columns should be sortable"
+            await page.click("#explorer-table thead th[data-exp-sort='name_asc'] .th-sort-btn")
+            assert await page.locator("#explorer-table thead th[data-exp-sort='name_asc']").get_attribute("aria-sort") == "ascending"
+            await page.click("#explorer-table thead th[data-exp-sort='name_asc'] .th-sort-btn")
+            assert await page.locator("#explorer-table thead th[data-exp-sort='name_asc']").get_attribute("aria-sort") == "descending"
             await page.click("#filter-reset")
 
-            # 5. Verify View 4: API, Fees & MCP Matrix (7 columns + pricing & MCP in drawer)
+            # 5. Verify View 4: API, Fees & MCP Matrix (7 sortable columns + pricing & MCP in drawer)
             await page.click("#tab-api-matrix")
             await page.wait_for_selector("#api-matrix-tbody tr")
-            assert await page.locator("#api-matrix-table thead th").count() == 7, "Expected 7 equal-footing columns in API Matrix"
+            assert await page.locator("#api-matrix-table thead th.th-sortable").count() == 7, "Expected 7 sortable columns in API Matrix"
             assert await page.locator("#api-matrix-tbody tr").count() == 3, "Compare mode should persist into API Matrix"
             await page.click("#api-compare-bar [data-compare-reset]")
             assert await page.locator("#api-matrix-tbody tr").count() == 35
+            await page.click("#api-matrix-table thead th[data-api-sort='fhir'] .th-sort-btn")
+            assert await page.locator("#api-matrix-tbody tr").first.get_attribute("data-vendor") == "medplum"
+            await page.click("#api-matrix-table thead th[data-api-sort='name'] .th-sort-btn")
+            assert await page.locator("#api-matrix-tbody tr").first.get_attribute("data-vendor") == "advancedmd"
             await page.locator("#api-matrix-tbody tr[data-vendor='medplum']").click()
             api_drawer_text = await page.locator("#api-detail-drawer").inner_text()
             assert "Medplum" in api_drawer_text and "§ 170.404" in api_drawer_text and "MCP" in api_drawer_text

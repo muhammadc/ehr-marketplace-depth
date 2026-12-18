@@ -59,6 +59,7 @@
     vendorAppsMap: {},
     activeView: "scorecard",
     scorecardSort: "name_asc",
+    scorecardSortDir: "asc",
     scorecardSearch: "",
     scorecardSegment: "all",
     scorecardLens: "all",
@@ -69,6 +70,8 @@
     scorecardCompare: [], // up to 4 vendor_ids for head-to-head compare
     dossierTab: "capabilities", // "capabilities" | "api" | "audit"
     selectedApiVendorId: null,
+    apiMatrixSort: null,
+    apiMatrixSortDir: "asc",
     heatmapMetric: "verified_api",
     heatmapSelection: null,
     overlapSelection: null,
@@ -81,6 +84,7 @@
       scope: "all",
       tier: "",
       sort: "ehrs_desc",
+      sortDir: "desc",
       hideNoise: true,
       fromOverlap: false,
       page: 1,
@@ -977,54 +981,156 @@
   }
 
   // ---------------- VIEW 1: EHR DIRECTORY (EQUAL-FOOTING CAPABILITY PROFILE + VENDOR DOSSIER) ----------------
+  const SCORECARD_DEFAULT_DIR = {
+    name_asc: "asc",
+    friction: "asc",
+  };
+
+  const PRICE_TRANSP_RANK = {
+    verified_zero: 4,
+    published_dollar_schedule: 3,
+    plan_gated_published: 2,
+    opaque_nda_quote: 1,
+    exempt_closed: 0,
+  };
+
+  const FRICTION_RANK = {
+    Low: 1,
+    Moderate: 2,
+    High: 3,
+  };
+
+  const COVERAGE_RANK = {
+    complete_public: 3,
+    partial_gated: 2,
+    gated_unavailable: 1,
+  };
+
+  function getMcpByomScore(v) {
+    const ma = v.mcp_and_ai || {};
+    const cls = ma.mcp_classification || "none";
+    let mcpRank = 0;
+    if (cls === "runtime_data_mcp") {
+      mcpRank = ma.mcp_stage === "ga" ? 50 : ma.mcp_stage === "pilot_beta" ? 35 : 30;
+    } else if (cls === "outbound_mcp_client") {
+      mcpRank = 25;
+    } else if (cls === "docs_mcp_only") {
+      mcpRank = 20;
+    }
+    const byomRank =
+      ma.byom_posture === "open_byom_rw"
+        ? 12
+        : ma.byom_posture === "partner_gated_3p_ai"
+        ? 2
+        : 1;
+    return mcpRank + byomRank;
+  }
+
+  function getSignupPricingScore(v) {
+    const regRank = (REG_MECH_META[v.registration_mechanism] || REG_MECH_META.partner_application_gate).rank;
+    const prRank = PRICE_TRANSP_RANK[(v.pricing || {}).pricing_transparency] ?? 1;
+    return regRank * 10 + prRank;
+  }
+
+  function compareVendorsByKey(a, b, sortKey, dir) {
+    const mult = dir === "asc" ? 1 : -1;
+    if (sortKey === "name_asc" || sortKey === "name") {
+      return mult * a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "workflow_parity") {
+      const ea = a.equal_footing || {};
+      const eb = b.equal_footing || {};
+      const cmp =
+        (ea.workflows_public_rw_count || 0) - (eb.workflows_public_rw_count || 0) ||
+        (ea.workflows_total_rw_count || 0) - (eb.workflows_total_rw_count || 0);
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "signup_pricing") {
+      const cmp = getSignupPricingScore(a) - getSignupPricingScore(b);
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "mcp_byom") {
+      const cmp = getMcpByomScore(a) - getMcpByomScore(b);
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "fhir_write" || sortKey === "fhir") {
+      const aa = a.api_capabilities || {};
+      const ab = b.api_capabilities || {};
+      const cmp =
+        (aa.fhir_public_write_count || 0) - (ab.fhir_public_write_count || 0) ||
+        (aa.fhir_write_resource_count || 0) - (ab.fhir_write_resource_count || 0) ||
+        (aa.fhir_read_resource_count || 0) - (ab.fhir_read_resource_count || 0);
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "public_routes") {
+      const cmp =
+        getVendorRouteCount(a.vendor_id) - getVendorRouteCount(b.vendor_id) ||
+        (a.api_capabilities.fhir_write_resource_count || 0) - (b.api_capabilities.fhir_write_resource_count || 0);
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "friction") {
+      const fa = FRICTION_RANK[(a.commercial_terms || {}).commercial_friction_level] || 2;
+      const fb = FRICTION_RANK[(b.commercial_terms || {}).commercial_friction_level] || 2;
+      const cmp = fa - fb;
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "coverage") {
+      const ca = COVERAGE_RANK[(a.coverage || {}).coverage_status] || 0;
+      const cb = COVERAGE_RANK[(b.coverage || {}).coverage_status] || 0;
+      const cmp = ca - cb;
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "chpl") {
+      const cmp = (a.api_capabilities.chpl_active_g10_count || 0) - (b.api_capabilities.chpl_active_g10_count || 0);
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+    if (sortKey === "lantern") {
+      const cmp = (a.api_capabilities.lantern_total_endpoints || 0) - (b.api_capabilities.lantern_total_endpoints || 0);
+      return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+    }
+
+    // Catalog metrics: always keep gated_unavailable at the bottom regardless of asc/desc
+    const aGated = a.coverage.coverage_status === "gated_unavailable";
+    const bGated = b.coverage.coverage_status === "gated_unavailable";
+    if (aGated !== bGated) {
+      return aGated ? 1 : -1;
+    }
+    let cmp = 0;
+    if (sortKey === "verified_api") cmp = (a.metrics.verified_api_live_apps || 0) - (b.metrics.verified_api_live_apps || 0);
+    else if (sortKey === "adjusted_live") cmp = (a.metrics.adjusted_live_apps || 0) - (b.metrics.adjusted_live_apps || 0);
+    else if (sortKey === "raw_count") cmp = (a.metrics.raw_count || 0) - (b.metrics.raw_count || 0);
+    else if (sortKey === "dup_tiles") cmp = (a.metrics.duplicate_tiles || 0) - (b.metrics.duplicate_tiles || 0);
+    else if (sortKey === "t0_noise") cmp = (a.metrics.non_api_noise || 0) - (b.metrics.non_api_noise || 0);
+    else if (sortKey === "inflation_pct") cmp = (a.metrics.inflation_pct || 0) - (b.metrics.inflation_pct || 0);
+    else if (sortKey === "dead_urls") cmp = ((a.metrics.liveness && a.metrics.liveness.dead) || 0) - ((b.metrics.liveness && b.metrics.liveness.dead) || 0);
+    else if (sortKey === "multi_ehr") {
+      cmp =
+        (a.metrics.multi_ehr_apps || 0) - (b.metrics.multi_ehr_apps || 0) ||
+        (a.metrics.exclusive_apps || 0) - (b.metrics.exclusive_apps || 0);
+    } else if (sortKey === "t3_count") cmp = (a.metrics.tiers.T3 || 0) - (b.metrics.tiers.T3 || 0);
+    else return a.display_name.localeCompare(b.display_name);
+    return cmp ? mult * cmp : a.display_name.localeCompare(b.display_name);
+  }
+
   function getSortedVendors() {
     const vendors = [...state.data.vendors];
     const sortKey = state.scorecardSort;
-    vendors.sort((a, b) => {
-      if (sortKey === "name_asc") {
-        return a.display_name.localeCompare(b.display_name);
-      }
-      if (sortKey === "workflow_parity") {
-        const ea = a.equal_footing || {};
-        const eb = b.equal_footing || {};
-        return (
-          (eb.workflows_public_rw_count || 0) - (ea.workflows_public_rw_count || 0) ||
-          (eb.workflows_total_rw_count || 0) - (ea.workflows_total_rw_count || 0) ||
-          a.display_name.localeCompare(b.display_name)
-        );
-      }
-      if (sortKey === "mcp_byom") {
-        const ma = a.mcp_and_ai || {};
-        const mb = b.mcp_and_ai || {};
-        const ra = (MCP_CLASS_META[ma.mcp_classification] || MCP_CLASS_META.none).rank * 10 + (BYOM_META[ma.byom_posture] || BYOM_META.partner_gated_3p_ai).rank;
-        const rb = (MCP_CLASS_META[mb.mcp_classification] || MCP_CLASS_META.none).rank * 10 + (BYOM_META[mb.byom_posture] || BYOM_META.partner_gated_3p_ai).rank;
-        return rb - ra || a.display_name.localeCompare(b.display_name);
-      }
-      if (sortKey === "fhir_write") {
-        return (
-          (b.api_capabilities.fhir_public_write_count || 0) - (a.api_capabilities.fhir_public_write_count || 0) ||
-          (b.api_capabilities.fhir_write_resource_count || 0) - (a.api_capabilities.fhir_write_resource_count || 0) ||
-          a.display_name.localeCompare(b.display_name)
-        );
-      }
-      if (sortKey === "public_routes") {
-        return (
-          getVendorRouteCount(b.vendor_id) - getVendorRouteCount(a.vendor_id) ||
-          (b.api_capabilities.fhir_write_resource_count || 0) - (a.api_capabilities.fhir_write_resource_count || 0)
-        );
-      }
-      const aGated = a.coverage.coverage_status === "gated_unavailable";
-      const bGated = b.coverage.coverage_status === "gated_unavailable";
-      if (aGated !== bGated) {
-        return aGated ? 1 : -1;
-      }
-      if (sortKey === "verified_api") return (b.metrics.verified_api_live_apps || 0) - (a.metrics.verified_api_live_apps || 0);
-      if (sortKey === "adjusted_live") return (b.metrics.adjusted_live_apps || 0) - (a.metrics.adjusted_live_apps || 0);
-      if (sortKey === "raw_count") return (b.metrics.raw_count || 0) - (a.metrics.raw_count || 0);
-      if (sortKey === "t3_count") return (b.metrics.tiers.T3 || 0) - (a.metrics.tiers.T3 || 0);
-      return a.display_name.localeCompare(b.display_name);
-    });
+    const dir = state.scorecardSortDir || SCORECARD_DEFAULT_DIR[sortKey] || "desc";
+    vendors.sort((a, b) => compareVendorsByKey(a, b, sortKey, dir));
     return vendors;
+  }
+
+  function syncScorecardSortUi() {
+    const key = state.scorecardSort;
+    const dir = state.scorecardSortDir || SCORECARD_DEFAULT_DIR[key] || "desc";
+    document.querySelectorAll("#scorecard-table thead th.th-sortable[data-sort-key]").forEach((th) => {
+      const active = th.dataset.sortKey === key;
+      th.setAttribute("aria-sort", active ? (dir === "asc" ? "ascending" : "descending") : "none");
+    });
+    const sortSel = document.getElementById("scorecard-sort");
+    if (sortSel && Array.from(sortSel.options).some((opt) => opt.value === key)) {
+      sortSel.value = key;
+    }
   }
 
   function openVendorDrawer(vendorId) {
@@ -1180,6 +1286,7 @@
   }
 
   function renderScorecard() {
+    syncScorecardSortUi();
     const allSorted = getSortedVendors();
     const q = (state.scorecardSearch || "").trim().toLowerCase();
     const seg = state.scorecardSegment || "all";
@@ -2415,23 +2522,37 @@
       return true;
     });
 
-    if (f.sort === "name_asc") {
-      filtered.sort((a, b) => a.name.localeCompare(b.name));
-    } else if (f.sort === "tier_desc") {
-      filtered.sort(
-        (a, b) =>
-          (TIER_RANK[b.tier] || 0) - (TIER_RANK[a.tier] || 0) ||
-          b.ec - a.ec ||
-          a.name.localeCompare(b.name)
-      );
-    } else {
-      filtered.sort(
-        (a, b) =>
-          b.ec - a.ec ||
-          (TIER_RANK[b.tier] || 0) - (TIER_RANK[a.tier] || 0) ||
-          a.name.localeCompare(b.name)
-      );
-    }
+    const cmap = categoryNameMap();
+    const dir = f.sortDir || (f.sort === "name_asc" || f.sort === "category" ? "asc" : "desc");
+    const mult = dir === "asc" ? 1 : -1;
+
+    document.querySelectorAll("#explorer-table thead th.th-sortable[data-exp-sort]").forEach((th) => {
+      const active = th.dataset.expSort === f.sort;
+      th.setAttribute("aria-sort", active ? (dir === "asc" ? "ascending" : "descending") : "none");
+    });
+
+    const appStatusRank = (app) =>
+      app.live ? 3 : app.obs.every((o) => o.liv === "no_url") ? 2 : 1;
+
+    filtered.sort((a, b) => {
+      let cmp = 0;
+      if (f.sort === "name_asc") {
+        cmp = a.name.localeCompare(b.name);
+      } else if (f.sort === "category") {
+        cmp = (cmap[a.cat] || a.cat).localeCompare(cmap[b.cat] || b.cat);
+      } else if (f.sort === "tier_desc") {
+        cmp = (TIER_RANK[a.tier] || 0) - (TIER_RANK[b.tier] || 0) || a.ec - b.ec;
+      } else if (f.sort === "marketplaces") {
+        const ma = a.ehrs.map((e) => vmap[e] || e).sort().join(", ");
+        const mb = b.ehrs.map((e) => vmap[e] || e).sort().join(", ");
+        cmp = ma.localeCompare(mb);
+      } else if (f.sort === "status") {
+        cmp = appStatusRank(a) - appStatusRank(b);
+      } else {
+        cmp = a.ec - b.ec || (TIER_RANK[a.tier] || 0) - (TIER_RANK[b.tier] || 0);
+      }
+      return cmp ? mult * cmp : a.name.localeCompare(b.name);
+    });
     return filtered;
   }
 
@@ -2721,7 +2842,14 @@
   function renderApiMatrix() {
     const tbody = document.getElementById("api-matrix-tbody");
     const postAcuteExempt = new Set(["matrixcare", "wellsky", "homecare_homebase", "simplepractice"]);
-    const vendors = getVisibleVendors();
+    const vendors = [...getVisibleVendors()];
+    if (state.apiMatrixSort) {
+      vendors.sort((a, b) => compareVendorsByKey(a, b, state.apiMatrixSort, state.apiMatrixSortDir));
+    }
+    document.querySelectorAll("#api-matrix-table thead th.th-sortable[data-api-sort]").forEach((th) => {
+      const active = th.dataset.apiSort === state.apiMatrixSort;
+      th.setAttribute("aria-sort", active ? (state.apiMatrixSortDir === "asc" ? "ascending" : "descending") : "none");
+    });
     if (!state.selectedApiVendorId || !vendors.some((v) => v.vendor_id === state.selectedApiVendorId)) {
       state.selectedApiVendorId = vendors.length > 0 ? vendors[0].vendor_id : null;
     }
@@ -3768,9 +3896,63 @@
     if (sortSel) {
       sortSel.addEventListener("change", (e) => {
         state.scorecardSort = e.target.value;
+        state.scorecardSortDir = SCORECARD_DEFAULT_DIR[state.scorecardSort] || "desc";
         renderScorecard();
       });
     }
+
+    // Clickable sortable headers on EHR Directory (#scorecard-table)
+    document.querySelectorAll("#scorecard-table thead th.th-sortable[data-sort-key]").forEach((th) => {
+      th.addEventListener("click", (e) => {
+        if (e.target.closest(".th-check-box")) return;
+        const key = th.dataset.sortKey;
+        if (!key) return;
+        if (state.scorecardSort === key) {
+          state.scorecardSortDir = state.scorecardSortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.scorecardSort = key;
+          state.scorecardSortDir = SCORECARD_DEFAULT_DIR[key] || "desc";
+        }
+        renderScorecard();
+      });
+    });
+
+    // Clickable sortable headers on API, Fees & MCP (#api-matrix-table)
+    const API_SORT_DEFAULT_DIR = { name: "asc", friction: "asc" };
+    document.querySelectorAll("#api-matrix-table thead th.th-sortable[data-api-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.apiSort;
+        if (!key) return;
+        if (state.apiMatrixSort === key) {
+          state.apiMatrixSortDir = state.apiMatrixSortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.apiMatrixSort = key;
+          state.apiMatrixSortDir = API_SORT_DEFAULT_DIR[key] || "desc";
+        }
+        renderApiMatrix();
+      });
+    });
+
+    // Clickable sortable headers on App Explorer (#explorer-table)
+    const EXP_SORT_DEFAULT_DIR = { name_asc: "asc", category: "asc", marketplaces: "asc" };
+    document.querySelectorAll("#explorer-table thead th.th-sortable[data-exp-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.expSort;
+        if (!key) return;
+        if (state.explorer.sort === key) {
+          state.explorer.sortDir = state.explorer.sortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.explorer.sort = key;
+          state.explorer.sortDir = EXP_SORT_DEFAULT_DIR[key] || "desc";
+        }
+        const fSort = document.getElementById("filter-sort");
+        if (fSort && Array.from(fSort.options).some((opt) => opt.value === key)) {
+          fSort.value = key;
+        }
+        state.explorer.page = 1;
+        renderExplorer();
+      });
+    });
 
     const colsToggle = document.getElementById("scorecard-cols-toggle");
     if (colsToggle) {
@@ -3795,7 +3977,11 @@
       state.explorer.category = (document.getElementById("filter-category")?.value || "");
       state.explorer.scope = (document.getElementById("filter-scope")?.value || "all");
       state.explorer.tier = (document.getElementById("filter-tier")?.value || "");
-      state.explorer.sort = (document.getElementById("filter-sort")?.value || "ehrs_desc");
+      const nextSort = document.getElementById("filter-sort")?.value || "ehrs_desc";
+      if (nextSort !== state.explorer.sort) {
+        state.explorer.sort = nextSort;
+        state.explorer.sortDir = EXP_SORT_DEFAULT_DIR[nextSort] || "desc";
+      }
       state.explorer.hideNoise = Boolean(document.getElementById("filter-hide-noise")?.checked);
       state.explorer.page = 1;
       renderExplorer();
@@ -3862,6 +4048,7 @@
           scope: "all",
           tier: "",
           sort: "ehrs_desc",
+          sortDir: "desc",
           hideNoise: true,
           fromOverlap: false,
           page: 1,
@@ -4704,6 +4891,7 @@
         const fid = btn.dataset.findingId;
         if (fid === "fhir_writes" || fid === "mcp_byom") {
           state.scorecardSort = fid === "fhir_writes" ? "fhir_write" : "mcp_byom";
+          state.scorecardSortDir = "desc";
           const sortSel = document.getElementById("scorecard-sort");
           if (sortSel) sortSel.value = state.scorecardSort;
           state.scorecardSearch = "";
