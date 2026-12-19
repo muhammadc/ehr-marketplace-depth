@@ -1150,4 +1150,5 @@ html[data-theme="dark"] .wf-fhir_rw {
   max-height: none;
   overflow-x: auto;
   overflow-y: visible;
+  scrollbar-gutter: auto;
 }
