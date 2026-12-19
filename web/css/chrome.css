@@ -978,11 +978,47 @@ html[data-theme="dark"] .tier-pill.T1 {
   font-size: 12px;
 }
 
+.footer-legal-wrap {
+  margin-top: 20px;
+}
+
 .footer-legal {
-  margin: 10px 0 0 0;
-  font-size: 12px;
-  line-height: 1.5;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  font-size: 11.5px;
+  line-height: 1.55;
   color: var(--ink-muted);
+}
+
+.footer-legal-heading {
+  margin: 0 0 6px 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.footer-legal-text {
+  margin: 0 0 6px 0;
+}
+
+.footer-legal-text:last-child {
+  margin-bottom: 0;
+}
+
+.footer-legal-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.footer-legal-link:hover {
+  color: var(--accent);
 }
 
 .audit-meta {
